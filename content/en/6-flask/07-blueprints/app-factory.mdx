@@ -1,0 +1,332 @@
+---
+title: The Application Factory and Config
+slug: app-factory
+stage: 6
+module: Structuring Your App
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Create your Flask app through a create_app() function so its config can come from the environment and it's easy to test.
+---
+
+# The Application Factory and Config
+
+Until now we wrote `app = Flask(__name__)` at the top of the file, and every route attached
+itself to that `app`. For a small app that's fine. But as your app grows, two problems appear:
+
+- You want the same app to run with **different settings**: a real database when people use it,
+  an empty in-memory database when it's being tested.
+- There's only **one** `app`, created when the file is imported. You can't make a second one
+  with other settings.
+
+The solution is an **application factory**: a function, usually called `create_app()`, that
+creates, configures, and returns a new app every time it's called.
+
+## The simplest form
+
+<Playground initialCode={`from flask import Flask
+
+def create_app(shop_name="Sari Books"):
+    app = Flask(__name__)
+    app.config["SHOP_NAME"] = shop_name
+
+    @app.get("/")
+    def home():
+        return "Welcome to " + app.config["SHOP_NAME"]
+
+    return app
+
+real_app = create_app()
+test_app = create_app("Test Shop")
+
+print(real_app.test_client().get("/").get_data(as_text=True))
+print(test_app.test_client().get("/").get_data(as_text=True))
+print(real_app is test_app)`} />
+
+The route is defined **inside** `create_app()`, so every new app gets its own routes. These two
+apps live side by side without getting in each other's way.
+
+<CodeTrace caption="Every call to create_app() builds a new app with its own config." code={`from flask import Flask
+def create_app(shop_name="Sari Books"):
+    app = Flask(__name__)
+    app.config["SHOP_NAME"] = shop_name
+    @app.get("/")
+    def home():
+        return "Welcome to " + app.config["SHOP_NAME"]
+    return app
+real_app = create_app()
+test_app = create_app("Test Shop")
+page = test_app.test_client().get("/")
+print(page.get_data(as_text=True))`} steps={[
+  { line: 2, say: "def only defines the factory function. No app exists yet." },
+  { line: 9, say: "The first call has no argument, so shop_name uses its default value." },
+  { line: 4, say: "A new app is created and its config is filled in.", vars: { "app.config['SHOP_NAME']": "'Sari Books'" } },
+  { line: 5, say: "The / route is attached to this new app only." },
+  { line: 8, say: "The finished app is returned." },
+  { line: 9, say: "real_app now points to the first app.", vars: { "app.config['SHOP_NAME']": null, "real_app.config['SHOP_NAME']": "'Sari Books'" } },
+  { line: 10, say: "The second call builds a brand-new app with a different shop name." },
+  { line: 4, say: "The app variable here is a new object, not real_app.", vars: { "app.config['SHOP_NAME']": "'Test Shop'" } },
+  { line: 10, say: "test_app has its own config. real_app hasn't changed.", vars: { "app.config['SHOP_NAME']": null, "test_app.config['SHOP_NAME']": "'Test Shop'" } },
+  { line: 11, say: "A request to test_app. Flask runs test_app's home view." },
+  { line: 7, say: "The view reads its own app's config." },
+  { line: 12, say: "The result uses the name Test Shop.", out: "Welcome to Test Shop" },
+]} />
+
+## Config with `from_mapping`
+
+Config is usually filled in all at once with `app.config.from_mapping(...)`. Factories also
+often accept a `test_config` to override settings during tests:
+
+<Playground initialCode={`from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY="dev",
+        SHOP_NAME="Sari Books",
+        BOOKS_PER_PAGE=10,
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/info")
+    def info():
+        return {"shop": app.config["SHOP_NAME"], "per_page": app.config["BOOKS_PER_PAGE"]}
+
+    return app
+
+print(create_app().test_client().get("/info").get_json())
+print(create_app({"BOOKS_PER_PAGE": 2}).test_client().get("/info").get_json())`} />
+
+Config names are written in UPPERCASE. Flask only takes uppercase keys from `from_mapping`, and
+every extension follows the same habit.
+
+## Reading config from environment variables
+
+Secret things (like `SECRET_KEY`) or things that differ on each computer (like the database
+address) aren't written directly in the code. Their values are read from **environment
+variables** with `os.environ.get`, with a default to use while learning on your own computer:
+
+<Playground initialCode={`import os
+from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        SHOP_NAME=os.environ.get("SHOP_NAME", "Sari Books"),
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+    return app
+
+print(create_app().config["SHOP_NAME"])
+
+# In the playground we set the environment variable from code.
+# On your computer, you set it in the terminal (see below).
+os.environ["SHOP_NAME"] = "Budi Books"
+print(create_app().config["SHOP_NAME"])
+print(create_app().config["SECRET_KEY"])
+del os.environ["SHOP_NAME"]   # cleaned up so it gives the same result when run again`} />
+
+On your computer, you set environment variables in the terminal before running Flask. On macOS/Linux:
+
+<TerminalBlock command={`export SHOP_NAME="Budi Books"`} />
+
+On Windows (PowerShell), the command is `$env:SHOP_NAME = "Budi Books"`.
+
+<Callout type="warning">
+  The default `"dev"` for `SECRET_KEY` is only for learning on your computer. An app used by real
+  people must get a random `SECRET_KEY` from an environment variable. The deployment module comes
+  back to this.
+</Callout>
+
+## A factory with a database
+
+Extensions like Flask-SQLAlchemy are created **outside** the factory without an app, then
+connected inside the factory with `init_app(app)`. That way models can be imported from
+anywhere, and each app still gets the database from its own config:
+
+<Playground initialCode={`import os
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()   # not connected to any app yet
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///shop.db"),
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+
+    @app.get("/books")
+    def book_list():
+        books = db.session.execute(db.select(Book)).scalars()
+        return {"books": [b.title for b in books]}
+
+    return app
+
+app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://"})
+with app.app_context():
+    db.session.add(Book(title="The Rainbow Troops"))
+    db.session.commit()
+
+print(app.config["TESTING"])
+print(app.test_client().get("/books").get_json())`} />
+
+`TESTING: True` tells Flask and extensions that the app is being tested. One effect: if a view
+fails, the error shows up directly in your code instead of being hidden behind a 500 page. The
+`sqlite://` database lives in memory and disappears when the program ends, perfect for tests.
+
+## `current_app`: the active app
+
+Inside the factory, views can use the `app` variable. But code in other files (and blueprints in
+the next lesson) doesn't have that variable. That's what `current_app` is for: it always points
+to the app handling the current request:
+
+<Playground initialCode={`from flask import Flask, current_app
+
+def format_price(price):
+    currency = current_app.config["CURRENCY"]
+    return currency + " " + str(price)
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(CURRENCY="Rp")
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/price")
+    def price():
+        return format_price(45000)
+
+    return app
+
+print(create_app().test_client().get("/price").get_data(as_text=True))
+print(create_app({"CURRENCY": "IDR"}).test_client().get("/price").get_data(as_text=True))`} />
+
+## Running the factory on your computer
+
+<FileTree>
+{`bookshop/
+├── app.py            # contains create_app()
+├── templates/
+├── static/
+└── requirements.txt`}
+</FileTree>
+
+The `flask` command is smart: if `app.py` has no `app` variable but does have a `create_app`
+function, Flask calls it for you.
+
+<TerminalBlock command="flask --app app run --debug" output={` * Debug mode: on
+ * Running on http://127.0.0.1:5000`} />
+
+If the function has a different name, spell it out: `flask --app "app:make_app()" run --debug`.
+
+<Callout type="tip">
+  With a factory, a test file just calls `create_app({"TESTING": True, ...})` to get a fresh,
+  clean app for every test. That's the main reason almost every Flask project uses this pattern.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="Sale prices through a factory"
+  steps={[
+    "Import `Flask`, then start the function `def create_app(test_config=None):`. Inside it, create `app = Flask(__name__)`.",
+    "Still inside the function, fill in the config with `app.config.from_mapping(DISCOUNT=0)`, then add `if test_config is not None: app.config.update(test_config)`.",
+    'Still inside the function, create the route `@app.get("/price/<int:price>")`. Compute `cut = price * app.config["DISCOUNT"] // 100` and return `str(price - cut)`.',
+    "End the function with `return app`.",
+    'Outside the function, create `shop = create_app()` and `sale = create_app({"DISCOUNT": 20})`.',
+    "Print the body of `/price/50000` from `shop`, then from `sale`, with `.test_client().get(...).get_data(as_text=True)`.",
+  ]}
+  tests={[
+    { output: `50000
+40000` },
+  ]}
+  hints={[
+    "The route is written inside `create_app`, so the `@app.get(...)` line and the `def` below it are indented one level.",
+    "Without `return app`, `create_app()` returns `None` and `shop.test_client()` fails.",
+    "A view must return text, which is why the result is wrapped in `str(...)`.",
+  ]}
+  solution={`from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(DISCOUNT=0)
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/price/<int:price>")
+    def final_price(price):
+        cut = price * app.config["DISCOUNT"] // 100
+        return str(price - cut)
+
+    return app
+
+shop = create_app()
+sale = create_app({"DISCOUNT": 20})
+
+print(shop.test_client().get("/price/50000").get_data(as_text=True))
+print(sale.test_client().get("/price/50000").get_data(as_text=True))`}
+  reflect="If shop and sale shared one global app, what would happen to the shop's prices when the sale discount changes?"
+>
+
+The bookshop wants to run two versions of its app from the same code: a normal one without a
+discount, and a sale version with a 20% discount. Write from scratch an application factory
+`create_app(test_config=None)` with a `DISCOUNT` config value (default `0`) and a route
+`/price/<price>` that returns the price after the discount. Create two apps, `shop` and `sale`
+(discount 20), then print the result of `/price/50000` from each. The output must be:
+
+```
+50000
+40000
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What is an application factory?",
+      options: ["A special Flask config file", "A function like create_app() that creates and returns a new app", "A terminal command that creates a project"],
+      answer: 1,
+      explanation: "A factory is an ordinary function. Each call creates a new app with its own config.",
+    },
+    {
+      question: "The right way to set SECRET_KEY in a factory is...",
+      options: ['SECRET_KEY="my-real-secret" directly in the code', 'SECRET_KEY=os.environ.get("SECRET_KEY", "dev")', "No SECRET_KEY is needed with a factory"],
+      answer: 1,
+      explanation: 'Secret values are read from environment variables. The "dev" default is only for learning on your own computer.',
+    },
+    {
+      question: "Why is db = SQLAlchemy() created outside create_app(), then connected with db.init_app(app)?",
+      options: ["So models can be imported anywhere, and each app still uses the database from its config", "Because SQLAlchemy can't live inside a function", "So the database is never created"],
+      answer: 0,
+      explanation: "The db object is shared, but init_app binds it to the app being created along with its SQLALCHEMY_DATABASE_URI.",
+    },
+  ]}
+/>
+
+## Summary
+
+- An application factory is a function `create_app(test_config=None)` that creates, configures,
+  and returns an app.
+- Fill in config with `app.config.from_mapping(...)`, then override it with `test_config` in tests.
+- Read secrets and per-computer values from environment variables:
+  `os.environ.get("NAME", "default")`.
+- Extensions are created outside the factory (`db = SQLAlchemy()`) and connected with
+  `db.init_app(app)`.
+- `current_app` points to the active app; `flask --app app run` finds `create_app()` on its own.

@@ -22,7 +22,10 @@ export const STAGE_TITLES: Record<number, Record<Locale, string>> = {
   1: { id: "Dasar-Dasar", en: "Foundations" },
   2: { id: "Inti Pemula", en: "Beginner Core" },
   3: { id: "Menengah", en: "Intermediate" },
-  4: { id: "Pengembangan Web dengan Flask", en: "Flask Web Development" },
+  4: { id: "HTML & CSS", en: "HTML & CSS" },
+  5: { id: "HTML & CSS Lanjutan", en: "Advanced HTML & CSS" },
+  6: { id: "Pengembangan Web dengan Flask", en: "Flask Web Development" },
+  7: { id: "Analisis Data", en: "Data Analysis" },
 };
 
 const FIELDS: Record<keyof Frontmatter, "string" | "number" | "boolean"> = {

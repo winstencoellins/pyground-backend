@@ -1,0 +1,193 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-layout
+stage: 4
+module: Tata Letak
+order: 4
+isFree: true
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Tata Letak."
+---
+
+# Uji Kemampuan: Tata Letak
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada tes tersembunyi: semua syarat sudah tertulis di soal dan di daftar cek.
+- Tulis halaman lengkapnya sendiri, termasuk `<link rel="stylesheet" href="style.css">`. Tanpa itu, CSS di tab style.css tidak berlaku.
+- Cek jawaban memeriksa halamanmu di layar lebar. Tampilan ponselnya kamu periksa sendiri dengan tombol tampilan ponsel.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Navbar arisan RT"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada `<header class=\"navbar\">` berisi `<h1>` `Arisan RT 05`", selector: "header.navbar > h1", count: 1, text: "Arisan RT 05" },
+    { name: "Di dalam `.navbar` ada `<nav>` dengan tiga tautan", selector: "header.navbar > nav > a", count: 3 },
+    { name: "`.navbar`: `display: flex`, `justify-content: space-between`, `align-items: center`", selector: ".navbar", style: { display: "flex", "justify-content": "space-between", "align-items": "center" } },
+    { name: "`nav`: `display: flex` dengan jarak `20px`", selector: ".navbar nav", style: { display: "flex", "column-gap": "20px" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan RT 05</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <h1>Arisan RT 05</h1>
+      <nav>
+        <a href="#jadwal">Jadwal</a>
+        <a href="#anggota">Anggota</a>
+        <a href="#kas">Kas</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+}` }}
+  reflect="Kamu memakai dua flex container, satu di dalam yang lain. Bisakah ketiga tautan berjarak rapi tanpa `display: flex` di `nav`?"
+>
+
+Buat kepala halaman arisan RT. Sebuah `<header class="navbar">` berisi judul `<h1>` bertuliskan
+`Arisan RT 05` dan sebuah `<nav>` berisi tiga tautan `<a>` (isinya bebas, misalnya Jadwal,
+Anggota, Kas). Di style.css:
+
+- `.navbar` memakai flexbox dengan judul di kiri, menu di kanan, keduanya sejajar di tengah
+  secara vertikal.
+- `nav` juga memakai flexbox, dengan jarak `20px` antar tautan.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Etalase toko kue"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "`.etalase` berisi empat `.produk`", selector: ".etalase > .produk", count: 4 },
+    { name: "Setiap `.produk` punya `<h2>` (nama kue)", selector: ".produk > h2", count: 4 },
+    { name: "Setiap `.produk` punya `<p class=\"harga\">`", selector: ".produk > p.harga", count: 4 },
+    { name: "`.etalase` memakai `display: grid`", selector: ".etalase", style: { display: "grid" } },
+    { name: "Jarak antar kolom dan antar baris `16px`", selector: ".etalase", style: { "column-gap": "16px", "row-gap": "16px" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Toko Kue Bu Rina</h1>
+    <div class="etalase">
+      <div class="produk">
+        <h2>Bolu pandan</h2>
+        <p class="harga">Rp35.000</p>
+      </div>
+      <div class="produk">
+        <h2>Lapis legit</h2>
+        <p class="harga">Rp120.000</p>
+      </div>
+      <div class="produk">
+        <h2>Klepon</h2>
+        <p class="harga">Rp10.000</p>
+      </div>
+      <div class="produk">
+        <h2>Dadar gulung</h2>
+        <p class="harga">Rp12.000</p>
+      </div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.etalase {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.produk {
+  background-color: #fce7f3;
+  padding: 12px;
+}` }}
+  reflect="Kalau Bu Rina menambah kue kelima, apa yang perlu kamu ubah di CSS-nya?"
+>
+
+Bu Rina ingin etalase online. Buat sebuah `<div class="etalase">` berisi **empat**
+`<div class="produk">`. Setiap produk berisi nama kue dalam `<h2>` dan harganya dalam
+`<p class="harga">`. Di style.css, susun etalasenya dengan **grid dua kolom sama lebar**,
+jarak antar kolom dan antar baris `16px`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Daftar anggota arisan yang responsif"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada `<meta name=\"viewport\">` dengan `width=device-width`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "`.daftar` berisi lima `.anggota`", selector: ".daftar > .anggota", count: 5 },
+    { name: "Di layar lebar, `.daftar` berjajar (`display: flex`, `flex-direction: row`)", selector: ".daftar", style: { display: "flex", "flex-direction": "row" } },
+    { name: "Di layar lebar, anggota boleh turun ke baris baru (`flex-wrap: wrap`)", selector: ".daftar", style: { "flex-wrap": "wrap" } },
+    { name: "Jarak antar anggota `8px`", selector: ".daftar", style: { "column-gap": "8px", "row-gap": "8px" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anggota Arisan</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Anggota Arisan</h1>
+    <div class="daftar">
+      <div class="anggota">Bu Sari</div>
+      <div class="anggota">Bu Rina</div>
+      <div class="anggota">Bu Wati</div>
+      <div class="anggota">Pak Budi</div>
+      <div class="anggota">Mbak Dewi</div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.daftar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anggota {
+  background-color: #e0f2fe;
+  padding: 12px;
+}
+
+@media (min-width: 600px) {
+  .daftar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}` }}
+  reflect="Coba tampilan ponsel. Kenapa `flex-wrap` hanya perlu ditulis di dalam media query?"
+>
+
+Buat halaman daftar anggota arisan yang siap untuk ponsel (pakai meta viewport). Sebuah
+`<div class="daftar">` berisi **lima** `<div class="anggota">` (nama bebas). Tulis CSS-nya
+mobile-first:
+
+- Di ponsel, anggota bertumpuk ke bawah (flexbox berarah kolom) dengan jarak `8px`.
+- Mulai lebar `600px`, anggota berjajar ke samping dan boleh turun ke baris baru kalau tidak
+  muat. Jaraknya tetap `8px`.
+
+</Exercise>

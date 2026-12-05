@@ -1,0 +1,193 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-accessibility
+stage: 5
+module: Aksesibilitas
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Aksesibilitas."
+---
+
+# Uji Kemampuan: Aksesibilitas
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada pemeriksaan tersembunyi: semua syarat tertulis di soal dan di daftar cek.
+- Tulis halaman lengkap di `index.html`, termasuk baris CDN Tailwind di `<head>`. Semua gaya ditulis dengan class Tailwind, tanpa `style.css`.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Halaman profil Bengkel Pak Joko"
+  checks={[
+    { name: "`<html>` punya `lang=\"id\"`", selector: "html", attr: { lang: "id" } },
+    { name: "Elemen pertama di `<body>` adalah skip link ke `#konten` bertuliskan `Lewati ke konten`", selector: "body > a:first-child", text: "Lewati ke konten", attr: { href: "#konten" } },
+    { name: "Skip link tersembunyi (`sr-only`) dan muncul saat difokus (`focus:not-sr-only`)", selector: "a[href=\"#konten\"][class~=\"focus:not-sr-only\"]", style: { position: "absolute", width: "1px" } },
+    { name: "Ada `<header>`, `<main id=\"konten\">`, dan `<footer>`", selector: "body > header ~ main#konten ~ footer", count: 1 },
+    { name: "Hanya ada satu `<h1>`, berisi `Bengkel Pak Joko`", selector: "h1", count: 1, text: "Bengkel Pak Joko" },
+    { name: "`<h1>` ada di dalam `<header>`", selector: "header h1", count: 1 },
+    { name: "Ada dua `<h2>` di dalam `<main>`", selector: "main h2", count: 2 },
+    { name: "Tidak ada judul yang melompati tingkat", selector: "h3, h4, h5, h6", count: 0 },
+    { name: "Foto bengkel di `<main>` punya `alt` yang tidak kosong", selector: "main img[alt]:not([alt=\"\"])", count: 1 },
+    { name: "Garis hiasan di `<header>` punya `alt=\"\"`", selector: "header img", attr: { alt: "" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Bengkel Pak Joko</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#konten" class="sr-only focus:not-sr-only">Lewati ke konten</a>
+    <header class="space-y-2">
+      <h1 class="text-3xl font-bold">Bengkel Pak Joko</h1>
+      <img src="https://placehold.co/600x8/gray/gray" alt="" width="600" height="8">
+    </header>
+    <main id="konten" class="mt-6 space-y-3">
+      <h2 class="text-xl font-bold">Layanan</h2>
+      <p>Ganti oli, servis rem, dan tambal ban motor.</p>
+      <img src="https://placehold.co/300x200?text=Bengkel" alt="Pak Joko sedang mengganti oli sebuah motor matic" width="300" height="200">
+      <h2 class="text-xl font-bold">Jam Buka</h2>
+      <p>Senin sampai Sabtu, pukul 08.00 sampai 17.00.</p>
+    </main>
+    <footer class="mt-6 text-sm text-gray-700">Jl. Kenanga 12, Yogyakarta</footer>
+  </body>
+</html>`}
+  reflect="Bacakan halamanmu dengan suara keras seolah-olah kamu screen reader: hanya teks, judul, dan `alt`. Apakah halamannya masih masuk akal?"
+>
+
+Buat halaman profil untuk Bengkel Pak Joko yang bisa dipakai semua orang.
+
+- Halaman berbahasa Indonesia.
+- Elemen pertama di `<body>` adalah skip link `Lewati ke konten` ke `#konten`, tersembunyi sampai
+  difokus.
+- Halaman tersusun dari `<header>`, lalu `<main id="konten">`, lalu `<footer>`, langsung di dalam
+  `<body>`.
+- Satu-satunya `<h1>`, `Bengkel Pak Joko`, ada di `<header>`, bersama sebuah gambar garis hiasan.
+- `<main>` berisi dua bagian berjudul `<h2>` (misalnya `Layanan` dan `Jam Buka`) dan satu foto
+  bengkel. Tidak ada judul tingkat lain.
+- Foto bengkel diberi `alt` yang menjelaskan isinya. Garis hiasan diberi `alt` yang tepat untuk
+  gambar dekoratif.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Formulir pendaftaran lomba 17 Agustus"
+  checks={[
+    { name: "Ada `<form>` dengan isian `nama`, `email`, dan `wa`", selector: "form input#nama, form input#email, form input#wa", count: 3 },
+    { name: "Ketiga isian punya `<label for>` yang cocok", selector: "label[for=\"nama\"], label[for=\"email\"], label[for=\"wa\"]", count: 3 },
+    { name: "Isian nama wajib diisi dan punya `autocomplete=\"name\"`", selector: "input#nama[required]", attr: { autocomplete: "name" } },
+    { name: "Isian email bertipe `email`, wajib diisi, dan punya `autocomplete=\"email\"`", selector: "input#email[required]", attr: { type: "email", autocomplete: "email" } },
+    { name: "Isian WhatsApp bertipe `tel` dengan `autocomplete=\"tel\"` dan petunjuk lewat `aria-describedby=\"wa-hint\"`", selector: "input#wa", attr: { type: "tel", autocomplete: "tel", "aria-describedby": "wa-hint" } },
+    { name: "Ada petunjuk dengan `id=\"wa-hint\"`", selector: "#wa-hint", count: 1 },
+    { name: "Ada `<fieldset>` dengan `<legend>` berisi `Pilih lomba`", selector: "fieldset legend", text: "Pilih lomba" },
+    { name: "`<fieldset>` berisi tiga radio bernama `lomba`, masing-masing di dalam `<label>`", selector: "fieldset label input[type=\"radio\"][name=\"lomba\"]", count: 3 },
+    { name: "Ada `<button type=\"submit\">` bertuliskan `Daftar`", selector: "form button[type=\"submit\"]", text: "Daftar" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Lomba 17 Agustus</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Daftar Lomba 17 Agustus</h1>
+    <form action="/daftar" method="post" class="max-w-sm space-y-3">
+      <label for="nama" class="block font-semibold">Nama</label>
+      <input type="text" id="nama" name="nama" autocomplete="name" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="wa" class="block font-semibold">Nomor WhatsApp</label>
+      <input type="tel" id="wa" name="wa" autocomplete="tel" aria-describedby="wa-hint" class="block w-full border border-gray-500 rounded-lg p-2">
+      <p id="wa-hint" class="text-sm text-gray-700">Kami kirim jadwal lomba lewat WhatsApp.</p>
+      <fieldset class="border border-gray-500 rounded-lg p-3">
+        <legend class="font-semibold px-1">Pilih lomba</legend>
+        <label class="block"><input type="radio" name="lomba" value="karung"> Balap karung</label>
+        <label class="block"><input type="radio" name="lomba" value="kerupuk"> Makan kerupuk</label>
+        <label class="block"><input type="radio" name="lomba" value="tambang"> Tarik tambang</label>
+      </fieldset>
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Daftar</button>
+    </form>
+  </body>
+</html>`}
+  reflect="Isian WhatsApp tidak wajib diisi. Bagaimana pengguna screen reader tahu kenapa nomornya diminta?"
+>
+
+Buat formulir pendaftaran lomba tujuh belasan yang jelas bagi semua orang.
+
+- Tiga isian dengan `id` `nama`, `email`, dan `wa`, masing-masing dengan `<label for>` yang
+  terhubung.
+- Nama dan email wajib diisi. Email bertipe `email`, WhatsApp bertipe `tel`. Ketiganya punya
+  `autocomplete` yang sesuai: `name`, `email`, `tel`.
+- Di bawah isian WhatsApp ada petunjuk dengan `id="wa-hint"`, dan isiannya terhubung ke petunjuk
+  itu dengan `aria-describedby`.
+- Pilihan lomba berupa tiga radio bernama `lomba`, masing-masing dibungkus `<label>`, di dalam
+  `<fieldset>` dengan `<legend>` `Pilih lomba`.
+- Tombol kirim bertuliskan `Daftar`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Navbar Toko Kue Bu Tini"
+  checks={[
+    { name: "Ada `<nav>` berisi tiga tautan", selector: "nav a[href]", count: 3 },
+    { name: "Tautan `Kue Kering` punya `aria-current=\"page\"`", selector: "nav a[aria-current=\"page\"]", count: 1, text: "Kue Kering" },
+    { name: "Ada tombol dengan `aria-label=\"Keranjang\"`", selector: "button[aria-label=\"Keranjang\"]", count: 1 },
+    { name: "Ikon di tombol keranjang dibungkus `<span aria-hidden=\"true\">`", selector: "button[aria-label=\"Keranjang\"] span[aria-hidden=\"true\"]", count: 1 },
+    { name: "Tombol `Kategori` punya `aria-expanded=\"false\"` dan `aria-controls=\"kategori\"`", selector: "button[aria-expanded=\"false\"]", text: "Kategori", attr: { "aria-controls": "kategori" } },
+    { name: "Ada `<ul id=\"kategori\" hidden>`", selector: "ul#kategori[hidden]", count: 1 },
+    { name: "Setiap `<button>` punya `focus-visible:ring-4`", selector: "button:not([class~=\"focus-visible:ring-4\"])", count: 0 },
+    { name: "Ada dua `<button>`", selector: "button", count: 2 },
+    { name: "Tidak ada `tabindex` positif dan tidak ada `outline-none`", selector: "[tabindex]:not([tabindex=\"0\"]):not([tabindex=\"-1\"]), [class~=\"outline-none\"]", count: 0 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kue Kering - Toko Kue Bu Tini</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" class="underline">Beranda</a>
+        <a href="kue-kering.html" aria-current="page" class="underline font-bold">Kue Kering</a>
+        <a href="kontak.html" class="underline">Kontak</a>
+      </nav>
+      <button type="button" aria-label="Keranjang" class="bg-amber-100 px-3 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-amber-400"><span aria-hidden="true">🛒</span></button>
+    </header>
+    <main class="mt-6 space-y-2">
+      <h1 class="text-3xl font-bold">Kue Kering</h1>
+      <button type="button" aria-expanded="false" aria-controls="kategori" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Kategori</button>
+      <ul id="kategori" hidden>
+        <li>Nastar</li>
+        <li>Kastengel</li>
+        <li>Putri salju</li>
+      </ul>
+    </main>
+  </body>
+</html>`}
+  reflect="Di jawabanmu, berapa atribut `role` yang kamu tulis? Apa yang membuat halaman ini tetap jelas bagi screen reader tanpa satu pun `role`?"
+>
+
+Buat bagian atas halaman `Kue Kering` di Toko Kue Bu Tini.
+
+- `<nav>` berisi tiga tautan. Salah satunya `Kue Kering`, halaman yang sedang dibuka, dan screen
+  reader harus tahu itu.
+- Sebuah tombol keranjang yang hanya berisi ikon 🛒. Tombolnya punya nama `Keranjang`, dan ikonnya
+  disembunyikan dari screen reader.
+- Sebuah tombol `Kategori` yang mengendalikan `<ul id="kategori" hidden>` (isinya bebas). Tulis
+  keadaan awalnya: tertutup.
+- Hanya dua tombol itu yang ada, dan keduanya punya cincin fokus `focus-visible:ring-4` (warnanya
+  bebas).
+- Tidak ada `tabindex` positif dan tidak ada `outline-none`.
+
+</Exercise>

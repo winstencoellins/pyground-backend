@@ -1,0 +1,130 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-lists
+stage: 2
+module: List dan Tuple
+order: 5
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang List dan Tuple."
+---
+
+# Uji Kemampuan: List dan Tuple
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Antrean fotokopi"
+  tests={[
+    { input: ["Ani", "Budi", "layani", "Citra", "layani", "selesai"], output: "Melayani Ani\nMelayani Budi\nSisa antrean: ['Citra']" },
+    { input: ["layani", "Dodi", "selesai"], output: "Antrean kosong\nSisa antrean: ['Dodi']" },
+    { input: ["Eka", "layani", "layani", "selesai"], output: "Melayani Eka\nAntrean kosong\nSisa antrean: []" },
+  ]}
+  solution={`antrean = []
+
+while True:
+    perintah = input("Perintah: ")
+    if perintah == "selesai":
+        break
+    if perintah == "layani":
+        if len(antrean) == 0:
+            print("Antrean kosong")
+        else:
+            print("Melayani", antrean.pop(0))
+    else:
+        antrean.append(perintah)
+
+print("Sisa antrean:", antrean)`}
+  reflect={"Kenapa antrean memakai `pop(0)`, bukan `pop()`? Siapa yang akan dilayani lebih dulu kalau kamu memakai `pop()`?"}
+>
+
+Tukang fotokopi di depan kampus mencatat antrean. Program terus meminta perintah:
+
+- sebuah nama: orang itu masuk ke **akhir** antrean;
+- `layani`: orang paling depan dilayani dan keluar dari antrean. Cetak `Melayani Ani`, atau `Antrean kosong` kalau tidak ada siapa-siapa;
+- `selesai`: cetak sisa antrean seperti `print()` menampilkan list, `Sisa antrean: ['Citra']`, lalu berhenti.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Di atas rata-rata"
+  tests={[
+    { input: ["4", "Ani", "88", "Budi", "75", "Citra", "92", "Dodi", "71"], output: "Rata-rata kelas: 81.5\nDi atas rata-rata: ['Ani', 'Citra']" },
+    { input: ["1", "Eka", "80"], output: "Rata-rata kelas: 80.0\nDi atas rata-rata: []" },
+    { input: ["3", "Fajar", "70", "Gita", "70", "Hana", "100"], output: "Rata-rata kelas: 80.0\nDi atas rata-rata: ['Hana']" },
+  ]}
+  solution={`jumlah = int(input("Jumlah siswa: "))
+data = []
+total = 0
+
+for i in range(jumlah):
+    nama = input("Nama: ")
+    nilai = int(input("Nilai: "))
+    data.append((nama, nilai))
+    total += nilai
+
+rata_rata = total / jumlah
+print(f"Rata-rata kelas: {rata_rata:.1f}")
+
+di_atas = []
+for nama, nilai in data:
+    if nilai > rata_rata:
+        di_atas.append(nama)
+print("Di atas rata-rata:", di_atas)`}
+  reflect={"Rata-rata baru diketahui setelah semua nilai masuk. Kenapa itu membuatmu perlu menyimpan data setiap siswa di list, tidak cukup menjumlahkannya saja?"}
+>
+
+Program meminta jumlah siswa (paling sedikit 1), lalu untuk setiap siswa: nama, kemudian nilai.
+Cetak rata-rata kelas dengan satu angka di belakang koma, lalu nama-nama siswa yang nilainya
+**lebih dari** rata-rata, sesuai urutan masuk:
+
+```
+Rata-rata kelas: 81.5
+Di atas rata-rata: ['Ani', 'Citra']
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Penjualan seminggu"
+  tests={[
+    { input: ["120000", "95000", "110000", "100000", "130000", "210000", "180000"], output: "Total hari kerja: Rp555,000\nTotal akhir pekan: Rp390,000\nHari terlaris: Sabtu" },
+    { input: ["50000", "80000", "80000", "40000", "60000", "30000", "20000"], output: "Total hari kerja: Rp310,000\nTotal akhir pekan: Rp50,000\nHari terlaris: Selasa" },
+    { input: ["0", "0", "0", "0", "0", "0", "0"], output: "Total hari kerja: Rp0\nTotal akhir pekan: Rp0\nHari terlaris: Senin" },
+  ]}
+  solution={`hari = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+penjualan = []
+
+for h in hari:
+    penjualan.append(int(input(f"Penjualan {h}: ")))
+
+print(f"Total hari kerja: Rp{sum(penjualan[:5]):,}")
+print(f"Total akhir pekan: Rp{sum(penjualan[5:]):,}")
+
+terlaris = penjualan.index(max(penjualan))
+print("Hari terlaris:", hari[terlaris])`}
+  reflect={"Nama hari disimpan di tuple, sedangkan angka penjualan di list. Kenapa pilihan itu masuk akal?"}
+>
+
+Pemilik warung mencatat penjualan setiap hari selama seminggu, mulai Senin sampai Minggu (tujuh
+input). Cetak total hari kerja (Senin sampai Jumat), total akhir pekan (Sabtu dan Minggu), dan
+nama hari dengan penjualan terbesar:
+
+```
+Total hari kerja: Rp555,000
+Total akhir pekan: Rp390,000
+Hari terlaris: Sabtu
+```
+
+Kalau ada beberapa hari dengan penjualan terbesar yang sama, pilih hari yang paling awal.
+
+</Exercise>

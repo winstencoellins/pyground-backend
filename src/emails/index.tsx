@@ -3,11 +3,12 @@ import { ExpiryEmail } from "./ExpiryEmail";
 import { copy, emailLocale, fill } from "./i18n";
 import { PaymentReceipt, type ReceiptProps } from "./PaymentReceipt";
 import type { Mail } from "./send";
+import { StatementEmail, type StatementProps } from "./StatementEmail";
 
 type Recipient = { email: string; name: string; locale?: unknown };
 
 export function authEmail(
-  kind: "verification" | "passwordReset",
+  kind: "verification" | "passwordReset" | "marketerInvite",
   user: Recipient,
   url: string,
 ): Mail {
@@ -56,7 +57,34 @@ export function expiryEmail(
         locale={locale}
         name={user.name}
         accessUntil={accessUntil}
-        renewUrl={`${process.env.WEB_URL}/pricing`}
+        renewUrl={`${process.env.WEB_URL}/billing`}
+      />
+    ),
+  };
+}
+
+export function statementEmail(
+  user: Recipient,
+  statement: Omit<StatementProps, "locale" | "name" | "portalUrl" | "month">,
+  month: Date, // any instant inside the month, shown in Jakarta time
+): Mail {
+  const locale = emailLocale(user);
+  const label = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(month);
+  return {
+    to: user.email,
+    locale,
+    subject: fill(copy.statement.subject[locale], { month: label }),
+    react: (
+      <StatementEmail
+        {...statement}
+        locale={locale}
+        name={user.name}
+        month={label}
+        portalUrl={`${process.env.WEB_URL}/marketer`}
       />
     ),
   };

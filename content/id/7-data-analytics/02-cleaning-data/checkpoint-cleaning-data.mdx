@@ -1,0 +1,183 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-cleaning-data
+stage: 7
+module: Membersihkan Data
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Membersihkan Data."
+---
+
+# Uji Kemampuan: Membersihkan Data
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. File CSV-nya sudah tersedia di tab sebelah `main.py`. Setiap file punya masalahnya sendiri, jadi intip dulu datanya, temukan masalahnya, lalu tulis programmu.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hasilnya harus persis sama dengan contoh, termasuk teks dan spasinya.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Analis data sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Uang kas kelas"
+  files={{ "kas.csv": `nama,minggu,iuran
+Andi,1,5000
+budi ,1,5000
+Citra,1,
+dewi,1,5000
+ANDI,2,5000
+Budi,2,
+Citra,2,5000
+Dewi ,2,5000` }}
+  solutionFiles={{ "kas.csv": `nama,minggu,iuran
+Andi,1,5000
+budi ,1,5000
+Citra,1,
+dewi,1,5000
+ANDI,2,5000
+Budi,2,
+Citra,2,5000
+Dewi ,2,5000` }}
+  tests={[
+    { output: "Siswa: 4\nBelum bayar: 2\nTotal kas: 30000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("kas.csv")
+df["nama"] = df["nama"].str.strip().str.title()
+print("Siswa:", df["nama"].nunique())
+print("Belum bayar:", df["iuran"].isna().sum())
+df["iuran"] = df["iuran"].fillna(0)
+print("Total kas:", int(df["iuran"].sum()))`}
+  reflect={"Iuran kosong di sini berarti belum bayar, jadi `fillna(0)` tepat. Kalau kamu diminta rata-rata iuran per catatan, berapa hasilnya dengan dan tanpa `fillna(0)`?"}
+>
+
+Bendahara kelas mencatat iuran kas mingguan di `kas.csv`. Nama siswa ditulis dengan huruf besar
+kecil dan spasi yang tidak seragam, dan iuran yang kosong berarti siswa itu **belum bayar**. Cetak
+banyaknya siswa yang berbeda, berapa iuran yang belum dibayar, dan total kas yang terkumpul
+(sebagai bilangan bulat):
+
+```
+Siswa: 4
+Belum bayar: 2
+Total kas: 30000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Catatan minggu Februari"
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-02-02,Nasi Goreng,3,Rp15.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-03,Mie Ayam,2,Rp13.000
+2026-02-03,Soto Ayam,-,Rp14.000
+2026-02-04,Nasi Goreng,5,Rp15.000
+2026-02-04,Es Teh,7,Rp4.000
+2026-02-05,Mie Ayam,3,Rp13.000
+2026-02-05,Soto Ayam,2,Rp14.000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-02-02,Nasi Goreng,3,Rp15.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-03,Mie Ayam,2,Rp13.000
+2026-02-03,Soto Ayam,-,Rp14.000
+2026-02-04,Nasi Goreng,5,Rp15.000
+2026-02-04,Es Teh,7,Rp4.000
+2026-02-05,Mie Ayam,3,Rp13.000
+2026-02-05,Soto Ayam,2,Rp14.000` }}
+  tests={[
+    { output: "Duplikat: 1\nPorsi tidak terbaca: 1\nTransaksi bersih: 7\nPendapatan: 257000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Duplikat:", df.duplicated().sum())
+df = df.drop_duplicates()
+
+harga = df["harga"].str.replace("Rp", "").str.replace(".", "")
+df["harga"] = harga.astype(int)
+df["porsi"] = pd.to_numeric(df["porsi"], errors="coerce")
+print("Porsi tidak terbaca:", df["porsi"].isna().sum())
+
+df = df.dropna(subset=["porsi"])
+print("Transaksi bersih:", len(df))
+print("Pendapatan:", int((df["porsi"] * df["harga"]).sum()))`}
+  reflect={"Kamu membuang duplikat **sebelum** mengubah tipe. Apakah hasilnya sama kalau urutannya dibalik? Kenapa?"}
+>
+
+Catatan minggu pertama Februari diketik dengan harga seperti `Rp15.000`, satu baris tersalin dua
+kali, dan satu porsi ditulis `-` karena lupa. Buang duplikatnya, ubah harga dan porsi menjadi angka,
+lalu buang transaksi yang porsinya tidak terbaca. Cetak:
+
+```
+Duplikat: 1
+Porsi tidak terbaca: 1
+Transaksi bersih: 7
+Pendapatan: 257000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Survei jam tidur"
+  files={{ "tidur.csv": `nama,kelas,jam_tidur
+Hana,8a,7
+Irfan,8B,6
+Joko,8A,8
+Joko,8A,8
+Kirana, 8b,30
+Lina,8A,5
+Made,8b,7
+Nadia,8A,-2
+Oscar,8B,9
+Putri,8A,6` }}
+  solutionFiles={{ "tidur.csv": `nama,kelas,jam_tidur
+Hana,8a,7
+Irfan,8B,6
+Joko,8A,8
+Joko,8A,8
+Kirana, 8b,30
+Lina,8A,5
+Made,8b,7
+Nadia,8A,-2
+Oscar,8B,9
+Putri,8A,6` }}
+  tests={[
+    { output: "Duplikat: 1\nData mustahil: 2\nRata-rata 8A: 6.5\nRata-rata 8B: 7.3" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("tidur.csv")
+df["kelas"] = df["kelas"].str.strip().str.upper()
+print("Duplikat:", df.duplicated().sum())
+df = df.drop_duplicates()
+
+mustahil = (df["jam_tidur"] < 0) | (df["jam_tidur"] > 24)
+print("Data mustahil:", mustahil.sum())
+df = df[~mustahil]
+
+for kelas in ["8A", "8B"]:
+    jam = df[df["kelas"] == kelas]["jam_tidur"]
+    print(f"Rata-rata {kelas}: {round(jam.mean(), 1)}")`}
+  reflect={"Kamu merapikan kelas **sebelum** mencari duplikat. Bayangkan baris Joko yang kedua tertulis `8a`. Apa yang terjadi kalau urutannya dibalik?"}
+>
+
+OSIS menyurvei jam tidur siswa kelas 8 dan menyimpannya di `tidur.csv`. Nama kelas ditulis tidak
+seragam (`8a`, ` 8b`), satu jawaban tersalin dua kali, dan ada jam tidur yang mustahil (kurang dari
+0 atau lebih dari 24 jam). Rapikan kelasnya menjadi `8A`/`8B`, buang duplikat dan data mustahil, lalu
+cetak rata-rata jam tidur setiap kelas dengan satu angka di belakang koma:
+
+```
+Duplikat: 1
+Data mustahil: 2
+Rata-rata 8A: 6.5
+Rata-rata 8B: 7.3
+```
+
+</Exercise>

@@ -1,0 +1,326 @@
+---
+title: The Box Model
+slug: box-model
+stage: 4
+module: The Box Model
+order: 1
+isFree: true
+estimatedMinutes: 20
+description: Every element is a box made of content, padding, border, and margin. Learn how to control the space.
+---
+
+# The Box Model
+
+To the browser, **every element is a box**. Headings, paragraphs, buttons: they're all
+rectangles, even when you can't see the edges. Once you understand the shape of that box,
+spacing things out on a page gets easy. This is called the **box model**.
+
+## The four layers of a box
+
+From the inside out, every box has four layers:
+
+| Layer | Property | Meaning |
+| --- | --- | --- |
+| Content | `width`, `height` | The text or image inside |
+| Padding | `padding` | Space between the content and the border, filled with the background color |
+| Border | `border` | The edge line of the box |
+| Margin | `margin` | Space outside the border, toward other boxes (always transparent) |
+
+Think of a framed photo: the photo is the **content**, the white mat around it is the
+**padding**, the wooden frame is the **border**, and the gap between this frame and the next one
+on the wall is the **margin**.
+
+Watch those layers being added one at a time to these menu cards:
+
+<PageTrace
+  caption="Content first, then padding, border, and margin, from the inside out."
+  steps={[
+    {
+      say: "Two menu cards with a yellow background. The boxes hug the text and touch each other.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="card">Fried rice Rp15,000</div>
+    <div class="card">Fried noodles Rp13,000</div>
+  </body>
+</html>`,
+      css: `.card {
+  background-color: #fef3c7;
+}`,
+    },
+    {
+      say: "padding: 16px adds room inside the box. The yellow background grows with it.",
+      css: `.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "border: 2px solid #d97706 draws an orange edge: 2px thick, a solid line.",
+      css: `.card {
+  background-color: #fef3c7;
+  padding: 16px;
+  border: 2px solid #d97706;
+}`,
+    },
+    {
+      say: "margin-bottom: 12px adds space outside the border, so the two cards no longer touch.",
+      css: `.card {
+  background-color: #fef3c7;
+  padding: 16px;
+  border: 2px solid #d97706;
+  margin-bottom: 12px;
+}`,
+    },
+  ]}
+/>
+
+<Callout type="tip">
+  Padding or margin? If the space should share the background color (the room inside a button),
+  use **padding**. If it separates two boxes, use **margin**.
+</Callout>
+
+## Border
+
+`border: 2px solid #d97706;` is shorthand for three things: **width**, **line style**, and
+**color**. Common line styles: `solid`, `dashed`, `dotted`. Without a line style, the border
+doesn't show at all.
+
+Want rounded corners? Add `border-radius: 8px;`.
+
+## Shorthand: 1, 2, or 4 values
+
+You can set `padding` and `margin` one side at a time with **longhand** properties:
+`padding-top`, `padding-right`, `padding-bottom`, `padding-left` (and the same for
+`margin-...`). Usually, though, we use the **shorthand**:
+
+| Written as | Means |
+| --- | --- |
+| `padding: 10px;` | All four sides 10px |
+| `padding: 10px 20px;` | Top and bottom 10px, left and right 20px |
+| `padding: 5px 10px 15px 20px;` | Top 5, right 10, bottom 15, left 20 |
+
+Four values go **clockwise** starting at the top: top, right, bottom, left.
+
+Change the values here and watch the box:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Button</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Hungry? Order now.</p>
+    <a class="button" href="#">Order on WhatsApp</a>
+  </body>
+</html>`} css={`.button {
+  background-color: teal;
+  color: white;
+  padding: 10px 20px;
+  border: 2px solid darkslategray;
+  border-radius: 8px;
+}`} />
+
+## box-sizing: border-box
+
+There's one trap. By default, `width` only measures the **content**. A box with `width: 200px`,
+`padding: 20px`, and `border: 5px` is actually 200 + 20 + 20 + 5 + 5 = **250px** wide.
+Confusing!
+
+`box-sizing: border-box;` changes the rule: `width` **includes** the padding and border. A box
+with `width: 200px` really is 200px wide, and the padding fits inside.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>box-sizing</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="box">Default (content-box)</div>
+    <div class="box neat">border-box</div>
+  </body>
+</html>`} css={`.box {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid teal;
+  margin-bottom: 10px;
+}
+
+.neat {
+  box-sizing: border-box;
+}`} />
+
+<Callout type="info">
+  Many developers start every CSS file with `* { box-sizing: border-box; }`. The `*` selector
+  picks **every** element, so every box uses the more sensible way of measuring.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Promo card"
+  steps={[
+    "In the `.promo` rule, add `padding: 20px;`.",
+    "Add `border: 3px dashed crimson;`.",
+    "Add `margin-bottom: 24px;` so the paragraph below doesn't touch it.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Promo</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="promo">Buy 2 fried rice, get 1 iced tea free!</div>
+    <p>Valid every Friday.</p>
+  </body>
+</html>`}
+  files={{ "style.css": `.promo {
+  background-color: #fee2e2;
+}
+` }}
+  checks={[
+    { name: "`.promo` has `20px` padding on every side", selector: ".promo", style: { "padding-top": "20px", "padding-right": "20px", "padding-bottom": "20px", "padding-left": "20px" } },
+    { name: "The `.promo` border is `dashed`", selector: ".promo", style: { "border-top-style": "dashed" } },
+    { name: "The `.promo` border is `crimson`", selector: ".promo", style: { "border-top-color": "crimson" } },
+    { name: "`.promo` has `margin-bottom: 24px`", selector: ".promo", style: { "margin-bottom": "24px" } },
+  ]}
+  hints={[
+    "All three declarations go inside the existing `.promo` rule, below `background-color`.",
+    "The border values go in order: width, style, color: `border: 3px dashed crimson;`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Promo</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="promo">Buy 2 fried rice, get 1 iced tea free!</div>
+    <p>Valid every Friday.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.promo {
+  background-color: #fee2e2;
+  padding: 20px;
+  border: 3px dashed crimson;
+  margin-bottom: 24px;
+}` }}
+  reflect="The pink background grew when you added padding, but not when you added margin. Why?"
+>
+
+Bu Sari has a Friday promo. Make its box roomier and more eye-catching with padding, a dashed
+border, and a margin.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Order button"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Mawar Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Mawar Cake Shop</h1>
+    <a class="button" href="#">Order a cake</a>
+  </body>
+</html>`}
+  files={{ "style.css": `.button {
+  background-color: #be185d;
+  color: white;
+}
+` }}
+  checks={[
+    { name: "`<h1>` uses `box-sizing: border-box` (a rule for every element)", selector: "h1", style: { "box-sizing": "border-box" } },
+    { name: "`.button` uses `border-box` too", selector: ".button", style: { "box-sizing": "border-box" } },
+    { name: "`.button` has `12px` padding top and bottom", selector: ".button", style: { "padding-top": "12px", "padding-bottom": "12px" } },
+    { name: "`.button` has `24px` padding left and right", selector: ".button", style: { "padding-left": "24px", "padding-right": "24px" } },
+    { name: "`.button` has `6px` rounded corners", selector: ".button", style: { "border-top-left-radius": "6px" } },
+  ]}
+  hints={[
+    "The `*` selector picks every element: `* { box-sizing: border-box; }`.",
+    "Shorthand with two values: the first is top and bottom, the second is left and right.",
+    "Rounded corners come from `border-radius`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Mawar Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Mawar Cake Shop</h1>
+    <a class="button" href="#">Order a cake</a>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `* {
+  box-sizing: border-box;
+}
+
+.button {
+  background-color: #be185d;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 6px;
+}` }}
+  reflect="You wrote `padding: 12px 24px;`. How would you write the same thing with four values?"
+>
+
+Make the `Order a cake` link look like a button. In `style.css`:
+
+- Every element uses `box-sizing: border-box` (one rule for all of them).
+- The button has `12px` padding top and bottom and `24px` left and right, written as a two-value **shorthand**.
+- The button's corners are rounded by `6px`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which layer shares the element's background color?",
+      options: ["Margin", "Padding", "Both"],
+      answer: 1,
+      explanation: "The background fills the content and the padding. Margin is always transparent.",
+    },
+    {
+      question: "What does margin: 10px 20px; mean?",
+      options: ["Top 10px, bottom 20px", "Top and bottom 10px, left and right 20px", "Left 10px, right 20px"],
+      answer: 1,
+      explanation: "With two values, the first is top and bottom and the second is left and right.",
+    },
+    {
+      question: "A box has width: 300px, padding: 10px, border: 2px solid. Without border-box, how wide is it in total?",
+      options: ["300px", "312px", "324px"],
+      answer: 2,
+      explanation: "300 + 10 + 10 (left and right padding) + 2 + 2 (left and right border) = 324px. With border-box it stays 300px.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Every element is a box: **content**, **padding**, **border**, **margin** (inside out).
+- Padding shares the background color; margin is transparent and separates boxes.
+- `border: width style color;`, for example `2px solid teal`.
+- Shorthand: 1 value = every side, 2 values = top/bottom and left/right, 4 values = top, right, bottom, left.
+- `box-sizing: border-box` makes `width` include padding and border.

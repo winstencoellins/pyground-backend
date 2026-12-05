@@ -1,0 +1,153 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-generators
+stage: 3
+module: "Generator"
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Generator."
+---
+
+# Uji Kemampuan: Generator
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Laporan penjualan per menu"
+  files={{ "penjualan.txt": `nasi goreng,2,15000
+
+es teh,3,4000
+soto,1,12000
+
+es teh,1,4000
+nasi goreng,1,15000` }}
+  solutionFiles={{ "penjualan.txt": `nasi goreng,2,15000
+
+es teh,3,4000
+soto,1,12000
+
+es teh,1,4000
+nasi goreng,1,15000` }}
+  tests={[
+    { input: ["es teh"], output: "Transaksi: 2\nPendapatan: Rp16,000" },
+    { input: ["semua"], output: "Transaksi: 5\nPendapatan: Rp73,000" },
+    { input: ["Nasi Goreng"], output: "Transaksi: 2\nPendapatan: Rp45,000" },
+    { input: ["rendang"], output: "Transaksi: 0\nPendapatan: Rp0" },
+  ]}
+  solution={`def baca_baris(nama_file):
+    with open(nama_file) as f:
+        for baris in f:
+            yield baris.strip()
+
+def buang_kosong(baris_baris):
+    for baris in baris_baris:
+        if baris:
+            yield baris
+
+def jadi_transaksi(baris_baris):
+    for baris in baris_baris:
+        menu, jumlah, harga = baris.split(",")
+        yield menu, int(jumlah) * int(harga)
+
+cari = input("Menu: ").strip().lower()
+
+transaksi = 0
+pendapatan = 0
+for menu, nilai in jadi_transaksi(buang_kosong(baca_baris("penjualan.txt"))):
+    if cari == "semua" or menu == cari:
+        transaksi += 1
+        pendapatan += nilai
+
+print("Transaksi:", transaksi)
+print(f"Pendapatan: Rp{pendapatan:,}")`}
+  reflect={"Kalau file penjualannya berisi jutaan baris, berapa baris yang berada di memori pada satu waktu dengan pipeline ini? Bandingkan dengan membaca semuanya ke list dulu."}
+>
+
+Warung menyimpan catatan penjualan di `penjualan.txt` (lihat tab-nya): setiap baris `menu,jumlah,harga`, dan ada baris kosong di sana-sini.
+
+Program meminta nama menu (huruf besar kecilnya bisa acak), atau `semua` untuk semua menu. Olah file-nya dengan **pipeline generator**: satu generator membaca baris, satu membuang baris kosong, satu mengubah baris menjadi menu dan nilai penjualannya (`jumlah * harga`). Cetak:
+
+```
+Transaksi: 2
+Pendapatan: Rp16,000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Jadwal piket kelas"
+  tests={[
+    { input: ["Ani,Budi,Citra", "7"], output: "Senin: Ani\nSelasa: Budi\nRabu: Citra\nKamis: Ani\nJumat: Budi\nSenin: Citra\nSelasa: Ani" },
+    { input: ["Dodi", "3"], output: "Senin: Dodi\nSelasa: Dodi\nRabu: Dodi" },
+    { input: ["Eka,Fajar,Gita,Hadi,Indah,Joko", "6"], output: "Senin: Eka\nSelasa: Fajar\nRabu: Gita\nKamis: Hadi\nJumat: Indah\nSenin: Joko" },
+  ]}
+  solution={`def putar(daftar):
+    while True:
+        for isi in daftar:
+            yield isi
+
+hari = putar(["Senin", "Selasa", "Rabu", "Kamis", "Jumat"])
+petugas = putar(input("Petugas: ").split(","))
+jumlah_hari = int(input("Jumlah hari: "))
+
+for _ in range(jumlah_hari):
+    print(f"{next(hari)}: {next(petugas)}")`}
+  reflect={"Dua generator tak terbatas berjalan bersamaan tanpa saling mengganggu. Bagaimana kamu menulis program ini tanpa generator, hanya dengan indeks dan `%`?"}
+>
+
+Buat jadwal piket kelas. Hari sekolah hanya Senin sampai Jumat, dan setelah Jumat kembali ke Senin. Petugas juga bergiliran: setelah nama terakhir, kembali ke nama pertama.
+
+Buat generator tak terbatas `putar(daftar)` yang mengulang isi list selamanya. Pakai dua generator, satu untuk hari dan satu untuk petugas, lalu ambil isinya dengan `next()`.
+
+Program meminta nama petugas dalam satu baris (dipisah koma tanpa spasi) dan jumlah hari, lalu mencetak `Senin: Ani` untuk setiap hari.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Bagi kelompok tugas"
+  tests={[
+    { input: ["Ani,Budi,Citra,Dodi,Eka", "2"], output: "Kelompok 1: Ani, Budi\nKelompok 2: Citra, Dodi\nKelompok 3: Eka" },
+    { input: ["Ani,Budi", "5"], output: "Kelompok 1: Ani, Budi" },
+    { input: ["Rina,Sari,Tono,Umar,Vina,Wati", "3"], output: "Kelompok 1: Rina, Sari, Tono\nKelompok 2: Umar, Vina, Wati" },
+  ]}
+  solution={`def per_kelompok(nama_nama, ukuran):
+    kelompok = []
+    for nama in nama_nama:
+        kelompok.append(nama)
+        if len(kelompok) == ukuran:
+            yield kelompok
+            kelompok = []
+    if kelompok:
+        yield kelompok
+
+siswa = input("Siswa: ").split(",")
+ukuran = int(input("Anggota per kelompok: "))
+
+nomor = 1
+for kelompok in per_kelompok(siswa, ukuran):
+    print(f"Kelompok {nomor}: {', '.join(kelompok)}")
+    nomor += 1`}
+  reflect={"Generator ini bekerja untuk iterable apa pun, termasuk file yang dibaca baris demi baris. Kenapa itu tidak berlaku kalau kamu memotong list dengan slicing?"}
+>
+
+Dosen membagi mahasiswa menjadi kelompok tugas kuliah sesuai urutan daftar. Buat generator `per_kelompok(nama_nama, ukuran)` yang menghasilkan satu list nama untuk setiap kelompok. Kelompok terakhir boleh lebih kecil.
+
+Program meminta daftar nama dalam satu baris (dipisah koma tanpa spasi) dan jumlah anggota per kelompok, lalu mencetak:
+
+```
+Kelompok 1: Ani, Budi
+Kelompok 2: Citra, Dodi
+Kelompok 3: Eka
+```
+
+</Exercise>

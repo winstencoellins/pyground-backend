@@ -65,6 +65,19 @@ if score >= 75:
 else:
     print("Not passed yet, try again.")`} />
 
+<CodeTrace caption="Watch which lines light up: with a score of 60, the line inside the if never runs." input={["60"]} code={`score = int(input("Enter your exam score: "))
+
+if score >= 75:
+    print("Congratulations, you passed!")
+else:
+    print("Not passed yet, try again.")
+print("Program finished")`} steps={[
+  { line: 1, say: "You type 60. int() turns the text \"60\" into a number so it can be compared.", out: "Enter your exam score: 60", vars: { score: "60" } },
+  { line: 3, say: "60 is less than 75, so the condition is False. Python skips the if block.", vars: { "score >= 75": "False" } },
+  { line: 6, say: "Because the if condition was False, the else block runs.", out: "Not passed yet, try again." },
+  { line: 7, say: "This line isn't indented, so it's outside the if and else. It always runs.", out: "Program finished" },
+]} />
+
 ## Example: odd or even
 
 Remember the `%` operator? A number is even when its remainder after dividing by 2 is 0:

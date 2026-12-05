@@ -1,0 +1,334 @@
+---
+title: New Columns and Sorting
+slug: new-columns-and-sorting
+stage: 7
+module: Transforming Data
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Compute new columns from the ones you have, then sort the table to find the biggest.
+---
+
+# New Columns and Sorting
+
+Bu Sari's data is clean. Now it's time to **work with it**. The sales log has portions and prices,
+but Bu Sari's questions are usually about **money**: which sale was the biggest? That column doesn't
+exist yet. You'll make it yourself, then sort the table so the answer sits at the top.
+
+## A new column from arithmetic
+
+Multiplying two columns works on every row at once, just like in the earlier modules. The difference
+is that this time you **store** the result as a new column with `df["new_name"] = ...`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+df["discount"] = df["revenue"] * 10 // 100
+df["city"] = "Bandung"
+print(df[["item", "revenue", "discount", "city"]].head(4))`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+A new column always goes on the far right (add `print(list(df.columns))` to see it). If you give a single value, like `"Bandung"`, every row
+gets that value. If the name already exists, the old column is replaced.
+
+## Translating values: map() and apply()
+
+Sometimes a new column isn't arithmetic but a **translation**. To label each item as food or drink,
+prepare a dictionary and use `.map()`. For a rule that needs an `if`, write a normal function and use
+`.apply()`: pandas calls your function once for every value.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+
+kind = {
+    "Nasi Goreng": "Food",
+    "Mie Ayam": "Food",
+    "Soto Ayam": "Food",
+    "Es Teh": "Drink",
+}
+df["type"] = df["item"].map(kind)
+
+def size(portions):
+    if portions >= 4:
+        return "big"
+    return "small"
+
+df["size"] = df["portions"].apply(size)
+print(df[["item", "type", "portions", "size"]])`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="tip">
+  If you can write it as plain arithmetic (`*`, `+`, `/`), use arithmetic. It's faster and easier to
+  read. Save `.apply()` for rules that really need an `if`.
+</Callout>
+
+## Sorting with sort_values()
+
+`df.sort_values("column")` sorts the rows from small to large. Add `ascending=False` to go from large
+to small. The result is a **new** table; `df` itself doesn't change.
+
+<CodeTrace caption="A new column is computed, the table is sorted, then the top three rows are printed." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+ranked = df.sort_values("revenue", ascending=False)
+for i in ranked.head(3).index:
+    print(ranked.loc[i, "item"], ranked.loc[i, "revenue"])`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "The log is read: 10 sales, 4 columns.", vars: { "len(df)": "10", "list(df.columns)": "['date', 'item', 'portions', 'price']" } },
+  { line: 4, say: "portions times price is computed for every row and stored as a fifth column.", vars: { "list(df.columns)": "['date', 'item', 'portions', 'price', 'revenue']", "list(df[\"revenue\"])": "[45000, 20000, 26000, 60000, 24000, 28000, 39000, 16000, 75000, 14000]" } },
+  { line: 5, say: "The rows are sorted from the highest revenue. Each index moves along with its row.", vars: { "list(ranked.index)": "[8, 3, 0, 6, 5, 2, 4, 1, 7, 9]" } },
+  { line: 6, say: "head(3) takes the top three rows. The loop runs over their index: 8, 3, 0.", vars: { "i": "8" } },
+  { line: 7, say: "loc takes the item and revenue of the row with index 8.", out: "Nasi Goreng 75000" },
+  { line: 6, say: "Next index: 3.", vars: { "i": "3" } },
+  { line: 7, say: "Nasi Goreng again.", out: "Nasi Goreng 60000" },
+  { line: 6, say: "The last of the top three: 0.", vars: { "i": "0" } },
+  { line: 7, say: "The three biggest sales are all Nasi Goreng. The priciest item piles up money fast.", out: "Nasi Goreng 45000" },
+]} />
+
+The pattern `for i in table.index:` followed by `table.loc[i, "column"]` is handy whenever you want
+to print several columns from each row neatly.
+
+## Sorting by several columns
+
+Give `sort_values` a list of columns. The first column decides the main order; the second is only
+used when values in the first are equal. `ascending` can be a list too, one per column.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+
+# item A-Z, then within the same item: most portions first
+print(df.sort_values(["item", "portions"], ascending=[True, False]))
+print()
+# a shortcut for "top 3"
+print(df.nlargest(3, "revenue"))`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`df.nlargest(3, "revenue")` is the same as `df.sort_values("revenue", ascending=False).head(3)`, just
+shorter. Its opposite is `nsmallest`.
+
+<Callout type="info">
+  When two rows have exactly the same value, their order may not be what you expect. Add a second
+  column (a name, for example) as a tie-breaker, so the result is the same every time you run it.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Biggest sales"
+  steps={[
+    "Run the program first. The first line prints `Ellipsis`.",
+    "Below `read_csv`, make a `revenue` column from portions times price.",
+    "Replace `...` with the total of the `revenue` column.",
+    "Make `top`: sort `df` by revenue from large to small, then take `head(3)`.",
+    "Inside the loop, print the date, item and revenue of row `i` with `top.loc[...]`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+
+print("Total revenue:", ...)
+print("Top 3 sales:")
+top = df.head(3)
+for i in top.index:
+    print(i)
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Total revenue: 347000\nTop 3 sales:\n2026-01-09 Nasi Goreng 75000\n2026-01-06 Nasi Goreng 60000\n2026-01-05 Nasi Goreng 45000" },
+  ]}
+  hints={[
+    "New column: `df[\"revenue\"] = df[\"portions\"] * df[\"price\"]`. Make the column before you add it up or sort by it.",
+    "`df.sort_values(\"revenue\", ascending=False).head(3)` gives the three rows with the highest revenue.",
+    "`print()` with three values separated by commas puts one space between them automatically.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+print("Total revenue:", df["revenue"].sum())
+print("Top 3 sales:")
+top = df.sort_values("revenue", ascending=False).head(3)
+for i in top.index:
+    print(top.loc[i, "date"], top.loc[i, "item"], top.loc[i, "revenue"])`}
+  reflect="All three biggest sales are Nasi Goreng. Does that mean Nasi Goreng is also the item with the most portions sold? Which column would you sort by to check?"
+>
+
+Bu Sari wants to know how much money came in, and which sales were the biggest. Make a `revenue`
+column, then print the total and the three biggest sales:
+
+```
+Total revenue: 347000
+Top 3 sales:
+2026-01-09 Nasi Goreng 75000
+2026-01-06 Nasi Goreng 60000
+2026-01-05 Nasi Goreng 45000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Class ranking"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "scores.csv": `name,math,science
+Hana,84,79
+Irfan,70,88
+Joko,91,85
+Kirana,77,72
+Lina,68,74
+Made,82,90
+Nadia,80,83
+Oscar,88,81` }}
+  solutionFiles={{ "scores.csv": `name,math,science
+Hana,84,79
+Irfan,70,88
+Joko,91,85
+Kirana,77,72
+Lina,68,74
+Made,82,90
+Nadia,80,83
+Oscar,88,81` }}
+  tests={[
+    { output: "Joko 88.0\nMade 86.0\nOscar 84.5\nHana 81.5\nNadia 81.5\nNeeds extra help: 2" },
+  ]}
+  hints={[
+    "The average of two scores: `(df[\"math\"] + df[\"science\"]) / 2`. Store it as a new column.",
+    "Hana and Nadia both have 81.5. Sort by two columns: `sort_values([\"avg\", \"name\"], ascending=[False, True])`.",
+    "Filter the sorted table with `>= 80`, then loop over its index as in the lesson.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("scores.csv")
+df["avg"] = (df["math"] + df["science"]) / 2
+ranked = df.sort_values(["avg", "name"], ascending=[False, True])
+good = ranked[ranked["avg"] >= 80]
+for i in good.index:
+    print(good.loc[i, "name"], good.loc[i, "avg"])
+print("Needs extra help:", len(df[df["avg"] < 75]))`}
+  reflect="You filtered a table that was already sorted, and the order stayed. Would the result be the same if you filtered first and sorted afterwards?"
+>
+
+Bu Wati wants a class ranking from `scores.csv`. Compute each student's average of math and science.
+Print the students whose average is **at least 80**, highest first. If two averages are equal, sort
+those by name (A to Z). Finally, print how many students have an average **below 75**:
+
+```
+Joko 88.0
+Made 86.0
+Oscar 84.5
+Hana 81.5
+Nadia 81.5
+Needs extra help: 2
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+print(df.columns[-1])`,
+      question: "The columns in sales.csv are date, item, portions, price. What gets printed?",
+      options: ["price", "revenue", "date", "An error, the revenue column doesn't exist yet"],
+      answer: 1,
+      explanation: "A new column is always added on the far right, so the last column is now revenue.",
+    },
+    {
+      question: "After `ranked = df.sort_values(\"portions\")`, what happens to df?",
+      options: ["df is sorted too", "df doesn't change; ranked is a new table", "df becomes empty"],
+      answer: 1,
+      explanation: "sort_values returns a new table. Store it in a variable if you want to use it.",
+    },
+    {
+      question: "Which one gets the 3 sales with the fewest portions?",
+      options: [
+        "df.nlargest(3, \"portions\")",
+        "df.sort_values(\"portions\").head(3)",
+        "df.sort_values(\"portions\", ascending=False).head(3)",
+      ],
+      answer: 1,
+      explanation: "Without ascending=False the order goes from small to large, so head(3) gives the three smallest. Another way: df.nsmallest(3, \"portions\").",
+    },
+  ]}
+/>
+
+## Summary
+
+- `df["new"] = df["a"] * df["b"]` makes a new column, computed for every row at once.
+- `.map(dictionary)` translates values; `.apply(function)` runs your function on every value.
+- `df.sort_values("column", ascending=False)` sorts from large to small and returns a new table.
+- Several columns: `sort_values(["a", "b"], ascending=[False, True])`; the second column decides ties.
+- `df.nlargest(n, "column")` and `nsmallest` are shortcuts for "the n largest/smallest".
+- `for i in table.index:` with `table.loc[i, "column"]` prints several columns per row.

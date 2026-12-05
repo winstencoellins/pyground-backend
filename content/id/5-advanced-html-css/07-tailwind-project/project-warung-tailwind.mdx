@@ -1,0 +1,1011 @@
+---
+title: Proyek Warung Bu Sari dengan Tailwind
+slug: project-warung-tailwind
+stage: 5
+module: Proyek Tailwind
+order: 1
+isFree: false
+estimatedMinutes: 60
+description: Bangun ulang halaman Warung Bu Sari dengan Tailwind, lengkap dengan aksesibilitas dan HTML siap produksi, langkah demi langkah.
+---
+
+# Proyek: Warung Bu Sari, Versi Tailwind
+
+Di akhir Tahap 4 kamu membangun halaman Warung Bu Sari dengan HTML dan `style.css`. Halamannya
+jalan, tapi belum siap dipakai pelanggan sungguhan. Belum ada deskripsi untuk Google, belum ada
+pratinjau saat tautannya dibagikan di WhatsApp, dan pengguna keyboard belum diperhatikan.
+
+Sekarang kamu membangunnya ulang dengan semua yang kamu pelajari di Tahap 5:
+
+- **Tailwind** untuk semua gaya: tanpa `style.css` sama sekali,
+- **tata letak** flex dan grid yang responsif dengan awalan `md:`,
+- **komponen** yang konsisten: satu gaya tombol, satu gaya kartu, satu gaya isian,
+- **aksesibilitas**: landmark, satu `<h1>`, teks alternatif, label, cincin fokus, dan *skip link*,
+- **HTML siap produksi**: meta description, tag Open Graph, dan gambar dengan ukuran serta *lazy loading*.
+
+Kita bangun dalam lima langkah. Setiap langkah dimulai dari hasil langkah sebelumnya. Lihat
+dulu rencananya:
+
+<PageTrace
+  caption="Rencana halaman: head siap produksi dulu, lalu navbar, isi utama, dan sentuhan akhir."
+  steps={[
+    {
+      say: "Head siap produksi: viewport, title yang jelas, meta description, tag Open Graph, dan baris CDN Tailwind. Body masih kosong.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+
+  </body>
+</html>`,
+    },
+    {
+      say: "Navbar dengan flex: nama warung di kiri, tiga tautan di kanan. Setiap tautan punya garis bawah saat hover dan cincin fokus saat dipilih dengan keyboard.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "<main id> berisi hero dengan satu-satunya <h1>, lalu tiga section yang isinya diisi di latihan. Tombol hero memakai gaya tombol yang akan kita pakai ulang.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Menu</h2>
+      </section>
+      <section id="jam" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Jam buka</h2>
+      </section>
+      <section id="pesan" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Pesan</h2>
+      </section>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "Sentuhan akhir: skip link tersembunyi di paling atas body, dan footer gelap di paling bawah. Skip link baru muncul saat pengguna keyboard menekan Tab.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <a href="#utama" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-amber-800">Langsung ke isi utama</a>
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Menu</h2>
+      </section>
+      <section id="jam" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Jam buka</h2>
+      </section>
+      <section id="pesan" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Pesan</h2>
+      </section>
+    </main>
+    <footer class="bg-stone-800 p-4 text-center text-white">
+      <p>Warung Bu Sari, Jalan Melati 12. Pesan juga lewat WhatsApp.</p>
+    </footer>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Perhatikan bahwa halaman ini sama sekali tidak punya `style.css`. Semua gaya ada di class.
+Struktur semantiknya sama dengan Tahap 4: `<header>`, `<nav>`, `<main>`, `<section>`,
+`<footer>`. Landmark itu yang membuat pembaca layar bisa melompat antarbagian.
+
+## Satu gaya tombol untuk semua
+
+Halaman ini punya dua tombol: "Pesan sekarang" di hero (sebuah `<a>`) dan "Kirim pesanan" di
+formulir (sebuah `<button>`). Elemennya beda, tapi bagi pelanggan keduanya tombol, jadi
+tampilannya harus sama. Seperti di modul Komponen Tailwind, kita pakai satu daftar class yang
+sama untuk keduanya. Klik di pratinjau, lalu tekan Tab untuk melihat cincin fokusnya:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol Warung</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="flex flex-wrap items-start gap-4 p-6">
+    <a href="#pesan" class="rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+    <button type="button" class="rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Kirim pesanan</button>
+  </body>
+</html>`} />
+
+Teks putih di atas `amber-700` cukup kontras untuk dibaca. `hover:bg-amber-800` sedikit
+menggelapkan tombol saat disentuh mouse, dan `focus-visible:` memberi cincin hanya untuk
+pengguna keyboard.
+
+<Callout type="tip">
+  Setiap langkah dimulai dari jawaban langkah sebelumnya, jadi kamu tinggal menambah. Coba
+  tombol tampilan ponsel di setiap langkah: pelanggan Bu Sari kebanyakan membuka halaman ini dari
+  HP. Pengecek melihat halaman selebar sekitar 900px tanpa hover dan fokus, jadi class seperti
+  `md:` dan `hover:` dicek keberadaannya.
+</Callout>
+
+## Langkah 1: Head siap produksi dan navbar
+
+<Exercise
+  type="guided"
+  title="Head dan navbar"
+  steps={[
+    "Di `<head>`, di bawah `<meta charset>`, tambahkan `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.",
+    "Ganti `<title>` menjadi `Warung Bu Sari | Masakan rumahan di Jalan Melati`, lalu di bawahnya tambahkan `<meta name=\"description\" content=\"...\">` berisi satu kalimat tentang warung.",
+    "Tambahkan tiga tag Open Graph: `<meta property=\"og:title\">`, `<meta property=\"og:description\">`, dan `<meta property=\"og:image\" content=\"https://placehold.co/1200x630\">`, masing-masing dengan `content`.",
+    "Di `<body>`, buat `<header class=\"flex items-center justify-between bg-amber-700 px-4 py-3 text-white\">` berisi `<strong class=\"text-lg\">Warung Bu Sari</strong>` dan `<nav class=\"flex gap-4\">`.",
+    "Di dalam `<nav>`, tulis tiga tautan ke `#menu`, `#jam`, dan `#pesan` dengan teks `Menu`, `Jam buka`, `Pesan`.",
+    "Beri setiap tautan class `hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada `<meta name=\"viewport\">`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "Ada `<meta name=\"description\">` dengan `content`", selector: "head meta[name='description'][content]:not([content=''])", count: 1 },
+    { name: "Ada `og:title` dengan `content`", selector: "head meta[property='og:title'][content]:not([content=''])", count: 1 },
+    { name: "Ada `og:description` dengan `content`", selector: "head meta[property='og:description'][content]:not([content=''])", count: 1 },
+    { name: "Ada `og:image` dengan `content`", selector: "head meta[property='og:image'][content]:not([content=''])", count: 1 },
+    { name: "`<header>` berisi `<strong>` dengan nama warung", selector: "body > header > strong", count: 1, text: "Warung Bu Sari" },
+    { name: "`<nav>` punya tautan ke `#menu`, `#jam`, dan `#pesan`", selector: "header nav a[href='#menu'] ~ a[href='#jam'] ~ a[href='#pesan']", count: 1 },
+    { name: "`<header>`: flex, `justify-between`, `items-center`", selector: "body > header", style: { "display": "flex", "justify-content": "space-between", "align-items": "center" } },
+    { name: "`<header>` berlatar `amber-700` dengan teks putih", selector: "body > header", style: { "background-color": "var(--color-amber-700)", "color": "white" } },
+    { name: "`<nav>`: flex dengan `gap-4`", selector: "header nav", style: { "display": "flex", "column-gap": "1rem" } },
+    { name: "Ketiga tautan punya `focus-visible:outline-2`", selector: "header nav a[class~='focus-visible:outline-2']", count: 3 },
+  ]}
+  hints={[
+    "Tag Open Graph memakai atribut `property`, bukan `name`: `<meta property=\"og:title\" content=\"Warung Bu Sari\">`.",
+    "Tag di `<head>` tidak tampil di pratinjau. Yang membacanya adalah Google dan aplikasi chat saat tautanmu dibagikan.",
+    "Tautan `#menu` dan kawan-kawan belum ke mana-mana karena section-nya belum ada. Itu wajar.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  reflect="Bandingkan class di `<header>` dengan aturan `.navbar` di style.css Tahap 4. Mana yang lebih cepat kamu ubah kalau Bu Sari minta warna lain?"
+>
+
+Mulai dari halaman kosong yang sudah berisi baris CDN Tailwind. Lengkapi `<head>` supaya halaman
+siap dibagikan dan dibuka di ponsel, lalu buat navbar: nama warung di kiri, tiga tautan di kanan.
+
+</Exercise>
+
+## Langkah 2: Hero dan kartu menu
+
+<Exercise
+  type="guided"
+  title="Hero dan kartu menu"
+  steps={[
+    "Di bawah `</header>`, buat `<main id=\"utama\">`. `id` ini nanti dipakai skip link.",
+    "Di dalam `<main>`, buat `<section class=\"bg-amber-50 px-4 py-12 text-center\">` berisi `<h1 class=\"text-3xl font-bold text-amber-900 md:text-5xl\">Masakan rumahan, harga pelajar</h1>` dan sebuah `<p>`.",
+    "Masih di hero, tambahkan tombol `<a href=\"#pesan\">Pesan sekarang</a>` dengan class `mt-6 inline-block` ditambah gaya tombol dari pratinjau di atas.",
+    "Di bawah hero, buat `<section id=\"menu\" class=\"px-4 py-10\">` berisi `<h2 class=\"mb-4 text-2xl font-bold\">Menu</h2>` dan `<div class=\"grid grid-cols-2 gap-4 md:grid-cols-4\">`.",
+    "Di dalam grid, buat empat `<article class=\"rounded-xl border border-stone-200 bg-white p-3 shadow-sm\">`. Setiap kartu berisi `<img>`, lalu `<h3>` (nama menu), lalu `<p>` (harga).",
+    "Setiap `<img>` memakai `src=\"https://placehold.co/300x200\"`, `alt` yang menjelaskan makanannya, `width=\"300\" height=\"200\"`, `loading=\"lazy\"`, dan class `h-auto w-full rounded-lg`. Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada `<main id=\"utama\">` setelah `<header>`", selector: "header + main#utama", count: 1 },
+    { name: "Hanya ada satu `<h1>` di halaman", selector: "h1", count: 1 },
+    { name: "`<h1>` ada di hero dan tebal", selector: "main > section:first-child > h1", style: { "font-weight": "700" } },
+    { name: "`<h1>` membesar di layar lebar dengan `md:text-5xl`", selector: "h1[class~='md:text-5xl']", count: 1 },
+    { name: "Tombol `#pesan` di hero: latar `amber-700`, `py-2`, `rounded-lg`", selector: "main > section:first-child a[href='#pesan']", style: { "background-color": "var(--color-amber-700)", "padding-top": "0.5rem", "border-top-left-radius": "var(--radius-lg)" } },
+    { name: "Tombol itu punya `hover:bg-amber-800`", selector: "main > section:first-child a[href='#pesan'][class~='hover:bg-amber-800']", count: 1 },
+    { name: "`section#menu` berisi grid dengan `gap-4`", selector: "section#menu > div", style: { "display": "grid", "column-gap": "1rem", "row-gap": "1rem" } },
+    { name: "Grid dua kolom, empat kolom dengan `md:grid-cols-4`", selector: "section#menu > div[class~='grid-cols-2'][class~='md:grid-cols-4']", count: 1 },
+    { name: "Grid berisi empat `<article>`", selector: "section#menu > div > article", count: 4 },
+    { name: "Setiap kartu: `<img>`, lalu `<h3>`, lalu `<p>`", selector: "#menu article > img:first-child + h3 + p", count: 4 },
+    { name: "Setiap `<img>` punya `alt` yang tidak kosong", selector: "#menu article > img[alt]:not([alt=''])", count: 4 },
+    { name: "Setiap `<img>` punya `width`, `height`, dan `loading=\"lazy\"`", selector: "#menu article > img[width][height][loading='lazy']", count: 4 },
+    { name: "Kartu bersudut `rounded-xl` dengan garis 1px", selector: "#menu article", style: { "border-top-left-radius": "var(--radius-xl)", "border-top-width": "1px" } },
+  ]}
+  hints={[
+    "Nama warung di navbar memakai `<strong>`, bukan `<h1>`. Satu halaman, satu `<h1>`.",
+    "Kalau gambarnya rusak di pratinjau, `alt` yang kamu tulis yang tampil. Itu juga yang dibacakan pembaca layar.",
+    "`width` dan `height` membuat browser menyisakan tempat sebelum gambar dimuat, jadi halaman tidak meloncat. `loading=\"lazy\"` menunda gambar yang belum terlihat.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Nasi+goreng" alt="Sepiring nasi goreng dengan telur ceplok" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Nasi goreng</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Mie+ayam" alt="Semangkuk mie ayam dengan sawi" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Mie ayam</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Soto+ayam" alt="Semangkuk soto ayam berkuah kuning" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Soto ayam</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Es+teh" alt="Segelas es teh manis dengan es batu" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Es teh</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect={"Kartu menu ada di bawah hero, jadi `loading=\"lazy\"` cocok di sana. Kalau ada foto besar di hero, kenapa sebaiknya foto itu tidak diberi `loading=\"lazy\"`?"}
+>
+
+Isi bagian utama halaman: hero dengan sambutan besar dan tombol pesan, lalu kartu menu dalam
+grid. Di ponsel kartunya dua kolom, di layar lebar empat kolom. Setiap kartu punya foto.
+
+</Exercise>
+
+## Langkah 3: Tabel jam buka
+
+<Exercise
+  type="guided"
+  title="Tabel jam buka"
+  steps={[
+    "Di dalam `<main>`, di bawah section menu, buat `<section id=\"jam\" class=\"px-4 py-10\">` berisi `<h2 class=\"mb-4 text-2xl font-bold\">Jam buka</h2>`.",
+    "Di bawah judul, buat `<table class=\"w-full max-w-md border-collapse bg-white\">` dengan `<caption class=\"mb-2 text-left text-stone-600\">Jam buka Warung Bu Sari</caption>`.",
+    "Tambahkan `<thead class=\"bg-amber-100\">` berisi satu baris dengan dua `<th>`: `Hari` dan `Jam`.",
+    "Tambahkan `<tbody>` berisi tiga baris: Senin sampai Jumat (07.00 sampai 21.00), Sabtu (07.00 sampai 22.00), Minggu (Tutup).",
+    "Beri setiap `<th>` dan `<td>` class `border border-stone-300 p-2`, dan `<th>` juga `text-left`. Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Nasi+goreng" alt="Sepiring nasi goreng dengan telur ceplok" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Nasi goreng</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Mie+ayam" alt="Semangkuk mie ayam dengan sawi" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Mie ayam</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Soto+ayam" alt="Semangkuk soto ayam berkuah kuning" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Soto ayam</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Es+teh" alt="Segelas es teh manis dengan es batu" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Es teh</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`section#jam` ada di dalam `<main>`", selector: "main > section#jam", count: 1 },
+    { name: "Tabel punya `<caption>`", selector: "#jam table > caption", count: 1 },
+    { name: "`<thead>` berisi dua `<th>`", selector: "#jam table > thead th", count: 2 },
+    { name: "`<tbody>` berisi tiga baris", selector: "#jam table > tbody > tr", count: 3 },
+    { name: "Tabel memakai `border-collapse`", selector: "#jam table", style: { "border-collapse": "collapse" } },
+    { name: "Sel `<td>`: `p-2` dengan garis 1px `stone-300`", selector: "#jam td", style: { "padding-top": "0.5rem", "padding-left": "0.5rem", "border-top-width": "1px", "border-top-color": "var(--color-stone-300)" } },
+  ]}
+  hints={[
+    "Setiap `<tr>` di `<tbody>` berisi dua `<td>`: hari dan jamnya.",
+    "`border` saja memberi garis 1px. `border-stone-300` memberi warnanya.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Nasi+goreng" alt="Sepiring nasi goreng dengan telur ceplok" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Nasi goreng</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Mie+ayam" alt="Semangkuk mie ayam dengan sawi" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Mie ayam</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Soto+ayam" alt="Semangkuk soto ayam berkuah kuning" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Soto ayam</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Es+teh" alt="Segelas es teh manis dengan es batu" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Es teh</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Jam buka</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Jam buka Warung Bu Sari</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Hari</th><th class="border border-stone-300 p-2 text-left">Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Senin sampai Jumat</td><td class="border border-stone-300 p-2">07.00 sampai 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sabtu</td><td class="border border-stone-300 p-2">07.00 sampai 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Minggu</td><td class="border border-stone-300 p-2">Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect="Kamu menulis `border border-stone-300 p-2` delapan kali. Di Tahap 6, baris tabel dibuat dengan perulangan. Berapa kali class itu perlu kamu tulis nanti?"
+>
+
+Pelanggan sering bertanya kapan warung buka. Tambahkan tabel jam buka yang rapi. `<caption>`
+memberi tabel judul yang ikut dibacakan pembaca layar.
+
+</Exercise>
+
+## Langkah 4: Formulir pesanan yang aksesibel
+
+<Exercise
+  type="guided"
+  title="Formulir pesanan"
+  steps={[
+    "Di dalam `<main>`, di bawah section jam buka, buat `<section id=\"pesan\" class=\"px-4 py-10\">` berisi `<h2 class=\"mb-4 text-2xl font-bold\">Pesan</h2>`.",
+    "Di bawah judul, buat `<form action=\"/pesan\" method=\"post\" class=\"flex max-w-sm flex-col gap-2\">`.",
+    "Di dalam form: `<label for=\"nama\">Nama</label>` lalu `<input type=\"text\" id=\"nama\" name=\"nama\" autocomplete=\"name\" required>`.",
+    "Lalu `<label for=\"pilihan-menu\">Menu</label>` dan `<select id=\"pilihan-menu\" name=\"menu\">` berisi empat `<option>`, lalu `<label for=\"jumlah\">Jumlah</label>` dan `<input type=\"number\" id=\"jumlah\" name=\"jumlah\" min=\"1\" value=\"1\">`.",
+    "Beri ketiga isian class `rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700`, dan setiap label class `font-medium`.",
+    "Terakhir, `<button type=\"submit\">Kirim pesanan</button>` dengan class `mt-2` ditambah gaya tombol yang sama dengan tombol hero. Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Nasi+goreng" alt="Sepiring nasi goreng dengan telur ceplok" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Nasi goreng</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Mie+ayam" alt="Semangkuk mie ayam dengan sawi" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Mie ayam</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Soto+ayam" alt="Semangkuk soto ayam berkuah kuning" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Soto ayam</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Es+teh" alt="Segelas es teh manis dengan es batu" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Es teh</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Jam buka</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Jam buka Warung Bu Sari</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Hari</th><th class="border border-stone-300 p-2 text-left">Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Senin sampai Jumat</td><td class="border border-stone-300 p-2">07.00 sampai 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sabtu</td><td class="border border-stone-300 p-2">07.00 sampai 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Minggu</td><td class="border border-stone-300 p-2">Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<form>` di `section#pesan` dengan `action=\"/pesan\"` dan `method=\"post\"`", selector: "main > section#pesan form", count: 1, attr: { "action": "/pesan", "method": "post" } },
+    { name: "Input teks wajib `#nama` dengan `name=\"nama\"`", selector: "form input[type='text'][name='nama'][required]#nama", count: 1 },
+    { name: "Input nama punya `autocomplete=\"name\"`", selector: "form input#nama[autocomplete='name']", count: 1 },
+    { name: "`<label for=\"nama\">` untuk input itu", selector: "form label[for='nama']", count: 1 },
+    { name: "`<select name=\"menu\">` berisi empat `<option>`", selector: "form select#pilihan-menu[name='menu'] > option", count: 4 },
+    { name: "`<label for=\"pilihan-menu\">` untuk `<select>`", selector: "form label[for='pilihan-menu']", count: 1 },
+    { name: "Input angka `#jumlah` dengan `<label for=\"jumlah\">`", selector: "form label[for='jumlah'] + input[type='number']#jumlah[name='jumlah']", count: 1 },
+    { name: "`<form>`: flex kolom dengan `gap-2` dan `max-w-sm`", selector: "#pesan form", style: { "display": "flex", "flex-direction": "column", "row-gap": "0.5rem", "max-width": "var(--container-sm)" } },
+    { name: "Ketiga isian punya `focus-visible:outline-2`", selector: "form input[class~='focus-visible:outline-2'], form select[class~='focus-visible:outline-2']", count: 3 },
+    { name: "Tombol submit berlatar `amber-700` dengan teks putih", selector: "form button[type='submit']", style: { "background-color": "var(--color-amber-700)", "color": "white" } },
+    { name: "Tombol submit punya `hover:bg-amber-800`", selector: "form button[type='submit'][class~='hover:bg-amber-800']", count: 1 },
+  ]}
+  hints={[
+    "`for` di `<label>` harus sama persis dengan `id` isiannya. Dengan begitu, mengklik label juga memfokuskan isiannya.",
+    "`name` adalah nama yang diterima server. `id` dan label untuk browser dan pengunjung.",
+    "Salin daftar class tombol hero, lalu ganti `mt-6 inline-block` dengan `mt-2`. Tombol yang konsisten itu inti komponen.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Nasi+goreng" alt="Sepiring nasi goreng dengan telur ceplok" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Nasi goreng</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Mie+ayam" alt="Semangkuk mie ayam dengan sawi" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Mie ayam</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Soto+ayam" alt="Semangkuk soto ayam berkuah kuning" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Soto ayam</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Es+teh" alt="Segelas es teh manis dengan es batu" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Es teh</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Jam buka</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Jam buka Warung Bu Sari</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Hari</th><th class="border border-stone-300 p-2 text-left">Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Senin sampai Jumat</td><td class="border border-stone-300 p-2">07.00 sampai 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sabtu</td><td class="border border-stone-300 p-2">07.00 sampai 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Minggu</td><td class="border border-stone-300 p-2">Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="pesan" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Pesan</h2>
+        <form action="/pesan" method="post" class="flex max-w-sm flex-col gap-2">
+          <label for="nama" class="font-medium">Nama</label>
+          <input type="text" id="nama" name="nama" autocomplete="name" required class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <label for="pilihan-menu" class="font-medium">Menu</label>
+          <select id="pilihan-menu" name="menu" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+            <option>Nasi goreng</option>
+            <option>Mie ayam</option>
+            <option>Soto ayam</option>
+            <option>Es teh</option>
+          </select>
+          <label for="jumlah" class="font-medium">Jumlah</label>
+          <input type="number" id="jumlah" name="jumlah" min="1" value="1" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <button type="submit" class="mt-2 rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Kirim pesanan</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect="Coba klik teks `Nama` di pratinjau. Apa yang terjadi, dan kenapa itu membantu orang yang susah mengklik kotak kecil?"
+>
+
+Bu Sari ingin pelanggan bisa memesan dari halaman ini. Buat formulir dengan label untuk setiap
+isian, cincin fokus yang jelas, dan tombol kirim yang sama persis gayanya dengan tombol hero.
+
+</Exercise>
+
+## Langkah 5: Skip link dan footer
+
+<Exercise
+  type="guided"
+  title="Skip link dan footer"
+  steps={[
+    "Tepat setelah `<body>`, sebelum `<header>`, tambahkan `<a href=\"#utama\">Langsung ke isi utama</a>`.",
+    "Beri tautan itu class `sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-amber-800`.",
+    "Di bawah `</main>`, buat `<footer class=\"bg-stone-800 p-4 text-center text-white\">` berisi satu `<p>` dengan alamat warung.",
+    "Klik di pratinjau lalu tekan Tab: skip link muncul di pojok kiri atas. Tekan Enter untuk melompat ke `<main>`. Lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Nasi+goreng" alt="Sepiring nasi goreng dengan telur ceplok" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Nasi goreng</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Mie+ayam" alt="Semangkuk mie ayam dengan sawi" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Mie ayam</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Soto+ayam" alt="Semangkuk soto ayam berkuah kuning" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Soto ayam</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Es+teh" alt="Segelas es teh manis dengan es batu" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Es teh</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Jam buka</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Jam buka Warung Bu Sari</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Hari</th><th class="border border-stone-300 p-2 text-left">Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Senin sampai Jumat</td><td class="border border-stone-300 p-2">07.00 sampai 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sabtu</td><td class="border border-stone-300 p-2">07.00 sampai 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Minggu</td><td class="border border-stone-300 p-2">Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="pesan" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Pesan</h2>
+        <form action="/pesan" method="post" class="flex max-w-sm flex-col gap-2">
+          <label for="nama" class="font-medium">Nama</label>
+          <input type="text" id="nama" name="nama" autocomplete="name" required class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <label for="pilihan-menu" class="font-medium">Menu</label>
+          <select id="pilihan-menu" name="menu" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+            <option>Nasi goreng</option>
+            <option>Mie ayam</option>
+            <option>Soto ayam</option>
+            <option>Es teh</option>
+          </select>
+          <label for="jumlah" class="font-medium">Jumlah</label>
+          <input type="number" id="jumlah" name="jumlah" min="1" value="1" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <button type="submit" class="mt-2 rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Kirim pesanan</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "Elemen pertama di `<body>` adalah tautan ke `#utama`", selector: "body > a:first-child[href='#utama']", count: 1 },
+    { name: "Skip link tersembunyi dengan `sr-only`", selector: "body > a[href='#utama']", style: { "position": "absolute", "width": "1px", "height": "1px" } },
+    { name: "Skip link muncul saat fokus dengan `focus:not-sr-only`", selector: "body > a[href='#utama'][class~='focus:not-sr-only']", count: 1 },
+    { name: "`<footer>` ada setelah `<main>`", selector: "body > main + footer", count: 1 },
+    { name: "`<footer>` berisi `<p>`", selector: "footer > p", count: 1 },
+    { name: "`<footer>` berlatar `stone-800`, teks putih, rata tengah", selector: "footer", style: { "background-color": "var(--color-stone-800)", "color": "white", "text-align": "center" } },
+  ]}
+  hints={[
+    "`sr-only` menyembunyikan elemen dari mata tapi tidak dari pembaca layar. `focus:not-sr-only` memunculkannya lagi saat elemen itu difokus.",
+    "`<footer>` adalah saudara `<main>`, bukan anaknya. Tulis setelah `</main>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Masakan rumahan di Jalan Melati</title>
+    <meta name="description" content="Nasi goreng, mie ayam, dan soto ayam buatan Bu Sari. Buka setiap hari di Jalan Melati 12. Pesan langsung dari halaman ini.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Masakan rumahan, harga pelajar. Buka setiap hari di Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <a href="#utama" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-amber-800">Langsung ke isi utama</a>
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#jam" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Jam buka</a>
+        <a href="#pesan" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Pesan</a>
+      </nav>
+    </header>
+    <main id="utama">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Masakan rumahan, harga pelajar</h1>
+        <p class="mt-2 text-stone-700">Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Pesan sekarang</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Nasi+goreng" alt="Sepiring nasi goreng dengan telur ceplok" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Nasi goreng</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Mie+ayam" alt="Semangkuk mie ayam dengan sawi" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Mie ayam</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Soto+ayam" alt="Semangkuk soto ayam berkuah kuning" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Soto ayam</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Es+teh" alt="Segelas es teh manis dengan es batu" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Es teh</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Jam buka</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Jam buka Warung Bu Sari</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Hari</th><th class="border border-stone-300 p-2 text-left">Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Senin sampai Jumat</td><td class="border border-stone-300 p-2">07.00 sampai 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sabtu</td><td class="border border-stone-300 p-2">07.00 sampai 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Minggu</td><td class="border border-stone-300 p-2">Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="pesan" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Pesan</h2>
+        <form action="/pesan" method="post" class="flex max-w-sm flex-col gap-2">
+          <label for="nama" class="font-medium">Nama</label>
+          <input type="text" id="nama" name="nama" autocomplete="name" required class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <label for="pilihan-menu" class="font-medium">Menu</label>
+          <select id="pilihan-menu" name="menu" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+            <option>Nasi goreng</option>
+            <option>Mie ayam</option>
+            <option>Soto ayam</option>
+            <option>Es teh</option>
+          </select>
+          <label for="jumlah" class="font-medium">Jumlah</label>
+          <input type="number" id="jumlah" name="jumlah" min="1" value="1" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <button type="submit" class="mt-2 rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Kirim pesanan</button>
+        </form>
+      </section>
+    </main>
+    <footer class="bg-stone-800 p-4 text-center text-white">
+      <p>Warung Bu Sari, Jalan Melati 12. Pesan juga lewat WhatsApp.</p>
+    </footer>
+  </body>
+</html>`}
+  reflect="Tanpa skip link, berapa kali pengguna keyboard harus menekan Tab untuk sampai ke tombol `Pesan sekarang`? Dengan skip link?"
+>
+
+Tutup halaman dengan dua hal: skip link untuk pengguna keyboard di paling atas, dan footer gelap
+berisi alamat warung di paling bawah.
+
+</Exercise>
+
+<Callout type="info">
+  Mau satu langkah lagi? Pindahkan warna merek ke `@theme`, seperti di modul Komponen Tailwind:
+  tambahkan `<style type="text/tailwindcss">` berisi `@theme` dengan `--color-brand`, lalu ganti
+  `bg-amber-700` dengan `bg-brand`. Kalau Bu Sari ganti warna, kamu cukup mengubah satu baris.
+  Ini opsional dan tidak dicek.
+</Callout>
+
+## Selanjutnya: halaman ini jadi template Flask
+
+Selamat, Tahap 5 selesai! Halaman Bu Sari sekarang bukan hanya rapi, tapi juga siap produksi:
+muncul dengan baik di Google dan WhatsApp, enak dipakai dengan keyboard dan pembaca layar, dan
+gambarnya tidak memperlambat halaman.
+
+Tapi isinya masih kamu ketik langsung. Empat kartu menu dengan class yang sama persis, delapan sel
+tabel dengan class yang sama, dan formulir yang belum ke mana-mana.
+
+Di **Tahap 6 (Flask)**, halaman inilah yang menjadi **template Jinja**. Satu `<article>` kartu
+ditulis sekali di dalam perulangan, dan Flask mengulangnya untuk setiap menu dari list di Python.
+Class Tailwind-nya ikut terulang otomatis, jadi pengulangan class yang tadi terasa panjang tidak
+lagi jadi masalah. Formulirnya benar-benar terkirim: Python membacanya dengan
+`request.form["nama"]`, memakai `name` yang kamu tulis di langkah 4.
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kenapa setiap <img> kartu menu diberi width, height, dan loading=\"lazy\"?",
+      options: ["Supaya gambarnya lebih tajam", "Supaya browser menyisakan tempat sebelum gambar dimuat dan menunda gambar yang belum terlihat", "Supaya gambar muncul di pratinjau WhatsApp"],
+      answer: 1,
+      explanation: "width dan height mencegah halaman meloncat saat gambar dimuat. loading=\"lazy\" menunda gambar di bawah layar sampai pengunjung menggulir ke sana.",
+    },
+    {
+      question: "Apa gunanya class sr-only focus:not-sr-only di skip link?",
+      options: ["Menyembunyikan tautan dari semua orang", "Tautan tersembunyi dari mata, tapi muncul saat pengguna keyboard memfokusnya dengan Tab", "Membuat tautan hanya muncul di layar lebar"],
+      answer: 1,
+      explanation: "sr-only menyembunyikannya secara visual tapi tetap bisa dibaca dan difokus. Saat difokus, focus:not-sr-only memunculkannya.",
+    },
+    {
+      question: "Tag mana yang menentukan gambar yang muncul saat tautan halaman dibagikan di WhatsApp?",
+      options: ["<meta name=\"description\">", "<meta property=\"og:image\">", "<img loading=\"lazy\">"],
+      answer: 1,
+      explanation: "Aplikasi chat membaca tag Open Graph. og:image adalah gambar pratinjaunya, og:title dan og:description judul dan teksnya.",
+    },
+    {
+      question: "Di Tahap 6, Flask membaca nama pemesan dengan request.form[\"nama\"]. Dari mana kata \"nama\" itu?",
+      options: ["Dari id input", "Dari atribut name input", "Dari teks <label>"],
+      answer: 1,
+      explanation: "Server menerima setiap isian dengan nama dari atribut name. id dan label hanya untuk browser dan pengunjung.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Halaman siap produksi butuh `<head>` lengkap: viewport, title yang jelas, meta description, dan tag Open Graph.
+- Tailwind menggantikan `style.css`: flex untuk navbar dan formulir, grid dengan `md:` untuk kartu.
+- Komponen yang konsisten berarti daftar class yang sama untuk elemen yang tampil sama, seperti dua tombol tadi.
+- Aksesibilitas bukan tambahan: landmark, satu `<h1>`, `alt`, label, `focus-visible:`, dan skip link.
+- Di Tahap 6, halaman ini menjadi template Jinja dan isinya datang dari Python.

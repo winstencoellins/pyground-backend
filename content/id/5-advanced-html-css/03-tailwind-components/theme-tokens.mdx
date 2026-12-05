@@ -1,0 +1,441 @@
+---
+title: Token Tema
+slug: theme-tokens
+stage: 5
+module: Komponen Tailwind
+order: 3
+isFree: false
+estimatedMinutes: 30
+description: Daftarkan warna dan font merekmu dengan @theme supaya muncul class seperti bg-brand-600, lalu pakai @apply seperlunya.
+---
+
+# Token Tema
+
+Sejauh ini tombol Warung Bu Sari memakai `bg-teal-600`. Bayangkan situsnya sudah 20 halaman, dan
+Bu Sari memutuskan warna warungnya sekarang oranye bata. Kamu harus mencari `teal-600`,
+`teal-700`, dan `teal-50` di semua file, satu per satu. Satu terlewat, dan halaman itu tampil
+dengan warna lama.
+
+Masalahnya: `teal-600` adalah nama **warna**, bukan nama **peran**. Ia tidak bilang "ini warna
+merek Bu Sari". Tailwind punya cara untuk memberi nama peran itu: **token tema**.
+
+## Blok `<style type="text/tailwindcss">`
+
+Selain class di HTML, Tailwind juga membaca CSS khusus yang kamu tulis di dalam
+`<style type="text/tailwindcss">`. Letakkan di `<head>`, di bawah baris CDN:
+
+```html
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-brand-50: #fff7ed;
+      --color-brand-600: #c2410c;
+      --color-brand-700: #9a3412;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+  </style>
+</head>
+```
+
+Di dalam `@theme`, setiap variabel CSS menjadi **token** dan langsung melahirkan class baru.
+Awalan namanya menentukan class apa yang lahir:
+
+| Token | Class yang muncul |
+| --- | --- |
+| `--color-brand-600` | `bg-brand-600`, `text-brand-600`, `border-brand-600`, `hover:bg-brand-600`, ... |
+| `--color-brand-50` | `bg-brand-50`, `text-brand-50`, ... |
+| `--font-display` | `font-display` (mengatur `font-family`) |
+
+Jadi `--color-` untuk warna dan `--font-` untuk jenis huruf. Bagian setelahnya (`brand-600`,
+`display`) adalah nama yang kamu pilih sendiri. Palet bawaan seperti `teal-600` tetap ada; token
+barumu ditambahkan di sebelahnya.
+
+<Callout type="info">
+  Situs sungguhan sering memuat font dari Google Fonts. Pratinjau di sini tidak mengambil apa pun
+  dari internet, jadi kita memakai font yang sudah ada di komputer seperti `Georgia`. Cara
+  menulis token-nya sama persis.
+</Callout>
+
+Lihat token mengubah halaman, lalu lihat apa yang terjadi saat warna mereknya diganti:
+
+<PageTrace
+  caption="Token brand dan font-display dipasang di @theme, lalu satu baris mengganti warna seluruh halaman."
+  steps={[
+    {
+      say: "Halaman Bu Sari dengan warna bawaan. Warna teal ditulis langsung di tiga tempat.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-teal-50 space-y-4">
+    <h1 class="text-4xl font-bold text-teal-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Masakan rumahan sejak 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Pesan sekarang</a>
+  </body>
+</html>`,
+    },
+    {
+      say: "Blok style type=text/tailwindcss berisi @theme dengan tiga warna merek dan satu font. Belum ada yang berubah, karena belum ada class yang memakainya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-teal-50 space-y-4">
+    <h1 class="text-4xl font-bold text-teal-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Masakan rumahan sejak 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Pesan sekarang</a>
+  </body>
+</html>`,
+    },
+    {
+      say: "Class teal diganti class merek: bg-brand-50, text-brand-700, bg-brand-600. Judulnya memakai font-display.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-brand-50 space-y-4">
+    <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Masakan rumahan sejak 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white">Pesan sekarang</a>
+  </body>
+</html>`,
+    },
+    {
+      say: "Bu Sari berubah pikiran: hijau daun. Cukup ganti tiga baris di @theme. HTML-nya tidak disentuh sama sekali, tapi seluruh halaman ikut berubah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #f0fdf4;
+        --color-brand-600: #16a34a;
+        --color-brand-700: #15803d;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-brand-50 space-y-4">
+    <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Masakan rumahan sejak 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white">Pesan sekarang</a>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Kenapa token lebih baik daripada warna langsung
+
+- **Satu tempat untuk berubah.** Warna merek ditulis sekali di `@theme`. Ganti di sana, semua
+  `bg-brand-600` di seluruh situs ikut berubah.
+- **Nama yang bermakna.** `bg-brand-600` bilang "warna merek, tingkat utama". Rekan timmu tidak
+  perlu menebak kenapa tombol ini `orange-700` dan bukan `orange-600`.
+- **Tidak ada warna liar.** Tanpa token, orang mulai menulis `bg-[#c2410c]` di satu tempat dan
+  `bg-[#c3420d]` di tempat lain. Hampir sama, tapi tidak sama. Dengan token, semua orang memilih
+  dari daftar yang sama.
+
+Ikuti pola tingkat Tailwind untuk tokenmu: `50` untuk latar sangat terang, `600` untuk warna
+utama, `700` untuk hover. Dengan begitu aturan kontras yang kamu pelajari tetap berlaku.
+
+Ubah warna di `@theme` editor ini dan lihat semuanya ikut berubah. Coba juga tambahkan
+`--color-brand-100` lalu pakai `bg-brand-100` di badge:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-brand-50 space-y-4">
+    <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-white text-brand-700">Buka hari ini</span>
+    <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Masakan rumahan sejak 1998.</p>
+    <div class="flex gap-3">
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white hover:bg-brand-700">Pesan sekarang</a>
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold border border-brand-600 text-brand-700 hover:bg-white">Lihat menu</a>
+    </div>
+  </body>
+</html>`} />
+
+## `@apply`: membuat class sendiri dari class Tailwind
+
+Di pelajaran tombol, `px-4 py-2 rounded-lg font-semibold` berulang di setiap tombol. Tailwind
+punya `@apply` untuk mengumpulkan class-class itu menjadi satu class buatanmu sendiri, juga di
+dalam `<style type="text/tailwindcss">`:
+
+```html
+<style type="text/tailwindcss">
+  .btn {
+    @apply px-4 py-2 rounded-lg font-semibold;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white hover:bg-brand-700;
+  }
+</style>
+```
+
+Sekarang `<a class="btn btn-primary">` sama dengan menulis semua class itu satu per satu.
+`@apply` bisa memakai awalan state seperti `hover:` dan token buatanmu sendiri.
+
+Kedengarannya praktis, jadi kenapa kita tidak memakainya di mana-mana? Karena ada harganya:
+
+- **Gayanya pindah dari HTML.** Saat membaca `class="btn btn-primary"`, kamu tidak lagi melihat
+  padding atau warnanya. Kamu harus membuka CSS untuk mencarinya, persis masalah yang dulu
+  diselesaikan Tailwind.
+- **Kamu harus menamai lagi.** `.btn`, `.btn-primary`, `.btn-lg`, `.btn-primary-lg`... daftar nama
+  tumbuh, dan tim harus menghafalnya.
+- **Mudah disalahgunakan.** Kalau setiap elemen diberi class `@apply` sendiri (`.judul-kartu`,
+  `.isi-kartu`), kamu kembali menulis CSS biasa dengan cara yang lebih rumit.
+
+Aturan praktisnya: pakai `@apply` **seperlunya**, untuk potongan kecil yang sangat sering berulang
+seperti tombol, saat kamu tidak punya cara lain untuk menghindari salin-tempel. Di Flask nanti,
+template Jinja biasanya jalan yang lebih baik: tombolnya tetap ditulis dengan class Tailwind
+biasa, hanya saja sekali, di satu template.
+
+<Callout type="warning">
+  `@apply` hanya menerima class yang benar-benar ada. Kalau kamu menulis `hover:bg-brand-700`
+  padahal `--color-brand-700` belum didaftarkan di `@theme`, atau salah ketik seperti `rouned-lg`,
+  Tailwind berhenti dengan error. Di pratinjau ini, **seluruh halaman kehilangan gayanya**
+  sekaligus. Jadi kalau halamanmu tiba-tiba polos, periksa dulu setiap class di dalam `@apply`.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Warna merek Warung Bu Sari"
+  steps={[
+    "Di dalam `@theme`, tambahkan `--color-brand-600: #c2410c;`, `--color-brand-700: #9a3412;`, dan `--font-display: Georgia, serif;`.",
+    "Ganti `bg-teal-600` di `<header>` dengan `bg-brand-600`.",
+    "Beri `<h1>` class `font-display` dan ganti `text-teal-700` dengan `text-brand-700`.",
+    "Ganti `bg-teal-600` di tautan `Pesan sekarang` dengan `bg-brand-600`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+      }
+    </style>
+  </head>
+  <body class="bg-brand-50">
+    <header class="bg-teal-600 px-6 py-4 text-white font-semibold">Buka setiap hari, 07.00 sampai 21.00</header>
+    <main class="p-8 space-y-4">
+      <h1 class="text-4xl font-bold text-teal-700">Warung Bu Sari</h1>
+      <p class="text-gray-700">Masakan rumahan sejak 1998.</p>
+      <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Pesan sekarang</a>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<header>` memakai class `bg-brand-600`", selector: "header[class~=\"bg-brand-600\"]" },
+    { name: "Latar `<header>` adalah warna merek `#c2410c`", selector: "header", style: { "background-color": "#c2410c" } },
+    { name: "`<h1>` memakai `font-display` (Georgia)", selector: "h1", style: { "font-family": "Georgia, serif" } },
+    { name: "`<h1>` berwarna `brand-700` (`#9a3412`)", selector: "h1[class~=\"text-brand-700\"]", style: { color: "#9a3412" } },
+    { name: "Tautan `Pesan sekarang` berlatar `brand-600` (`#c2410c`)", selector: "a[class~=\"bg-brand-600\"]", text: "Pesan sekarang", style: { "background-color": "#c2410c" } },
+    { name: "Tidak ada lagi class `teal` di halaman", selector: "[class*=\"teal\"]", count: 0 },
+  ]}
+  hints={[
+    "Setiap token ditulis seperti variabel CSS dan diakhiri titik koma: `--color-brand-600: #c2410c;`.",
+    "Class `bg-brand-600` baru bekerja setelah `--color-brand-600` ada di `@theme`. Kalau warnanya tidak muncul, periksa ejaan nama token-nya.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, serif;
+      }
+    </style>
+  </head>
+  <body class="bg-brand-50">
+    <header class="bg-brand-600 px-6 py-4 text-white font-semibold">Buka setiap hari, 07.00 sampai 21.00</header>
+    <main class="p-8 space-y-4">
+      <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+      <p class="text-gray-700">Masakan rumahan sejak 1998.</p>
+      <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white">Pesan sekarang</a>
+    </main>
+  </body>
+</html>`}
+  reflect="Ganti `#c2410c` di `@theme` dengan `#1d4ed8`. Berapa baris yang kamu ubah, dan berapa elemen yang ikut berubah warna?"
+>
+
+Bu Sari punya warna merek sendiri: oranye bata `#c2410c`, versi gelapnya `#9a3412`, dan font
+judul yang klasik. Daftarkan sebagai token, lalu ganti semua warna teal di halaman dengan class
+merek.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Class tombol dengan @apply"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Tani Makmur</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-600: #15803d;
+        --color-brand-700: #166534;
+      }
+    </style>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-3xl font-bold">Toko Tani Makmur</h1>
+    <p class="text-gray-700">Bibit, pupuk, dan alat tani langsung dari petani.</p>
+    <div class="flex gap-3">
+      <a href="#">Belanja sekarang</a>
+      <a href="#">Hubungi kami</a>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "Kedua tautan memakai class `btn`", selector: "a.btn", count: 2 },
+    { name: "`.btn` berpadding `px-4 py-2`", selector: ".btn", style: { "padding-left": "1rem", "padding-right": "1rem", "padding-top": "0.5rem", "padding-bottom": "0.5rem" } },
+    { name: "`.btn` bersudut `rounded-lg` dan semibold", selector: ".btn", style: { "border-top-left-radius": "var(--radius-lg)", "font-weight": "600" } },
+    { name: "`Belanja sekarang` memakai `.btn-primary`: latar `brand-600` (`#15803d`), teks putih", selector: ".btn.btn-primary", text: "Belanja sekarang", style: { "background-color": "#15803d", color: "white" } },
+    { name: "`Hubungi kami` memakai `.btn-outline`: garis 1px dan teks `brand-600`", selector: ".btn.btn-outline", text: "Hubungi kami", style: { "border-top-width": "1px", "border-top-color": "#15803d", color: "#15803d" } },
+    { name: "Padding ditulis lewat `@apply`, bukan di HTML (tidak ada `px-4` di tautan)", selector: "a[class~=\"px-4\"]", count: 0 },
+  ]}
+  hints={[
+    "Tulis tiga class di dalam `<style type=\"text/tailwindcss\">`, di bawah `@theme`: `.btn`, `.btn-primary`, dan `.btn-outline`.",
+    "`.btn { @apply px-4 py-2 rounded-lg font-semibold; }` berisi bagian yang sama untuk semua tombol. Warnanya masuk ke `.btn-primary` dan `.btn-outline`.",
+    "Setiap tautan memakai dua class: `class=\"btn btn-primary\"` dan `class=\"btn btn-outline\"`. `<a>` juga perlu `inline-block` di `.btn`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Tani Makmur</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-600: #15803d;
+        --color-brand-700: #166534;
+      }
+      .btn {
+        @apply inline-block px-4 py-2 rounded-lg font-semibold;
+      }
+      .btn-primary {
+        @apply bg-brand-600 text-white hover:bg-brand-700;
+      }
+      .btn-outline {
+        @apply border border-brand-600 text-brand-600 hover:bg-green-50;
+      }
+    </style>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-3xl font-bold">Toko Tani Makmur</h1>
+    <p class="text-gray-700">Bibit, pupuk, dan alat tani langsung dari petani.</p>
+    <div class="flex gap-3">
+      <a href="#" class="btn btn-primary">Belanja sekarang</a>
+      <a href="#" class="btn btn-outline">Hubungi kami</a>
+    </div>
+  </body>
+</html>`}
+  reflect={"Bandingkan `class=\"btn btn-primary\"` dengan menulis semua class Tailwind langsung di tautan. Mana yang lebih mudah dibaca? Mana yang lebih mudah diubah untuk satu tombol saja?"}
+>
+
+Toko Tani Makmur sudah punya token warna merek. Buat dua class tombol dengan `@apply`, lalu
+pakai di kedua tautan:
+
+- `.btn`: bagian yang sama untuk semua tombol, yaitu padding `px-4 py-2`, sudut `rounded-lg`,
+  dan huruf semibold.
+- `.btn-primary`: latar `brand-600` dengan teks putih (dan `brand-700` saat hover, kalau mau).
+- `.btn-outline`: garis tepi 1px berwarna `brand-600` dengan teks `brand-600`.
+- `Belanja sekarang` memakai `btn btn-primary`, `Hubungi kami` memakai `btn btn-outline`.
+  Jangan tulis class padding di HTML-nya.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kamu menulis --color-kopi-600: #78350f; di dalam @theme. Class apa yang sekarang bisa kamu pakai?",
+      options: ["bg-kopi-600", "bg-color-kopi-600", "kopi-600-bg"],
+      answer: 0,
+      explanation: "Awalan --color- melahirkan class warna: bg-kopi-600, text-kopi-600, border-kopi-600, dan seterusnya.",
+    },
+    {
+      question: "Apa keuntungan utama bg-brand-600 dibanding bg-orange-700?",
+      options: ["Warnanya lebih cerah", "Warna merek ditulis di satu tempat, jadi mudah diganti untuk seluruh situs", "Ukurannya lebih kecil"],
+      answer: 1,
+      explanation: "Token memberi nama pada peran warna. Ganti nilainya di @theme, semua class yang memakainya ikut berubah.",
+    },
+    {
+      question: "Halamanmu tiba-tiba kehilangan semua gaya setelah kamu menambahkan @apply bg-brand-800. Apa penyebab yang paling mungkin?",
+      options: ["@apply tidak bisa dipakai di Tailwind v4", "--color-brand-800 belum didaftarkan di @theme", "bg- tidak boleh dipakai di @apply"],
+      answer: 1,
+      explanation: "@apply hanya menerima class yang ada. Tanpa token brand-800, class bg-brand-800 tidak ada, dan Tailwind berhenti dengan error.",
+    },
+    {
+      question: "Kapan @apply paling masuk akal dipakai?",
+      options: ["Untuk setiap elemen, supaya HTML bersih", "Seperlunya, untuk potongan kecil yang sangat sering berulang seperti tombol", "Tidak pernah"],
+      answer: 1,
+      explanation: "@apply memindahkan gaya keluar dari HTML dan menambah nama baru. Pakai untuk potongan kecil yang sering berulang, saat tidak ada cara lain menghindari salin-tempel.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `<style type="text/tailwindcss">` di `<head>` berisi CSS khusus untuk Tailwind.
+- `@theme { --color-brand-600: ...; }` melahirkan `bg-brand-600`, `text-brand-600`, dan teman-temannya.
+- `--font-display: ...;` melahirkan class `font-display`.
+- Token memberi nama peran, menyimpan warna merek di satu tempat, dan mencegah warna liar.
+- `@apply` menggabungkan class Tailwind menjadi class buatanmu, misalnya `.btn`.
+- Pakai `@apply` seperlunya: gayanya pindah dari HTML dan kamu harus menamai lagi.
+- `@apply` dengan class yang tidak ada membuat Tailwind error, dan halamannya kehilangan gaya.

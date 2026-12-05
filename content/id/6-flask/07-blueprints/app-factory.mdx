@@ -1,0 +1,335 @@
+---
+title: Application Factory dan Konfigurasi
+slug: app-factory
+stage: 6
+module: Struktur Aplikasi
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Buat aplikasi Flask lewat fungsi create_app() supaya konfigurasinya bisa diatur dari environment dan mudah dites.
+---
+
+# Application Factory dan Konfigurasi
+
+Sampai sekarang kita menulis `app = Flask(__name__)` di bagian atas file, lalu semua route
+menempel ke `app` itu. Untuk aplikasi kecil, ini sudah cukup. Tapi begitu aplikasimu tumbuh,
+muncul dua masalah:
+
+- Kamu ingin aplikasi yang sama berjalan dengan **pengaturan berbeda**: database sungguhan saat
+  dipakai orang, database kosong di memori saat dites.
+- Hanya ada **satu** `app`, dibuat saat file di-import. Tidak bisa membuat yang kedua dengan
+  pengaturan lain.
+
+Solusinya adalah **application factory**: sebuah fungsi, biasanya bernama `create_app()`, yang
+membuat, mengatur, dan mengembalikan aplikasi baru setiap kali dipanggil.
+
+## Bentuk paling sederhana
+
+<Playground initialCode={`from flask import Flask
+
+def create_app(nama_toko="Toko Buku Sari"):
+    app = Flask(__name__)
+    app.config["NAMA_TOKO"] = nama_toko
+
+    @app.get("/")
+    def beranda():
+        return "Selamat datang di " + app.config["NAMA_TOKO"]
+
+    return app
+
+app_asli = create_app()
+app_tes = create_app("Toko Tes")
+
+print(app_asli.test_client().get("/").get_data(as_text=True))
+print(app_tes.test_client().get("/").get_data(as_text=True))
+print(app_asli is app_tes)`} />
+
+Route didefinisikan **di dalam** `create_app()`, jadi setiap aplikasi baru mendapat route-nya
+sendiri. Dua aplikasi ini hidup berdampingan tanpa saling mengganggu.
+
+<CodeTrace caption="Setiap panggilan create_app() membuat aplikasi baru dengan konfigurasinya sendiri." code={`from flask import Flask
+def create_app(nama_toko="Toko Buku Sari"):
+    app = Flask(__name__)
+    app.config["NAMA_TOKO"] = nama_toko
+    @app.get("/")
+    def beranda():
+        return "Selamat datang di " + app.config["NAMA_TOKO"]
+    return app
+app_asli = create_app()
+app_tes = create_app("Toko Tes")
+halaman = app_tes.test_client().get("/")
+print(halaman.get_data(as_text=True))`} steps={[
+  { line: 2, say: "def hanya mendefinisikan fungsi factory. Belum ada aplikasi yang dibuat." },
+  { line: 9, say: "Panggilan pertama, tanpa argumen, jadi nama_toko memakai nilai default." },
+  { line: 4, say: "Aplikasi baru dibuat dan konfigurasinya diisi.", vars: { "app.config['NAMA_TOKO']": "'Toko Buku Sari'" } },
+  { line: 5, say: "Route / dipasang ke aplikasi yang baru ini saja." },
+  { line: 8, say: "Aplikasi yang sudah lengkap dikembalikan." },
+  { line: 9, say: "app_asli sekarang menunjuk ke aplikasi pertama.", vars: { "app.config['NAMA_TOKO']": null, "app_asli.config['NAMA_TOKO']": "'Toko Buku Sari'" } },
+  { line: 10, say: "Panggilan kedua membuat aplikasi yang sama sekali baru, dengan nama toko lain." },
+  { line: 4, say: "Variabel app di sini adalah objek baru, bukan app_asli.", vars: { "app.config['NAMA_TOKO']": "'Toko Tes'" } },
+  { line: 10, say: "app_tes punya konfigurasi sendiri. app_asli tidak berubah.", vars: { "app.config['NAMA_TOKO']": null, "app_tes.config['NAMA_TOKO']": "'Toko Tes'" } },
+  { line: 11, say: "Request ke app_tes. Flask menjalankan beranda milik app_tes." },
+  { line: 7, say: "View membaca konfigurasi aplikasinya sendiri." },
+  { line: 12, say: "Hasilnya memakai nama Toko Tes.", out: "Selamat datang di Toko Tes" },
+]} />
+
+## Konfigurasi dengan `from_mapping`
+
+Biasanya konfigurasi diisi sekaligus dengan `app.config.from_mapping(...)`. Factory juga sering
+menerima `test_config` untuk menimpa pengaturan saat dites:
+
+<Playground initialCode={`from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY="dev",
+        NAMA_TOKO="Toko Buku Sari",
+        BUKU_PER_HALAMAN=10,
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/info")
+    def info():
+        return {"toko": app.config["NAMA_TOKO"], "per_halaman": app.config["BUKU_PER_HALAMAN"]}
+
+    return app
+
+print(create_app().test_client().get("/info").get_json())
+print(create_app({"BUKU_PER_HALAMAN": 2}).test_client().get("/info").get_json())`} />
+
+Nama konfigurasi ditulis dengan HURUF BESAR. Flask hanya mengambil kunci huruf besar dari
+`from_mapping`, dan itu juga kebiasaan yang dipakai semua extension.
+
+## Membaca konfigurasi dari environment variable
+
+Hal yang rahasia (seperti `SECRET_KEY`) atau yang berbeda di setiap komputer (seperti alamat
+database) tidak ditulis langsung di kode. Nilainya dibaca dari **environment variable** dengan
+`os.environ.get`, dan diberi nilai default untuk dipakai saat belajar di komputer sendiri:
+
+<Playground initialCode={`import os
+from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        NAMA_TOKO=os.environ.get("NAMA_TOKO", "Toko Buku Sari"),
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+    return app
+
+print(create_app().config["NAMA_TOKO"])
+
+# Di playground kita mengisi environment variable dari kode.
+# Di komputermu, ini diatur di terminal (lihat di bawah).
+os.environ["NAMA_TOKO"] = "Toko Buku Budi"
+print(create_app().config["NAMA_TOKO"])
+print(create_app().config["SECRET_KEY"])
+del os.environ["NAMA_TOKO"]   # dibersihkan lagi supaya hasilnya sama saat dijalankan ulang`} />
+
+Di komputermu, environment variable diatur di terminal sebelum menjalankan Flask. Di macOS/Linux:
+
+<TerminalBlock command={`export NAMA_TOKO="Toko Buku Budi"`} />
+
+Di Windows (PowerShell), perintahnya `$env:NAMA_TOKO = "Toko Buku Budi"`.
+
+<Callout type="warning">
+  Nilai default `"dev"` untuk `SECRET_KEY` hanya untuk belajar di komputermu. Aplikasi yang
+  dipakai orang sungguhan harus mendapat `SECRET_KEY` acak dari environment variable. Ini akan
+  dibahas lagi di modul deployment.
+</Callout>
+
+## Factory dengan database
+
+Extension seperti Flask-SQLAlchemy dibuat **di luar** factory tanpa aplikasi, lalu dihubungkan
+di dalam factory dengan `init_app(app)`. Dengan begitu model bisa di-import dari mana saja, dan
+setiap aplikasi tetap punya database sesuai konfigurasinya:
+
+<Playground initialCode={`import os
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()   # belum terhubung ke aplikasi mana pun
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///toko.db"),
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+
+    @app.get("/buku")
+    def daftar_buku():
+        semua = db.session.execute(db.select(Buku)).scalars()
+        return {"buku": [b.judul for b in semua]}
+
+    return app
+
+app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://"})
+with app.app_context():
+    db.session.add(Buku(judul="Laskar Pelangi"))
+    db.session.commit()
+
+print(app.config["TESTING"])
+print(app.test_client().get("/buku").get_json())`} />
+
+`TESTING: True` memberi tahu Flask dan extension bahwa aplikasi sedang dites. Salah satu
+efeknya: kalau view error, error-nya langsung muncul di kodemu, bukan disembunyikan sebagai
+halaman 500. Database `sqlite://` dibuat di memori dan hilang begitu program selesai, cocok
+untuk tes.
+
+## `current_app`: aplikasi yang sedang aktif
+
+Di dalam factory, view bisa memakai variabel `app`. Tapi kode di file lain (dan blueprint di
+pelajaran berikutnya) tidak punya variabel itu. Untuk itu ada `current_app`, yang selalu
+menunjuk ke aplikasi yang sedang menangani request:
+
+<Playground initialCode={`from flask import Flask, current_app
+
+def format_harga(harga):
+    mata_uang = current_app.config["MATA_UANG"]
+    return mata_uang + " " + str(harga)
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(MATA_UANG="Rp")
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/harga")
+    def harga():
+        return format_harga(45000)
+
+    return app
+
+print(create_app().test_client().get("/harga").get_data(as_text=True))
+print(create_app({"MATA_UANG": "IDR"}).test_client().get("/harga").get_data(as_text=True))`} />
+
+## Menjalankan factory di komputermu
+
+<FileTree>
+{`toko-buku/
+├── app.py            # berisi create_app()
+├── templates/
+├── static/
+└── requirements.txt`}
+</FileTree>
+
+Perintah `flask` cukup pintar: kalau `app.py` tidak punya variabel `app` tetapi punya fungsi
+`create_app`, Flask memanggilnya sendiri.
+
+<TerminalBlock command="flask --app app run --debug" output={` * Debug mode: on
+ * Running on http://127.0.0.1:5000`} />
+
+Kalau nama fungsinya lain, tulis lengkap: `flask --app "app:buat_aplikasi()" run --debug`.
+
+<Callout type="tip">
+  Dengan factory, file tes cukup memanggil `create_app({"TESTING": True, ...})` untuk mendapat
+  aplikasi baru yang bersih di setiap tes. Itulah alasan utama pola ini dipakai di hampir semua
+  proyek Flask.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="Harga promo lewat factory"
+  steps={[
+    "Import `Flask`, lalu mulai fungsi `def create_app(test_config=None):`. Di dalamnya buat `app = Flask(__name__)`.",
+    "Masih di dalam fungsi, isi konfigurasi dengan `app.config.from_mapping(DISKON=0)`, lalu tambahkan `if test_config is not None: app.config.update(test_config)`.",
+    'Masih di dalam fungsi, buat route `@app.get("/harga/<int:harga>")`. Hitung `potongan = harga * app.config["DISKON"] // 100` dan kembalikan `str(harga - potongan)`.',
+    "Tutup fungsi dengan `return app`.",
+    'Di luar fungsi, buat `toko = create_app()` dan `promo = create_app({"DISKON": 20})`.',
+    "Cetak isi `/harga/50000` dari `toko`, lalu dari `promo`, dengan `.test_client().get(...).get_data(as_text=True)`.",
+  ]}
+  tests={[
+    { output: `50000
+40000` },
+  ]}
+  hints={[
+    "Route ditulis di dalam `create_app`, jadi baris `@app.get(...)` dan `def` di bawahnya bergeser satu tingkat ke kanan.",
+    "Tanpa `return app`, `create_app()` mengembalikan `None` dan `toko.test_client()` akan error.",
+    "View harus mengembalikan teks, karena itu hasil hitungan dibungkus `str(...)`.",
+  ]}
+  solution={`from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(DISKON=0)
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/harga/<int:harga>")
+    def harga_akhir(harga):
+        potongan = harga * app.config["DISKON"] // 100
+        return str(harga - potongan)
+
+    return app
+
+toko = create_app()
+promo = create_app({"DISKON": 20})
+
+print(toko.test_client().get("/harga/50000").get_data(as_text=True))
+print(promo.test_client().get("/harga/50000").get_data(as_text=True))`}
+  reflect="Kalau toko dan promo memakai satu app global yang sama, apa yang terjadi pada harga di toko saat diskon promo diubah?"
+>
+
+Toko buku ingin menjalankan dua versi aplikasi dari kode yang sama: versi biasa tanpa diskon,
+dan versi promo dengan diskon 20%. Tulis dari nol sebuah application factory
+`create_app(test_config=None)` dengan konfigurasi `DISKON` (default `0`) dan route
+`/harga/<harga>` yang mengembalikan harga setelah diskon. Buat dua aplikasi, `toko` dan `promo`
+(diskon 20), lalu cetak hasil `/harga/50000` dari masing-masing. Outputnya harus:
+
+```
+50000
+40000
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa itu application factory?",
+      options: ["File konfigurasi khusus Flask", "Fungsi seperti create_app() yang membuat dan mengembalikan aplikasi baru", "Perintah terminal untuk membuat proyek"],
+      answer: 1,
+      explanation: "Factory adalah fungsi biasa. Setiap panggilan membuat aplikasi baru dengan konfigurasinya sendiri.",
+    },
+    {
+      question: "Cara yang tepat mengisi SECRET_KEY di factory adalah...",
+      options: ['SECRET_KEY="rahasia-asli-saya" langsung di kode', 'SECRET_KEY=os.environ.get("SECRET_KEY", "dev")', "Tidak perlu SECRET_KEY kalau memakai factory"],
+      answer: 1,
+      explanation: 'Nilai rahasia dibaca dari environment variable. Default "dev" hanya untuk belajar di komputer sendiri.',
+    },
+    {
+      question: "Kenapa db = SQLAlchemy() dibuat di luar create_app(), lalu dihubungkan dengan db.init_app(app)?",
+      options: ["Supaya model bisa di-import di mana saja, dan setiap aplikasi tetap memakai database dari konfigurasinya", "Karena SQLAlchemy tidak boleh berada di dalam fungsi", "Supaya database tidak pernah dibuat"],
+      answer: 0,
+      explanation: "Objek db dipakai bersama, tetapi init_app mengikatnya ke aplikasi yang sedang dibuat beserta SQLALCHEMY_DATABASE_URI-nya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Application factory adalah fungsi `create_app(test_config=None)` yang membuat, mengatur, dan
+  mengembalikan aplikasi.
+- Isi konfigurasi dengan `app.config.from_mapping(...)`, lalu timpa dengan `test_config` saat dites.
+- Baca nilai rahasia dan nilai yang berbeda per komputer dari environment variable:
+  `os.environ.get("NAMA", "default")`.
+- Extension dibuat di luar factory (`db = SQLAlchemy()`) dan dihubungkan dengan `db.init_app(app)`.
+- `current_app` menunjuk ke aplikasi yang sedang aktif; `flask --app app run` otomatis
+  menemukan `create_app()`.

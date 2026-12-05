@@ -64,6 +64,22 @@ print(rapor)
 # Untuk pasangan apa adanya, dict(zip(...)) juga cukup
 print(dict(zip(nama, nilai)))`} />
 
+<CodeTrace caption="Perhatikan rapor dibuat dari dua list sekaligus, lalu set unik membuang nama yang kembar." code={`nama = ["Budi", "Ani", "Citra"]
+nilai = [85, 92, 78]
+rapor = {n: v for n, v in zip(nama, nilai)}
+print(rapor)
+pemesan = ["budi", "Ani", "BUDI", "ani"]
+unik = {p.lower() for p in pemesan}
+print(len(unik))`} steps={[
+  { line: 1, say: "List pertama berisi nama.", vars: { nama: "['Budi', 'Ani', 'Citra']" } },
+  { line: 2, say: "List kedua berisi nilai dengan urutan yang sama.", vars: { nilai: "[85, 92, 78]" } },
+  { line: 3, say: "zip() memasangkan nama dan nilai sesuai urutan, lalu setiap pasangan menjadi kunci: nilai.", vars: { rapor: "{'Budi': 85, 'Ani': 92, 'Citra': 78}" } },
+  { line: 4, say: "Hasilnya dict lengkap, dibuat dalam satu baris.", out: "{'Budi': 85, 'Ani': 92, 'Citra': 78}" },
+  { line: 5, say: "Ada empat pemesan, tapi huruf besar kecilnya campur aduk.", vars: { pemesan: "['budi', 'Ani', 'BUDI', 'ani']" } },
+  { line: 6, say: "Setiap nama dijadikan huruf kecil; karena ini set, nama yang kembar hanya disimpan sekali.", vars: { "sorted(unik)": "['ani', 'budi']" } },
+  { line: 7, say: "Dari empat pemesan, hanya ada dua orang yang berbeda.", out: "2" },
+]} />
+
 `enumerate()` memberi nomor urut, misalnya untuk nomor antrean ojek:
 
 <Playground initialCode={`antrean = ["Budi", "Ani", "Citra", "Dodi"]
@@ -125,6 +141,87 @@ habis = set()
 
 print(stok_warung)
 print(habis)`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki rapor dari dua list"
+  steps={[
+    "Klik Jalankan, ketik `Budi Ani Citra`, lalu `85 92 70`. Semua siswa mendapat nilai `70`. Dua `for` membuat setiap nama dipasangkan dengan setiap nilai, dan nilai terakhir yang menang.",
+    "Pasangkan nama dan nilai sesuai urutannya dengan `zip()`: `{n: v for n, v in zip(nama, nilai)}`.",
+    "Baris `lulus` masih kosong. Isi dengan set comprehension berisi nama yang nilainya 75 atau lebih, dari `rapor.items()`.",
+    "Jalankan lagi dengan input yang sama, lalu klik Cek jawaban.",
+  ]}
+  starter={`nama = input("Nama: ").split()
+nilai = [int(v) for v in input("Nilai: ").split()]
+
+rapor = {n: v for n in nama for v in nilai}
+for n, v in rapor.items():
+    print(f"{n}: {v}")
+
+lulus = set()
+print("Jumlah lulus:", len(lulus))
+`}
+  tests={[
+    { input: ["Budi Ani Citra", "85 92 70"], output: "Budi: 85\nAni: 92\nCitra: 70\nJumlah lulus: 2" },
+    { input: ["Dodi Eka", "60 75"], output: "Dodi: 60\nEka: 75\nJumlah lulus: 1" },
+  ]}
+  hints={[
+    "`zip(nama, nilai)` memberi pasangan `('Budi', 85)`, `('Ani', 92)`, dan seterusnya.",
+    "`lulus = {n for n, v in rapor.items() if v >= 75}`.",
+  ]}
+  solution={`nama = input("Nama: ").split()
+nilai = [int(v) for v in input("Nilai: ").split()]
+
+rapor = {n: v for n, v in zip(nama, nilai)}
+for n, v in rapor.items():
+    print(f"{n}: {v}")
+
+lulus = {n for n, v in rapor.items() if v >= 75}
+print("Jumlah lulus:", len(lulus))`}
+  reflect={"Kenapa programnya mencetak `len(lulus)`, bukan isi set `lulus` itu sendiri? Coba cetak set-nya beberapa kali dan perhatikan urutannya."}
+>
+
+Guru mengetik nama siswa di satu baris dan nilainya di baris berikutnya, dengan urutan yang sama.
+Program di bawah seharusnya membuat dict rapor dari dua list itu, lalu menghitung siswa yang
+lulus (nilai 75 atau lebih). Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pelanggan berbeda hari ini"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["budi, Ani ,BUDI,citra, ani"], output: "Pelanggan berbeda: 3\nani, budi, citra" },
+    { input: ["Dodi"], output: "Pelanggan berbeda: 1\ndodi" },
+    { input: ["eka,EKA, Eka "], output: "Pelanggan berbeda: 1\neka" },
+  ]}
+  hints={[
+    "`split(\",\")` memotong di setiap koma. Setiap potongan masih bisa berisi spasi dan huruf besar.",
+    "Buat set comprehension yang merapikan setiap nama dengan `strip().lower()`.",
+    "Set tidak punya urutan tetap, jadi urutkan dulu dengan `sorted()`, lalu gabungkan dengan `\", \".join(...)`.",
+  ]}
+  solution={`pemesan = input("Pemesan: ").split(",")
+
+unik = {p.strip().lower() for p in pemesan}
+print("Pelanggan berbeda:", len(unik))
+print(", ".join(sorted(unik)))`}
+  reflect={"Bagaimana kalau kamu juga ingin tahu berapa kali setiap pelanggan memesan? Struktur data apa yang lebih cocok dari set?"}
+>
+
+Penjual bakso mencatat nama pemesan hari ini dalam satu baris, dipisah koma. Penulisannya
+berantakan: `budi` dan `BUDI` adalah orang yang sama, dan kadang ada spasi di sekitar koma.
+
+Buat program yang mencetak jumlah pelanggan yang berbeda, lalu nama-nama mereka dalam huruf kecil,
+urut abjad, dipisah koma dan spasi:
+
+```
+Pelanggan berbeda: 3
+ani, budi, citra
+```
+
+</Exercise>
 
 ## Kuis
 

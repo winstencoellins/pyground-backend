@@ -1,0 +1,436 @@
+---
+title: CRUD with SQLAlchemy
+slug: crud-operations
+stage: 6
+module: Databases with Flask-SQLAlchemy
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Create, read, update and delete data through db.session, then use all four inside Flask routes.
+---
+
+# CRUD with SQLAlchemy
+
+Almost every web app does the same four things with its data. The short name is **CRUD**:
+
+| Letter | Meaning | Example in a task list |
+| --- | --- | --- |
+| **C**reate | add | add a new task |
+| **R**ead | read | show all tasks |
+| **U**pdate | change | mark a task as done |
+| **D**elete | remove | delete a task |
+
+In this lesson you use a `Task` model for all four. Every example starts with the same setup
+as the previous lesson.
+
+## The session: a basket of changes
+
+Every change goes through `db.session`. Think of the session as a **shopping basket**:
+
+- `db.session.add(obj)` puts a change in the basket.
+- `db.session.commit()` pays at the till: everything in the basket is written to the database
+  at once.
+- `db.session.rollback()` empties the basket without saving anything.
+
+Until you `commit()`, nothing is actually saved.
+
+## Create: adding data
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    done = db.Column(db.Boolean, default=False)
+
+with app.app_context():
+    db.create_all()
+    homework = Task(title="Physics homework")
+    db.session.add(homework)
+    db.session.add_all([
+        Task(title="Chemistry lab report"),
+        Task(title="Read history chapter 3"),
+    ])
+    print("Before commit:", homework.id)
+    db.session.commit()
+    print("After commit:", homework.id)`} />
+
+`add_all()` takes a list, which is handy for adding many records at once.
+
+## Read: reading data
+
+There are two main ways to read data:
+
+- `db.session.get(Task, 2)` fetches **one** row by its primary key. If there is none, the
+  result is `None`.
+- `db.select(Task)` builds a **query**. Run it with `db.session.execute(query).scalars()`, then
+  `.all()` for a list of objects, or `.first()` for just the first one.
+
+Why `.scalars()`? `execute()` returns its results as **rows**, and each row can hold several
+values. With `db.select(Task)`, each row holds just one `Task` object. `.scalars()` takes the
+first value of each row, so what you get is the `Task` objects themselves.
+
+A query can be filtered and sorted before it runs:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    done = db.Column(db.Boolean, default=False)
+
+    def __repr__(self):
+        return f"<Task {self.title}>"
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([
+        Task(title="Physics homework"),
+        Task(title="Chemistry lab report", done=True),
+        Task(title="Read history chapter 3"),
+    ])
+    db.session.commit()
+
+    print("id 2:", db.session.get(Task, 2))
+    print("id 99:", db.session.get(Task, 99))
+
+    everything = db.session.execute(db.select(Task)).scalars().all()
+    print("All:", everything)
+
+    pending = db.session.execute(db.select(Task).filter_by(done=False)).scalars().all()
+    print("Not done:", pending)
+
+    by_title = db.session.execute(db.select(Task).order_by(Task.title)).scalars().all()
+    print("By title:", by_title)
+
+    query = db.select(Task).where(Task.title.contains("chapter"))
+    print("Search 'chapter':", db.session.execute(query).scalars().first())`} />
+
+- `filter_by(done=False)` filters by equality, like keyword arguments.
+- `where(Task.title.contains("chapter"))` can use any comparison, for example `Task.id > 1`.
+- `order_by(Task.title)` sorts; `order_by(Task.title.desc())` reverses the order.
+
+<Callout type="info">
+  In older tutorials you will often see `Task.query.all()`, `Task.query.get(2)`, or
+  `Task.query.filter_by(done=False).all()`. That style still works in Flask-SQLAlchemy 3.1, but
+  it is considered the old style. The new style you learn here (`db.session.get` and
+  `db.select`) is the SQLAlchemy 2.0 style and is recommended for new code. When you meet the
+  old style, it means the same thing.
+</Callout>
+
+## Update: changing data
+
+To change data, fetch the object, change its attributes like any Python object, then
+`commit()`. No need to `add()` it again, because the session is already tracking that object.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    done = db.Column(db.Boolean, default=False)
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Task(title="Physics homework"))
+    db.session.commit()
+
+    task = db.session.get(Task, 1)
+    print("Before:", task.title, task.done)
+    task.title = "Physics homework chapter 4"
+    task.done = True
+    db.session.commit()
+
+    again = db.session.get(Task, 1)
+    print("After:", again.title, again.done)`} />
+
+## Delete: removing data
+
+`db.session.delete(obj)` marks an object for deletion, and `commit()` removes it from the
+database.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([Task(title="Physics homework"), Task(title="Chemistry lab report")])
+    db.session.commit()
+
+    task = db.session.get(Task, 1)
+    db.session.delete(task)
+    db.session.commit()
+
+    left = db.session.execute(db.select(Task)).scalars().all()
+    print("Left:", [t.title for t in left])
+    print("id 1 now:", db.session.get(Task, 1))`} />
+
+<Callout type="warning">
+  Forgetting `commit()` is the most common bug. The program doesn't error, but the change is
+  never saved. If your data "disappears" on the next request, first check whether `commit()`
+  was called.
+</Callout>
+
+## CRUD inside routes
+
+Now combine it with Flask. Inside a view you don't need `with app.app_context()`, because every
+request brings its own context.
+
+One very useful new function: `db.get_or_404(Task, id)`. It works like `db.session.get`, but if
+the data doesn't exist, it replies **404** for you.
+
+<CodeTrace caption="Changing data through a route: fetch, change an attribute, commit." code={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    done = db.Column(db.Boolean, default=False)
+@app.post("/tasks/<int:id>/done")
+def mark_done(id):
+    task = db.get_or_404(Task, id)
+    task.done = True
+    db.session.commit()
+    return f"{task.title}: done"
+with app.app_context():
+    db.create_all()
+    db.session.add(Task(title="Physics homework"))
+    db.session.commit()
+r = app.test_client().post("/tasks/1/done")
+print(r.status_code, r.get_data(as_text=True))`} steps={[
+  { line: 9, say: "The done column is False when it isn't filled in." },
+  { line: 17, say: "Create the task table." },
+  { line: 18, say: "Put one task into the session." },
+  { line: 19, say: "commit() saves it. This task gets id 1." },
+  { line: 20, say: "The test client sends a POST to /tasks/1/done." },
+  { line: 12, say: "get_or_404 fetches the task with id 1 from the database.", vars: { "task.title": "'Physics homework'", "task.done": "False" } },
+  { line: 13, say: "Change the attribute like any Python object. The database hasn't changed yet.", vars: { "task.done": "True" } },
+  { line: 14, say: "commit() writes the change to the database. No add() needed." },
+  { line: 15, say: "The view replies with the task's title." },
+  { line: 21, say: "A 200 response comes back to the main program.", vars: { "task.title": null, "task.done": null }, out: "200 Physics homework: done" },
+]} />
+
+Here is a complete task list app with all four CRUD operations. Notice that the operations
+that change data (add, done, delete) use POST and end with a redirect, following the
+Post/Redirect/Get pattern from the forms module.
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    done = db.Column(db.Boolean, default=False)
+
+@app.get("/tasks")
+def list_tasks():
+    everything = db.session.execute(db.select(Task).order_by(Task.id)).scalars().all()
+    if not everything:
+        return "No tasks yet"
+    lines = []
+    for t in everything:
+        mark = "x" if t.done else " "
+        lines.append(f"{t.id}. [{mark}] {t.title}")
+    return " | ".join(lines)
+
+@app.post("/tasks")
+def add_task():
+    title = request.form.get("title", "").strip()
+    if not title:
+        return "Title is required", 400
+    db.session.add(Task(title=title))
+    db.session.commit()
+    return redirect(url_for("list_tasks"))
+
+@app.post("/tasks/<int:id>/done")
+def mark_done(id):
+    task = db.get_or_404(Task, id)
+    task.done = True
+    db.session.commit()
+    return redirect(url_for("list_tasks"))
+
+@app.post("/tasks/<int:id>/delete")
+def delete_task(id):
+    task = db.get_or_404(Task, id)
+    db.session.delete(task)
+    db.session.commit()
+    return redirect(url_for("list_tasks"))
+
+with app.app_context():
+    db.create_all()
+
+client = app.test_client()
+print(client.get("/tasks").get_data(as_text=True))
+client.post("/tasks", data={"title": "Physics homework"})
+client.post("/tasks", data={"title": "Chemistry lab report"})
+client.post("/tasks", data={"title": "Read history chapter 3"})
+client.post("/tasks/1/done")
+client.post("/tasks/2/delete")
+print(client.get("/tasks").get_data(as_text=True))
+print(client.post("/tasks/2/delete").status_code)`} />
+
+Deleting task 2 a second time replies 404, because the data is no longer there.
+
+<Callout type="tip">
+  Why does delete use POST instead of an ordinary GET link? GET should only *read*. Browsers,
+  search engines and link previews can open GET links by themselves, without a click. If
+  deleting worked over GET, your data could be deleted by accident. In HTML, a delete button is
+  usually a tiny form: `<form method="post" action="/tasks/2/delete"><button>Delete</button></form>`.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="challenge"
+  title="A delete button for tasks"
+  tests={[
+    { input: ["2"], output: `200
+List: Physics homework, Read history chapter 3` },
+    { input: ["1"], output: `200
+List: Chemistry lab report, Read history chapter 3` },
+    { input: ["9"], output: `404
+List: Physics homework, Chemistry lab report, Read history chapter 3` },
+  ]}
+  hints={[
+    "The skeleton: imports, `app`, the database config, `db`, the `Task` model, two views, `create_all` and the starting data inside `with app.app_context():`, then the test client.",
+    "Listing the tasks: `db.session.execute(db.select(Task).order_by(Task.id)).scalars().all()`, then join the titles with `\", \".join(...)`.",
+    "Deleting: `task = db.get_or_404(Task, id)`, `db.session.delete(task)`, `db.session.commit()`, then return some text. For an id that doesn't exist, `get_or_404` already replies 404.",
+    "The three starting tasks: `db.session.add_all([Task(title=\"Physics homework\"), ...])` then `db.session.commit()`. Their order decides their ids.",
+  ]}
+  solution={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+
+@app.get("/tasks")
+def list_tasks():
+    everything = db.session.execute(db.select(Task).order_by(Task.id)).scalars().all()
+    return "List: " + ", ".join([t.title for t in everything])
+
+@app.post("/tasks/<int:id>/delete")
+def delete_task(id):
+    task = db.get_or_404(Task, id)
+    db.session.delete(task)
+    db.session.commit()
+    return "Deleted"
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([
+        Task(title="Physics homework"),
+        Task(title="Chemistry lab report"),
+        Task(title="Read history chapter 3"),
+    ])
+    db.session.commit()
+
+client = app.test_client()
+delete_id = int(input("id to delete: "))
+r = client.post(f"/tasks/{delete_id}/delete")
+print(r.status_code)
+print(client.get("/tasks").get_data(as_text=True))`}
+  reflect="What would happen if you used db.session.get and then db.session.delete straight away, without get_or_404, for an id that doesn't exist?"
+>
+
+Write, from scratch, a task list app with an in-memory SQLite database:
+
+- A `Task` model with the columns `id` and `title` (required).
+- When the program starts, create the table and save three tasks, in this order:
+  `Physics homework`, `Chemistry lab report`, `Read history chapter 3` (so their ids are 1, 2, 3).
+- `GET /tasks` replies `List: ` followed by every task's title in id order, separated by `, `.
+- `POST /tasks/<id>/delete` deletes the task with that id and replies with status 200. If the id
+  doesn't exist, reply 404 and change nothing.
+
+Your program then reads an id with `int(input("id to delete: "))`, sends the delete POST for that
+id through the test client, prints its status code, then prints the content of the `/tasks` page.
+For the id `2`, the output is:
+
+```
+200
+List: Physics homework, Read history chapter 3
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "You change task.title inside a view, but after the next request the title is back to what it was. What was most likely forgotten?",
+      options: ["db.session.add(task)", "db.session.commit()", "db.create_all()"],
+      answer: 1,
+      explanation: "Changes are only saved to the database after commit(). An object fetched from the database doesn't need add() again.",
+    },
+    {
+      question: "What does db.session.get(Task, 99) return when there is no task with id 99?",
+      options: ["None", "A 404 error", "An empty list"],
+      answer: 0,
+      explanation: "db.session.get returns None. The one that replies 404 automatically is db.get_or_404.",
+    },
+    {
+      question: "What does this program print?",
+      code: `with app.app_context():
+    db.create_all()
+    db.session.add_all([Task(title="Quiz"), Task(title="Essay"), Task(title="Archive")])
+    db.session.commit()
+    query = db.select(Task).order_by(Task.title)
+    result = db.session.execute(query).scalars().all()
+    print([t.title for t in result])`,
+      options: ["['Quiz', 'Essay', 'Archive']", "['Archive', 'Essay', 'Quiz']", "['Quiz', 'Archive', 'Essay']"],
+      answer: 1,
+      explanation: "order_by(Task.title) sorts the titles alphabetically: Archive, Essay, Quiz.",
+    },
+    {
+      question: "Why should a delete route use the POST method?",
+      options: ["POST is faster than GET", "GET should only read; GET links can be opened by accident", "Flask doesn't allow deleting in a GET route"],
+      answer: 1,
+      explanation: "Browsers and bots can open GET links by themselves. Operations that change data use POST.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **C**reate: `db.session.add(obj)` or `add_all([...])`, then `commit()`.
+- **R**ead: `db.session.get(Model, id)` for one row; `db.session.execute(db.select(Model))`
+  `.scalars().all()` for many, with `filter_by`, `where` and `order_by`.
+- **U**pdate: fetch the object, change its attributes, `commit()`.
+- **D**elete: `db.session.delete(obj)`, then `commit()`.
+- Inside a view, `db.get_or_404(Model, id)` replies 404 if the data doesn't exist.
+- Operations that change data use POST and end with a redirect.
+- `Model.query...` is the old style you will still see in tutorials.

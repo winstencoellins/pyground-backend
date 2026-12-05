@@ -1,0 +1,261 @@
+---
+title: What Is HTML?
+slug: what-is-html
+stage: 4
+module: HTML Basics
+order: 1
+isFree: true
+estimatedMinutes: 15
+description: Meet tags, elements, and the skeleton of a web page, the language Flask will later send to the browser.
+---
+
+# What Is HTML?
+
+Every web page you open, from an online store to this lesson, reaches the browser as **HTML**
+(*HyperText Markup Language*). HTML isn't a programming language like Python: it doesn't
+calculate or make decisions. HTML **marks up content**: this part is a heading, this part is a
+paragraph, this part is a link.
+
+Why learn HTML before Flask? Because every page your Flask app sends back is HTML. Once you can
+write it fluently, Flask templates are just a matter of filling in the data.
+
+Change the text in the editor below. The page updates right away, no Run button needed.
+
+<WebPlayground html={`<h1>Warung Bu Sari</h1>
+<p>The best fried rice in the neighborhood.</p>`} />
+
+## Tags and elements
+
+HTML is made of **tags**: words inside angle brackets. Most tags come in pairs:
+
+- the **opening tag** `<p>` marks the start,
+- the **closing tag** `</p>` (with a slash) marks the end,
+- whatever sits between them is the **content**.
+
+Opening tag + content + closing tag is called an **element**. So `<p>Hello</p>` is one
+paragraph element.
+
+| Tag | Meaning |
+| --- | --- |
+| `<h1>` | The page's main heading |
+| `<p>` | Paragraph |
+| `<strong>` | Important text (usually bold) |
+| `<em>` | Emphasized text (usually italic) |
+
+Elements can sit **inside** other elements, as long as you close them in the right order:
+`<p>Order <strong>now</strong>!</p>`. The last one opened is the first one closed.
+
+## The page skeleton
+
+A complete HTML page has a fixed skeleton. Watch how it's put together step by step:
+
+<PageTrace
+  caption="The HTML skeleton is built from the outside in, then the content goes inside the body."
+  steps={[
+    {
+      say: "<!DOCTYPE html> tells the browser this is a modern HTML page.",
+      html: `<!DOCTYPE html>`,
+    },
+    {
+      say: "<html> wraps the whole page. lang=\"en\" says which language it's in.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+</html>`,
+    },
+    {
+      say: "<head> holds information about the page. <title> shows up in the browser tab, not on the page.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+</html>`,
+    },
+    {
+      say: "<body> holds everything shown on screen. It's still empty, so the page is empty too.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+  </body>
+</html>`,
+    },
+    {
+      say: "A heading and a paragraph inside the body show up on the page right away.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Open every day, <strong>from 7 a.m.</strong></p>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+<Callout type="info">
+  `<meta charset="utf-8">` has no closing tag. Some tags stand alone because they don't wrap any
+  content. You'll meet `<img>` and `<input>` later.
+</Callout>
+
+Indentation in HTML is only there to help humans read it; the browser doesn't care. Still, keep
+it tidy: an element inside another element is indented 2 spaces.
+
+## Browsers are forgiving
+
+Try deleting the closing `</strong>` tag in this editor and see what happens.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Open every day, <strong>from 7 a.m.</strong></p>
+    <p>Order on WhatsApp.</p>
+  </body>
+</html>`} />
+
+There's no error message like in Python. The browser guesses what you meant, and it often
+guesses wrong: the text after it turns bold too. That's why you should **always close the tags
+you open**.
+
+<Callout type="warning">
+  Python stops and points at the broken line. HTML doesn't. If your page looks odd, first check
+  whether you forgot to close a tag.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The warung's first page"
+  steps={[
+    "Inside `<title>`, write `Warung Bu Sari`.",
+    "Inside `<body>`, add a main heading `<h1>` that says `Warung Bu Sari`.",
+    "Below it, add a paragraph `<p>` that says `The best fried rice in the neighborhood.`",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title></title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "`<title>` says `Warung Bu Sari`", selector: "head title", text: "Warung Bu Sari" },
+    { name: "There is one `<h1>` that says `Warung Bu Sari`", selector: "body h1", count: 1, text: "Warung Bu Sari" },
+    { name: "There is a `<p>` that says `The best fried rice in the neighborhood.`", selector: "body p", text: "The best fried rice in the neighborhood." },
+  ]}
+  hints={[
+    "The tab title goes between `<title>` and `</title>`.",
+    "Write `<h1>Warung Bu Sari</h1>` and then `<p>...</p>` between `<body>` and `</body>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>The best fried rice in the neighborhood.</p>
+  </body>
+</html>`}
+  reflect="The `<title>` and the `<h1>` both say `Warung Bu Sari`, but they show up in different places. Where does each one appear?"
+>
+
+Bu Sari wants a web page for her warung (food stall). The skeleton is ready; it just needs content.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Opening hours notice"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Notice</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "There is one `<h1>` that says `Notice`", selector: "body h1", count: 1, text: "Notice" },
+    { name: "There are two `<p>` paragraphs", selector: "body p", count: 2 },
+    { name: "The first paragraph says `The warung is closed on Sunday.`", selector: "body p:first-of-type", text: "The warung is closed on Sunday." },
+    { name: "The word `Sunday` is wrapped in `<strong>`", selector: "body p strong", text: "Sunday" },
+    { name: "The second paragraph says `Open as usual on Monday.`", selector: "body p:last-of-type", text: "Open as usual on Monday." },
+  ]}
+  hints={[
+    "One `<h1>` and then two `<p>`, all inside `<body>`.",
+    "The `<strong>` goes inside the first paragraph and wraps just one word: `<p>The warung is closed on <strong>Sunday</strong>.</p>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Notice</title>
+  </head>
+  <body>
+    <h1>Notice</h1>
+    <p>The warung is closed on <strong>Sunday</strong>.</p>
+    <p>Open as usual on Monday.</p>
+  </body>
+</html>`}
+  reflect="If you forget `</strong>`, why does the second paragraph turn bold too, even though you never asked it to?"
+>
+
+Build a notice page: a main heading `Notice`, then two paragraphs. The first paragraph is
+`The warung is closed on Sunday.` with the word **Sunday** made bold with `<strong>`. The second
+paragraph is `Open as usual on Monday.`
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which part shows up on the browser screen?",
+      options: ["What's inside <head>", "What's inside <body>", "What's inside <title>"],
+      answer: 1,
+      explanation: "Everything shown on the page is written inside <body>. <title> shows up in the browser tab.",
+    },
+    {
+      question: "Which one is written correctly?",
+      options: ["<p>Order <strong>now</p></strong>", "<p>Order <strong>now</strong></p>", "<p>Order <strong>now<p>"],
+      answer: 1,
+      explanation: "The last one opened (<strong>) has to be closed first.",
+    },
+    {
+      question: "What happens if you forget to close a tag?",
+      options: ["The browser shows an error", "The browser guesses, and the page can end up messy", "The page doesn't show at all"],
+      answer: 1,
+      explanation: "HTML has no error messages like Python. The browser guesses what you meant.",
+    },
+  ]}
+/>
+
+## Summary
+
+- HTML marks up a page's content with **tags**; opening tag + content + closing tag = **element**.
+- Page skeleton: `<!DOCTYPE html>`, `<html>`, `<head>` (page info), `<body>` (what's shown).
+- Elements can be nested; the last one opened is the first one closed.
+- The browser doesn't show errors, so always close the tags you open.

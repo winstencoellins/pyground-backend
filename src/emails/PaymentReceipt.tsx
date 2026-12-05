@@ -1,5 +1,5 @@
-import { Button, Column, Row, Section, Text } from "@react-email/components";
-import { buttonStyle, colors, Layout } from "./components/Layout";
+import { Button, Column, Row, Text } from "@react-email/components";
+import { buttonStyle, colors, Layout, Panel } from "./components/Layout";
 import { copy, fill, formatDate, formatRupiah, type EmailLocale } from "./i18n";
 
 export type ReceiptProps = {
@@ -30,42 +30,73 @@ export function PaymentReceipt(p: ReceiptProps) {
     [c.orderId[l], p.orderId],
     [c.paidAt[l], formatDate(p.paidAt, l)],
     [c.method[l], p.paymentType ? (METHODS[p.paymentType] ?? p.paymentType) : "-"],
-    [c.total[l], formatRupiah(p.amount)],
     [c.accessUntil[l], formatDate(p.accessUntil, l)],
   ];
+  const cell = {
+    fontSize: 14,
+    lineHeight: "20px",
+    padding: "7px 0",
+    verticalAlign: "top",
+  } as const;
   return (
-    <Layout locale={l} preview={fill(c.preview[l], { accessUntil: formatDate(p.accessUntil, l) })}>
-      <Text>{fill(c.greeting[l], { name: p.name })}</Text>
-      <Text>{c.body[l]}</Text>
-      <Section
-        style={{
-          border: "1px solid #e5e7eb",
-          borderRadius: 6,
-          padding: "8px 16px",
-          margin: "16px 0",
-        }}
-      >
-        {rows.map(([label, value]) => (
-          <Row key={label}>
-            <Column style={{ color: colors.muted, fontSize: 13, padding: "6px 0", width: "45%" }}>
-              {label}
-            </Column>
-            <Column
+    <Layout
+      locale={l}
+      preview={fill(c.preview[l], { accessUntil: formatDate(p.accessUntil, l) })}
+      heading={c.heading[l]}
+    >
+      <Text style={{ margin: "0 0 12px" }}>{fill(c.greeting[l], { name: p.name })}</Text>
+      <Text style={{ margin: 0 }}>{c.body[l]}</Text>
+      <Panel>
+        {/* The total first and big: it's what people check a receipt for. */}
+        <Row>
+          <Column>
+            <Text style={{ color: colors.muted, fontSize: 13, margin: 0 }}>{c.total[l]}</Text>
+            <Text
               style={{
-                fontSize: 14,
-                padding: "6px 0",
-                fontWeight: label === c.total[l] ? 700 : 400,
+                fontSize: 28,
+                lineHeight: "34px",
+                fontWeight: 700,
+                letterSpacing: "-0.02em",
+                margin: 0,
               }}
             >
-              {value}
+              {formatRupiah(p.amount)}
+            </Text>
+          </Column>
+          <Column align="right" style={{ verticalAlign: "top" }}>
+            <span
+              style={{
+                display: "inline-block",
+                backgroundColor: "#dcfce7",
+                color: "#166534",
+                borderRadius: 999,
+                padding: "4px 12px",
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
+              {c.paid[l]}
+            </span>
+          </Column>
+        </Row>
+        <div style={{ borderTop: `1px solid ${colors.line}`, margin: "14px 0 6px" }} />
+        {rows.map(([label, value]) => (
+          <Row key={label}>
+            <Column
+              style={{ ...cell, color: colors.muted, fontSize: 13, width: "42%", paddingRight: 12 }}
+            >
+              {label}
             </Column>
+            <Column style={{ ...cell, wordBreak: "break-word" }}>{value}</Column>
           </Row>
         ))}
-      </Section>
+      </Panel>
       <Button href={p.lessonsUrl} style={buttonStyle}>
         {c.button[l]}
       </Button>
-      <Text style={{ color: colors.muted, fontSize: 13, marginTop: 24 }}>{c.processedBy[l]}</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, margin: "24px 0 0" }}>
+        {c.processedBy[l]}
+      </Text>
     </Layout>
   );
 }

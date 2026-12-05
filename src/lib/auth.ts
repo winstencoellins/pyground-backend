@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { authEmail } from "../emails";
 import { sendEmail } from "../emails/send";
 import { prisma } from "./prisma";
+import { attachReferral, refHandle } from "../modules/marketing/referral";
 
 type AuthUser = User & { locale?: unknown };
 
@@ -40,6 +41,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    // While the site is landing-only (e.g. a payment gateway review), no new accounts, even via the API.
+    disableSignUp: process.env.SIGNUPS_CLOSED === "true",
     minPasswordLength: 8,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => deliver("passwordReset", user, url),
@@ -65,6 +68,13 @@ export const auth = betterAuth({
         before: async (user) => ({
           data: { ...user, name: cleanName(user.name), locale: normalizeLocale(user.locale) },
         }),
+        // Signed up through a marketer's /r/HANDLE link: this student is theirs (marketing/referral.ts).
+        after: async (user, ctx) => {
+          await attachReferral(
+            user.id,
+            refHandle(ctx?.headers?.get("cookie") ?? ctx?.request?.headers.get("cookie")),
+          );
+        },
       },
       update: {
         before: async (data) => ({

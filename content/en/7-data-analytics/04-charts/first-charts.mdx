@@ -1,0 +1,367 @@
+---
+title: Your First Charts
+slug: first-charts
+stage: 7
+module: Data Visualization
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Draw bar charts and line charts with matplotlib, and know when to use each one.
+---
+
+# Your First Charts
+
+Bu Sari asks, "Which item sells the most?" You could answer with a row of numbers. But show her a
+**chart**, and she sees the answer in one second: the tallest bar.
+
+Charts are the last step of data analysis: **communicating**. In Python, the most widely used
+charting library is **matplotlib**. You got a quick look at it in the first module. Now let's
+learn it properly.
+
+## Bar charts with plt.bar
+
+The part of matplotlib you use every day is `pyplot`, and everyone gives it the short name `plt`.
+A bar chart needs two things: a label for each bar, and the height of each bar.
+
+<Playground initialCode={`import matplotlib.pyplot as plt
+
+items = ["Es Teh", "Mie Ayam", "Nasi Goreng", "Soto Ayam"]
+portions = [15, 5, 12, 3]
+
+plt.bar(items, portions)
+plt.title("Portions sold per item")
+plt.xlabel("Item")
+plt.ylabel("Portions")
+plt.show()`} />
+
+Each line has its own job:
+
+- `plt.bar(x, y)` draws the bars: `x` holds the labels, `y` the heights.
+- `plt.title()` adds a title; `plt.xlabel()` and `plt.ylabel()` name the bottom and left axes.
+- `plt.show()` displays the chart. Without this line, the chart never appears.
+
+Try changing `plt.bar` to `plt.barh` (horizontal bars) and run it again. Long labels are easier
+to read on horizontal bars.
+
+## From data to chart
+
+Of course, you won't type `[15, 5, 12, 3]` by hand. Those numbers come from `sales.csv` through
+the `groupby` you already know. Watch how the result splits into labels and numbers:
+
+<CodeTrace caption="A groupby result has an index (the bar labels) and values (the bar heights)." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+portions = df.groupby("item")["portions"].sum()
+print(list(portions.index))
+print(portions.tolist())
+for item, count in portions.items():
+    print(f"{item}: {count}")`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "The sales log is read: 10 sales.", vars: { "len(df)": "10" } },
+  { line: 4, say: "groupby adds up the portions per item. The result is a Series with 4 rows, sorted by item name.", vars: { "len(portions)": "4" } },
+  { line: 5, say: "The Series' index holds the item names. These are the bar labels.", out: "['Es Teh', 'Mie Ayam', 'Nasi Goreng', 'Soto Ayam']" },
+  { line: 6, say: ".tolist() takes the values as a plain list. These are the bar heights.", out: "[15, 5, 12, 3]" },
+  { line: 7, say: ".items() gives (label, value) pairs one at a time, just like .items() on a dictionary.", vars: { item: "'Es Teh'", count: "15" } },
+  { line: 8, say: "The numbers are printed.", out: "Es Teh: 15" },
+  { line: 7, say: "The next pair.", vars: { item: "'Mie Ayam'", count: "5" } },
+  { line: 8, say: "Printed.", out: "Mie Ayam: 5" },
+  { line: 7, say: "The next pair.", vars: { item: "'Nasi Goreng'", count: "12" } },
+  { line: 8, say: "Printed.", out: "Nasi Goreng: 12" },
+  { line: 7, say: "The last pair.", vars: { item: "'Soto Ayam'", count: "3" } },
+  { line: 8, say: "Printed. No pairs left, so the program ends.", out: "Soto Ayam: 3" },
+]} />
+
+So `plt.bar(list(portions.index), portions.tolist())` draws exactly the same chart as the example
+before. There's an even shorter way.
+
+## The pandas way: .plot()
+
+Every Series and DataFrame has a `.plot()` method. It calls matplotlib for you and uses the index
+as the labels automatically:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+portions = df.groupby("item")["portions"].sum()
+
+plt.figure(figsize=(6, 3.5))
+portions.plot(kind="bar", rot=0)
+plt.title("Portions sold per item")
+plt.xlabel("Item")
+plt.ylabel("Portions")
+plt.tight_layout()
+plt.show()`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Three new things here:
+
+- `plt.figure(figsize=(6, 3.5))` sets the chart size: 6 wide, 3.5 tall (in inches). Write it
+  before you draw.
+- `kind="bar"` picks the chart type. `rot=0` keeps the labels at the bottom upright instead of
+  slanted.
+- `plt.tight_layout()` tidies the spacing so titles and labels don't get cut off. Write it just
+  before `plt.show()`.
+
+`plt.title()` and friends still work, because a pandas chart is still a matplotlib chart.
+
+## Line charts with plt.plot
+
+Bu Sari's next question: "How does my revenue change from day to day?" This time the bottom axis
+is **time**. For ordered data like this, use a **line chart**:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+daily = df.groupby("date")["revenue"].sum()
+print(daily)
+
+plt.figure(figsize=(6, 3.5))
+plt.plot(list(daily.index), daily.tolist(), marker="o")
+plt.title("Daily revenue")
+plt.xlabel("Date")
+plt.ylabel("Revenue (Rp)")
+plt.tight_layout()
+plt.show()`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`plt.plot(x, y)` connects the points with a line. `marker="o"` marks each point with a dot, so you
+can see where the real data is. The pandas version: `daily.plot(kind="line", marker="o")`.
+
+## Line or bar?
+
+The simple rule:
+
+- A **line chart** when the bottom axis is **ordered**, usually time: days, months, years. A line
+  between two points means "from here to there", and that makes sense for time.
+- A **bar chart** when you **compare separate groups**: items, categories, cities.
+
+Change `kind="bar"` in the `.plot()` example to `kind="line"` and run it. The line from "Es Teh"
+to "Mie Ayam" means nothing: nothing "goes up" or "goes down" between two items. For groups,
+bars tell the truth.
+
+<Callout type="info">
+  Charts can't be checked automatically. That's why every exercise in this module also asks you to
+  **print the numbers** you chart. The Check answer button only looks at the printed lines. The
+  chart is for you: see whether the picture matches the numbers.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Portions per item"
+  steps={[
+    "Run the program first. The chart appears, but no numbers are printed and there's no title yet.",
+    "Below the `# print the numbers` comment, write the loop `for item, count in portions.items():`.",
+    "Inside the loop, print `f\"{item}: {count} portions\"`.",
+    "Before `plt.show()`, add `plt.title(\"Portions sold per item\")` and `plt.ylabel(\"Portions\")`.",
+    "Run it, match the chart against the numbers, then click Check answer.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+portions = df.groupby("item")["portions"].sum()
+
+# print the numbers
+
+portions.plot(kind="bar", rot=0)
+plt.show()
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Es Teh: 15 portions\nMie Ayam: 5 portions\nNasi Goreng: 12 portions\nSoto Ayam: 3 portions" },
+  ]}
+  hints={[
+    "`portions.items()` gives you each item name with its count, exactly as in the CodeTrace.",
+    "The title and axis label aren't checked, but a chart without a title leaves its readers guessing.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+portions = df.groupby("item")["portions"].sum()
+
+# print the numbers
+for item, count in portions.items():
+    print(f"{item}: {count} portions")
+
+portions.plot(kind="bar", rot=0)
+plt.title("Portions sold per item")
+plt.ylabel("Portions")
+plt.show()`}
+  reflect="From the numbers alone, how long did it take you to find the best seller? And from the chart?"
+>
+
+Bu Sari wants to see the portions sold for each item, as a bar chart **and** as numbers. The
+printed numbers:
+
+```
+Es Teh: 15 portions
+Mie Ayam: 5 portions
+Nasi Goreng: 12 portions
+Soto Ayam: 3 portions
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Daily revenue"
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+# Write your program here
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "2026-01-05: 65000\n2026-01-06: 86000\n2026-01-07: 52000\n2026-01-08: 55000\n2026-01-09: 89000\nBest day: 2026-01-09 (89000)" },
+  ]}
+  hints={[
+    "Make a `revenue` column first (portions times price), then `groupby(\"date\")` and add it up.",
+    "Revenue changes from day to day, so use a line chart: `kind=\"line\"` or `plt.plot()`.",
+    "`.idxmax()` gives the **label** of the row with the largest value, and `.max()` gives the value.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+daily = df.groupby("date")["revenue"].sum()
+
+for date, total in daily.items():
+    print(f"{date}: {total}")
+print(f"Best day: {daily.idxmax()} ({daily.max()})")
+
+daily.plot(kind="line", marker="o")
+plt.title("Daily revenue")
+plt.ylabel("Revenue (Rp)")
+plt.tight_layout()
+plt.show()`}
+  reflect="You can find the best day from the numbers or from the highest point on the chart. Which is faster when the data covers a whole year?"
+>
+
+Draw a line chart of Bu Sari's daily revenue (portions times price, added up per date). Also print
+the revenue for each date and the day with the highest revenue:
+
+```
+2026-01-05: 65000
+2026-01-06: 86000
+2026-01-07: 52000
+2026-01-08: 55000
+2026-01-09: 89000
+Best day: 2026-01-09 (89000)
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Bu Sari wants to see the number of customers each month over a year. Which chart fits best?",
+      options: ["A bar chart", "A line chart", "No chart needed"],
+      answer: 1,
+      explanation: "Months are ordered time. A line chart shows the ups and downs from month to month.",
+    },
+    {
+      question: "Your program calls plt.bar() and plt.title(), but no chart appears. What's missing?",
+      options: ["plt.figure()", "plt.show()", "plt.tight_layout()"],
+      answer: 1,
+      explanation: "plt.show() displays the chart. figure() and tight_layout() only set the size and spacing.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.DataFrame({"item": ["Es Teh", "Soto", "Es Teh"], "portions": [4, 2, 3]})
+portions = df.groupby("item")["portions"].sum()
+print(portions.tolist())`,
+      question: "What gets printed?",
+      options: ["[4, 2, 3]", "[7, 2]", "['Es Teh', 'Soto']"],
+      answer: 1,
+      explanation: "groupby adds up the portions per item: Es Teh 4 + 3 = 7, Soto 2. .tolist() takes the values, not the labels.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `import matplotlib.pyplot as plt`, then `plt.bar(x, y)` for bars and `plt.plot(x, y)` for lines.
+- Add a title and axis names: `plt.title()`, `plt.xlabel()`, `plt.ylabel()`. Finish with `plt.show()`.
+- The pandas way: `series.plot(kind="bar")` or `kind="line"`; the index becomes the labels.
+- `plt.figure(figsize=(6, 3.5))` before drawing, `plt.tight_layout()` before `plt.show()`.
+- **Lines** for ordered data (time), **bars** for comparing groups.
+- Also print the numbers you chart: the chart is for the eyes, the numbers are for checking.

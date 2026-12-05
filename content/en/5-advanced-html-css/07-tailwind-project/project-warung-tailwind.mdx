@@ -1,0 +1,1011 @@
+---
+title: Warung Bu Sari Project with Tailwind
+slug: project-warung-tailwind
+stage: 5
+module: Tailwind Project
+order: 1
+isFree: false
+estimatedMinutes: 60
+description: Rebuild Warung Bu Sari's page with Tailwind, complete with accessibility and production-ready HTML, step by step.
+---
+
+# Project: Warung Bu Sari, the Tailwind Version
+
+At the end of Stage 4 you built Warung Bu Sari's page with HTML and `style.css`. It works, but
+it isn't ready for real customers yet. There's no description for Google, no preview when the
+link is shared on WhatsApp, and keyboard users weren't considered.
+
+Now you'll rebuild it with everything you learned in Stage 5:
+
+- **Tailwind** for every style: no `style.css` at all,
+- responsive **layout** with flex, grid, and the `md:` prefix,
+- consistent **components**: one button style, one card style, one field style,
+- **accessibility**: landmarks, one `<h1>`, alt text, labels, focus rings, and a *skip link*,
+- **production-ready HTML**: a meta description, Open Graph tags, and images with dimensions and *lazy loading*.
+
+We'll build it in five steps. Each step starts from the result of the previous one. First, look
+at the plan:
+
+<PageTrace
+  caption="The page plan: a production-ready head first, then the navbar, the main content, and the finishing touches."
+  steps={[
+    {
+      say: "A production-ready head: viewport, a clear title, a meta description, Open Graph tags, and the Tailwind CDN line. The body is still empty.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+
+  </body>
+</html>`,
+    },
+    {
+      say: "A flex navbar: the warung's name on the left, three links on the right. Each link gets an underline on hover and a focus ring when chosen with the keyboard.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "<main id> holds the hero with the page's only <h1>, then three sections the exercises will fill in. The hero button uses the button style we'll reuse.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Menu</h2>
+      </section>
+      <section id="hours" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Opening hours</h2>
+      </section>
+      <section id="order" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Order</h2>
+      </section>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "Finishing touches: a hidden skip link at the very top of the body, and a dark footer at the bottom. The skip link only appears when a keyboard user presses Tab.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-amber-800">Skip to main content</a>
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Menu</h2>
+      </section>
+      <section id="hours" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Opening hours</h2>
+      </section>
+      <section id="order" class="px-4 py-10">
+        <h2 class="text-2xl font-bold">Order</h2>
+      </section>
+    </main>
+    <footer class="bg-stone-800 p-4 text-center text-white">
+      <p>Warung Bu Sari, Jalan Melati 12. You can also order on WhatsApp.</p>
+    </footer>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Notice that this page has no `style.css` at all. Every style lives in the classes. The semantic
+structure is the same as in Stage 4: `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`.
+Those landmarks are what let screen readers jump between parts of the page.
+
+## One button style for everything
+
+The page has two buttons: "Order now" in the hero (an `<a>`) and "Send order" in the form (a
+`<button>`). They're different elements, but to a customer both are buttons, so they should
+look the same. As in the Tailwind Components module, we use the same list of classes for both.
+Click in the preview, then press Tab to see the focus ring:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung buttons</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="flex flex-wrap items-start gap-4 p-6">
+    <a href="#order" class="rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+    <button type="button" class="rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Send order</button>
+  </body>
+</html>`} />
+
+White text on `amber-700` has enough contrast to read. `hover:bg-amber-800` darkens the button a
+little under the mouse, and `focus-visible:` shows a ring only for keyboard users.
+
+<Callout type="tip">
+  Each step starts from the previous step's answer, so you only add to it. Try the phone view in
+  every step: most of Bu Sari's customers open this page on their phones. The checker looks at
+  the page about 900px wide with no hover or focus, so classes like `md:` and `hover:` are
+  checked for being there.
+</Callout>
+
+## Step 1: A production-ready head and the navbar
+
+<Exercise
+  type="guided"
+  title="Head and navbar"
+  steps={[
+    "In `<head>`, below `<meta charset>`, add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.",
+    "Change `<title>` to `Warung Bu Sari | Home cooking on Jalan Melati`, then below it add `<meta name=\"description\" content=\"...\">` with one sentence about the warung.",
+    "Add three Open Graph tags: `<meta property=\"og:title\">`, `<meta property=\"og:description\">`, and `<meta property=\"og:image\" content=\"https://placehold.co/1200x630\">`, each with a `content`.",
+    "In `<body>`, create `<header class=\"flex items-center justify-between bg-amber-700 px-4 py-3 text-white\">` holding `<strong class=\"text-lg\">Warung Bu Sari</strong>` and `<nav class=\"flex gap-4\">`.",
+    "Inside `<nav>`, write three links to `#menu`, `#hours`, and `#order` with the text `Menu`, `Opening hours`, `Order`.",
+    "Give each link the classes `hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+
+  </body>
+</html>`}
+  checks={[
+    { name: "There's a `<meta name=\"viewport\">`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "There's a `<meta name=\"description\">` with a `content`", selector: "head meta[name='description'][content]:not([content=''])", count: 1 },
+    { name: "There's an `og:title` with a `content`", selector: "head meta[property='og:title'][content]:not([content=''])", count: 1 },
+    { name: "There's an `og:description` with a `content`", selector: "head meta[property='og:description'][content]:not([content=''])", count: 1 },
+    { name: "There's an `og:image` with a `content`", selector: "head meta[property='og:image'][content]:not([content=''])", count: 1 },
+    { name: "`<header>` holds a `<strong>` with the warung's name", selector: "body > header > strong", count: 1, text: "Warung Bu Sari" },
+    { name: "`<nav>` links to `#menu`, `#hours`, and `#order`", selector: "header nav a[href='#menu'] ~ a[href='#hours'] ~ a[href='#order']", count: 1 },
+    { name: "`<header>`: flex, `justify-between`, `items-center`", selector: "body > header", style: { "display": "flex", "justify-content": "space-between", "align-items": "center" } },
+    { name: "`<header>` has an `amber-700` background and white text", selector: "body > header", style: { "background-color": "var(--color-amber-700)", "color": "white" } },
+    { name: "`<nav>`: flex with `gap-4`", selector: "header nav", style: { "display": "flex", "column-gap": "1rem" } },
+    { name: "All three links have `focus-visible:outline-2`", selector: "header nav a[class~='focus-visible:outline-2']", count: 3 },
+  ]}
+  hints={[
+    "Open Graph tags use the `property` attribute, not `name`: `<meta property=\"og:title\" content=\"Warung Bu Sari\">`.",
+    "Tags in `<head>` don't show in the preview. Google and chat apps read them when your link is shared.",
+    "The `#menu` links and friends don't go anywhere yet because their sections don't exist. That's fine.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  reflect="Compare the classes on `<header>` with the `.navbar` rule in Stage 4's style.css. Which one would you change faster if Bu Sari asked for another color?"
+>
+
+Start from an empty page that already has the Tailwind CDN line. Complete the `<head>` so the
+page is ready to be shared and opened on a phone, then build the navbar: the warung's name on the
+left, three links on the right.
+
+</Exercise>
+
+## Step 2: The hero and menu cards
+
+<Exercise
+  type="guided"
+  title="Hero and menu cards"
+  steps={[
+    "Below `</header>`, create `<main id=\"content\">`. The skip link will use this `id` later.",
+    "Inside `<main>`, create `<section class=\"bg-amber-50 px-4 py-12 text-center\">` holding `<h1 class=\"text-3xl font-bold text-amber-900 md:text-5xl\">Home cooking at student prices</h1>` and a `<p>`.",
+    "Still in the hero, add a button `<a href=\"#order\">Order now</a>` with the classes `mt-6 inline-block` plus the button style from the preview above.",
+    "Below the hero, create `<section id=\"menu\" class=\"px-4 py-10\">` holding `<h2 class=\"mb-4 text-2xl font-bold\">Menu</h2>` and `<div class=\"grid grid-cols-2 gap-4 md:grid-cols-4\">`.",
+    "Inside the grid, create four `<article class=\"rounded-xl border border-stone-200 bg-white p-3 shadow-sm\">`. Each card holds an `<img>`, then an `<h3>` (the dish), then a `<p>` (its price).",
+    "Each `<img>` uses `src=\"https://placehold.co/300x200\"`, an `alt` that describes the dish, `width=\"300\" height=\"200\"`, `loading=\"lazy\"`, and the classes `h-auto w-full rounded-lg`. Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  checks={[
+    { name: "There's a `<main id=\"content\">` after `<header>`", selector: "header + main#content", count: 1 },
+    { name: "There's only one `<h1>` on the page", selector: "h1", count: 1 },
+    { name: "The `<h1>` is in the hero and bold", selector: "main > section:first-child > h1", style: { "font-weight": "700" } },
+    { name: "The `<h1>` grows on wide screens with `md:text-5xl`", selector: "h1[class~='md:text-5xl']", count: 1 },
+    { name: "The hero's `#order` button: `amber-700` background, `py-2`, `rounded-lg`", selector: "main > section:first-child a[href='#order']", style: { "background-color": "var(--color-amber-700)", "padding-top": "0.5rem", "border-top-left-radius": "var(--radius-lg)" } },
+    { name: "That button has `hover:bg-amber-800`", selector: "main > section:first-child a[href='#order'][class~='hover:bg-amber-800']", count: 1 },
+    { name: "`section#menu` holds a grid with `gap-4`", selector: "section#menu > div", style: { "display": "grid", "column-gap": "1rem", "row-gap": "1rem" } },
+    { name: "Two columns, four with `md:grid-cols-4`", selector: "section#menu > div[class~='grid-cols-2'][class~='md:grid-cols-4']", count: 1 },
+    { name: "The grid holds four `<article>`s", selector: "section#menu > div > article", count: 4 },
+    { name: "Each card: `<img>`, then `<h3>`, then `<p>`", selector: "#menu article > img:first-child + h3 + p", count: 4 },
+    { name: "Each `<img>` has a non-empty `alt`", selector: "#menu article > img[alt]:not([alt=''])", count: 4 },
+    { name: "Each `<img>` has `width`, `height`, and `loading=\"lazy\"`", selector: "#menu article > img[width][height][loading='lazy']", count: 4 },
+    { name: "Cards have `rounded-xl` corners and a 1px border", selector: "#menu article", style: { "border-top-left-radius": "var(--radius-xl)", "border-top-width": "1px" } },
+  ]}
+  hints={[
+    "The warung's name in the navbar uses `<strong>`, not `<h1>`. One page, one `<h1>`.",
+    "If an image is broken in the preview, the `alt` you wrote shows instead. It's also what screen readers read aloud.",
+    "`width` and `height` let the browser save space before the image loads, so the page doesn't jump. `loading=\"lazy\"` delays images that aren't visible yet.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Fried+rice" alt="A plate of fried rice with a fried egg" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Fried rice</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+noodles" alt="A bowl of chicken noodles with greens" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken noodles</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+soup" alt="A bowl of yellow chicken soup" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken soup</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Iced+tea" alt="A glass of sweet iced tea with ice cubes" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Iced tea</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect={"The menu cards sit below the hero, so `loading=\"lazy\"` suits them. If the hero had a big photo, why shouldn't that photo get `loading=\"lazy\"`?"}
+>
+
+Fill in the main part of the page: a hero with a big welcome and an order button, then the menu
+cards in a grid. On phones the cards are two columns, on wide screens four. Each card has a photo.
+
+</Exercise>
+
+## Step 3: The opening hours table
+
+<Exercise
+  type="guided"
+  title="Opening hours table"
+  steps={[
+    "Inside `<main>`, below the menu section, create `<section id=\"hours\" class=\"px-4 py-10\">` holding `<h2 class=\"mb-4 text-2xl font-bold\">Opening hours</h2>`.",
+    "Below the heading, create `<table class=\"w-full max-w-md border-collapse bg-white\">` with `<caption class=\"mb-2 text-left text-stone-600\">Warung Bu Sari's opening hours</caption>`.",
+    "Add a `<thead class=\"bg-amber-100\">` with one row of two `<th>`s: `Day` and `Hours`.",
+    "Add a `<tbody>` with three rows: Monday to Friday (07.00 to 21.00), Saturday (07.00 to 22.00), Sunday (Closed).",
+    "Give every `<th>` and `<td>` the classes `border border-stone-300 p-2`, and the `<th>`s `text-left` too. Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Fried+rice" alt="A plate of fried rice with a fried egg" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Fried rice</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+noodles" alt="A bowl of chicken noodles with greens" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken noodles</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+soup" alt="A bowl of yellow chicken soup" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken soup</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Iced+tea" alt="A glass of sweet iced tea with ice cubes" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Iced tea</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`section#hours` is inside `<main>`", selector: "main > section#hours", count: 1 },
+    { name: "The table has a `<caption>`", selector: "#hours table > caption", count: 1 },
+    { name: "`<thead>` holds two `<th>`s", selector: "#hours table > thead th", count: 2 },
+    { name: "`<tbody>` holds three rows", selector: "#hours table > tbody > tr", count: 3 },
+    { name: "The table uses `border-collapse`", selector: "#hours table", style: { "border-collapse": "collapse" } },
+    { name: "`<td>` cells: `p-2` with a 1px `stone-300` border", selector: "#hours td", style: { "padding-top": "0.5rem", "padding-left": "0.5rem", "border-top-width": "1px", "border-top-color": "var(--color-stone-300)" } },
+  ]}
+  hints={[
+    "Each `<tr>` in `<tbody>` holds two `<td>`s: the day and its hours.",
+    "`border` alone gives a 1px line. `border-stone-300` gives it its color.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Fried+rice" alt="A plate of fried rice with a fried egg" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Fried rice</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+noodles" alt="A bowl of chicken noodles with greens" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken noodles</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+soup" alt="A bowl of yellow chicken soup" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken soup</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Iced+tea" alt="A glass of sweet iced tea with ice cubes" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Iced tea</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Opening hours</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Warung Bu Sari's opening hours</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Day</th><th class="border border-stone-300 p-2 text-left">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Monday to Friday</td><td class="border border-stone-300 p-2">07.00 to 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Saturday</td><td class="border border-stone-300 p-2">07.00 to 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sunday</td><td class="border border-stone-300 p-2">Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect="You wrote `border border-stone-300 p-2` eight times. In Stage 6, table rows are made with a loop. How many times will you need to write those classes then?"
+>
+
+Customers often ask when the warung is open. Add a tidy opening hours table. The `<caption>`
+gives the table a title that screen readers read too.
+
+</Exercise>
+
+## Step 4: An accessible order form
+
+<Exercise
+  type="guided"
+  title="Order form"
+  steps={[
+    "Inside `<main>`, below the opening hours section, create `<section id=\"order\" class=\"px-4 py-10\">` holding `<h2 class=\"mb-4 text-2xl font-bold\">Order</h2>`.",
+    "Below the heading, create `<form action=\"/order\" method=\"post\" class=\"flex max-w-sm flex-col gap-2\">`.",
+    "Inside the form: `<label for=\"name\">Name</label>` then `<input type=\"text\" id=\"name\" name=\"name\" autocomplete=\"name\" required>`.",
+    "Then `<label for=\"dish\">Dish</label>` and `<select id=\"dish\" name=\"dish\">` with four `<option>`s, then `<label for=\"qty\">Quantity</label>` and `<input type=\"number\" id=\"qty\" name=\"qty\" min=\"1\" value=\"1\">`.",
+    "Give all three fields the classes `rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700`, and every label `font-medium`.",
+    "Last, a `<button type=\"submit\">Send order</button>` with the class `mt-2` plus the same button style as the hero button. Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Fried+rice" alt="A plate of fried rice with a fried egg" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Fried rice</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+noodles" alt="A bowl of chicken noodles with greens" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken noodles</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+soup" alt="A bowl of yellow chicken soup" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken soup</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Iced+tea" alt="A glass of sweet iced tea with ice cubes" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Iced tea</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Opening hours</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Warung Bu Sari's opening hours</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Day</th><th class="border border-stone-300 p-2 text-left">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Monday to Friday</td><td class="border border-stone-300 p-2">07.00 to 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Saturday</td><td class="border border-stone-300 p-2">07.00 to 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sunday</td><td class="border border-stone-300 p-2">Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "A `<form>` in `section#order` with `action=\"/order\"` and `method=\"post\"`", selector: "main > section#order form", count: 1, attr: { "action": "/order", "method": "post" } },
+    { name: "A required text input `#name` with `name=\"name\"`", selector: "form input[type='text'][name='name'][required]#name", count: 1 },
+    { name: "The name input has `autocomplete=\"name\"`", selector: "form input#name[autocomplete='name']", count: 1 },
+    { name: "A `<label for=\"name\">` for that input", selector: "form label[for='name']", count: 1 },
+    { name: "A `<select name=\"dish\">` with four `<option>`s", selector: "form select#dish[name='dish'] > option", count: 4 },
+    { name: "A `<label for=\"dish\">` for the `<select>`", selector: "form label[for='dish']", count: 1 },
+    { name: "A number input `#qty` with a `<label for=\"qty\">`", selector: "form label[for='qty'] + input[type='number']#qty[name='qty']", count: 1 },
+    { name: "`<form>`: flex column with `gap-2` and `max-w-sm`", selector: "#order form", style: { "display": "flex", "flex-direction": "column", "row-gap": "0.5rem", "max-width": "var(--container-sm)" } },
+    { name: "All three fields have `focus-visible:outline-2`", selector: "form input[class~='focus-visible:outline-2'], form select[class~='focus-visible:outline-2']", count: 3 },
+    { name: "The submit button has an `amber-700` background and white text", selector: "form button[type='submit']", style: { "background-color": "var(--color-amber-700)", "color": "white" } },
+    { name: "The submit button has `hover:bg-amber-800`", selector: "form button[type='submit'][class~='hover:bg-amber-800']", count: 1 },
+  ]}
+  hints={[
+    "The `for` on a `<label>` must match its field's `id` exactly. Then clicking the label focuses the field too.",
+    "`name` is what the server receives. `id` and the label are for the browser and the visitor.",
+    "Copy the hero button's classes, then swap `mt-6 inline-block` for `mt-2`. Consistent buttons are what components are about.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Fried+rice" alt="A plate of fried rice with a fried egg" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Fried rice</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+noodles" alt="A bowl of chicken noodles with greens" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken noodles</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+soup" alt="A bowl of yellow chicken soup" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken soup</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Iced+tea" alt="A glass of sweet iced tea with ice cubes" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Iced tea</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Opening hours</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Warung Bu Sari's opening hours</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Day</th><th class="border border-stone-300 p-2 text-left">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Monday to Friday</td><td class="border border-stone-300 p-2">07.00 to 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Saturday</td><td class="border border-stone-300 p-2">07.00 to 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sunday</td><td class="border border-stone-300 p-2">Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="order" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Order</h2>
+        <form action="/order" method="post" class="flex max-w-sm flex-col gap-2">
+          <label for="name" class="font-medium">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <label for="dish" class="font-medium">Dish</label>
+          <select id="dish" name="dish" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+            <option>Fried rice</option>
+            <option>Chicken noodles</option>
+            <option>Chicken soup</option>
+            <option>Iced tea</option>
+          </select>
+          <label for="qty" class="font-medium">Quantity</label>
+          <input type="number" id="qty" name="qty" min="1" value="1" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <button type="submit" class="mt-2 rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Send order</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect="Click the word `Name` in the preview. What happens, and why does that help people who find small boxes hard to click?"
+>
+
+Bu Sari wants customers to order from this page. Build a form with a label for every field, clear
+focus rings, and a send button styled exactly like the hero button.
+
+</Exercise>
+
+## Step 5: Skip link and footer
+
+<Exercise
+  type="guided"
+  title="Skip link and footer"
+  steps={[
+    "Right after `<body>`, before `<header>`, add `<a href=\"#content\">Skip to main content</a>`.",
+    "Give that link the classes `sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-amber-800`.",
+    "Below `</main>`, create `<footer class=\"bg-stone-800 p-4 text-center text-white\">` holding one `<p>` with the warung's address.",
+    "Click in the preview and press Tab: the skip link appears in the top left corner. Press Enter to jump to `<main>`. Then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Fried+rice" alt="A plate of fried rice with a fried egg" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Fried rice</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+noodles" alt="A bowl of chicken noodles with greens" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken noodles</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+soup" alt="A bowl of yellow chicken soup" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken soup</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Iced+tea" alt="A glass of sweet iced tea with ice cubes" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Iced tea</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Opening hours</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Warung Bu Sari's opening hours</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Day</th><th class="border border-stone-300 p-2 text-left">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Monday to Friday</td><td class="border border-stone-300 p-2">07.00 to 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Saturday</td><td class="border border-stone-300 p-2">07.00 to 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sunday</td><td class="border border-stone-300 p-2">Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="order" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Order</h2>
+        <form action="/order" method="post" class="flex max-w-sm flex-col gap-2">
+          <label for="name" class="font-medium">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <label for="dish" class="font-medium">Dish</label>
+          <select id="dish" name="dish" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+            <option>Fried rice</option>
+            <option>Chicken noodles</option>
+            <option>Chicken soup</option>
+            <option>Iced tea</option>
+          </select>
+          <label for="qty" class="font-medium">Quantity</label>
+          <input type="number" id="qty" name="qty" min="1" value="1" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <button type="submit" class="mt-2 rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Send order</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "The first element in `<body>` is a link to `#content`", selector: "body > a:first-child[href='#content']", count: 1 },
+    { name: "The skip link is hidden with `sr-only`", selector: "body > a[href='#content']", style: { "position": "absolute", "width": "1px", "height": "1px" } },
+    { name: "The skip link appears on focus with `focus:not-sr-only`", selector: "body > a[href='#content'][class~='focus:not-sr-only']", count: 1 },
+    { name: "`<footer>` comes after `<main>`", selector: "body > main + footer", count: 1 },
+    { name: "`<footer>` holds a `<p>`", selector: "footer > p", count: 1 },
+    { name: "`<footer>`: `stone-800` background, white text, centered", selector: "footer", style: { "background-color": "var(--color-stone-800)", "color": "white", "text-align": "center" } },
+  ]}
+  hints={[
+    "`sr-only` hides an element from eyes but not from screen readers. `focus:not-sr-only` shows it again when it gets focus.",
+    "`<footer>` is a sibling of `<main>`, not its child. Write it after `</main>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari | Home cooking on Jalan Melati</title>
+    <meta name="description" content="Fried rice, chicken noodles, and chicken soup cooked by Bu Sari. Open every day at Jalan Melati 12. Order right from this page.">
+    <meta property="og:title" content="Warung Bu Sari">
+    <meta property="og:description" content="Home cooking at student prices. Open every day at Jalan Melati 12.">
+    <meta property="og:image" content="https://placehold.co/1200x630">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-stone-50 text-stone-900">
+    <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-amber-800">Skip to main content</a>
+    <header class="flex items-center justify-between bg-amber-700 px-4 py-3 text-white">
+      <strong class="text-lg">Warung Bu Sari</strong>
+      <nav class="flex gap-4">
+        <a href="#menu" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Menu</a>
+        <a href="#hours" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Opening hours</a>
+        <a href="#order" class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Order</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="bg-amber-50 px-4 py-12 text-center">
+        <h1 class="text-3xl font-bold text-amber-900 md:text-5xl">Home cooking at student prices</h1>
+        <p class="mt-2 text-stone-700">Open every day at Jalan Melati 12.</p>
+        <a href="#order" class="mt-6 inline-block rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Order now</a>
+      </section>
+      <section id="menu" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Menu</h2>
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Fried+rice" alt="A plate of fried rice with a fried egg" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Fried rice</h3>
+            <p class="font-bold text-amber-700">Rp15.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+noodles" alt="A bowl of chicken noodles with greens" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken noodles</h3>
+            <p class="font-bold text-amber-700">Rp12.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Chicken+soup" alt="A bowl of yellow chicken soup" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Chicken soup</h3>
+            <p class="font-bold text-amber-700">Rp13.000</p>
+          </article>
+          <article class="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+            <img src="https://placehold.co/300x200?text=Iced+tea" alt="A glass of sweet iced tea with ice cubes" width="300" height="200" loading="lazy" class="h-auto w-full rounded-lg">
+            <h3 class="mt-2 font-semibold">Iced tea</h3>
+            <p class="font-bold text-amber-700">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Opening hours</h2>
+        <table class="w-full max-w-md border-collapse bg-white">
+          <caption class="mb-2 text-left text-stone-600">Warung Bu Sari's opening hours</caption>
+          <thead class="bg-amber-100">
+            <tr><th class="border border-stone-300 p-2 text-left">Day</th><th class="border border-stone-300 p-2 text-left">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-stone-300 p-2">Monday to Friday</td><td class="border border-stone-300 p-2">07.00 to 21.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Saturday</td><td class="border border-stone-300 p-2">07.00 to 22.00</td></tr>
+            <tr><td class="border border-stone-300 p-2">Sunday</td><td class="border border-stone-300 p-2">Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="order" class="px-4 py-10">
+        <h2 class="mb-4 text-2xl font-bold">Order</h2>
+        <form action="/order" method="post" class="flex max-w-sm flex-col gap-2">
+          <label for="name" class="font-medium">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <label for="dish" class="font-medium">Dish</label>
+          <select id="dish" name="dish" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+            <option>Fried rice</option>
+            <option>Chicken noodles</option>
+            <option>Chicken soup</option>
+            <option>Iced tea</option>
+          </select>
+          <label for="qty" class="font-medium">Quantity</label>
+          <input type="number" id="qty" name="qty" min="1" value="1" class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-amber-700">
+          <button type="submit" class="mt-2 rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Send order</button>
+        </form>
+      </section>
+    </main>
+    <footer class="bg-stone-800 p-4 text-center text-white">
+      <p>Warung Bu Sari, Jalan Melati 12. You can also order on WhatsApp.</p>
+    </footer>
+  </body>
+</html>`}
+  reflect="Without the skip link, how many times does a keyboard user press Tab to reach the `Order now` button? With it?"
+>
+
+Close the page with two things: a skip link for keyboard users at the very top, and a dark
+footer with the warung's address at the bottom.
+
+</Exercise>
+
+<Callout type="info">
+  Want one more step? Move the brand color into `@theme`, as in the Tailwind Components module:
+  add a `<style type="text/tailwindcss">` with an `@theme` holding `--color-brand`, then replace
+  `bg-amber-700` with `bg-brand`. If Bu Sari changes her color, you edit one line. This is
+  optional and isn't checked.
+</Callout>
+
+## Next: this page becomes a Flask template
+
+Congratulations, Stage 5 is done! Bu Sari's page isn't just tidy now, it's production-ready: it
+shows up well on Google and WhatsApp, works with a keyboard and a screen reader, and its images
+don't slow the page down.
+
+But you still typed all the content in directly. Four menu cards with exactly the same classes,
+eight table cells with the same classes, and a form that doesn't go anywhere yet.
+
+In **Stage 6 (Flask)**, this very page becomes a **Jinja template**. One card `<article>` is
+written once inside a loop, and Flask repeats it for every dish in a Python list. The Tailwind
+classes repeat automatically along with it, so the long class lists stop being a problem. And
+the form really gets sent: Python reads it with `request.form["name"]`, using the `name` you
+wrote in step 4.
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Why does each menu card <img> get width, height, and loading=\"lazy\"?",
+      options: ["To make the image sharper", "So the browser saves space before the image loads and delays images that aren't visible yet", "So the image shows in the WhatsApp preview"],
+      answer: 1,
+      explanation: "width and height stop the page from jumping when the image loads. loading=\"lazy\" delays images below the screen until the visitor scrolls to them.",
+    },
+    {
+      question: "What do the classes sr-only focus:not-sr-only do on the skip link?",
+      options: ["Hide the link from everyone", "The link is hidden from eyes, but appears when a keyboard user focuses it with Tab", "Make the link appear only on wide screens"],
+      answer: 1,
+      explanation: "sr-only hides it visually while it can still be read and focused. When it gets focus, focus:not-sr-only shows it.",
+    },
+    {
+      question: "Which tag decides the image shown when the page's link is shared on WhatsApp?",
+      options: ["<meta name=\"description\">", "<meta property=\"og:image\">", "<img loading=\"lazy\">"],
+      answer: 1,
+      explanation: "Chat apps read the Open Graph tags. og:image is the preview image; og:title and og:description are its title and text.",
+    },
+    {
+      question: "In Stage 6, Flask reads the customer's name with request.form[\"name\"]. Where does that \"name\" come from?",
+      options: ["The input's id", "The input's name attribute", "The <label> text"],
+      answer: 1,
+      explanation: "The server receives every field under its name attribute. id and label are only for the browser and the visitor.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A production-ready page needs a full `<head>`: viewport, a clear title, a meta description, and Open Graph tags.
+- Tailwind replaces `style.css`: flex for the navbar and form, grid with `md:` for the cards.
+- Consistent components mean the same class list for elements that look the same, like the two buttons.
+- Accessibility isn't an extra: landmarks, one `<h1>`, `alt`, labels, `focus-visible:`, and a skip link.
+- In Stage 6, this page becomes a Jinja template and its content comes from Python.

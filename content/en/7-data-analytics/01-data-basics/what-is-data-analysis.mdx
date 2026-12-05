@@ -1,0 +1,268 @@
+---
+title: What Is Data Analysis?
+slug: what-is-data-analysis
+stage: 7
+module: Getting to Know Data
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: From a question to an answer through data, and why pandas makes the job much lighter.
+---
+
+# What Is Data Analysis?
+
+Bu Sari writes down every sale at her food stall. After a few months the notes pile up, and she
+has questions: *which dish earns the most? Which day is busiest? Is iced tea worth selling at all?*
+
+**Data analysis** is answering questions like these with data instead of guesses. The process
+is almost always the same:
+
+1. **Ask**: decide what you want to know.
+2. **Collect**: get the data, for example from a sales log file.
+3. **Clean**: fix data that's missing, mistyped, or duplicated.
+4. **Process**: calculate, group, compare.
+5. **Communicate**: show the answer, often with a chart.
+
+In this stage you'll practice all five steps with **pandas**, the Python library data analysts
+use all over the world, and **matplotlib** for drawing charts.
+
+## Data as a table
+
+Most data you'll work with comes as a **table**: each **row** is one event (one sale), each
+**column** is one piece of information (date, item, portions, price).
+
+Tables like this are often saved as **CSV** files (*comma-separated values*): plain text, one
+line per table row, columns separated by commas. Open the `sales.csv` tab below to see what's
+inside.
+
+## The old way: the csv module
+
+You've been able to read files since Stage 3. Adding up revenue with Python's built-in `csv`
+module looks like this:
+
+<CodeTrace caption="Each row is read one at a time, then portions times price is added to the total." code={`import csv
+
+total = 0
+with open("sales.csv") as f:
+    for row in csv.DictReader(f):
+        total += int(row["portions"]) * int(row["price"])
+print("Revenue:", total)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000` }} steps={[
+  { line: 3, say: "total starts at 0.", vars: { total: "0" } },
+  { line: 4, say: "The file sales.csv is opened." },
+  { line: 5, say: "DictReader reads the first data row. Each row becomes a dictionary with the column names as keys.", vars: { 'row["item"]': "'Nasi Goreng'" } },
+  { line: 6, say: "CSV content is always text, so portions and price must go through int() first. 3 x 15000 = 45000.", vars: { total: "45000" } },
+  { line: 5, say: "Next row: Es Teh.", vars: { 'row["item"]': "'Es Teh'" } },
+  { line: 6, say: "5 x 4000 = 20000 is added.", vars: { total: "65000" } },
+  { line: 5, say: "Last row: Mie Ayam.", vars: { 'row["item"]': "'Mie Ayam'" } },
+  { line: 6, say: "2 x 13000 = 26000 is added.", vars: { total: "91000" } },
+  { line: 7, say: "No rows left, so the loop ends and the total is printed.", out: "Revenue: 91000" },
+]} />
+
+It works, but look at how much you have to handle yourself: opening the file, the loop,
+turning text into numbers, adding up. When the questions grow (per item? per day?), the code
+balloons with them.
+
+## The pandas way
+
+The same program with pandas:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+print(df)
+print()
+print("Revenue:", df["revenue"].sum())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }} />
+
+<Callout type="info">
+  The first time you press Run, the browser needs to download pandas and matplotlib. This can
+  take up to a minute. After that, programs run right away.
+</Callout>
+
+A few things stand out right away:
+
+- `pd.read_csv()` reads the whole file into one table called a **DataFrame**. The name `df` is
+  an analyst habit.
+- Numbers in the CSV are recognized as numbers straight away. No more `int()`.
+- `df["portions"] * df["price"]` multiplies **whole columns at once**, with no loop. The result
+  is stored as a new column, `revenue`.
+- `print(df)` shows the table neatly, with row numbers on the left.
+
+`import pandas as pd` gives pandas the short name `pd`. Everyone writes it that way, so code
+examples you find online will read naturally to you.
+
+## A peek: charts
+
+Answers are often quicker to grasp as a picture. Press Run, then change `"bar"` to `"barh"` and
+run it again.
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum()
+per_item.plot(kind="bar", title="Revenue per item")
+plt.show()`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }} />
+
+`groupby` and charts get their own modules later. For now, just notice: eight lines of code
+already answer "which dish earns the most?"
+
+<Callout type="tip">
+  `plt.show()` is what makes the chart appear. On your computer it opens a new window; here the
+  chart shows up below the code. Without `plt.show()`, the chart is made but never shown.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Counting sales"
+  steps={[
+    "Run the program first. The second line prints `Ellipsis` because `...` hasn't been replaced yet.",
+    "Replace the `...` in the `Number of sales` line with `len(df)`: the number of rows in the DataFrame.",
+    "Add the line `print(\"Total portions:\", df[\"portions\"].sum())`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Number of sales:", ...)
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  tests={[
+    { output: "Number of sales: 6\nTotal portions: 22" },
+  ]}
+  hints={[
+    "The `len()` you use on lists also works on a DataFrame: it gives the number of rows.",
+    "Take one column with `df[\"portions\"]`, then `.sum()` adds up its values.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Number of sales:", len(df))
+print("Total portions:", df["portions"].sum())`}
+  reflect="With the `csv` module, adding up the portions took a loop and `int()`. Why is `.sum()` enough in pandas?"
+>
+
+Bu Sari wants to know how many sales are in her log, and how many portions she sold in total.
+The correct output:
+
+```
+Number of sales: 6
+Total portions: 22
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Revenue and the biggest order"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  tests={[
+    { output: "Revenue: 203000\nMost portions in one sale: 6" },
+  ]}
+  hints={[
+    "Make a `revenue` column as in the example: portions times price.",
+    "Besides `.sum()`, a column has `.max()` for its largest value.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+print("Revenue:", df["revenue"].sum())
+print("Most portions in one sale:", df["portions"].max())`}
+  reflect="If the log held 10,000 sales, what would you have to change in your program?"
+>
+
+Read `sales.csv`, then print the total revenue (portions times price for every sale, added up)
+and the most portions sold in a single sale, in this format:
+
+```
+Revenue: 203000
+Most portions in one sale: 6
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What is the first step in data analysis?",
+      options: ["Drawing a chart", "Deciding which question you want to answer", "Cleaning the data"],
+      answer: 1,
+      explanation: "Without a clear question, you don't know which data you need or what to calculate.",
+    },
+    {
+      question: "What does df[\"portions\"] * df[\"price\"] do?",
+      options: ["Multiplies only the first row", "Multiplies the two columns row by row, all at once", "Raises an error, because it needs a loop"],
+      answer: 1,
+      explanation: "Operations on pandas columns apply to every row at once, without a loop.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(len(df))`,
+      question: "sales.csv has 1 header line and 6 data rows. What gets printed?",
+      options: ["7", "6", "4"],
+      answer: 1,
+      explanation: "The first line of the CSV becomes the column names, so the DataFrame holds 6 data rows.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Data analysis: **ask, collect, clean, process, communicate**.
+- Table data: row = one event, column = one piece of information. Often saved as **CSV**.
+- `pd.read_csv()` reads a CSV into a **DataFrame**; numbers are recognized right away.
+- Column operations (`df["a"] * df["b"]`, `.sum()`, `.max()`) apply to every row without a loop.
+- `plt.show()` displays a chart.

@@ -83,6 +83,27 @@ while True:
         break
     print(makanan)`} />
 
+<CodeTrace caption="Perhatikan bagaimana next() mengambil isi satu per satu, lalu StopIteration menghentikan loop dengan tenang." code={`menu = ["soto", "bakso"]
+penunjuk = iter(menu)
+while True:
+    try:
+        makanan = next(penunjuk)
+    except StopIteration:
+        break
+    print(makanan)
+print("Loop selesai")`} steps={[
+  { line: 1, say: "menu adalah iterable: list biasa yang bisa dijalani satu per satu.", vars: { menu: "['soto', 'bakso']" } },
+  { line: 2, say: "iter() membuat penunjuk yang berdiri sebelum isi pertama, seperti pembatas buku." },
+  { line: 5, say: "next() memajukan penunjuk dan memberikan isi pertama.", vars: { makanan: "'soto'" } },
+  { line: 8, say: "Isinya dipakai, persis seperti badan loop for.", out: "soto" },
+  { line: 5, say: "Penunjuk masih ingat posisinya, jadi next() memberi isi berikutnya.", vars: { makanan: "'bakso'" } },
+  { line: 8, say: "Isi kedua dicetak.", out: "bakso" },
+  { line: 5, say: "Isinya sudah habis, jadi next() memunculkan StopIteration alih-alih memberi nilai." },
+  { line: 6, say: "except menangkap StopIteration, tanda bahwa semua isi sudah diambil." },
+  { line: 7, say: "break keluar dari while, inilah cara for berhenti tanpa error." },
+  { line: 9, say: "Program lanjut seperti biasa setelah loop.", out: "Loop selesai" },
+]} />
+
 <Callout type="info">
   Itulah sebabnya `for` bisa dipakai untuk apa saja yang iterable. Asalkan suatu objek bisa
   diberikan ke `iter()`, `for` bisa menjalaninya.
@@ -119,15 +140,108 @@ baris baru.
 
 ## Latihan
 
-Tanpa memakai `for`, cetak tiga nama pertama dari `daftar_hadir` dengan `iter()` dan
-`next()`. Lalu cetak sisa namanya memakai `for` dengan iterator yang sama.
-
-<Playground initialCode={`daftar_hadir = ["Ani", "Budi", "Citra", "Dodi", "Eka"]
+<Exercise
+  type="guided"
+  title="Tiga yang datang pertama"
+  steps={[
+    "Buat iterator dari daftar hadir: `penunjuk = iter(daftar_hadir)`.",
+    "Cetak `Tiga pertama:`, lalu cetak `next(penunjuk)` tiga kali.",
+    "Cetak `Sisanya:`, lalu tulis `for nama in penunjuk:` dan cetak setiap `nama`. Loop ini melanjutkan dari nama keempat.",
+    "Hapus `pass`, jalankan dengan `Ani,Budi,Citra,Dodi,Eka`, lalu klik Cek jawaban.",
+  ]}
+  starter={`daftar_hadir = input("Daftar hadir: ").split(",")
 
 # TODO: buat iterator dengan iter()
 # TODO: cetak 3 nama pertama dengan next()
 # TODO: cetak sisanya dengan for
-pass`} />
+pass
+`}
+  tests={[
+    { input: ["Ani,Budi,Citra,Dodi,Eka"], output: "Tiga pertama:\nAni\nBudi\nCitra\nSisanya:\nDodi\nEka" },
+    { input: ["Rina,Sari,Tono,Umar"], output: "Tiga pertama:\nRina\nSari\nTono\nSisanya:\nUmar" },
+    { input: ["Ani,Budi,Citra"], output: "Tiga pertama:\nAni\nBudi\nCitra\nSisanya:" },
+  ]}
+  hints={[
+    "Kalau kamu menulis `for nama in daftar_hadir:`, loop mulai lagi dari Ani. Pakai iterator yang sama, `penunjuk`.",
+    "Saat semua nama sudah diambil, loop `for` pada iterator yang habis langsung selesai tanpa error.",
+  ]}
+  solution={`daftar_hadir = input("Daftar hadir: ").split(",")
+
+penunjuk = iter(daftar_hadir)
+print("Tiga pertama:")
+print(next(penunjuk))
+print(next(penunjuk))
+print(next(penunjuk))
+
+print("Sisanya:")
+for nama in penunjuk:
+    print(nama)`}
+  reflect={"Apa yang terjadi kalau daftar hadirnya hanya berisi dua nama? Coba jalankan dengan `Ani,Budi`. Bagaimana `next()` dengan nilai cadangan bisa membantu?"}
+>
+
+Ketik daftar hadir dalam satu baris, nama dipisah koma, misalnya `Ani,Budi,Citra,Dodi,Eka`.
+Tanpa memakai `for`, cetak tiga nama pertama dengan `iter()` dan `next()`. Lalu cetak sisa
+namanya memakai `for` dengan iterator yang sama. Cetak judul `Tiga pertama:` dan `Sisanya:`
+sebelum masing-masing bagian.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Siapa yang lulus KKM?"
+  files={{ "nilai.csv": `nama,nilai
+Ani,88
+Budi,72
+Citra,95
+Dodi,60` }}
+  solutionFiles={{ "nilai.csv": `nama,nilai
+Ani,88
+Budi,72
+Citra,95
+Dodi,60` }}
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["75"], output: "Kolom: nama,nilai\nLulus: Ani, Citra" },
+    { input: ["72"], output: "Kolom: nama,nilai\nLulus: Ani, Budi, Citra" },
+    { input: ["96"], output: "Kolom: nama,nilai\nLulus: -" },
+  ]}
+  hints={[
+    "File juga iterator. `next(f)` mengambil baris pertama, yaitu judul kolom.",
+    "Setelah `next(f)`, loop `for baris in f:` mulai dari baris kedua, jadi judul kolom tidak ikut dihitung.",
+    "Jangan lupa `.strip()` sebelum `.split(\",\")`, dan `int()` sebelum membandingkan nilai.",
+  ]}
+  solution={`kkm = int(input("KKM: "))
+
+lulus = []
+with open("nilai.csv") as f:
+    kolom = next(f).strip()
+    for baris in f:
+        nama, nilai = baris.strip().split(",")
+        if int(nilai) >= kkm:
+            lulus.append(nama)
+
+print("Kolom:", kolom)
+if lulus:
+    print("Lulus:", ", ".join(lulus))
+else:
+    print("Lulus: -")`}
+  reflect={"Bagaimana kalau `nilai.csv` ternyata kosong, tanpa judul kolom sekalipun? Apa yang terjadi pada `next(f)`, dan bagaimana kamu mencegahnya?"}
+>
+
+Guru menyimpan nilai ulangan di `nilai.csv` (lihat tab-nya). Baris pertamanya judul kolom.
+
+Program meminta KKM (nilai minimal lulus). Ambil baris judul dengan `next()`, lalu baca sisa
+barisnya dengan `for`. Cetak:
+
+```
+Kolom: nama,nilai
+Lulus: Ani, Citra
+```
+
+Nilai yang sama dengan KKM termasuk lulus. Kalau tidak ada yang lulus, cetak `Lulus: -`.
+
+</Exercise>
 
 ## Kuis
 

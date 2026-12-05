@@ -59,6 +59,26 @@ def close_warung():
 open_warung()
 close_warung()`} />
 
+<CodeTrace caption="Watch open_warung.__name__: after @log, that name points to the wrapper." code={`def log(func):
+    def wrapper():
+        print("Starting", func.__name__)
+        func()
+        print("Done")
+    return wrapper
+@log
+def open_warung():
+    print("Bu Ani's warung is open!")
+open_warung()`} steps={[
+  { line: 7, say: "@log means open_warung = log(open_warung), so the original function is handed straight to log." },
+  { line: 6, say: "log does not run the function; it just returns a wrapper that remembers the original.", vars: { "func.__name__": "'open_warung'" } },
+  { line: 8, say: "The name open_warung now points to the wrapper, not to the original function.", vars: { "func.__name__": null, "open_warung.__name__": "'wrapper'" } },
+  { line: 10, say: "Calling open_warung() actually runs the wrapper." },
+  { line: 3, say: "The wrapper adds new behaviour first: a message before the original function.", out: "Starting open_warung" },
+  { line: 4, say: "Only now is the original function called, through the func the wrapper remembers." },
+  { line: 9, say: "The original body runs as usual; nothing in it was changed.", out: "Bu Ani's warung is open!" },
+  { line: 5, say: "Once the original finishes, the wrapper adds a closing message.", out: "Done" },
+]} />
+
 ## Supporting arguments and return values
 
 The wrapper above cannot be used for functions that take parameters. The fix is `*args` and
@@ -142,10 +162,16 @@ its shape.
 
 ## Exercise
 
-Write a decorator `must_be_positive` that checks the first argument. If the number is
-negative or zero, print a warning and do not run the function.
-
-<Playground initialCode={`import functools
+<Exercise
+  type="guided"
+  title="A must-be-positive decorator"
+  steps={[
+    "Click Run and type `-5000`. The program still \"pays\" the kos with a negative amount.",
+    "Inside `wrapper`, before calling `func`, check `if args[0] <= 0:`.",
+    "Inside that `if`, print `Amount must be more than 0` and then `return None`, so the original function doesn't run.",
+    "Run it again with `900000` and `0`, then click Check answer.",
+  ]}
+  starter={`import functools
 
 def must_be_positive(func):
     @functools.wraps(func)
@@ -158,8 +184,96 @@ def must_be_positive(func):
 def pay_kos(amount):
     print(f"Paying kos Rp{amount:,}")
 
-pay_kos(900000)
-pay_kos(-5000)`} />
+amount = int(input("Amount: "))
+pay_kos(amount)
+`}
+  tests={[
+    { input: ["900000"], output: "Paying kos Rp900,000" },
+    { input: ["-5000"], output: "Amount must be more than 0" },
+    { input: ["0"], output: "Amount must be more than 0" },
+  ]}
+  hints={[
+    "`args` is the tuple of positional arguments, so `args[0]` is `amount`.",
+    "What stops `pay_kos` from running is a `return` before the line `return func(*args, **kwargs)`.",
+  ]}
+  solution={`import functools
+
+def must_be_positive(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        if args[0] <= 0:
+            print("Amount must be more than 0")
+            return None
+        return func(*args, **kwargs)
+    return wrapper
+
+@must_be_positive
+def pay_kos(amount):
+    print(f"Paying kos Rp{amount:,}")
+
+amount = int(input("Amount: "))
+pay_kos(amount)`}
+  reflect={"This decorator checks `args[0]`. What happens if someone calls `pay_kos(amount=-5000)` with the argument's name?"}
+>
+
+Write a decorator `must_be_positive` that checks the first argument. If the number is
+negative or zero, print `Amount must be more than 0` and do not run the function.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A Rupiah format decorator"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["15000", "2"], output: "Rp30,000\nRp25,000\ntotal" },
+    { input: ["2000", "1"], output: "Rp2,000\nRp0\ntotal" },
+    { input: ["1250000", "3"], output: "Rp3,750,000\nRp3,745,000\ntotal" },
+  ]}
+  hints={[
+    "The wrapper takes `*args, **kwargs` and passes them on to the original function, so `discount=5000` gets through.",
+    "Store the original function's result in a variable, change it to `0` if it's negative, then `return f\"Rp{result:,}\"`.",
+    "Without `@functools.wraps(func)`, the last line prints the wrapper's name.",
+  ]}
+  solution={`import functools
+
+def rupiah_format(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        result = func(*args, **kwargs)
+        if result < 0:
+            result = 0
+        return f"Rp{result:,}"
+    return wrapper
+
+@rupiah_format
+def total(price, quantity, discount=0):
+    return price * quantity - discount
+
+price = int(input("Price: "))
+quantity = int(input("Quantity: "))
+print(total(price, quantity))
+print(total(price, quantity, discount=5000))
+print(total.__name__)`}
+  reflect={"`total` now returns a string, not a number. If you want to add several totals together, what's the problem? When is a decorator like this a good fit?"}
+>
+
+Write a decorator `rupiah_format` that turns a function's numeric result into Rupiah text, for
+example `30000` becomes `Rp30,000`. If the result is negative, show `Rp0`. Use
+`functools.wraps` so the function keeps its name.
+
+Put the decorator on this function:
+
+```python
+def total(price, quantity, discount=0):
+    return price * quantity - discount
+```
+
+The program asks for the price and quantity, then prints three lines: `total(price, quantity)`,
+`total(price, quantity, discount=5000)`, and `total.__name__`.
+
+</Exercise>
 
 ## Quiz
 

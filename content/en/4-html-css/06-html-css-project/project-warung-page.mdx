@@ -1,0 +1,1337 @@
+---
+title: Warung Bu Sari Page Project
+slug: project-warung-page
+stage: 4
+module: Project
+order: 1
+isFree: true
+estimatedMinutes: 60
+description: Build Warung Bu Sari's complete page step by step, from the navbar to the order form, using all the HTML and CSS of Stage 4.
+---
+
+# Project: Warung Bu Sari's Page
+
+Time to put together everything you've learned in Stage 4. Bu Sari finally wants a real web
+page for her warung (food stall), and you're building it. The page has:
+
+- a **navbar** with the warung's name and links to each part,
+- a **hero**: a big welcome at the top,
+- the **menu** as cards in a grid, with prices,
+- an **opening hours table**,
+- an **order form**,
+- a **footer** at the very bottom.
+
+We'll build it in five steps. Each step starts from the result of the previous one, so at the
+end you have one complete page. Before you start, look at the plan:
+
+<PageTrace
+  caption="The page plan: the semantic skeleton first, then the exercises fill it in step by step."
+  steps={[
+    {
+      say: "Skeleton first: a full head with meta viewport and the link to style.css. The body is still empty.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+  </body>
+</html>`,
+    },
+    {
+      say: "A <header> with the warung's name and a <nav>. Links like #menu jump to the section with that id.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav><a href="#menu">Menu</a> <a href="#hours">Opening hours</a> <a href="#order">Order</a></nav>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "<main> holds four <section>s: hero, menu, opening hours, and order. Only one <h1>, in the hero.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav><a href="#menu">Menu</a> <a href="#hours">Opening hours</a> <a href="#order">Order</a></nav>
+    </header>
+    <main>
+      <section class="hero"><h1>Home cooking at student prices</h1></section>
+      <section id="menu"><h2>Menu</h2></section>
+      <section id="hours"><h2>Opening hours</h2></section>
+      <section id="order"><h2>Order</h2></section>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "A <footer> closes the page. The semantic structure is complete, even though the content is just a skeleton.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav><a href="#menu">Menu</a> <a href="#hours">Opening hours</a> <a href="#order">Order</a></nav>
+    </header>
+    <main>
+      <section class="hero"><h1>Home cooking at student prices</h1></section>
+      <section id="menu"><h2>Menu</h2></section>
+      <section id="hours"><h2>Opening hours</h2></section>
+      <section id="order"><h2>Order</h2></section>
+    </main>
+    <footer>
+      <p>Warung Bu Sari</p>
+    </footer>
+  </body>
+</html>`,
+    },
+    {
+      say: "CSS from the Layout module: flexbox for the navbar, a thin line under each section, a dark footer.",
+      css: `.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fef3c7;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  border-bottom: 1px dashed #a8a29e;
+}
+
+footer {
+  background-color: #292524;
+  color: white;
+  text-align: center;
+}`,
+    },
+  ]}
+/>
+
+The plan uses the semantic elements from the Page Structure module: `<header>`, `<nav>`,
+`<main>`, `<section>`, `<footer>`. Every `<section>` has an `id`, so navbar links like
+`href="#menu"` jump straight to that part.
+
+<Callout type="tip">
+  Each step has its own style.css tab that already holds the CSS from the previous step. Add
+  new rules **below** the old ones. Try the phone view button at every step too: this page has
+  to work on Bu Sari's customers' phones.
+</Callout>
+
+## Step 1: Skeleton and navbar
+
+<Exercise
+  type="guided"
+  title="The warung navbar"
+  steps={[
+    "In `<head>`, below `<meta charset>`, add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.",
+    "Still in `<head>`, below `<title>`, add `<link rel=\"stylesheet\" href=\"style.css\">`.",
+    "In `<body>`, make a `<header class=\"navbar\">` holding `<strong class=\"logo\">Warung Bu Sari</strong>` and a `<nav>`.",
+    "Inside `<nav>`, write three links: `<a href=\"#menu\">Menu</a>`, `<a href=\"#hours\">Opening hours</a>`, `<a href=\"#order\">Order</a>`.",
+    "In style.css, add `display: flex;`, `justify-content: space-between;`, and `align-items: center;` to the `.navbar` rule.",
+    "Add a new rule `nav { display: flex; gap: 16px; }`, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}` }}
+  checks={[
+    { name: "There is a `<meta name=\"viewport\">`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "`<header class=\"navbar\">` holds a `<strong class=\"logo\">`", selector: "header.navbar > strong.logo", count: 1, text: "Warung Bu Sari" },
+    { name: "`nav` has a link to `#menu`", selector: "header.navbar nav a[href='#menu']", count: 1, text: "Menu" },
+    { name: "`nav` has a link to `#hours`", selector: "header.navbar nav a[href='#hours']", count: 1, text: "Opening hours" },
+    { name: "`nav` has a link to `#order`", selector: "header.navbar nav a[href='#order']", count: 1, text: "Order" },
+    { name: "`.navbar`: `display: flex`, `justify-content: space-between`, `align-items: center`", selector: ".navbar", style: { "display": "flex", "justify-content": "space-between", "align-items": "center" } },
+    { name: "`nav`: `display: flex` with `gap: 16px`", selector: ".navbar nav", style: { "display": "flex", "column-gap": "16px" } },
+  ]}
+  hints={[
+    "Without the `<link>`, the CSS in the style.css tab doesn't apply at all. Check that line first if nothing changes.",
+    "The `#menu`, `#hours`, `#order` links don't go anywhere yet because the sections don't exist. That's fine, we'll add them.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}` }}
+  reflect="The navbar links exist, but the sections they point to don't yet. What happens if you click `Menu` now?"
+>
+
+Start from an empty skeleton. Make the page phone-ready and connected to style.css, then build the navbar: the warung's name on the left, three links on the right.
+
+</Exercise>
+
+## Step 2: Hero and the menu grid
+
+<Exercise
+  type="guided"
+  title="Hero and menu cards"
+  steps={[
+    "Below `</header>`, make a `<main>`. All the following parts go inside `<main>`.",
+    "Inside `<main>`, make a `<section class=\"hero\">` holding `<h1>Home cooking at student prices</h1>`, a `<p>`, and a link `<a href=\"#order\">Order now</a>`.",
+    "Below the hero, make a `<section id=\"menu\">` holding `<h2>Menu</h2>` and a `<div class=\"menu-grid\">`.",
+    "Inside `.menu-grid`, make four `<article class=\"card\">`s. Each card holds an `<h3>` (the dish) followed by a `<p class=\"price\">` (its price).",
+    "In style.css, add `section { padding: 24px 16px; }` and `.hero { background-color: #fef3c7; text-align: center; }`.",
+    "Add `.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }` and `.card { border: 1px solid #e7e5e4; padding: 12px; }`.",
+    "Finally, add a media query `@media (min-width: 700px)` that changes `.menu-grid` to `repeat(4, 1fr)`. Look at the phone and wide views, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}` }}
+  checks={[
+    { name: "There is a `<main>` after the `<header>`", selector: "header + main", count: 1 },
+    { name: "The only `<h1>` is in `.hero`", selector: "h1", count: 1 },
+    { name: "`.hero` holds the `<h1>`", selector: "main > section.hero > h1", count: 1 },
+    { name: "`.hero` has background `#fef3c7`", selector: "section.hero", style: { "background-color": "#fef3c7" } },
+    { name: "`section#menu` holds an `<h2>`", selector: "main > section#menu > h2", count: 1 },
+    { name: "`.menu-grid` holds four `<article class=\"card\">`s", selector: "#menu .menu-grid > article.card", count: 4 },
+    { name: "Every card has an `<h3>` and a `<p class=\"price\">`", selector: "article.card > h3 + p.price", count: 4 },
+    { name: "`.menu-grid`: `display: grid` with `gap: 16px`", selector: ".menu-grid", style: { "display": "grid", "column-gap": "16px", "row-gap": "16px" } },
+  ]}
+  hints={[
+    "There is only one `<h1>` on the whole page, and it lives in the hero. The warung's name in the navbar uses `<strong>`, not `<h1>`.",
+    "In every card, the `<p class=\"price\">` must come right after the `<h3>`.",
+    "On phones the menu shows two columns, on wide screens four. If the wide view still has two, check your media query's curly braces.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Home cooking at student prices</h1>
+        <p>Open every day at Jalan Melati 12.</p>
+        <a href="#order">Order now</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="card">
+            <h3>Fried rice</h3>
+            <p class="price">Rp15.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken noodles</h3>
+            <p class="price">Rp12.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken soup</h3>
+            <p class="price">Rp13.000</p>
+          </article>
+          <article class="card">
+            <h3>Iced tea</h3>
+            <p class="price">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}` }}
+  reflect="Why does the warung's name in the navbar use `<strong>`, while the `<h1>` is used for the sentence in the hero?"
+>
+
+Fill in the main part of the page: a big welcome (the hero), then the menu as cards. Two columns on phones, four on wide screens.
+
+</Exercise>
+
+## Step 3: The opening hours table
+
+<Exercise
+  type="guided"
+  title="Opening hours table"
+  steps={[
+    "Inside `<main>`, below the menu section, make a `<section id=\"hours\">` holding `<h2>Opening hours</h2>`.",
+    "Below that heading, make a `<table>` with `<caption>Warung Bu Sari's opening hours</caption>`.",
+    "Add a `<thead>` with one row of two `<th>`s: `Day` and `Hours`.",
+    "Add a `<tbody>` with three `<tr>` rows: Monday to Friday (07.00 to 21.00), Saturday (07.00 to 22.00), Sunday (Closed).",
+    "In style.css, add `table { border-collapse: collapse; }` and a rule `th, td { border: 1px solid #d6d3d1; padding: 8px; }`. Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Home cooking at student prices</h1>
+        <p>Open every day at Jalan Melati 12.</p>
+        <a href="#order">Order now</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="card">
+            <h3>Fried rice</h3>
+            <p class="price">Rp15.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken noodles</h3>
+            <p class="price">Rp12.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken soup</h3>
+            <p class="price">Rp13.000</p>
+          </article>
+          <article class="card">
+            <h3>Iced tea</h3>
+            <p class="price">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}` }}
+  checks={[
+    { name: "`section#hours` is inside `<main>`", selector: "main > section#hours", count: 1 },
+    { name: "The table has a `<caption>`", selector: "#hours table > caption", count: 1 },
+    { name: "`<thead>` holds two `<th>`s", selector: "#hours table > thead th", count: 2 },
+    { name: "`<tbody>` holds three rows", selector: "#hours table > tbody > tr", count: 3 },
+    { name: "The table uses `border-collapse: collapse`", selector: "#hours table", style: { "border-collapse": "collapse" } },
+    { name: "`<td>` cells have `padding: 8px`", selector: "#hours td", style: { "padding-top": "8px", "padding-left": "8px" } },
+  ]}
+  hints={[
+    "Each `<tr>` in `<tbody>` holds two `<td>`s: the day and its hours.",
+    "`border-collapse: collapse` merges the borders of neighboring cells into a single line.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Home cooking at student prices</h1>
+        <p>Open every day at Jalan Melati 12.</p>
+        <a href="#order">Order now</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="card">
+            <h3>Fried rice</h3>
+            <p class="price">Rp15.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken noodles</h3>
+            <p class="price">Rp12.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken soup</h3>
+            <p class="price">Rp13.000</p>
+          </article>
+          <article class="card">
+            <h3>Iced tea</h3>
+            <p class="price">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours">
+        <h2>Opening hours</h2>
+        <table>
+          <caption>Warung Bu Sari's opening hours</caption>
+          <thead>
+            <tr><th>Day</th><th>Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday to Friday</td><td>07.00 to 21.00</td></tr>
+            <tr><td>Saturday</td><td>07.00 to 22.00</td></tr>
+            <tr><td>Sunday</td><td>Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}` }}
+  reflect="The opening hours are a table, while the menu is a grid. Why not the other way round?"
+>
+
+Customers keep asking when the warung is open. Add a tidy opening hours table, with a table caption.
+
+</Exercise>
+
+## Step 4: The order form
+
+<Exercise
+  type="guided"
+  title="The order form"
+  steps={[
+    "Inside `<main>`, below the opening hours section, make a `<section id=\"order\">` holding `<h2>Order</h2>`.",
+    "Below that heading, make a `<form action=\"/order\" method=\"post\">`.",
+    "Inside the form: `<label for=\"name\">Name</label>` then `<input type=\"text\" id=\"name\" name=\"name\" required>`.",
+    "Then `<label for=\"dish\">Dish</label>` and a `<select id=\"dish\" name=\"dish\">` with four `<option>`s, one per dish.",
+    "Then `<label for=\"qty\">Quantity</label>` and `<input type=\"number\" id=\"qty\" name=\"qty\" min=\"1\" value=\"1\">`, and finally `<button type=\"submit\">Send order</button>`.",
+    "In style.css, add `form { display: flex; flex-direction: column; gap: 8px; max-width: 360px; }`. Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Home cooking at student prices</h1>
+        <p>Open every day at Jalan Melati 12.</p>
+        <a href="#order">Order now</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="card">
+            <h3>Fried rice</h3>
+            <p class="price">Rp15.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken noodles</h3>
+            <p class="price">Rp12.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken soup</h3>
+            <p class="price">Rp13.000</p>
+          </article>
+          <article class="card">
+            <h3>Iced tea</h3>
+            <p class="price">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours">
+        <h2>Opening hours</h2>
+        <table>
+          <caption>Warung Bu Sari's opening hours</caption>
+          <thead>
+            <tr><th>Day</th><th>Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday to Friday</td><td>07.00 to 21.00</td></tr>
+            <tr><td>Saturday</td><td>07.00 to 22.00</td></tr>
+            <tr><td>Sunday</td><td>Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}` }}
+  checks={[
+    { name: "A `<form>` in `section#order` with `action=\"/order\"` and `method=\"post\"`", selector: "main > section#order form", count: 1, attr: { "action": "/order", "method": "post" } },
+    { name: "A required text input with `name=\"name\"`", selector: "form input[type='text'][name='name'][required]#name", count: 1 },
+    { name: "A `<label for=\"name\">` for that input", selector: "form label[for='name']", count: 1 },
+    { name: "A `<select name=\"dish\">` with four `<option>`s", selector: "form select[name='dish'] > option", count: 4 },
+    { name: "A `<label for=\"dish\">` for the `<select>`", selector: "form label[for='dish']", count: 1 },
+    { name: "A number input with `name=\"qty\"`", selector: "form input[type='number'][name='qty']", count: 1 },
+    { name: "A `type=\"submit\"` button", selector: "form button[type='submit']", count: 1 },
+    { name: "`form`: `display: flex`, `flex-direction: column`, `gap: 8px`", selector: "form", style: { "display": "flex", "flex-direction": "column", "row-gap": "8px" } },
+  ]}
+  hints={[
+    "The `for` on a `<label>` must match the `id` of its input exactly.",
+    "`name` is what the server receives. Without `name`, that field isn't sent at all.",
+    "A column flexbox stacks the labels and inputs neatly with equal spacing.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Home cooking at student prices</h1>
+        <p>Open every day at Jalan Melati 12.</p>
+        <a href="#order">Order now</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="card">
+            <h3>Fried rice</h3>
+            <p class="price">Rp15.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken noodles</h3>
+            <p class="price">Rp12.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken soup</h3>
+            <p class="price">Rp13.000</p>
+          </article>
+          <article class="card">
+            <h3>Iced tea</h3>
+            <p class="price">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours">
+        <h2>Opening hours</h2>
+        <table>
+          <caption>Warung Bu Sari's opening hours</caption>
+          <thead>
+            <tr><th>Day</th><th>Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday to Friday</td><td>07.00 to 21.00</td></tr>
+            <tr><td>Saturday</td><td>07.00 to 22.00</td></tr>
+            <tr><td>Sunday</td><td>Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="order">
+        <h2>Order</h2>
+        <form action="/order" method="post">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+          <label for="dish">Dish</label>
+          <select id="dish" name="dish">
+            <option>Fried rice</option>
+            <option>Chicken noodles</option>
+            <option>Chicken soup</option>
+            <option>Iced tea</option>
+          </select>
+          <label for="qty">Quantity</label>
+          <input type="number" id="qty" name="qty" min="1" value="1">
+          <button type="submit">Send order</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}` }}
+  reflect="This form can't be sent yet because there's no server. What data will the server receive later, and under which names?"
+>
+
+Bu Sari wants customers to order from this page. Make a form with the customer's name, a dish choice, a quantity, and a submit button. In the preview the form isn't really sent, because there's no server to receive it yet.
+
+</Exercise>
+
+## Step 5: The footer
+
+<Exercise
+  type="guided"
+  title="The closing footer"
+  steps={[
+    "Below `</main>` (still inside `<body>`), make a `<footer>` holding one `<p>` with the warung's address.",
+    "In style.css, add a `footer` rule with `background-color: #292524;`, `color: white;`, `text-align: center;`, and `padding: 16px;`.",
+    "Look at the whole page in the phone view and the wide view, try the navbar links, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Home cooking at student prices</h1>
+        <p>Open every day at Jalan Melati 12.</p>
+        <a href="#order">Order now</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="card">
+            <h3>Fried rice</h3>
+            <p class="price">Rp15.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken noodles</h3>
+            <p class="price">Rp12.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken soup</h3>
+            <p class="price">Rp13.000</p>
+          </article>
+          <article class="card">
+            <h3>Iced tea</h3>
+            <p class="price">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours">
+        <h2>Opening hours</h2>
+        <table>
+          <caption>Warung Bu Sari's opening hours</caption>
+          <thead>
+            <tr><th>Day</th><th>Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday to Friday</td><td>07.00 to 21.00</td></tr>
+            <tr><td>Saturday</td><td>07.00 to 22.00</td></tr>
+            <tr><td>Sunday</td><td>Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="order">
+        <h2>Order</h2>
+        <form action="/order" method="post">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+          <label for="dish">Dish</label>
+          <select id="dish" name="dish">
+            <option>Fried rice</option>
+            <option>Chicken noodles</option>
+            <option>Chicken soup</option>
+            <option>Iced tea</option>
+          </select>
+          <label for="qty">Quantity</label>
+          <input type="number" id="qty" name="qty" min="1" value="1">
+          <button type="submit">Send order</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}` }}
+  checks={[
+    { name: "The `<footer>` comes after `<main>`", selector: "body > main + footer", count: 1 },
+    { name: "The `<footer>` holds a `<p>`", selector: "footer > p", count: 1 },
+    { name: "The `<footer>` has background `#292524` and `white` text", selector: "footer", style: { "background-color": "#292524", "color": "white" } },
+    { name: "The `<footer>` text is centered", selector: "footer", style: { "text-align": "center" } },
+  ]}
+  hints={[
+    "The `<footer>` is a sibling of `<main>`, not its child. Write it after `</main>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Home cooking at student prices</h1>
+        <p>Open every day at Jalan Melati 12.</p>
+        <a href="#order">Order now</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="card">
+            <h3>Fried rice</h3>
+            <p class="price">Rp15.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken noodles</h3>
+            <p class="price">Rp12.000</p>
+          </article>
+          <article class="card">
+            <h3>Chicken soup</h3>
+            <p class="price">Rp13.000</p>
+          </article>
+          <article class="card">
+            <h3>Iced tea</h3>
+            <p class="price">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="hours">
+        <h2>Opening hours</h2>
+        <table>
+          <caption>Warung Bu Sari's opening hours</caption>
+          <thead>
+            <tr><th>Day</th><th>Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday to Friday</td><td>07.00 to 21.00</td></tr>
+            <tr><td>Saturday</td><td>07.00 to 22.00</td></tr>
+            <tr><td>Sunday</td><td>Closed</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="order">
+        <h2>Order</h2>
+        <form action="/order" method="post">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+          <label for="dish">Dish</label>
+          <select id="dish" name="dish">
+            <option>Fried rice</option>
+            <option>Chicken noodles</option>
+            <option>Chicken soup</option>
+            <option>Iced tea</option>
+          </select>
+          <label for="qty">Quantity</label>
+          <input type="number" id="qty" name="qty" min="1" value="1">
+          <button type="submit">Send order</button>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <p>Warung Bu Sari, Jalan Melati 12. You can also order on WhatsApp.</p>
+    </footer>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}
+
+footer {
+  background-color: #292524;
+  color: white;
+  text-align: center;
+  padding: 16px;
+}` }}
+  reflect="Look over your whole page. Which parts would change most often if Bu Sari changed her menu or prices?"
+>
+
+Close the page with a dark footer holding the warung's address.
+
+</Exercise>
+
+## Next: this page becomes a Flask template
+
+Congratulations, Stage 4 is done! You just built a complete web page by hand: semantic
+structure, grid, flexbox, a table, a form, and a responsive layout.
+
+Notice one thing: you typed all the content in directly. If Bu Sari adds a dish or changes a
+price, someone has to edit the HTML. And the form doesn't go anywhere yet.
+
+In **Stage 6 (Flask)**, this very page becomes a **template**. The menu cards won't be written
+one by one anymore; a loop will build them from a Python list of dishes. Prices come from data.
+And the order form really gets sent: Python reads it with `request.form["name"]`, using exactly
+the `name` you just wrote. The HTML and CSS stay the same; you just fill them with data.
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Where does the navbar link <a href=\"#hours\"> jump to?",
+      options: ["To another page called hours", "To the element with id=\"hours\"", "To the element with class=\"hours\""],
+      answer: 1,
+      explanation: "#hours points to the element on the same page with id=\"hours\", here <section id=\"hours\">.",
+    },
+    {
+      question: "In Stage 6, Flask reads the customer's name with request.form[\"name\"]. Where does the word \"name\" come from?",
+      options: ["The input's id", "The input's name attribute", "The <label> text"],
+      answer: 1,
+      explanation: "The server receives every field under its name attribute. id and label are only for the browser and the visitor.",
+    },
+    {
+      question: "Why do the menu cards use grid while the navbar uses flexbox?",
+      options: ["Grid is newer", "The cards need columns that line up across rows; the navbar is a single row", "Flexbox can't be used inside <main>"],
+      answer: 1,
+      explanation: "Grid suits two-direction layouts. The navbar only needs one direction, so flexbox is simpler.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Plan the semantic structure first (`<header>`, `<main>`, `<section>`, `<footer>`), then content and styles.
+- Flexbox for one direction (navbar, form), grid for cards in rows and columns.
+- Mobile-first: base styles for phones, media queries for wide screens.
+- The `name` attributes in your form are what Flask will read in Stage 6.

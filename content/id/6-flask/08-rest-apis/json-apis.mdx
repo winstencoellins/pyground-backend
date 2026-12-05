@@ -1,0 +1,303 @@
+---
+title: API JSON
+slug: json-apis
+stage: 6
+module: REST API
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Buat endpoint yang mengembalikan dan menerima JSON, supaya aplikasimu bisa dipakai program lain.
+---
+
+# API JSON
+
+Di Stage 3 kamu memakai library `requests` untuk mengambil data dari API orang lain, lalu
+membacanya dengan `.json()`. Sekarang giliranmu **membuat** API. Bedanya dengan halaman web
+biasa hanya satu: yang dikirim bukan HTML untuk dilihat manusia, tetapi **JSON** untuk dibaca
+program lain, misalnya aplikasi Android, website yang dibuat dengan JavaScript, atau script
+Python temanmu.
+
+## Mengembalikan dict
+
+Di Flask, kalau view mengembalikan `dict`, Flask otomatis mengubahnya menjadi JSON:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/api/warung")
+def info_warung():
+    return {"nama": "Warung Bu Ani", "buka": True, "jam_buka": 7}
+
+client = app.test_client()
+response = client.get("/api/warung")
+print(response.status_code)
+print(response.content_type)
+print(response.get_data(as_text=True))
+
+data = response.get_json()
+print(data["nama"], data["buka"])`} />
+
+Perhatikan tiga hal:
+
+- `content_type` menjadi `application/json`, tanda bagi program lain bahwa isinya JSON.
+- Teks mentahnya JSON sungguhan: `true` (bukan `True`), dan kuncinya diurutkan menurut abjad.
+- `response.get_json()` mengubah JSON kembali menjadi dict Python, sama seperti
+  `requests.get(...).json()` yang pernah kamu pakai.
+
+<CodeTrace caption="Dict yang dikembalikan view sampai ke test client sebagai JSON, lalu dibaca kembali menjadi dict." code={`from flask import Flask
+app = Flask(__name__)
+menu = [{"nama": "Es teh", "harga": 5000}, {"nama": "Nasi goreng", "harga": 15000}]
+@app.get("/api/menu")
+def daftar_menu():
+    return {"jumlah": len(menu), "menu": menu}
+client = app.test_client()
+response = client.get("/api/menu")
+print(response.status_code)
+print(response.content_type)
+data = response.get_json()
+print(data["jumlah"], data["menu"][0]["nama"])`} steps={[
+  { line: 3, say: "Data menu disimpan di list berisi dict. Nanti datanya bisa datang dari database.", vars: { "len(menu)": "2" } },
+  { line: 4, say: "Route /api/menu didaftarkan. Awalan /api/ hanya kebiasaan supaya mudah dibedakan dari halaman HTML." },
+  { line: 8, say: "Test client mengirim GET /api/menu, dan Flask memanggil daftar_menu." },
+  { line: 6, say: "View mengembalikan dict biasa. Flask mengubahnya menjadi teks JSON." },
+  { line: 9, say: "Status 200, karena tidak ada yang salah.", out: "200" },
+  { line: 10, say: "Response ditandai sebagai JSON.", out: "application/json" },
+  { line: 11, say: "get_json membaca teks JSON kembali menjadi dict Python.", vars: { "data['jumlah']": "2" } },
+  { line: 12, say: "Isinya bisa diakses seperti dict dan list biasa.", out: "2 Es teh" },
+]} />
+
+## Daftar data dan query string
+
+Untuk mengembalikan list, pakai `jsonify`. (Flask versi baru juga menerima list langsung, tetapi
+`jsonify` berlaku untuk semua versi dan sering kamu temui di contoh online.) Filter biasanya
+diambil dari query string dengan `request.args`:
+
+<Playground initialCode={`from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+menu = [
+    {"id": 1, "nama": "Nasi goreng", "kategori": "makanan", "harga": 15000},
+    {"id": 2, "nama": "Es teh", "kategori": "minuman", "harga": 5000},
+    {"id": 3, "nama": "Mie ayam", "kategori": "makanan", "harga": 13000},
+    {"id": 4, "nama": "Es jeruk", "kategori": "minuman", "harga": 6000},
+]
+
+@app.get("/api/menu")
+def daftar_menu():
+    kategori = request.args.get("kategori")
+    hasil = menu
+    if kategori:
+        hasil = [m for m in menu if m["kategori"] == kategori]
+    return jsonify(hasil)
+
+client = app.test_client()
+print(len(client.get("/api/menu").get_json()))
+for item in client.get("/api/menu?kategori=minuman").get_json():
+    print(item["nama"], item["harga"])`} />
+
+## Satu item, atau 404
+
+API yang baik mengembalikan **status code** yang tepat, bukan hanya teks. Kalau menu yang
+diminta tidak ada, kembalikan dict berisi pesan error bersama status `404`:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+menu = {
+    1: {"id": 1, "nama": "Nasi goreng", "harga": 15000},
+    2: {"id": 2, "nama": "Es teh", "harga": 5000},
+}
+
+@app.get("/api/menu/<int:id>")
+def detail_menu(id):
+    if id not in menu:
+        return {"error": "Menu tidak ditemukan"}, 404
+    return menu[id]
+
+client = app.test_client()
+r = client.get("/api/menu/2")
+print(r.status_code, r.get_json())
+r = client.get("/api/menu/99")
+print(r.status_code, r.get_json())`} />
+
+Pesan error juga berupa dict, jadi program pemanggil selalu menerima JSON.
+
+## Menerima JSON
+
+Untuk menerima data, program lain mengirim `POST` dengan isi JSON. Di view, bacalah dengan
+`request.get_json()` (bukan `request.form`, karena itu khusus formulir HTML). Di test client,
+kirim JSON dengan argumen `json=`:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+pesanan = []
+
+@app.post("/api/pesanan")
+def buat_pesanan():
+    data = request.get_json()
+    baru = {"id": len(pesanan) + 1, "menu": data["menu"], "jumlah": data.get("jumlah", 1)}
+    pesanan.append(baru)
+    return baru, 201
+
+client = app.test_client()
+r = client.post("/api/pesanan", json={"menu": "Mie ayam", "jumlah": 2})
+print(r.status_code, r.get_json())
+r = client.post("/api/pesanan", json={"menu": "Es teh"})
+print(r.status_code, r.get_json())
+print(len(pesanan))`} />
+
+Status `201 Created` berarti "data baru berhasil dibuat". Mengembalikan data yang baru dibuat
+(termasuk `id`-nya) memudahkan program pemanggil.
+
+<Callout type="info">
+  Kalau request tidak membawa JSON (header `Content-Type` bukan `application/json`),
+  `request.get_json()` langsung menghentikan request dengan error `415`. Argumen `json=` di test
+  client dan di library `requests` sudah mengatur header itu untukmu.
+</Callout>
+
+## Data dari database
+
+Objek model SQLAlchemy tidak bisa langsung diubah menjadi JSON. Kebiasaan yang umum: tambahkan
+method `to_dict()` di model.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "judul": self.judul, "penulis": self.penulis}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Buku(judul="Laskar Pelangi", penulis="Andrea Hirata"))
+    db.session.add(Buku(judul="Bumi Manusia", penulis="Pramoedya Ananta Toer"))
+    db.session.commit()
+
+@app.get("/api/buku")
+def daftar_buku():
+    semua = db.session.execute(db.select(Buku).order_by(Buku.id)).scalars()
+    return {"buku": [b.to_dict() for b in semua]}
+
+client = app.test_client()
+for buku in client.get("/api/buku").get_json()["buku"]:
+    print(buku)`} />
+
+## Mencoba API di komputermu
+
+Salin kode salah satu Playground di atas ke `app.py` tanpa baris-baris test client di bagian
+bawahnya, lalu jalankan `flask --app app run --debug`. Selama server itu berjalan, buka
+`http://127.0.0.1:5000/api/menu` di browser (untuk Playground menu), dan JSON-nya langsung
+terlihat. Untuk `POST` ke aplikasi pesanan, buka terminal kedua dan pakai `curl` (perintah ini
+untuk macOS/Linux; di Windows lebih mudah memakai library `requests` dari script Python):
+
+<TerminalBlock command={`curl -X POST -H "Content-Type: application/json" -d '{"menu": "Es teh"}' http://127.0.0.1:5000/api/pesanan`} />
+
+<Exercise
+  type="guided"
+  title="API daftar tugas"
+  steps={[
+    'Import `Flask` dan `request`, buat `app`, lalu buat list `tugas` berisi satu dict: `{"id": 1, "judul": "Kerjakan laporan", "selesai": False}`.',
+    'Buat route `@app.get("/api/tugas")` yang mengembalikan dict `{"jumlah": len(tugas), "tugas": tugas}`.',
+    'Buat route `@app.post("/api/tugas")` dengan nama fungsi lain. Baca datanya dengan `request.get_json()`.',
+    "Di view POST, buat dict baru: `id` = `len(tugas) + 1`, `judul` dari JSON, `selesai` = `False`. Tambahkan ke `tugas`, lalu kembalikan dict itu bersama status `201`.",
+    'Buat test client. Kirim `client.post("/api/tugas", json={"judul": "Belajar Flask"})` dan cetak `r.status_code, r.get_json()`.',
+    'Ambil `GET /api/tugas`, cetak `r.status_code, r.get_json()["jumlah"]`, lalu cetak list judulnya: `[t["judul"] for t in r.get_json()["tugas"]]`.',
+  ]}
+  tests={[
+    { output: `201 {'id': 2, 'judul': 'Belajar Flask', 'selesai': False}
+200 2
+['Kerjakan laporan', 'Belajar Flask']` },
+  ]}
+  hints={[
+    "Fungsi untuk POST harus punya nama berbeda dari fungsi GET, misalnya `daftar_tugas` dan `tambah_tugas`.",
+    "Mengembalikan dua nilai, `return baru, 201`, membuat Flask memakai status 201.",
+    "Kunci dict hasil `get_json()` tercetak urut abjad (`id`, `judul`, `selesai`), karena Flask mengurutkan kunci JSON.",
+  ]}
+  solution={`from flask import Flask, request
+
+app = Flask(__name__)
+tugas = [{"id": 1, "judul": "Kerjakan laporan", "selesai": False}]
+
+@app.get("/api/tugas")
+def daftar_tugas():
+    return {"jumlah": len(tugas), "tugas": tugas}
+
+@app.post("/api/tugas")
+def tambah_tugas():
+    data = request.get_json()
+    baru = {"id": len(tugas) + 1, "judul": data["judul"], "selesai": False}
+    tugas.append(baru)
+    return baru, 201
+
+client = app.test_client()
+r = client.post("/api/tugas", json={"judul": "Belajar Flask"})
+print(r.status_code, r.get_json())
+r = client.get("/api/tugas")
+print(r.status_code, r.get_json()["jumlah"])
+print([t["judul"] for t in r.get_json()["tugas"]])`}
+  reflect="Apa yang terjadi kalau seseorang mengirim POST tanpa kunci judul? Di pelajaran berikutnya kamu akan menangani kasus seperti itu dengan status 400."
+>
+
+Tulis dari nol API kecil untuk daftar tugas kuliah. Data disimpan di list `tugas` yang awalnya
+berisi satu tugas: `{"id": 1, "judul": "Kerjakan laporan", "selesai": False}`.
+
+- `GET /api/tugas` mengembalikan JSON berisi `jumlah` dan `tugas` (list semua tugas).
+- `POST /api/tugas` menerima JSON `{"judul": "..."}`, menambah tugas baru dengan `id` berikutnya
+  dan `selesai` bernilai `False`, lalu mengembalikan tugas baru itu dengan status `201`.
+
+Dengan test client, tambahkan tugas `Belajar Flask` lalu cetak status dan JSON-nya. Setelah itu
+ambil daftar tugas, cetak status dan `jumlah`, lalu cetak list judulnya. Outputnya harus:
+
+```
+201 {'id': 2, 'judul': 'Belajar Flask', 'selesai': False}
+200 2
+['Kerjakan laporan', 'Belajar Flask']
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: 'View Flask mengembalikan {"nama": "Es teh"}. Apa yang diterima program pemanggil?',
+      options: ["HTML berisi tulisan nama", "JSON dengan Content-Type application/json", "Error, karena view harus mengembalikan string"],
+      answer: 1,
+      explanation: "Dict yang dikembalikan view otomatis diubah menjadi response JSON.",
+    },
+    {
+      question: "Bagaimana cara membaca data JSON yang dikirim ke view?",
+      options: ["request.form", "request.args", "request.get_json()"],
+      answer: 2,
+      explanation: "request.form untuk formulir HTML, request.args untuk query string, request.get_json() untuk isi JSON.",
+    },
+    {
+      question: "Status code apa yang paling tepat setelah POST berhasil membuat data baru?",
+      options: ["200", "201", "404"],
+      answer: 1,
+      explanation: "201 Created berarti data baru berhasil dibuat.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- API mengirim JSON untuk dibaca program lain, bukan HTML untuk dilihat manusia.
+- Kembalikan `dict` (atau `jsonify(...)` untuk list), dan Flask membuat response JSON.
+- Pakai status code yang tepat: `return {"error": "..."}, 404` atau `return baru, 201`.
+- Baca JSON yang masuk dengan `request.get_json()`; di test client, kirim dengan `json=...`
+  dan baca hasilnya dengan `response.get_json()`.
+- Tambahkan method `to_dict()` di model supaya data dari database mudah diubah menjadi JSON.

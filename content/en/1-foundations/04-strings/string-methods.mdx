@@ -41,6 +41,22 @@ print(city)
 city = city.upper()
 print(city)`} />
 
+<CodeTrace caption="Watch city change only when the method's result is stored back." code={`city = "jakarta"
+city.upper()
+print(city)
+city = city.upper()
+print(city)
+print(city.title())
+print(city)`} steps={[
+  { line: 1, say: "Python stores the text jakarta in city.", vars: { city: "'jakarta'" } },
+  { line: 2, say: "upper() makes a new string 'JAKARTA', but it isn't stored anywhere, so city stays the same.", vars: { "city.upper()": "'JAKARTA'", city: "'jakarta'" } },
+  { line: 3, say: "The proof: city is still lowercase.", out: "jakarta" },
+  { line: 4, say: "This time the result of upper() is stored back in city, so its value changes.", vars: { city: "'JAKARTA'" } },
+  { line: 5, say: "city now holds the uppercase version.", out: "JAKARTA" },
+  { line: 6, say: "title() returns a new string that is only printed.", out: "Jakarta" },
+  { line: 7, say: "Because the result of title() wasn't stored, city is still uppercase.", out: "JAKARTA" },
+]} />
+
 ## Tidying input: strip()
 
 Users often type spaces at the start or end by accident. `strip()` removes them:

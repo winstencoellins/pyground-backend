@@ -1,0 +1,354 @@
+---
+title: Selectors
+slug: selectors
+stage: 4
+module: CSS Basics
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Pick exactly the right elements with element, class, id, and descendant selectors, and learn which rule wins.
+---
+
+# Selectors
+
+The rule `p { color: gray; }` changes **every** paragraph. But what if Bu Sari only wants the
+prices in red, or only her signature dish in bold? For that you need more precise
+**selectors**.
+
+## Element, class, and id selectors
+
+| Selector | Example | Picks |
+| --- | --- | --- |
+| Element | `p` | Every `<p>` |
+| Class | `.price` | Every element with `class="price"` |
+| Id | `#promo` | The one element with `id="promo"` |
+
+- A **class** gets a dot in CSS but no dot in HTML: `class="price"`. Many elements can share a
+  class, and one element can have several classes: `class="price cheap"`.
+- An **id** is written with a hash `#`. An id must be **unique**: only one per page.
+
+Watch these selectors being used one at a time:
+
+<PageTrace
+  caption="Each selector picks a different group of elements."
+  steps={[
+    {
+      say: "The warung's menu, no styles yet. Both prices have class=\"price\", and one paragraph has id=\"promo\".",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Today's Menu</h1>
+    <p>Fried rice <span class="price">Rp15,000</span></p>
+    <p>Iced tea <span class="price">Rp4,000</span></p>
+    <p id="promo">Free crackers with every order!</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "The element selector p picks all three paragraphs at once.",
+      css: `p {
+  color: dimgray;
+}`,
+    },
+    {
+      say: "The class selector .price only picks elements with class=\"price\": both prices turn red.",
+      css: `p {
+  color: dimgray;
+}
+
+.price {
+  color: crimson;
+}`,
+    },
+    {
+      say: "The id selector #promo picks just one element, the promo paragraph.",
+      css: `p {
+  color: dimgray;
+}
+
+.price {
+  color: crimson;
+}
+
+#promo {
+  background-color: gold;
+}`,
+    },
+  ]}
+/>
+
+## Descendant selectors and grouping
+
+A **descendant selector** uses a space: `nav a` means "every `<a>` that is **inside** a
+`<nav>`". Links outside the `<nav>` aren't affected.
+
+**Grouping** uses a comma: `h1, h2` means "every `<h1>` **and** every `<h2>`". That way you
+don't write the same rule twice.
+
+Play with the CSS below and see which elements change:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#location">Location</a>
+    </nav>
+    <h1>Warung Bu Sari</h1>
+    <h2 id="menu">Menu</h2>
+    <p>Find us on the <a href="#location">location section</a>.</p>
+    <h2 id="location">Location</h2>
+  </body>
+</html>`} css={`/* Only links inside nav */
+nav a {
+  color: white;
+  background-color: teal;
+}
+
+/* h1 and h2 together */
+h1, h2 {
+  color: teal;
+}`} />
+
+<Callout type="tip">
+  Don't mix them up: `nav a` (space) picks `<a>` inside `<nav>`, while `nav, a` (comma) picks
+  every `<nav>` and every `<a>`. One character, a very different meaning.
+</Callout>
+
+## Which rule wins?
+
+Sometimes two rules set the same property on the same element. The browser picks the winner
+with two simple principles:
+
+1. **The more specific one wins.** An id beats a class, a class beats an element.
+2. **If they're equally specific, the one written last wins.** That's what *cascading* means:
+   rules "flow" from top to bottom.
+
+```css
+p { color: gray; }        /* element: weakest */
+.price { color: red; }    /* class: beats p */
+#promo { color: blue; }   /* id: beats the class */
+```
+
+Try it yourself: this paragraph has both a class and an id. Delete the `#promo` rule, then the
+`.important` rule, and watch the color.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Promo</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p class="important" id="promo">10% off on Fridays!</p>
+  </body>
+</html>`} css={`#promo {
+  color: blue;
+}
+
+.important {
+  color: red;
+}
+
+p {
+  color: gray;
+}`} />
+
+<Callout type="info">
+  Even though `p` comes last, the paragraph stays blue: specificity is compared first, and order
+  only matters when it's a tie. Use **classes** for most of your styles. Ids are so strong that
+  they're hard to override.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Prices that stand out"
+  steps={[
+    "In `index.html`, add `class=\"price\"` to both `<span>` elements that hold a price.",
+    "In `style.css`, add a `.price` rule with `color: crimson;`.",
+    "Add a `#signature` rule with `background-color: gold;`. The fried rice paragraph already has `id=\"signature\"`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Today's Menu</h1>
+    <p id="signature">Fried rice <span>Rp15,000</span></p>
+    <p>Iced tea <span>Rp4,000</span></p>
+  </body>
+</html>`}
+  files={{ "style.css": `p {
+  color: dimgray;
+}
+` }}
+  checks={[
+    { name: "Two elements have `class=\"price\"`", selector: "span.price", count: 2 },
+    { name: "`.price` elements are `crimson`", selector: ".price", style: { color: "crimson" } },
+    { name: "`#signature` has a `gold` background", selector: "#signature", style: { "background-color": "gold" } },
+    { name: "The other paragraph stays `dimgray`", selector: "p:not(#signature)", style: { color: "dimgray" } },
+  ]}
+  hints={[
+    "Add the class in the opening tag: `<span class=\"price\">Rp15,000</span>`.",
+    "In CSS a class starts with a dot (`.price`) and an id with a hash (`#signature`).",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Today's Menu</h1>
+    <p id="signature">Fried rice <span class="price">Rp15,000</span></p>
+    <p>Iced tea <span class="price">Rp4,000</span></p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `p {
+  color: dimgray;
+}
+
+.price {
+  color: crimson;
+}
+
+#signature {
+  background-color: gold;
+}` }}
+  reflect="The `p` rule makes every paragraph `dimgray`, yet the prices stay red. Why does `.price` win?"
+>
+
+Bu Sari wants the prices on her menu in red and her signature dish on a golden background.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Boarding house chore rota"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Chore Rota</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kos Melati Chore Rota</h1>
+    <h2>This week</h2>
+    <ul>
+      <li>Monday: Andi</li>
+      <li>Tuesday: Rina</li>
+      <li>Wednesday: Budi</li>
+    </ul>
+    <p>Note: <a href="#">read the house rules</a></p>
+  </body>
+</html>`}
+  files={{ "style.css": `` }}
+  checks={[
+    { name: "`<h1>` is `navy`", selector: "h1", style: { color: "navy" } },
+    { name: "`<h2>` is `navy` too", selector: "h2", style: { color: "navy" } },
+    { name: "One `<li>` has `class=\"today\"`", selector: "li.today", count: 1 },
+    { name: "`.today` is bold (`font-weight: bold`)", selector: ".today", style: { "font-weight": "bold" } },
+    { name: "`<li>` inside `<ul>` is `darkslategray`", selector: "ul li", style: { color: "darkslategray" } },
+    { name: "The link inside `<p>` is `teal`", selector: "p a", style: { color: "teal" } },
+  ]}
+  hints={[
+    "One rule for two selectors: `h1, h2 { ... }`.",
+    "Give one `<li>` a class (Tuesday, say), then write a `.today` rule.",
+    "For the list and the link, use descendant selectors: `ul li { ... }` and `p a { ... }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Chore Rota</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kos Melati Chore Rota</h1>
+    <h2>This week</h2>
+    <ul>
+      <li>Monday: Andi</li>
+      <li class="today">Tuesday: Rina</li>
+      <li>Wednesday: Budi</li>
+    </ul>
+    <p>Note: <a href="#">read the house rules</a></p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `h1, h2 {
+  color: navy;
+}
+
+ul li {
+  color: darkslategray;
+}
+
+.today {
+  font-weight: bold;
+}
+
+p a {
+  color: teal;
+}` }}
+  reflect="If you wrote `p, a` (comma) instead of `p a` (space), which elements would turn teal?"
+>
+
+Tidy up the boarding house (*kos*) chore rota:
+
+- Both headings (`<h1>` and `<h2>`) are `navy`, written as **one** rule.
+- Every `<li>` inside the `<ul>` is `darkslategray`.
+- Mark today's person: give **one** `<li>` the class `today` and make it bold.
+- The link inside the paragraph is `teal`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which selector picks the element <span class=\"price\">?",
+      options: ["price", ".price", "#price"],
+      answer: 1,
+      explanation: "A class is picked with a dot. A hash (#) is for ids, and no symbol means an element name.",
+    },
+    {
+      question: "What does the selector nav a mean?",
+      options: ["Every <nav> and every <a>", "Every <a> that's inside a <nav>", "A <nav> element with class a"],
+      answer: 1,
+      explanation: "A space means \"inside\". Only a comma (nav, a) means both.",
+    },
+    {
+      question: "A paragraph has class=\"info\". The CSS is .info { color: green; } and below it p { color: gray; }. What color is it?",
+      options: ["green", "gray", "black (default)"],
+      answer: 0,
+      explanation: "A class is more specific than an element, so .info wins even though p comes later.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `p` picks an element, `.name` picks a class, `#name` picks an id (unique, one per page).
+- Space = inside (`nav a`); comma = both (`h1, h2`).
+- The more specific rule wins: id > class > element.
+- When it's a tie, the rule written last wins.
+- Use classes for most styles; ids are too strong.

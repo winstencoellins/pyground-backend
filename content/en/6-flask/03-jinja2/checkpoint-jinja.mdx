@@ -1,0 +1,444 @@
+---
+title: Skill Check
+slug: checkpoint-jinja
+stage: 6
+module: Jinja2 Templates
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Solve 3 problems without help to test what you know about Jinja2 templates.
+---
+
+# Skill Check: Jinja2 Templates
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Menu for your pocket money"
+  files={{ "templates/base.html": "", "templates/menu.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["10000"], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu | School Canteen</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Pocket money: Rp10000</h1>
+<ul>
+<li>Es Teh: Rp4000</li>
+<li>Gorengan: Rp2000</li>
+</ul>
+</main>
+</body>
+</html>` },
+    { input: ["20000"], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu | School Canteen</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Pocket money: Rp20000</h1>
+<ul>
+<li>Nasi Goreng: Rp15000</li>
+<li>Mie Ayam: Rp12000</li>
+<li>Es Teh: Rp4000</li>
+<li>Gorengan: Rp2000</li>
+</ul>
+</main>
+</body>
+</html>` },
+    { input: ["1500"], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu | School Canteen</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Pocket money: Rp1500</h1>
+<p>Your pocket money isn't enough yet.</p>
+</main>
+</body>
+</html>` },
+  ]}
+  solution={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+menu = [
+    {"name": "nasi goreng", "price": 15000},
+    {"name": "mie ayam", "price": 12000},
+    {"name": "es teh", "price": 4000},
+    {"name": "gorengan", "price": 2000},
+]
+
+@app.get("/menu")
+def menu_page():
+    money = int(request.args.get("money", "0"))
+    affordable = [m for m in menu if m["price"] <= money]
+    return render_template("menu.html", money=money, menu=affordable)
+
+client = app.test_client()
+money = input("Pocket money: ")
+response = client.get(f"/menu?money={money}")
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}School Canteen{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>`, "templates/menu.html": `{% extends "base.html" %}
+
+{% block title %}Menu | {{ super() }}{% endblock %}
+
+{% block content %}
+  <h1>Pocket money: Rp{{ money }}</h1>
+  {% if menu %}
+  <ul>
+    {% for m in menu %}
+    <li>{{ m.name|title }}: Rp{{ m.price }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Your pocket money isn't enough yet.</p>
+  {% endif %}
+{% endblock %}` }}
+  reflect="The menu is filtered in Python, but the capital letters are made in the template. How do you decide whether a rule belongs in the view function or in the template?"
+>
+
+The school canteen wants a `/menu` page that only shows what a student can afford with their
+pocket money. The menu is stored in `main.py` as a list of dicts, in this order:
+`nasi goreng` (15000), `mie ayam` (12000), `es teh` (4000), `gorengan` (2000).
+
+- **`main.py`**: the `/menu` route reads the pocket money from the `money` query string (a
+  number), keeps the items whose price is at most that amount, then renders `menu.html`. At the
+  bottom, read the pocket money with `input("Pocket money: ")`, send `GET /menu?money=...` with
+  the test client, then print the page content.
+- **`templates/base.html`** is the parent template, exactly like this:
+
+```
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}School Canteen{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
+```
+
+- **`templates/menu.html`** extends `base.html`. The `title` block holds `Menu | ` followed by
+  the parent's `title` block. The `content` block holds an `<h1>` with the pocket money, then a
+  `<ul>` with one `<li>` per item: its name with a capital at the start of each word, a colon,
+  and its price. If nothing is affordable, replace the `<ul>` with
+  `<p>Your pocket money isn't enough yet.</p>`.
+
+Indentation and blank lines in the printed HTML don't count in the check, but every element must
+be on its own line. For the input `10000`, the output is:
+
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu | School Canteen</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Pocket money: Rp10000</h1>
+<ul>
+<li>Es Teh: Rp4000</li>
+<li>Gorengan: Rp2000</li>
+</ul>
+</main>
+</body>
+</html>
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Class notice board"
+  files={{ "templates/base.html": "", "templates/board.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["Flag ceremony tomorrow"], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 10A Notices</title>
+</head>
+<body>
+<h1>Notices (3)</h1>
+<p>Exams start Monday (Bu Rina)</p>
+<p>Bring your PE clothes (Homeroom teacher)</p>
+<p>Flag ceremony tomorrow (Homeroom teacher)</p>
+</body>
+</html>` },
+    { input: ["<b>Day off!</b>"], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 10A Notices</title>
+</head>
+<body>
+<h1>Notices (3)</h1>
+<p>Exams start Monday (Bu Rina)</p>
+<p>Bring your PE clothes (Homeroom teacher)</p>
+<p>&lt;b&gt;Day off!&lt;/b&gt; (Homeroom teacher)</p>
+</body>
+</html>` },
+    { input: ["   "], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 10A Notices</title>
+</head>
+<body>
+<h1>Notices (2)</h1>
+<p>Exams start Monday (Bu Rina)</p>
+<p>Bring your PE clothes (Homeroom teacher)</p>
+</body>
+</html>` },
+  ]}
+  solution={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+notices = [
+    {"text": "Exams start Monday", "by": "Bu Rina"},
+    {"text": "Bring your PE clothes"},
+]
+
+@app.get("/notices")
+def board():
+    shown = notices
+    new = request.args.get("new", "").strip()
+    if new:
+        shown = notices + [{"text": new}]
+    return render_template("board.html", notices=shown)
+
+client = app.test_client()
+new = input("New notice: ")
+response = client.get("/notices", query_string={"new": new})
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}SMA 3{% endblock %}</title>
+  </head>
+  <body>
+    {% block content %}{% endblock %}
+  </body>
+</html>`, "templates/board.html": `{% extends "base.html" %}
+
+{% block title %}Class 10A Notices{% endblock %}
+
+{% block content %}
+  <h1>Notices ({{ notices|length }})</h1>
+  {% for n in notices %}
+  <p>{{ n.text }} ({{ n.by|default("Homeroom teacher") }})</p>
+  {% endfor %}
+{% endblock %}` }}
+  reflect="A student who mischievously types HTML tags can't change how the board looks. Which part of your program protects it, even though you wrote no special code for that?"
+>
+
+Class 10A has an online notice board. `main.py` already holds two notices, in this order:
+
+- `{"text": "Exams start Monday", "by": "Bu Rina"}`
+- `{"text": "Bring your PE clothes"}` (no `by`)
+
+Write three files:
+
+- **`main.py`**: the `/notices` route reads a new notice from the `new` query string (cleaned
+  with `.strip()`). If it isn't empty, that notice (without `by`) is shown last. Then render
+  `board.html`. At the bottom, read the new notice with `input("New notice: ")`, send it with
+  `client.get("/notices", query_string={"new": ...})`, then print the page content.
+- **`templates/base.html`**: a complete HTML page (`lang="en"`, `<meta charset="utf-8">`) with a
+  `title` block (default `SMA 3`) inside `<title>`, and a `content` block as the only thing in
+  `<body>`.
+- **`templates/board.html`** extends `base.html`, with the title `Class 10A Notices`. It holds an
+  `<h1>` with the number of notices, then one `<p>` per notice: its text, then who wrote it in
+  brackets. If there's no `by`, write `Homeroom teacher` (use a filter, not an `if`).
+
+For the input `Flag ceremony tomorrow`, the output is:
+
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 10A Notices</title>
+</head>
+<body>
+<h1>Notices (3)</h1>
+<p>Exams start Monday (Bu Rina)</p>
+<p>Bring your PE clothes (Homeroom teacher)</p>
+<p>Flag ceremony tomorrow (Homeroom teacher)</p>
+</body>
+</html>
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Remedial summary"
+  files={{ "templates/base.html": "", "templates/summary.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["75"], output: `200
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Summary, pass mark 75</title>
+</head>
+<body>
+<h1>Math Scores</h1>
+<ul>
+<li>Sari: 88</li>
+<li>Budi: 70 (remedial)</li>
+<li>Rina: 92</li>
+<li>Dewi: 74 (remedial)</li>
+</ul>
+<p>Remedial: Budi, Dewi</p>
+</body>
+</html>` },
+    { input: ["60"], output: `200
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Summary, pass mark 60</title>
+</head>
+<body>
+<h1>Math Scores</h1>
+<ul>
+<li>Sari: 88</li>
+<li>Budi: 70</li>
+<li>Rina: 92</li>
+<li>Dewi: 74</li>
+</ul>
+<p>Everyone passed!</p>
+</body>
+</html>` },
+    { input: ["seven"], output: `404` },
+  ]}
+  solution={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+scores = {"Sari": 88, "Budi": 70, "Rina": 92, "Dewi": 74}
+
+@app.get("/summary/<int:pass_mark>")
+def summary(pass_mark):
+    remedial = [name for name in scores if scores[name] < pass_mark]
+    return render_template("summary.html", scores=scores, pass_mark=pass_mark, remedial=remedial)
+
+client = app.test_client()
+pass_mark = input("Pass mark: ")
+response = client.get(f"/summary/{pass_mark}")
+print(response.status_code)
+if response.status_code == 200:
+    print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}SMA 3{% endblock %}</title>
+  </head>
+  <body>
+    {% block content %}{% endblock %}
+  </body>
+</html>`, "templates/summary.html": `{% extends "base.html" %}
+
+{% block title %}Summary, pass mark {{ pass_mark }}{% endblock %}
+
+{% block content %}
+  <h1>Math Scores</h1>
+  <ul>
+    {% for name, s in scores.items() %}
+    <li>{{ name }}: {{ s }}{% if s < pass_mark %} (remedial){% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if remedial %}
+  <p>Remedial: {{ remedial|join(", ") }}</p>
+  {% else %}
+  <p>Everyone passed!</p>
+  {% endif %}
+{% endblock %}` }}
+  reflect="The (remedial) mark is made with an if inside the template, while the list of remedial names is computed in Python. Could both be done in the same place? Which do you find tidier?"
+>
+
+The homeroom teacher wants a summary of the math scores that can be viewed with different pass
+marks (the minimum score to pass). The scores are stored in `main.py`:
+`{"Sari": 88, "Budi": 70, "Rina": 92, "Dewi": 74}`.
+
+- **`main.py`**: the route `/summary/<pass_mark>` (the pass mark is a whole number) works out the
+  list of students who scored below the pass mark, then renders `summary.html`. At the bottom,
+  read the pass mark with `input("Pass mark: ")`, send `GET /summary/...` with the test client,
+  then print its status code. If the status is 200, also print the page content.
+- **`templates/base.html`**: the same as the previous problem, a complete page with a `title`
+  block (default `SMA 3`) and a `content` block.
+- **`templates/summary.html`** extends `base.html`, with the title `Summary, pass mark <mark>`.
+  It holds `<h1>Math Scores</h1>`, then a `<ul>` with one `<li>` per student (`Budi: 70`), plus
+  ` (remedial)` if the score is below the pass mark. Below it, `<p>Remedial: ...</p>` lists the
+  remedial names separated by `, `, or `<p>Everyone passed!</p>` if there are none.
+
+For the input `75`, the output is:
+
+```
+200
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Summary, pass mark 75</title>
+</head>
+<body>
+<h1>Math Scores</h1>
+<ul>
+<li>Sari: 88</li>
+<li>Budi: 70 (remedial)</li>
+<li>Rina: 92</li>
+<li>Dewi: 74 (remedial)</li>
+</ul>
+<p>Remedial: Budi, Dewi</p>
+</body>
+</html>
+```
+
+A pass mark that isn't a whole number gets `404`, and the output is just that one line.
+
+</Exercise>

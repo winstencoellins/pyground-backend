@@ -73,6 +73,23 @@ Parameter pertama, `self`, adalah object yang sedang dibuat. Kamu tidak mengirim
 Python mengisinya otomatis. Jadi `Siswa("Budi", "XI IPA 1")` mengirim `"Budi"` ke `nama` dan
 `"XI IPA 1"` ke `kelas`. Baris `self.nama = nama` artinya "simpan nama ini di object ini".
 
+<CodeTrace caption="Perhatikan self terisi saat __init__ berjalan, lalu object-nya kembali ke budi." code={`class Siswa:
+    def __init__(self, nama, kelas):
+        self.nama = nama
+        self.kelas = kelas
+
+budi = Siswa("Budi", "XI IPA 1")
+print(budi.nama)
+print(budi.kelas)`} steps={[
+  { line: 1, say: "Python mencatat cetakan Siswa; belum ada object yang dibuat." },
+  { line: 6, say: "Memanggil Siswa(...) membuat object kosong baru, lalu Python menjalankan __init__ dengan object itu sebagai self." },
+  { line: 3, say: "nama berisi 'Budi', dan baris ini menyimpannya di object yang sedang dibuat.", vars: { nama: "'Budi'", "self.nama": "'Budi'" } },
+  { line: 4, say: "Begitu juga kelas, jadi object sekarang punya dua atribut.", vars: { "self.kelas": "'XI IPA 1'" } },
+  { line: 6, say: "__init__ selesai, dan object yang sudah terisi diberikan ke budi.", vars: { "self.kelas": null, "self.nama": null, "nama": null, "budi.nama": "'Budi'", "budi.kelas": "'XI IPA 1'" } },
+  { line: 7, say: "Titik membaca atribut nama yang tersimpan di budi.", out: "Budi" },
+  { line: 8, say: "Atribut kelas juga tersimpan di object yang sama.", out: "XI IPA 1" },
+]} />
+
 <Callout type="tip">
   Nama `__init__` diawali dan diakhiri **dua** garis bawah. Kalau kamu menulis `_init_` atau
   `__init`, Python tidak akan menjalankannya dan atributmu tidak pernah terisi.
@@ -146,6 +163,110 @@ dua object, lalu cetak datanya.
 
 # TODO: cetak plat dan pengemudi setiap motor
 print("Selesai")`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki class Buku"
+  steps={[
+    "Klik Jalankan dan ketik `Laskar Pelangi`, `Andrea Hirata`, lalu `529`. Hasilnya `Laskar Pelangi oleh Laskar Pelangi, 0 halaman`.",
+    "Lihat `__init__`. `self.penulis` diisi dari parameter yang salah. Setiap atribut harus diisi dari parameter yang sesuai.",
+    "`self.halaman` selalu 0, padahal jumlah halaman dikirim lewat parameter `halaman`. Isi `self.halaman` dengan parameter itu.",
+    "Jalankan sekali lagi dengan input yang sama, lalu klik Cek jawaban.",
+  ]}
+  starter={`class Buku:
+    def __init__(self, judul, penulis, halaman):
+        self.judul = judul
+        self.penulis = judul
+        self.halaman = 0
+
+judul = input("Judul: ")
+penulis = input("Penulis: ")
+halaman = int(input("Halaman: "))
+
+buku = Buku(judul, penulis, halaman)
+print(f"{buku.judul} oleh {buku.penulis}, {buku.halaman} halaman")
+`}
+  tests={[
+    { input: ["Laskar Pelangi", "Andrea Hirata", "529"], output: "Laskar Pelangi oleh Andrea Hirata, 529 halaman" },
+    { input: ["Bumi Manusia", "Pramoedya Ananta Toer", "535"], output: "Bumi Manusia oleh Pramoedya Ananta Toer, 535 halaman" },
+  ]}
+  hints={[
+    "`self.penulis = judul` menyimpan judul ke atribut penulis.",
+    "Tulis `self.penulis = penulis` dan `self.halaman = halaman`.",
+  ]}
+  solution={`class Buku:
+    def __init__(self, judul, penulis, halaman):
+        self.judul = judul
+        self.penulis = penulis
+        self.halaman = halaman
+
+judul = input("Judul: ")
+penulis = input("Penulis: ")
+halaman = int(input("Halaman: "))
+
+buku = Buku(judul, penulis, halaman)
+print(f"{buku.judul} oleh {buku.penulis}, {buku.halaman} halaman")`}
+  reflect={"Di dalam `__init__`, `halaman` dan `self.halaman` punya nama yang mirip. Apa bedanya, dan mana yang masih ada setelah `__init__` selesai?"}
+>
+
+Perpustakaan sekolah mencatat buku dengan class `Buku`. Program di bawah meminta judul, penulis,
+dan jumlah halaman, membuat object `Buku`, lalu mencetak datanya. Tapi datanya salah.
+Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kamar kos termurah"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3", "A1 800000", "B2 650000", "C3 950000"], output: "A1 - Rp800000\nB2 - Rp650000\nC3 - Rp950000\nTermurah: B2" },
+    { input: ["1", "D4 700000"], output: "D4 - Rp700000\nTermurah: D4" },
+    { input: ["2", "E5 900000", "F6 900000"], output: "E5 - Rp900000\nF6 - Rp900000\nTermurah: E5" },
+  ]}
+  hints={[
+    "Buat class `Kamar` dengan `__init__(self, nomor, harga)` yang menyimpan keduanya ke `self`.",
+    "Untuk setiap baris input, `nomor, harga = input().split()`, lalu tambahkan `Kamar(nomor, int(harga))` ke sebuah list.",
+    "Mulai dengan `termurah = kamar[0]`, lalu ganti hanya kalau ada kamar yang harganya **lebih kecil**, bukan sama.",
+  ]}
+  solution={`class Kamar:
+    def __init__(self, nomor, harga):
+        self.nomor = nomor
+        self.harga = harga
+
+jumlah = int(input("Jumlah kamar: "))
+kamar = []
+for _ in range(jumlah):
+    nomor, harga = input("Nomor dan harga: ").split()
+    kamar.append(Kamar(nomor, int(harga)))
+
+for k in kamar:
+    print(f"{k.nomor} - Rp{k.harga}")
+
+termurah = kamar[0]
+for k in kamar:
+    if k.harga < termurah.harga:
+        termurah = k
+print("Termurah:", termurah.nomor)`}
+  reflect={"Kalau dua kamar sama murahnya, programmu memilih yang pertama. Bagian mana dari kodemu yang menentukan itu?"}
+>
+
+Pemilik kos ingin melihat daftar kamar dan mencari yang paling murah. Pertama, minta jumlah
+kamar. Lalu untuk setiap kamar, minta nomor dan harganya dalam satu baris (misalnya `A1 800000`).
+
+Simpan setiap kamar sebagai object dari class `Kamar` milikmu, lalu cetak:
+
+```
+A1 - Rp800000
+B2 - Rp650000
+C3 - Rp950000
+Termurah: B2
+```
+
+Kalau ada beberapa kamar yang sama murahnya, pilih yang diketik paling awal.
+
+</Exercise>
 
 ## Kuis
 

@@ -1,0 +1,348 @@
+---
+title: Combining Tables
+slug: combining-tables
+stage: 7
+module: Transforming Data
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Join two tables with merge and stack several monthly files with concat.
+---
+
+# Combining Tables
+
+Data rarely arrives in one tidy file. Bu Sari has a sales notebook, and a price list taped to the
+wall. Every month she also starts a new file. Before you can analyze them, those pieces have to be
+put together. There are two ways: **merge** (joining side by side) and **concat** (stacking on top
+of each other).
+
+## Why keep prices separate?
+
+Imagine the price of Nasi Goreng goes up. If the price were written on every sales row, you'd have to
+change dozens of rows. If prices live in one `menu.csv` table, you change one row. That's why the
+February sales log only has the date, the item and the portions:
+
+<Playground initialCode={`import pandas as pd
+
+sales = pd.read_csv("sales.csv")
+menu = pd.read_csv("menu.csv")
+print(sales)
+print()
+print(menu)`} files={{ "sales.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `item,price,type
+Nasi Goreng,15000,Food
+Mie Ayam,13000,Food
+Soto Ayam,14000,Food
+Es Teh,4000,Drink
+Bakso,12000,Food` }} />
+
+Both tables have the same column: `item`. That column is the **key** that links them. Notice two
+things that don't match, too: there's a sale of **Es Jeruk** that isn't on the price list, and there's
+**Bakso** on the price list that was never sold.
+
+## merge: joining side by side
+
+`pd.merge(sales, menu, on="item")` looks up, for every sales row, the row in `menu` with the same item
+name, then attaches its `price` and `type` columns next to it.
+
+<CodeTrace caption="A plain merge drops rows without a match, a left merge keeps them." code={`import pandas as pd
+
+sales = pd.read_csv("sales.csv")
+menu = pd.read_csv("menu.csv")
+merged = pd.merge(sales, menu, on="item")
+print(len(sales), "sales,", len(merged), "after merging")
+full = pd.merge(sales, menu, on="item", how="left")
+missing = full[full["price"].isna()]
+print("No price:", list(missing["item"]))`} files={{ "sales.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `item,price,type
+Nasi Goreng,15000,Food
+Mie Ayam,13000,Food
+Soto Ayam,14000,Food
+Es Teh,4000,Drink
+Bakso,12000,Food` }} steps={[
+  { line: 3, say: "The sales log: 8 sales, no price column.", vars: { "len(sales)": "8", "list(sales.columns)": "['date', 'item', 'portions']" } },
+  { line: 4, say: "The price list: 5 items.", vars: { "len(menu)": "5" } },
+  { line: 5, say: "Each sale is matched with its row in the price list. The price and type columns attach on the right.", vars: { "len(merged)": "7", "list(merged.columns)": "['date', 'item', 'portions', 'price', 'type']" } },
+  { line: 6, say: "One sale is gone! Es Jeruk has no match, so a plain (inner) merge drops it.", out: "8 sales, 7 after merging" },
+  { line: 7, say: "With how=\"left\", every row of the left table (sales) is kept. Rows without a match get NaN.", vars: { "len(full)": "8", "str(full[\"price\"].dtype)": "'float64'" } },
+  { line: 8, say: "Rows where the price is NaN are sales with no match in the price list.", vars: { "list(missing.index)": "[3]" } },
+  { line: 9, say: "Now you know which item was left off the price list.", out: "No price: ['Es Jeruk']" },
+]} />
+
+Two kinds of merge are used most often:
+
+- **inner** (the default): only rows that have a match in **both** tables. Es Jeruk disappears, and
+  Bakso doesn't show up either because it has no sales.
+- **left** (`how="left"`): every row of the **left** table (the first argument) stays. If there's no
+  match, the columns from the right table are filled with `NaN`.
+
+<Playground initialCode={`import pandas as pd
+
+sales = pd.read_csv("sales.csv")
+menu = pd.read_csv("menu.csv")
+full = pd.merge(sales, menu, on="item", how="left")
+print(full)`} files={{ "sales.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `item,price,type
+Nasi Goreng,15000,Food
+Mie Ayam,13000,Food
+Soto Ayam,14000,Food
+Es Teh,4000,Drink
+Bakso,12000,Food` }} />
+
+<Callout type="warning">
+  `NaN` after a left merge means "no match was found", not "the price is zero". A single `NaN` also
+  turns the whole `price` column into decimals (`15000.0`). An inner merge drops those rows silently,
+  so always compare `len()` before and after a merge. If the count went down, find out why before you
+  compute anything.
+</Callout>
+
+Once the tables are merged, everything you've learned applies again: make a `revenue` column, then
+`groupby`. The key column can be anything that is exactly the same in both tables, capital letters
+and spaces included. That's one more reason to clean data first.
+
+## concat: stacking on top
+
+Bu Sari keeps one file per month, with the same columns. To analyze them all at once, stack the files
+with `pd.concat([...])`.
+
+<Playground initialCode={`import pandas as pd
+
+jan = pd.read_csv("january.csv")
+feb = pd.read_csv("february.csv")
+
+print(pd.concat([jan, feb]))
+print()
+everything = pd.concat([jan, feb], ignore_index=True)
+print(everything)
+print(len(everything), "sales")`} files={{ "january.csv": `date,item,portions
+2026-01-05,Nasi Goreng,3
+2026-01-05,Es Teh,5
+2026-01-06,Mie Ayam,2
+2026-01-06,Soto Ayam,2`, "february.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Es Jeruk,2` }} />
+
+Without `ignore_index=True`, the original index comes along, so there are two rows with index 0, two
+with index 1, and so on. That confuses `loc`. With `ignore_index=True`, pandas numbers the rows again
+from 0 to 6.
+
+| You have... | Use |
+| --- | --- |
+| Two different tables that share a key column | `pd.merge(left, right, on="key")` |
+| Several tables with the same columns (one per month, say) | `pd.concat([a, b], ignore_index=True)` |
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Food or drink?"
+  steps={[
+    "Run the program first. There's an error: `sales` has no `price` column.",
+    "Below `menu = ...`, make `df = pd.merge(sales, menu, on=\"item\")`.",
+    "Change the `revenue` line to use `df` instead of `sales`.",
+    "Replace `...` with the total revenue per `type`: `df.groupby(\"type\")[\"revenue\"].sum()`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+sales = pd.read_csv("sales.csv")
+menu = pd.read_csv("menu.csv")
+sales["revenue"] = sales["portions"] * sales["price"]
+per_type = ...
+for kind, total in per_type.items():
+    print(f"{kind}: {total:,}")
+`}
+  files={{ "sales.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `item,price,type
+Nasi Goreng,15000,Food
+Mie Ayam,13000,Food
+Soto Ayam,14000,Food
+Es Teh,4000,Drink
+Bakso,12000,Food` }}
+  solutionFiles={{ "sales.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `item,price,type
+Nasi Goreng,15000,Food
+Mie Ayam,13000,Food
+Soto Ayam,14000,Food
+Es Teh,4000,Drink
+Bakso,12000,Food` }}
+  tests={[
+    { output: "Drink: 40,000\nFood: 228,000" },
+  ]}
+  hints={[
+    "The order of the merge arguments: the sales table first, then the menu table, then `on=\"item\"`.",
+    "After the merge, `df` has the `price` and `type` columns. Use `df` for every calculation after that.",
+  ]}
+  solution={`import pandas as pd
+
+sales = pd.read_csv("sales.csv")
+menu = pd.read_csv("menu.csv")
+df = pd.merge(sales, menu, on="item")
+df["revenue"] = df["portions"] * df["price"]
+per_type = df.groupby("type")["revenue"].sum()
+for kind, total in per_type.items():
+    print(f"{kind}: {total:,}")`}
+  reflect="Es Jeruk is a drink too, but it wasn't counted because the inner merge dropped it. What would drink revenue really be if Es Jeruk cost 5000? What does Bu Sari need to change so your program counts it?"
+>
+
+Bu Sari wants to compare February's food and drink revenue. The sales are in `sales.csv`, the prices
+and types in `menu.csv`. Merge the two, then print the total revenue per type:
+
+```
+Drink: 40,000
+Food: 228,000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Two months of records"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "january.csv": `date,item,portions
+2026-01-05,Nasi Goreng,3
+2026-01-05,Es Teh,5
+2026-01-06,Mie Ayam,2
+2026-01-06,Soto Ayam,2
+2026-01-07,Es Jeruk,3`, "february.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Es Jeruk,2
+2026-02-03,Mie Ayam,3
+2026-02-04,Soto Ayam,1`, "menu.csv": `item,price,type
+Nasi Goreng,15000,Food
+Mie Ayam,13000,Food
+Soto Ayam,14000,Food
+Es Teh,4000,Drink
+Bakso,12000,Food` }}
+  solutionFiles={{ "january.csv": `date,item,portions
+2026-01-05,Nasi Goreng,3
+2026-01-05,Es Teh,5
+2026-01-06,Mie Ayam,2
+2026-01-06,Soto Ayam,2
+2026-01-07,Es Jeruk,3`, "february.csv": `date,item,portions
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Es Jeruk,2
+2026-02-03,Mie Ayam,3
+2026-02-04,Soto Ayam,1`, "menu.csv": `item,price,type
+Nasi Goreng,15000,Food
+Mie Ayam,13000,Food
+Soto Ayam,14000,Food
+Es Teh,4000,Drink
+Bakso,12000,Food` }}
+  tests={[
+    { output: "Sales: 10\nWithout a price: 2\nRecorded revenue: 256000" },
+  ]}
+  hints={[
+    "Stack first with `pd.concat([jan, feb], ignore_index=True)`, then merge the result with the menu.",
+    "So that sales without a price don't disappear, use `how=\"left\"`. You can filter the rows without a price with `.isna()`.",
+    "`.sum()` skips `NaN`, but the result is a decimal (`256000.0`) because the price column became decimals. Wrap it in `int()`.",
+  ]}
+  solution={`import pandas as pd
+
+jan = pd.read_csv("january.csv")
+feb = pd.read_csv("february.csv")
+everything = pd.concat([jan, feb], ignore_index=True)
+menu = pd.read_csv("menu.csv")
+df = pd.merge(everything, menu, on="item", how="left")
+df["revenue"] = df["portions"] * df["price"]
+print("Sales:", len(df))
+print("Without a price:", len(df[df["price"].isna()]))
+print("Recorded revenue:", int(df["revenue"].sum()))`}
+  reflect="With a plain (inner) merge, the number of sales becomes 8 and nothing tells you that 2 sales vanished. Why should an honest report say how many sales don't have a price yet?"
+>
+
+Bu Sari has a January file and a February file, plus the price list in `menu.csv`. Put it all
+together. Don't let any sale go missing: print the number of sales, how many have **no price** on the
+menu, and the total revenue from the sales that do have a price:
+
+```
+Sales: 10
+Without a price: 2
+Recorded revenue: 256000
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+a = pd.read_csv("january.csv")   # 4 rows
+b = pd.read_csv("february.csv")  # 3 rows
+everything = pd.concat([a, b])
+print(len(everything), everything.index[-1])`,
+      question: "What gets printed?",
+      options: ["7 6", "7 2", "3 2", "4 3"],
+      answer: 1,
+      explanation: "concat stacks 4 + 3 = 7 rows. Without ignore_index=True the original index comes along, so the last row still has index 2 (February's third row).",
+    },
+    {
+      question: "The sales table has 8 rows. One of its items isn't in the menu table. How many rows does pd.merge(sales, menu, on=\"item\", how=\"left\") have?",
+      options: ["7", "8", "9"],
+      answer: 1,
+      explanation: "how=\"left\" keeps every row of the left table. The row without a match stays, with NaN in the columns from the menu table.",
+    },
+    {
+      question: "After a left merge, the price column has NaN in one row. What does that mean?",
+      options: [
+        "That item is free",
+        "That item wasn't found in the right table",
+        "There's an error in the CSV file",
+      ],
+      answer: 1,
+      explanation: "NaN means no match was found. Don't treat it as zero; find out why the match is missing first.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `pd.merge(left, right, on="key")` joins two tables side by side through a shared column.
+- The default is **inner**: rows without a match are dropped silently. Compare `len()` before and after.
+- `how="left"` keeps every left row; rows without a match get `NaN` (and the column becomes decimals).
+- Find rows without a match with `df[df["column"].isna()]`.
+- `pd.concat([a, b], ignore_index=True)` stacks tables with the same columns and gives a fresh index.

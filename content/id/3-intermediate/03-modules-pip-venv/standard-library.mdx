@@ -79,6 +79,19 @@ print("Dua menu terlaris:", hitung.most_common(2))
 
 print(Counter("banana"))`} />
 
+<CodeTrace caption="Perhatikan hitung: Counter menghitung semua pesanan sekaligus, tanpa loop buatanmu sendiri." code={`from collections import Counter
+
+pesanan = ["es teh", "kopi", "es teh", "es teh", "kopi"]
+hitung = Counter(pesanan)
+print(hitung["es teh"])
+print(hitung.most_common(1))`} steps={[
+  { line: 1, say: "Counter diambil dari modul bawaan collections, jadi tidak perlu install apa pun." },
+  { line: 3, say: "Ada lima pesanan, beberapa di antaranya kembar.", vars: { pesanan: "['es teh', 'kopi', 'es teh', 'es teh', 'kopi']" } },
+  { line: 4, say: "Counter melihat setiap isi list dan mencatat berapa kali ia muncul.", vars: { hitung: "Counter({'es teh': 3, 'kopi': 2})" } },
+  { line: 5, say: "Counter dipakai seperti dict: kuncinya menu, nilainya jumlah.", out: "3" },
+  { line: 6, say: "most_common(1) memberi satu menu terlaris beserta jumlahnya.", out: "[('es teh', 3)]" },
+]} />
+
 ## `string`: kumpulan karakter siap pakai
 
 <Playground initialCode={`import string
@@ -123,6 +136,104 @@ print(lemparan)
 # TODO: hitung kemunculan tiap angka dengan Counter
 # TODO: tampilkan angka yang paling sering keluar (most_common)
 # TODO: tampilkan rata-rata lemparan dengan statistics.mean`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki rekap nilai ulangan"
+  steps={[
+    "Klik Jalankan dan ketik `80 85 90 85 70`. Rata-ratanya tercetak `85`, padahal (80 + 85 + 90 + 85 + 70) / 5 = 82. Baris itu memanggil fungsi yang salah dari `statistics`. Ganti dengan `statistics.mean`.",
+    "Jalankan lagi. Baris terakhir mencetak `[(85, 2)]`, karena `most_common(1)` memberi list berisi pasangan (nilai, jumlah).",
+    "Ambil pasangan pertamanya dengan `[0]`, bongkar menjadi `nilai_sering, kali`, lalu cetak `Paling sering: 85 (2 kali)`.",
+    "Jalankan lagi dengan input yang sama, lalu klik Cek jawaban.",
+  ]}
+  starter={`from collections import Counter
+import statistics
+
+nilai = []
+for n in input("Nilai: ").split():
+    nilai.append(int(n))
+
+print("Rata-rata:", round(statistics.median(nilai), 1))
+print("Median:", statistics.median(nilai))
+print("Paling sering:", Counter(nilai).most_common(1))
+`}
+  tests={[
+    { input: ["80 85 90 85 70"], output: "Rata-rata: 82\nMedian: 85\nPaling sering: 85 (2 kali)" },
+    { input: ["70 75 75 90"], output: "Rata-rata: 77.5\nMedian: 75.0\nPaling sering: 75 (2 kali)" },
+  ]}
+  hints={[
+    "`statistics.mean` menghitung rata-rata, `statistics.median` mencari nilai tengah. Cek dengan `help(statistics.mean)` kalau ragu.",
+    "`nilai_sering, kali = Counter(nilai).most_common(1)[0]` lalu `print(f\"Paling sering: {nilai_sering} ({kali} kali)\")`.",
+  ]}
+  solution={`from collections import Counter
+import statistics
+
+nilai = []
+for n in input("Nilai: ").split():
+    nilai.append(int(n))
+
+print("Rata-rata:", round(statistics.mean(nilai), 1))
+print("Median:", statistics.median(nilai))
+nilai_sering, kali = Counter(nilai).most_common(1)[0]
+print(f"Paling sering: {nilai_sering} ({kali} kali)")`}
+  reflect={"Kalau kamu menulis `from statistics import mean, median`, bagaimana baris-baris di program ini berubah? Mana yang lebih mudah dibaca menurutmu?"}
+>
+
+Program di bawah merekap nilai ulangan satu kelas: rata-rata, median, dan nilai yang paling
+sering muncul. Tapi rata-ratanya salah, dan hasilnya belum rapi. Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Cek kekuatan password"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["Warung#2024"], output: "Password kuat" },
+    { input: ["warung2024"], output: "Password lemah" },
+    { input: ["Ab#1"], output: "Password lemah" },
+    { input: ["TUGAS!kuliah9"], output: "Password kuat" },
+    { input: ["Kosmelati!!"], output: "Password lemah" },
+  ]}
+  hints={[
+    "Modul `string` punya `string.digits`, `string.ascii_uppercase`, dan `string.punctuation`.",
+    "Loop setiap huruf password. Pakai tiga variabel `True`/`False` untuk mencatat apakah sudah ketemu angka, huruf besar, dan simbol.",
+    "Cek `huruf in string.digits`, dan seterusnya. Di akhir, gabungkan semua syarat dengan `and`, termasuk `len(password) >= 8`.",
+  ]}
+  solution={`import string
+
+password = input("Password: ")
+
+ada_angka = False
+ada_besar = False
+ada_simbol = False
+for huruf in password:
+    if huruf in string.digits:
+        ada_angka = True
+    elif huruf in string.ascii_uppercase:
+        ada_besar = True
+    elif huruf in string.punctuation:
+        ada_simbol = True
+
+if len(password) >= 8 and ada_angka and ada_besar and ada_simbol:
+    print("Password kuat")
+else:
+    print("Password lemah")`}
+  reflect={"Kamu tidak perlu mengetik sendiri semua simbol seperti `!@#$%`. Modul bawaan apa lagi yang menurutmu bisa menghemat pekerjaanmu?"}
+>
+
+Aplikasi kos ingin menolak password yang mudah ditebak. Password disebut **kuat** kalau:
+
+- panjangnya minimal 8 karakter,
+- ada minimal satu angka,
+- ada minimal satu huruf besar,
+- ada minimal satu simbol, seperti `#` atau `!`.
+
+Minta sebuah password, lalu cetak `Password kuat` atau `Password lemah`. Pakai modul `string`
+untuk daftar angka, huruf besar, dan simbolnya.
+
+</Exercise>
 
 ## Kuis
 

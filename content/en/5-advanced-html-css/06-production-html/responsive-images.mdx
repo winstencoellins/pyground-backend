@@ -1,0 +1,376 @@
+---
+title: Responsive Images
+slug: responsive-images
+stage: 5
+module: Production-Ready HTML
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Add images with alt, width, height, lazy loading, srcset, sizes and picture so pages load fast and don't jump around.
+---
+
+# Responsive Images
+
+Images are usually the heaviest part of a page. A photo of fried rice straight from a phone camera
+can weigh several megabytes, even though on a phone screen it only shows around 400 pixels wide.
+Visitors on a mobile data plan have to download all of it.
+
+In this lesson you learn the `<img>` attributes real pages use: so everyone can understand the
+image, the page doesn't jump around, and nobody's data gets wasted.
+
+<Callout type="info">
+  The playground has no image files, so `nasi-goreng.jpg` and friends fail to load and you see
+  their `alt` text instead. That's actually useful: you see exactly what a visitor sees when an
+  image fails to load.
+</Callout>
+
+## `alt`: always
+
+Every `<img>` needs an `alt`. It describes the image for people who can't see it: *screen reader*
+users, people on a dropped connection, and search engines too.
+
+```html
+<img src="nasi-goreng.jpg" alt="Fried rice with a sunny-side-up egg and crackers">
+```
+
+An image that's only decoration gets `alt=""` (empty), so screen readers skip it. How to write good
+`alt` text is covered in more depth in the Accessibility module.
+
+## `width` and `height`: stop the page from jumping
+
+Ever read an article on your phone when the text suddenly drops because an image above it finally
+loaded? That's called **layout shift**. The cause: the browser didn't know the image's size, so it
+didn't save any room for it.
+
+Write the image's real size (in pixels, without `px`) in the `width` and `height` attributes:
+
+```html
+<img src="nasi-goreng.jpg" alt="Fried rice" width="800" height="600" class="w-full h-auto">
+```
+
+The browser uses those two numbers to work out the **ratio** of width to height (here 4:3), then
+saves exactly the right space before the image even arrives. The displayed size is still up to
+CSS: `w-full h-auto` makes the image as wide as its container with the same ratio.
+
+<Callout type="tip">
+  Tailwind's preflight already gives every `<img>` `max-width: 100%` and `height: auto`, so images
+  never grow wider than their container. You still need the `width`/`height` attributes, because
+  they're what tells the browser the ratio.
+</Callout>
+
+## `loading="lazy"` and `decoding="async"`
+
+```html
+<img src="soto.jpg" alt="Chicken soto" width="800" height="600" loading="lazy" decoding="async">
+```
+
+- `loading="lazy"` delays the download until the image is about to come into view as the visitor
+  scrolls. Images near the bottom aren't downloaded at all if the visitor never gets there.
+- **Don't** put `lazy` on the first big image that's visible right away (like a hero photo at the
+  top). That one should load as fast as possible.
+- `decoding="async"` lets the browser process the image without holding up the rest of the page.
+  The effect is small, but there's no downside.
+
+Watch the attributes get added one at a time:
+
+<PageTrace
+  caption="alt, width, height and lazy loading turn a bare image into a production-ready one."
+  steps={[
+    {
+      say: "Two images with no attributes at all. The files fail to load, so only a tiny icon shows. Visitors have no idea what the images are.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Today's Menu</h1>
+    <img src="nasi-goreng.jpg">
+    <p>Special fried rice, Rp15.000.</p>
+    <img src="soto.jpg">
+    <p>Village chicken soto, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "alt describes what's in them. When an image fails to load, this text is what shows and what screen readers read out.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Today's Menu</h1>
+    <img src="nasi-goreng.jpg" alt="Fried rice with a sunny-side-up egg">
+    <p>Special fried rice, Rp15.000.</p>
+    <img src="soto.jpg" alt="A bowl of village chicken soto">
+    <p>Village chicken soto, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "width and height (800 x 600) give a 4:3 ratio. The browser saves a box of the right size straight away, so the text below won't jump. The amber background is only there to show the box.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Today's Menu</h1>
+    <img src="nasi-goreng.jpg" alt="Fried rice with a sunny-side-up egg" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Special fried rice, Rp15.000.</p>
+    <img src="soto.jpg" alt="A bowl of village chicken soto" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Village chicken soto, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "The second image is further down, so it gets loading lazy and decoding async. The first one is visible right away, so it still loads as soon as possible. It looks the same, but downloads less.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Today's Menu</h1>
+    <img src="nasi-goreng.jpg" alt="Fried rice with a sunny-side-up egg" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Special fried rice, Rp15.000.</p>
+    <img src="soto.jpg" alt="A bowl of village chicken soto" width="800" height="600" loading="lazy" decoding="async" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Village chicken soto, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## `srcset` and `sizes`: the right size for every screen
+
+A phone doesn't need a 1200-pixel-wide photo. Save the image in a few sizes and let the browser
+choose:
+
+```html
+<img
+  src="nasi-goreng-800.jpg"
+  srcset="nasi-goreng-400.jpg 400w, nasi-goreng-800.jpg 800w, nasi-goreng-1200.jpg 1200w"
+  sizes="(min-width: 48rem) 50vw, 100vw"
+  alt="Fried rice with a sunny-side-up egg"
+  width="800" height="600">
+```
+
+- `srcset` lists the files with their **real width**. The `w` means width in pixels: `400w` = this
+  file is 400 pixels wide.
+- `sizes` says how wide the image will be **displayed**: on screens at least 48rem wide, half the
+  screen (`50vw`); otherwise, the full screen width (`100vw`).
+- From those two, the browser picks the smallest file that still looks sharp. It also accounts for
+  the screen's pixel density: a phone with a sharp screen may pick a bigger file.
+- `src` stays as a fallback for very old browsers.
+
+## `<picture>`: lighter formats
+
+The **WebP** format (and the newer **AVIF**) is usually much smaller than JPG at similar quality.
+With `<picture>`, the browser uses the first format it supports:
+
+```html
+<picture>
+  <source type="image/webp" srcset="nasi-goreng-400.webp 400w, nasi-goreng-800.webp 800w" sizes="100vw">
+  <img src="nasi-goreng-800.jpg" alt="Fried rice with a sunny-side-up egg" width="800" height="600">
+</picture>
+```
+
+Order matters: `<source>` first, `<img>` last. `<img>` is still required: it's what actually shows
+on the page, and `alt`, `width`, `height` and `class` go on it, not on `<picture>`.
+
+Change this page: remove `width` and `height` from the first image, and watch its box disappear and
+the paragraph below move up. That's what happens on a real page before the image arrives:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Gallery | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Warung Gallery</h1>
+    <picture>
+      <source type="image/webp" srcset="warung-400.webp 400w, warung-800.webp 800w" sizes="100vw">
+      <img src="warung-800.jpg" alt="The front of Warung Bu Sari" width="800" height="450" class="w-full h-auto bg-teal-100 rounded-lg">
+    </picture>
+    <p>We've been open on Jalan Melati since 2010.</p>
+    <img src="es-teh.jpg" alt="A glass of sweet iced tea" width="600" height="600" loading="lazy" decoding="async" class="w-1/2 h-auto bg-amber-100 rounded-lg">
+  </body>
+</html>`} />
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Well-behaved menu images"
+  steps={[
+    "Give all three `<img>` an `alt` that describes what's in them.",
+    "Give all three `<img>` `width=\"800\"` and `height=\"600\"`.",
+    "Give the last two images (`soto.jpg` and `es-teh.jpg`) `loading=\"lazy\"` and `decoding=\"async\"`. Not the first one.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Today's Menu</h1>
+    <img src="nasi-goreng.jpg" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Special fried rice, Rp15.000.</p>
+    <img src="soto.jpg" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Village chicken soto, Rp12.000.</p>
+    <img src="es-teh.jpg" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Sweet iced tea, Rp4.000.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "All three `<img>` have a non-empty `alt`", selector: "img[alt]:not([alt=\"\"])", count: 3 },
+    { name: "All three `<img>` have `width=\"800\"` and `height=\"600\"`", selector: "img[width=\"800\"][height=\"600\"]", count: 3 },
+    { name: "Exactly two `<img>` use `loading=\"lazy\"`", selector: "img[loading=\"lazy\"]", count: 2 },
+    { name: "The first image (`nasi-goreng.jpg`) isn't lazy", selector: "img[src=\"nasi-goreng.jpg\"]:not([loading=\"lazy\"])", count: 1 },
+    { name: "`soto.jpg` and `es-teh.jpg` use `decoding=\"async\"`", selector: "img[decoding=\"async\"]:is([src=\"soto.jpg\"], [src=\"es-teh.jpg\"])", count: 2 },
+  ]}
+  hints={[
+    "Attributes go inside the opening tag, separated by spaces: `<img src=\"soto.jpg\" alt=\"...\" width=\"800\" height=\"600\" ...>`.",
+    "`width` and `height` are written without `px`: `width=\"800\"`, not `width=\"800px\"`.",
+    "The fried rice photo is visible right away at the top, so it must load as soon as possible. Only the two photos below it are lazy.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Today's Menu</h1>
+    <img src="nasi-goreng.jpg" alt="Fried rice with a sunny-side-up egg" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Special fried rice, Rp15.000.</p>
+    <img src="soto.jpg" alt="A bowl of village chicken soto" width="800" height="600" loading="lazy" decoding="async" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Village chicken soto, Rp12.000.</p>
+    <img src="es-teh.jpg" alt="A glass of sweet iced tea" width="800" height="600" loading="lazy" decoding="async" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Sweet iced tea, Rp4.000.</p>
+  </body>
+</html>`}
+  reflect="Compare before and after. Why did the amber boxes only appear once you wrote `width` and `height`, even though `w-full` was there from the start?"
+>
+
+Bu Sari's three menu photos have no `alt`, no size, and all of them download at once. Fix their
+attributes.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kos Melati's main photo"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Room 3 | Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-2xl mx-auto space-y-3">
+    <h1 class="text-3xl font-bold">Room 3</h1>
+    <img src="room-800.jpg" class="w-full h-auto bg-teal-100 rounded-lg">
+    <p>Private bathroom, near campus, Rp850.000 a month.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "The photo is inside a `<picture>`", selector: "picture > img", count: 1 },
+    { name: "`<picture>` has a `<source type=\"image/webp\">` with a `srcset`, before the `<img>`", selector: "picture > source[type=\"image/webp\"][srcset] ~ img" },
+    { name: "`<img>` has a `srcset` with `400w`, `800w` and `1200w` files", selector: "picture > img[srcset*=\"400w\"][srcset*=\"800w\"][srcset*=\"1200w\"]" },
+    { name: "`<img>` has `sizes`", selector: "picture > img[sizes]:not([sizes=\"\"])" },
+    { name: "`<img>` has an `alt`, `width=\"1200\"` and `height=\"800\"`", selector: "picture > img[alt]:not([alt=\"\"])", attr: { width: "1200", height: "800" } },
+    { name: "The main photo isn't lazy", selector: "img[loading=\"lazy\"]", count: 0 },
+  ]}
+  hints={[
+    "Wrap the `<img>` in `<picture>`, then write `<source type=\"image/webp\" srcset=\"...\">` above it, inside `<picture>`.",
+    "The `srcset` format: file name, a space, its width with a `w`, then a comma. For example `room-400.jpg 400w, room-800.jpg 800w, room-1200.jpg 1200w`.",
+    "`sizes=\"100vw\"` is enough if the photo is always as wide as the screen. It's the first photo, visible right away, so don't give it `loading=\"lazy\"`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Room 3 | Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-2xl mx-auto space-y-3">
+    <h1 class="text-3xl font-bold">Room 3</h1>
+    <picture>
+      <source type="image/webp" srcset="room-400.webp 400w, room-800.webp 800w, room-1200.webp 1200w" sizes="(min-width: 42rem) 42rem, 100vw">
+      <img src="room-800.jpg" srcset="room-400.jpg 400w, room-800.jpg 800w, room-1200.jpg 1200w" sizes="(min-width: 42rem) 42rem, 100vw" alt="A boarding house room with a bed, a wardrobe and a big window" width="1200" height="800" class="w-full h-auto bg-teal-100 rounded-lg">
+    </picture>
+    <p>Private bathroom, near campus, Rp850.000 a month.</p>
+  </body>
+</html>`}
+  reflect={"The original photo is 1200 x 800 pixels. On a phone 400 pixels wide, how many times wider is the downloaded file if you only write `src=\"room-1200.jpg\"` with no `srcset`?"}
+>
+
+Kos Melati's room photo comes in three sizes (`room-400`, `room-800`, `room-1200`), each as `.jpg`
+and `.webp`. The original is 1200 x 800 pixels. Add the photo properly:
+
+- Wrap it in `<picture>`: one WebP `<source>` with a `srcset`, then a JPG `<img>`.
+- The `<img>` has a `srcset` with all three sizes (`400w`, `800w`, `1200w`), `sizes`, an `alt`, and
+  `width` and `height` matching the original size.
+- It's the main photo, visible right away, so don't make it lazy.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Why give <img> a width and height when CSS sets the displayed size anyway?",
+      options: ["To make the image sharper", "So the browser knows the ratio and saves room before the image arrives", "So the image downloads faster"],
+      answer: 1,
+      explanation: "With the width-to-height ratio, the browser prepares a box of the right size, so the page doesn't jump (layout shift).",
+    },
+    {
+      question: "Which image should NOT get loading=\"lazy\"?",
+      options: ["The big photo at the very top that's visible right away", "A photo at the bottom of the gallery", "A sponsor logo in the footer"],
+      answer: 0,
+      explanation: "Images visible right away should load as fast as possible. Lazy is only for images that appear after scrolling.",
+    },
+    {
+      question: "In srcset=\"menu-400.jpg 400w, menu-800.jpg 800w\", what does 400w mean?",
+      options: ["The image displays 400px wide", "The file menu-400.jpg is really 400 pixels wide", "Use this file on screens at least 400px wide"],
+      answer: 1,
+      explanation: "w gives the file's real width. How wide the image displays goes in sizes, and the browser picks the file itself.",
+    },
+    {
+      question: "Inside <picture>, where do alt and width go?",
+      options: ["On <picture>", "On every <source>", "On <img>"],
+      answer: 2,
+      explanation: "<img> is the element that actually shows. <source> only offers alternative files.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Every `<img>` gets an `alt`; decorative images use `alt=""`.
+- `width` and `height` (the real size, without `px`) give the ratio, so the page doesn't jump. The
+  displayed size is still up to CSS, for example `w-full h-auto`.
+- `loading="lazy"` is for images further down, **not** the first big image. `decoding="async"` can
+  go anywhere.
+- `srcset` with `w` gives each file's real width; `sizes` gives the displayed width. The browser
+  picks the right file.
+- `<picture>` with `<source type="image/webp">` offers a lighter format; `<img>` stays last and
+  holds `alt`, `width` and `height`.

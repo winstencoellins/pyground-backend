@@ -1,0 +1,255 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-blueprints
+stage: 6
+module: Struktur Aplikasi
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Struktur Aplikasi.
+---
+
+# Uji Kemampuan: Struktur Aplikasi
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Kasir dua cabang"
+  tests={[
+    { input: ["/kasir/total/15000/2"], output: `Pusat: Rp33000
+Bandung: Rp30000` },
+    { input: ["/kasir/total/4000/3"], output: `Pusat: Rp13200
+Bandung: Rp12000` },
+    { input: ["/total/15000/2"], output: `404
+404` },
+    { input: ["/kasir/total/abc/2"], output: `404
+404` },
+  ]}
+  solution={`from flask import Flask, Blueprint, current_app
+
+kasir_bp = Blueprint("kasir", __name__, url_prefix="/kasir")
+
+@kasir_bp.get("/total/<int:harga>/<int:jumlah>")
+def total(harga, jumlah):
+    subtotal = harga * jumlah
+    pajak = subtotal * current_app.config["PAJAK"] // 100
+    return f"{current_app.config['CABANG']}: Rp{subtotal + pajak}"
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(CABANG="Pusat", PAJAK=10)
+    if test_config is not None:
+        app.config.update(test_config)
+    app.register_blueprint(kasir_bp)
+    return app
+
+path = input()
+for app in [create_app(), create_app({"CABANG": "Bandung", "PAJAK": 0})]:
+    r = app.test_client().get(path)
+    if r.status_code == 200:
+        print(r.get_data(as_text=True))
+    else:
+        print(r.status_code)`}
+  reflect="View total() tidak tahu sedang dijalankan oleh cabang mana, tapi hasilnya tetap benar. Apa yang dilakukan current_app sehingga satu blueprint bisa dipakai kedua aplikasi?"
+>
+
+Rumah makan punya dua cabang yang memakai kode yang sama: cabang `Pusat` menarik pajak 10%, dan
+cabang `Bandung` tanpa pajak.
+
+- Buat blueprint `kasir_bp` (nama `"kasir"`, `url_prefix="/kasir"`) dengan route
+  `GET /kasir/total/<harga>/<jumlah>` (keduanya angka bulat). Hitung subtotal `harga * jumlah`,
+  tambahkan pajak `subtotal * PAJAK // 100`, lalu balas `<CABANG>: Rp<total>`. Nilai `CABANG`
+  dan `PAJAK` dibaca dari konfigurasi aplikasi yang sedang aktif.
+- Buat factory `create_app(test_config=None)` dengan konfigurasi default `CABANG="Pusat"` dan
+  `PAJAK=10`, yang bisa ditimpa `test_config`, lalu daftarkan blueprint-nya.
+
+Di bagian bawah, baca sebuah path dengan `input()`. Buat dua aplikasi: `create_app()` dan
+`create_app({"CABANG": "Bandung", "PAJAK": 0})`, berurutan. Untuk masing-masing, kirim `GET` ke
+path itu lewat test client. Kalau status-nya 200, cetak isinya; kalau tidak, cetak status
+code-nya. Untuk input `/kasir/total/15000/2`, output-nya:
+
+```
+Pusat: Rp33000
+Bandung: Rp30000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pinjam buku perpustakaan"
+  tests={[
+    { input: ["2"], output: `200 /buku/2 Bumi: dipinjam
+400 /pinjam/2 Buku sedang dipinjam` },
+    { input: ["1"], output: `200 /buku/1 Laskar Pelangi: dipinjam
+400 /pinjam/1 Buku sedang dipinjam` },
+    { input: ["9"], output: `404 /pinjam/9 Buku tidak ditemukan
+404 /pinjam/9 Buku tidak ditemukan` },
+  ]}
+  solution={`from flask import Flask, Blueprint, redirect, url_for
+
+buku = {
+    1: {"judul": "Laskar Pelangi", "dipinjam": False},
+    2: {"judul": "Bumi", "dipinjam": False},
+}
+
+buku_bp = Blueprint("buku", __name__, url_prefix="/buku")
+pinjam_bp = Blueprint("pinjam", __name__, url_prefix="/pinjam")
+
+@buku_bp.get("/<int:id>")
+def detail(id):
+    if id not in buku:
+        return "Buku tidak ditemukan", 404
+    status = "dipinjam" if buku[id]["dipinjam"] else "tersedia"
+    return f"{buku[id]['judul']}: {status}"
+
+@pinjam_bp.post("/<int:id>")
+def pinjam(id):
+    if id not in buku:
+        return "Buku tidak ditemukan", 404
+    if buku[id]["dipinjam"]:
+        return "Buku sedang dipinjam", 400
+    buku[id]["dipinjam"] = True
+    return redirect(url_for("buku.detail", id=id))
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(buku_bp)
+    app.register_blueprint(pinjam_bp)
+    return app
+
+id_buku = input("id buku: ")
+client = create_app().test_client()
+for i in range(2):
+    r = client.post(f"/pinjam/{id_buku}", follow_redirects=True)
+    print(r.status_code, r.request.path, r.get_data(as_text=True))`}
+  reflect="Blueprint pinjam mengarahkan ke halaman milik blueprint buku. Apa yang terjadi kalau kamu menulis url_for('detail', id=id) tanpa nama blueprint-nya?"
+>
+
+Perpustakaan sekolah memisahkan aplikasinya menjadi dua blueprint. Data buku disimpan di dict:
+
+```
+buku = {
+    1: {"judul": "Laskar Pelangi", "dipinjam": False},
+    2: {"judul": "Bumi", "dipinjam": False},
+}
+```
+
+- Blueprint `buku_bp` (nama `"buku"`, `url_prefix="/buku"`) punya `GET /buku/<id>` (view
+  `detail`) yang membalas `<judul>: dipinjam` atau `<judul>: tersedia`.
+- Blueprint `pinjam_bp` (nama `"pinjam"`, `url_prefix="/pinjam"`) punya `POST /pinjam/<id>`.
+  Kalau bukunya sedang dipinjam, balas `Buku sedang dipinjam` dengan status 400. Kalau tersedia,
+  tandai dipinjam lalu redirect ke halaman detail buku itu dengan `url_for`.
+- Di kedua route, id yang tidak ada dibalas `Buku tidak ditemukan` dengan status 404.
+- Daftarkan kedua blueprint di dalam `create_app()`.
+
+Di bagian bawah, baca id buku dengan `input("id buku: ")`, lalu kirim `POST /pinjam/<id>`
+**dua kali** lewat test client dari `create_app()`, dengan `follow_redirects=True`. Setiap kali,
+cetak status code, path halaman terakhir (`r.request.path`), dan isinya di satu baris. Untuk
+input `2`, output-nya:
+
+```
+200 /buku/2 Bumi: dipinjam
+400 /pinjam/2 Buku sedang dipinjam
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Database terpisah untuk tes"
+  tests={[
+    { input: ["Laporan praktikum"], output: `201 Tersimpan
+1 tugas: Laporan praktikum
+Belum ada tugas` },
+    { input: ["  Kuis statistik "], output: `201 Tersimpan
+1 tugas: Kuis statistik
+Belum ada tugas` },
+    { input: ["   "], output: `400 Judul wajib diisi
+Belum ada tugas
+Belum ada tugas` },
+  ]}
+  solution={`from flask import Flask, Blueprint, request
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+
+tugas_bp = Blueprint("tugas", __name__)
+
+@tugas_bp.get("/")
+def daftar():
+    semua = db.session.execute(db.select(Tugas).order_by(Tugas.id)).scalars().all()
+    if not semua:
+        return "Belum ada tugas"
+    return f"{len(semua)} tugas: " + ", ".join([t.judul for t in semua])
+
+@tugas_bp.post("/")
+def tambah():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        return "Judul wajib diisi", 400
+    db.session.add(Tugas(judul=judul))
+    db.session.commit()
+    return "Tersimpan", 201
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(SQLALCHEMY_DATABASE_URI="sqlite:///tugas.db")
+    if test_config is not None:
+        app.config.update(test_config)
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+    app.register_blueprint(tugas_bp, url_prefix="/tugas")
+    return app
+
+judul = input("Judul: ")
+tes_a = create_app({"SQLALCHEMY_DATABASE_URI": "sqlite://"}).test_client()
+tes_b = create_app({"SQLALCHEMY_DATABASE_URI": "sqlite://"}).test_client()
+r = tes_a.post("/tugas/", data={"judul": judul})
+print(r.status_code, r.get_data(as_text=True))
+print(tes_a.get("/tugas/").get_data(as_text=True))
+print(tes_b.get("/tugas/").get_data(as_text=True))`}
+  reflect="Kedua aplikasi memakai db, model, dan blueprint yang sama, tapi datanya tidak tercampur. Kenapa itu penting saat kamu menulis banyak tes?"
+>
+
+Aplikasi daftar tugas kuliah disusun dengan factory, extension database, dan blueprint, supaya
+setiap tes bisa memakai database sendiri.
+
+- Buat `db = SQLAlchemy()` di luar factory, dan model `Tugas` dengan kolom `id` dan `judul`
+  (wajib diisi).
+- Blueprint `tugas_bp` (nama `"tugas"`) punya dua route di path `/`:
+  - `GET` membalas `<jumlah> tugas: <judul dipisah ", ">` urut id, atau `Belum ada tugas`
+    kalau kosong;
+  - `POST` membaca isian `judul` (dibersihkan dengan `.strip()`). Kalau kosong, balas
+    `Judul wajib diisi` dengan status 400. Kalau terisi, simpan dan balas `Tersimpan` dengan
+    status 201.
+- `create_app(test_config=None)` punya konfigurasi default
+  `SQLALCHEMY_DATABASE_URI="sqlite:///tugas.db"` yang bisa ditimpa `test_config`, menghubungkan
+  `db` dengan `init_app`, membuat tabelnya, lalu mendaftarkan blueprint dengan
+  `url_prefix="/tugas"`.
+
+Di bagian bawah, baca judul dengan `input("Judul: ")`. Buat **dua** aplikasi tes, masing-masing
+dengan `{"SQLALCHEMY_DATABASE_URI": "sqlite://"}`, lalu ambil test client-nya. Dengan aplikasi
+pertama, kirim `POST /tugas/` berisi judul itu dan cetak
+`print(r.status_code, r.get_data(as_text=True))`. Lalu cetak isi `GET /tugas/` dari aplikasi
+pertama, kemudian dari aplikasi kedua. Untuk input `Laporan praktikum`, output-nya:
+
+```
+201 Tersimpan
+1 tugas: Laporan praktikum
+Belum ada tugas
+```
+
+</Exercise>

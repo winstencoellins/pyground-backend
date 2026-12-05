@@ -1,0 +1,387 @@
+---
+title: Flex Utilities
+slug: flex-utilities
+stage: 5
+module: Tailwind Layout
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Lay out a navbar and a menu row with Tailwind's flex classes, and recognize the flexbox CSS behind each class.
+---
+
+# Flex Utilities
+
+In Stage 4 you lined elements up with flexbox: `display: flex` on the wrapper, then
+`justify-content`, `align-items`, and `gap` to tidy things up. Tailwind doesn't replace flexbox.
+It just gives each of those CSS lines a short name.
+
+## From CSS to classes
+
+The rule is the same as in Stage 4: alignment classes go on the **wrapper**, except `flex-1` and
+`shrink-0`, which go on a **child**.
+
+| Class | The CSS you know | Goes on |
+| --- | --- | --- |
+| `flex` | `display: flex` | Wrapper |
+| `flex-col` | `flex-direction: column` | Wrapper |
+| `flex-wrap` | `flex-wrap: wrap` | Wrapper |
+| `items-center` | `align-items: center` | Wrapper |
+| `items-start`, `items-end` | `align-items: flex-start` / `flex-end` | Wrapper |
+| `justify-between` | `justify-content: space-between` | Wrapper |
+| `justify-center` | `justify-content: center` | Wrapper |
+| `gap-4` | `gap: 1rem` (same spacing scale as `p-4`) | Wrapper |
+| `flex-1` | `flex: 1` (take the leftover space) | Child |
+| `shrink-0` | `flex-shrink: 0` (don't shrink) | Child |
+
+Remember the axes: `justify-` controls the main axis (sideways for a normal row), `items-`
+controls the cross axis (up and down). Add `flex-col` and the two swap directions.
+
+## Warung Bu Sari's navbar
+
+Almost every site has a navbar: logo on the left, links on the right, everything lined up in
+the middle. Watch four small classes build one:
+
+<PageTrace
+  caption="flex, justify-between, items-center, and gap turn a stack of elements into a tidy navbar."
+  steps={[
+    {
+      say: "Without flex, the logo and the list of links stack from top to bottom.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "flex on the header (display: flex) puts the logo and the list side by side.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "justify-between pushes the logo to the left and the list to the right.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "The list needs flex too so the links sit in a row, and gap-6 puts 1.5rem between them.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-6">
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "items-center lines the links up with the middle of the bigger logo.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between items-center">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-6">
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Notice there are **two** flex wrappers: `<header>` lines the logo up with the list, and `<ul>`
+lines up the links. Flex only affects direct children, so a nested layout needs `flex` at each
+level.
+
+## Sharing space: flex-1, shrink-0, and flex-wrap
+
+A menu row often has a small photo, a name and description, then a price. The photo should stay
+square, the price should sit at the right edge, and the text should fill the rest:
+
+- `flex-1` on the text box: it takes all the leftover space, so the price is pushed right.
+- `shrink-0` on the photo: when space is tight, flexbox normally shrinks every child. This class
+  keeps the photo at 4rem.
+- `flex-wrap` on the wrapper: if the children don't fit on one line, they move to the next line
+  instead of squeezing together.
+
+Try removing `shrink-0`, then swap `flex-1` for anything else. In the bottom row, remove
+`flex-wrap` and watch the labels squeeze together:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 space-y-6">
+    <div class="flex items-center gap-4 bg-white border border-gray-200 rounded-lg p-3">
+      <div class="size-16 shrink-0 bg-amber-300 rounded-lg"></div>
+      <div class="flex-1">
+        <h3 class="font-bold">Special fried rice</h3>
+        <p class="text-sm text-gray-600">Fried egg, crackers, pickles, and a chili sauce you'll keep coming back for.</p>
+      </div>
+      <span class="font-semibold text-green-700">Rp18.000</span>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Halal</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Spicy</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Favorite</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Takeaway</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">No MSG</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Large portion</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">New</span>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Centering something inside a box? `flex items-center justify-center` on the wrapper. These
+  three classes are the most common way to put text or an icon dead center.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Bu Sari's navbar"
+  steps={[
+    "Give `<header>` the class `flex` so the logo and the list sit side by side.",
+    "Add `justify-between items-center` to `<header>`: logo on the left, links on the right, lined up in the middle.",
+    "Give `<ul>` the classes `flex gap-6` so the links sit in a row with 1.5rem between them.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<header>` uses `flex`", selector: "header", style: { display: "flex" } },
+    { name: "`<header>` uses `justify-between`", selector: "header", style: { "justify-content": "space-between" } },
+    { name: "`<header>` uses `items-center`", selector: "header", style: { "align-items": "center" } },
+    { name: "`<ul>` uses `flex`", selector: "header ul", style: { display: "flex" } },
+    { name: "`<ul>` puts 1.5rem between the links (`gap-6`)", selector: "header ul", style: { "column-gap": "1.5rem" } },
+  ]}
+  hints={[
+    "All classes go in one `class` attribute, separated by spaces: `class=\"bg-amber-100 p-4 flex ...\"`.",
+    "`gap-6` means 6 x 0.25rem = 1.5rem, the same scale as padding.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between items-center">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-6">
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+  </body>
+</html>`}
+  reflect="Try removing `flex` from `<ul>` but keep `gap-6`. Why does the spacing disappear too?"
+>
+
+Bu Sari's navbar is still stacked. Put the logo on the left and the links on the right, lined
+up in the middle, using Tailwind's flex classes.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Menu rows"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <ul>
+      <li class="bg-amber-50 p-3">
+        <div class="size-16 bg-amber-300 rounded-lg"></div>
+        <div>
+          <h3 class="font-bold">Chicken soto</h3>
+          <p class="text-sm text-gray-600">Clear broth, shredded chicken, and savory koya.</p>
+        </div>
+        <span class="font-semibold">Rp15.000</span>
+      </li>
+      <li class="bg-amber-50 p-3">
+        <div class="size-16 bg-amber-300 rounded-lg"></div>
+        <div>
+          <h3 class="font-bold">Sweet iced tea</h3>
+          <p class="text-sm text-gray-600">Fragrant brewed tea with rock sugar.</p>
+        </div>
+        <span class="font-semibold">Rp5.000</span>
+      </li>
+    </ul>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<ul>` stacks the menu in one column with `flex flex-col`", selector: "ul", style: { display: "flex", "flex-direction": "column" } },
+    { name: "There's 0.75rem between menu items (`gap-3`)", selector: "ul", style: { "row-gap": "0.75rem" } },
+    { name: "Each `<li>` lines its content up sideways, centered vertically", selector: "li", style: { display: "flex", "align-items": "center" } },
+    { name: "Each `<li>` has 1rem between its parts", selector: "li", style: { "column-gap": "1rem" } },
+    { name: "The photo doesn't shrink (`shrink-0`)", selector: "li > div:first-child", style: { "flex-shrink": "0" } },
+    { name: "The text box takes the leftover space (`flex-1`)", selector: "li > div:nth-child(2)", style: { "flex-grow": "1" } },
+  ]}
+  hints={[
+    "`<ul>` needs three classes: `flex`, `flex-col`, and `gap-3`. Remember, `gap-3` = 0.75rem.",
+    "Each `<li>` is its own flex wrapper: `flex items-center gap-4`.",
+    "`shrink-0` goes on the photo box, `flex-1` on the `<div>` holding the title and description.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <ul class="flex flex-col gap-3">
+      <li class="bg-amber-50 p-3 flex items-center gap-4">
+        <div class="size-16 shrink-0 bg-amber-300 rounded-lg"></div>
+        <div class="flex-1">
+          <h3 class="font-bold">Chicken soto</h3>
+          <p class="text-sm text-gray-600">Clear broth, shredded chicken, and savory koya.</p>
+        </div>
+        <span class="font-semibold">Rp15.000</span>
+      </li>
+      <li class="bg-amber-50 p-3 flex items-center gap-4">
+        <div class="size-16 shrink-0 bg-amber-300 rounded-lg"></div>
+        <div class="flex-1">
+          <h3 class="font-bold">Sweet iced tea</h3>
+          <p class="text-sm text-gray-600">Fragrant brewed tea with rock sugar.</p>
+        </div>
+        <span class="font-semibold">Rp5.000</span>
+      </li>
+    </ul>
+  </body>
+</html>`}
+  reflect="`<ul>` uses `flex-col` with `gap-3`, even though `space-y-3` could also add the spacing. Which one reads more clearly to you, and why?"
+>
+
+Tidy up Bu Sari's menu rows using only flex classes:
+
+- `<ul>` stacks the menu in one column with 0.75rem between items.
+- Each `<li>` lines up the photo, text, and price sideways, centered vertically, with 1rem between them.
+- The photo must not shrink, and the text box takes the leftover space so the price is pushed right.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which class is the same as justify-content: space-between?",
+      options: ["items-between", "justify-between", "flex-between"],
+      answer: 1,
+      explanation: "The justify- prefix is for justify-content, items- is for align-items.",
+    },
+    {
+      question: "You wrote gap-4 on a <ul>, but there's no space between the <li> items. What's missing?",
+      options: ["The flex class on <ul>", "The gap-4 class on each <li>", "The flex-1 class on each <li>"],
+      answer: 0,
+      explanation: "gap works on a flex (or grid) wrapper. Without flex, <ul> is a plain block and gap has no effect.",
+    },
+    {
+      question: "In a flex row, the photo shrinks on narrow screens. Which class stops that?",
+      options: ["flex-1 on the photo", "shrink-0 on the photo", "flex-wrap on the photo"],
+      answer: 1,
+      explanation: "shrink-0 (flex-shrink: 0) forbids that child from shrinking, so its size stays fixed.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Tailwind's flex classes are short names for the flexbox CSS you already know.
+- On the wrapper: `flex`, `flex-col`, `flex-wrap`, `items-*`, `justify-*`, and `gap-*`.
+- On a child: `flex-1` to take the leftover space, `shrink-0` to stop it shrinking.
+- `gap-` uses the same spacing scale as `p-` and `m-`.
+- Flex only arranges direct children, so a navbar with a list of links needs `flex` at two levels.
+- `flex items-center justify-center` puts content dead center in a box.

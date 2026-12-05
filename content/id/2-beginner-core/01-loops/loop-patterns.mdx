@@ -3,10 +3,10 @@ title: Pola-Pola Perulangan
 slug: loop-patterns
 stage: 2
 module: Perulangan
-order: 4
+order: 5
 isFree: false
 estimatedMinutes: 15
-description: Kuasai pola loop yang paling sering dipakai, yaitu menjumlah, menghitung, mencari nilai terbesar, dan loop bersarang.
+description: Kuasai pola loop yang paling sering dipakai, yaitu menjumlah, menghitung, mencari nilai terbesar, dan membangun teks.
 ---
 
 # Pola-Pola Perulangan
@@ -22,6 +22,19 @@ Siapkan variabel bernilai `0` **sebelum** loop, lalu tambahkan sesuatu di setiap
 for angka in range(1, 101):
     total += angka
 print("1 + 2 + ... + 100 =", total)`} />
+
+<CodeTrace caption="Perhatikan total bertambah di setiap putaran, karena nilai lamanya selalu dipakai lagi." code={`total = 0
+for angka in range(1, 5):
+    total += angka
+print("1 + 2 + 3 + 4 =", total)`} steps={[
+  { line: 1, say: "total disiapkan bernilai 0 sebelum loop, supaya ada tempat untuk menjumlah.", vars: { total: "0" } },
+  { line: 2, say: "Putaran pertama: angka berisi 1.", vars: { angka: "1" } },
+  { line: 3, say: "total = 0 + 1, jadi total sekarang 1.", vars: { total: "1" } },
+  { line: 3, say: "Putaran 2: angka 2 ditambahkan ke total lama, 1 + 2 = 3.", vars: { angka: "2", total: "3" } },
+  { line: 3, say: "Putaran 3: 3 + 3 = 6.", vars: { angka: "3", total: "6" } },
+  { line: 3, say: "Putaran 4: 6 + 4 = 10. range(1, 5) berhenti sebelum 5, jadi ini putaran terakhir.", vars: { angka: "4", total: "10" } },
+  { line: 4, say: "Setelah loop selesai, total berisi jumlah semuanya.", out: "1 + 2 + 3 + 4 = 10" },
+]} />
 
 ## Pola 2: menghitung yang memenuhi syarat
 
@@ -61,37 +74,102 @@ for huruf in kata:
     terbalik = huruf + terbalik
 print(terbalik)`} />
 
-## Pola 5: loop bersarang
+## Pola 5: loop di dalam loop
 
-Loop boleh berada di dalam loop lain. Loop dalam berjalan **penuh** untuk setiap putaran loop
-luar:
-
-<Playground initialCode={`for baris in range(1, 4):
-    for kolom in range(1, 4):
-        print(f"{baris} x {kolom} = {baris * kolom}")
-    print("---")`} />
-
-Contoh visual: segitiga bintang.
-
-<Playground initialCode={`tinggi = 5
-for baris in range(1, tinggi + 1):
-    print("*" * baris)`} />
-
-<Callout type="tip">
-  Di contoh segitiga, `"*" * baris` menggantikan loop dalam. Kalau ada cara yang lebih singkat
-  dan tetap jelas, pakai saja.
-</Callout>
+Semua pola di atas juga bisa dipakai di dalam loop bersarang, yang sudah kamu pelajari di
+pelajaran **Loop Bersarang**. Misalnya, akumulator teks di dalam loop luar membangun satu baris
+tabel.
 
 ## Latihan
 
-Buat tabel perkalian 1 sampai 5 yang tersusun rapi, dengan setiap baris berisi 5 hasil.
+<Exercise
+  type="guided"
+  title="Tabel perkalian rapi"
+  steps={[
+    "Loop luar membuat baris, loop dalam membuat kolom. Hapus `pass`.",
+    "Di loop dalam, tambahkan hasil `baris * kolom` ke `teks_baris` dengan f-string dan format `:>4`.",
+    "Perhatikan `teks_baris` dikosongkan di dalam loop luar. Kenapa harus di situ, bukan sebelum loop luar?",
+    "Jalankan dengan `3`, lalu klik Cek jawaban.",
+  ]}
+  starter={`ukuran = int(input("Ukuran tabel: "))
 
-<Playground initialCode={`for baris in range(1, 6):
+for baris in range(1, ukuran + 1):
     teks_baris = ""
-    for kolom in range(1, 6):
+    for kolom in range(1, ukuran + 1):
         # Tambahkan hasil baris * kolom ke teks_baris (pakai f-string dan :>4)
         pass
-    print(teks_baris)`} />
+    print(teks_baris)
+`}
+  tests={[
+    { input: ["3"], output: "   1   2   3\n   2   4   6\n   3   6   9" },
+    { input: ["5"], output: "   1   2   3   4   5\n   2   4   6   8  10\n   3   6   9  12  15\n   4   8  12  16  20\n   5  10  15  20  25" },
+  ]}
+  hints={[
+    "`f'{6:>4}'` menghasilkan tiga spasi lalu `6`, jadi lebarnya selalu 4 karakter.",
+    "Isi loop dalam: `teks_baris = teks_baris + f'{baris * kolom:>4}'`.",
+  ]}
+  solution={`ukuran = int(input("Ukuran tabel: "))
+
+for baris in range(1, ukuran + 1):
+    teks_baris = ""
+    for kolom in range(1, ukuran + 1):
+        teks_baris = teks_baris + f"{baris * kolom:>4}"
+    print(teks_baris)`}
+  reflect="Dengan ukuran 3, isi loop dalam dijalankan berapa kali secara total? Bagaimana dengan ukuran 10?"
+>
+
+Lanjutkan program tabel perkalian ini. Program meminta ukuran tabel, lalu mencetak tabel
+perkalian sebesar itu. Setiap hasil dicetak rata kanan selebar 4 karakter. Untuk ukuran `3`:
+
+```
+   1   2   3
+   2   4   6
+   3   6   9
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Rekap nilai ulangan"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["5", "78", "92", "65", "88", "70"], output: "Nilai tertinggi: 92\nJumlah lulus: 3" },
+    { input: ["3", "60", "45", "74"], output: "Nilai tertinggi: 74\nJumlah lulus: 0" },
+    { input: ["1", "75"], output: "Nilai tertinggi: 75\nJumlah lulus: 1" },
+  ]}
+  hints={[
+    "Ada dua pola sekaligus: mencari nilai terbesar dan menghitung yang memenuhi syarat. Keduanya bisa dalam satu loop.",
+    "Juara sementara boleh dimulai dari `0`, karena nilai tidak pernah negatif.",
+    "Penghitung `lulus` bertambah 1 hanya kalau `nilai >= 75`.",
+  ]}
+  solution={`jumlah = int(input("Jumlah siswa: "))
+tertinggi = 0
+lulus = 0
+
+for i in range(jumlah):
+    nilai = int(input("Nilai: "))
+    if nilai > tertinggi:
+        tertinggi = nilai
+    if nilai >= 75:
+        lulus += 1
+
+print("Nilai tertinggi:", tertinggi)
+print("Jumlah lulus:", lulus)`}
+  reflect="Kalau `tertinggi` dimulai dari `100`, tes mana yang gagal? Kenapa nilai awal juara sementara itu penting?"
+>
+
+Wali kelas ingin rekap cepat nilai ulangan. Program meminta **jumlah siswa**, lalu nilai setiap
+siswa (0 sampai 100) satu per satu. Cetak nilai tertinggi dan jumlah siswa yang lulus (nilai 75
+ke atas):
+
+```
+Nilai tertinggi: 92
+Jumlah lulus: 3
+```
+
+</Exercise>
 
 ## Kuis
 

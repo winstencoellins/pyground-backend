@@ -1,0 +1,151 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-production-html
+stage: 5
+module: HTML Siap Produksi
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang HTML Siap Produksi."
+---
+
+# Uji Kemampuan: HTML Siap Produksi
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada pemeriksaan tersembunyi: semua syarat tertulis di soal dan di daftar cek.
+- Tulis halaman lengkap di `index.html`. Boleh memakai Tailwind untuk tampilannya; yang dicek di sini terutama `<head>` dan atribut.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Halaman produk keripik"
+  checks={[
+    { name: "`<title>` berisi `Keripik Pedas | Dapur Mak Ijah`", selector: "head title", count: 1, text: "Keripik Pedas | Dapur Mak Ijah" },
+    { name: "Ada meta viewport `width=device-width, initial-scale=1`", selector: "meta[name=\"viewport\"]", attr: { content: "width=device-width, initial-scale=1" } },
+    { name: "Ada satu `meta name=\"description\"` yang berisi kalimat", selector: "meta[name=\"description\"]:not([content=\"\"])", count: 1 },
+    { name: "Canonical menunjuk `https://dapurmakijah.example/keripik-pedas`", selector: "link[rel=\"canonical\"]", attr: { href: "https://dapurmakijah.example/keripik-pedas" } },
+    { name: "Ada `og:title` dan `og:description`", selector: "head:has(meta[property=\"og:title\"][content]) meta[property=\"og:description\"][content]" },
+    { name: "`og:image` berupa alamat lengkap (`https://...`)", selector: "meta[property=\"og:image\"][content^=\"https://\"]" },
+    { name: "`og:url` sama dengan canonical dan `og:type` bernilai `website`", selector: "head:has(meta[property=\"og:type\"][content=\"website\"]) meta[property=\"og:url\"]", attr: { content: "https://dapurmakijah.example/keripik-pedas" } },
+    { name: "Ada satu `<h1>` berisi `Keripik Pedas`", selector: "body h1", count: 1, text: "Keripik Pedas" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Keripik Pedas | Dapur Mak Ijah</title>
+    <meta name="description" content="Keripik singkong pedas buatan Mak Ijah, digoreng setiap pagi. Rp20.000 per bungkus.">
+    <link rel="canonical" href="https://dapurmakijah.example/keripik-pedas">
+    <meta property="og:title" content="Keripik Pedas | Dapur Mak Ijah">
+    <meta property="og:description" content="Keripik singkong pedas, digoreng setiap pagi.">
+    <meta property="og:image" content="https://dapurmakijah.example/img/keripik-pedas.jpg">
+    <meta property="og:url" content="https://dapurmakijah.example/keripik-pedas">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Keripik Pedas</h1>
+    <p>Keripik singkong pedas, digoreng setiap pagi. Rp20.000 per bungkus.</p>
+  </body>
+</html>`}
+  reflect="Kalau Mak Ijah punya halaman kedua untuk keripik original, bagian mana di head yang harus berbeda, dan mana yang boleh sama?"
+>
+
+Mak Ijah menjual keripik lewat WhatsApp dan ingin link produknya tampil rapi. Buat halaman produk
+dengan judul `<h1>` `Keripik Pedas` dan satu paragraf bebas.
+
+- Judul tab `Keripik Pedas | Dapur Mak Ijah`, meta viewport, dan deskripsi satu kalimat.
+- Alamat asli halaman `https://dapurmakijah.example/keripik-pedas`: tulis sebagai canonical dan `og:url`.
+- Open Graph: `og:title`, `og:description`, `og:image` (alamat lengkap), dan `og:type` `website`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Galeri lomba 17 Agustus"
+  checks={[
+    { name: "Ada tiga `<img>`", selector: "img", count: 3 },
+    { name: "Ketiga `<img>` punya `alt` yang tidak kosong", selector: "img[alt]:not([alt=\"\"])", count: 3 },
+    { name: "Ketiga `<img>` punya `width` dan `height`", selector: "img[width][height]", count: 3 },
+    { name: "Foto utama ada di dalam `<picture>` dengan `<source type=\"image/webp\">` sebelum `<img>`", selector: "picture > source[type=\"image/webp\"][srcset] ~ img" },
+    { name: "Foto utama punya `srcset` dengan `400w` dan `800w`, serta `sizes`", selector: "picture > img[srcset*=\"400w\"][srcset*=\"800w\"][sizes]:not([sizes=\"\"])" },
+    { name: "Foto utama tidak lazy", selector: "picture > img:not([loading=\"lazy\"])", count: 1 },
+    { name: "Dua foto lainnya `loading=\"lazy\"`", selector: "img[loading=\"lazy\"]", count: 2 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Galeri Lomba 17 Agustus</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-2xl mx-auto space-y-3">
+    <h1 class="text-3xl font-bold">Lomba 17 Agustus</h1>
+    <picture>
+      <source type="image/webp" srcset="panjat-pinang-400.webp 400w, panjat-pinang-800.webp 800w" sizes="100vw">
+      <img src="panjat-pinang-800.jpg" srcset="panjat-pinang-400.jpg 400w, panjat-pinang-800.jpg 800w" sizes="100vw" alt="Warga memanjat batang pinang berhias hadiah" width="800" height="533" class="w-full h-auto bg-red-100 rounded-lg">
+    </picture>
+    <img src="balap-karung.jpg" alt="Anak-anak lomba balap karung" width="600" height="400" loading="lazy" decoding="async" class="w-full h-auto bg-red-100 rounded-lg">
+    <img src="makan-kerupuk.jpg" alt="Lomba makan kerupuk yang digantung tali" width="600" height="400" loading="lazy" decoding="async" class="w-full h-auto bg-red-100 rounded-lg">
+  </body>
+</html>`}
+  reflect="Foto utama tidak lazy, dua foto lainnya lazy. Kalau galerinya dibalik dan foto balap karung pindah ke paling atas, atribut apa yang ikut pindah?"
+>
+
+Buat galeri foto lomba tujuh belasan berisi **tiga** foto (file bebas; di playground hanya `alt`
+yang tampil).
+
+- Setiap foto punya `alt` yang menggambarkan isinya, serta `width` dan `height`.
+- Foto utama di paling atas memakai `<picture>`: satu `<source type="image/webp">` ber-`srcset`, lalu
+  `<img>` dengan `srcset` (minimal `400w` dan `800w`) dan `sizes`. Foto ini tidak lazy.
+- Dua foto lainnya `loading="lazy"`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Head toko roti yang gesit"
+  checks={[
+    { name: "`app.js` tidak menghalangi (`defer` atau `type=\"module\"`)", selector: "script[src=\"app.js\"]:is([defer], [type=\"module\"])", count: 1 },
+    { name: "Ada `preconnect` ke `https://fonts.rotiibu.example` dengan `crossorigin`", selector: "link[rel=\"preconnect\"][crossorigin]", attr: { href: "https://fonts.rotiibu.example" } },
+    { name: "Satu font dari server itu di-preload dengan `as=\"font\"`, `type=\"font/woff2\"`, dan `crossorigin`", selector: "link[rel=\"preload\"][as=\"font\"][type=\"font/woff2\"][crossorigin][href^=\"https://fonts.rotiibu.example/\"]", count: 1 },
+    { name: "Ada favicon `link rel=\"icon\"`", selector: "link[rel=\"icon\"][href]", count: 1 },
+    { name: "Ada `link rel=\"apple-touch-icon\"`", selector: "link[rel=\"apple-touch-icon\"][href]", count: 1 },
+    { name: "`theme-color` bernilai `#b45309`", selector: "meta[name=\"theme-color\"]", attr: { content: "#b45309" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Roti Ibu</title>
+    <link rel="preconnect" href="https://fonts.rotiibu.example" crossorigin>
+    <link rel="preload" href="https://fonts.rotiibu.example/lora-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#b45309">
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-amber-50 p-6">
+    <h1 class="text-3xl font-bold text-amber-800">Roti Ibu</h1>
+    <p>Roti sobek dan bolu pandan, keluar dari oven setiap pukul 06.00.</p>
+  </body>
+</html>`}
+  reflect={"Lighthouse menyarankan \"hilangkan sumber yang menghalangi render\". Baris mana di jawabanmu yang menjawab saran itu?"}
+>
+
+Toko Roti Ibu memuat font Lora tebal (700) dari `https://fonts.rotiibu.example` dan punya script
+`app.js`. Buat halamannya (isi `<body>` bebas) dengan head yang gesit:
+
+- `app.js` dimuat tanpa menghalangi penyusunan halaman.
+- `preconnect` ke server font (dengan `crossorigin`), lalu preload **satu** file font `.woff2`
+  dari server itu dengan atribut yang benar.
+- Favicon, ikon layar utama iPhone, dan `theme-color` `#b45309`.
+
+</Exercise>

@@ -1,0 +1,473 @@
+---
+title: Relasi Antar Tabel
+slug: relationships
+stage: 6
+module: Database dengan Flask-SQLAlchemy
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Hubungkan dua model dengan foreign key dan db.relationship, misalnya satu penulis yang punya banyak buku.
+---
+
+# Relasi Antar Tabel
+
+Di toko buku, setiap buku punya penulis. Kamu *bisa* menyimpan nama penulis sebagai teks di
+setiap buku, tapi coba bayangkan: Tere Liye menulis puluhan buku. Kalau suatu hari ejaan
+namanya perlu dibetulkan, kamu harus mengubah puluhan baris. Belum lagi kalau ada yang salah
+ketik menjadi "Tere Lie".
+
+Cara yang lebih rapi: buat tabel `penulis` sendiri, lalu setiap buku **menunjuk** ke satu
+penulis. Inilah **relasi**.
+
+## One-to-many: satu penulis, banyak buku
+
+Relasi paling umum adalah **one-to-many** (satu ke banyak):
+
+- Satu penulis punya **banyak** buku.
+- Satu buku punya **satu** penulis.
+
+Di database, relasi ini disimpan dengan **foreign key**: kolom di tabel `buku` yang berisi
+`id` penulisnya.
+
+| tabel `penulis` | | | tabel `buku` | | |
+| --- | --- | --- | --- | --- | --- |
+| **id** | **nama** | | **id** | **judul** | **penulis_id** |
+| 1 | Tere Liye | | 1 | Bumi | 1 |
+| 2 | Andrea Hirata | | 2 | Hujan | 1 |
+| | | | 3 | Laskar Pelangi | 2 |
+
+Foreign key selalu ada di sisi "banyak". Buku `Hujan` punya `penulis_id = 1`, artinya
+penulisnya Tere Liye.
+
+## Menulis relasi di model
+
+Ada dua bagian:
+
+1. `db.ForeignKey("penulis.id")`: kolom sungguhan di database. Isinya **nama tabel**, titik,
+   nama kolom.
+2. `db.relationship("Buku", back_populates="penulis")`: bukan kolom, melainkan "jalan pintas"
+   Python supaya kamu bisa menulis `tere.buku` atau `bumi.penulis`. Isinya **nama class**.
+
+`back_populates` menghubungkan kedua sisi: `Penulis.buku` dan `Buku.penulis` adalah dua arah
+dari relasi yang sama, jadi namanya saling menyebut.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Penulis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100), nullable=False)
+    buku = db.relationship("Buku", back_populates="penulis")
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis_id = db.Column(db.Integer, db.ForeignKey("penulis.id"), nullable=False)
+    penulis = db.relationship("Penulis", back_populates="buku")
+
+with app.app_context():
+    db.create_all()
+
+print("Kolom penulis:", [k.name for k in Penulis.__table__.columns])
+print("Kolom buku:", [k.name for k in Buku.__table__.columns])`} />
+
+Perhatikan: `buku` dan `penulis` (yang dibuat dengan `db.relationship`) tidak muncul sebagai
+kolom. Hanya `penulis_id` yang benar-benar disimpan di database.
+
+## Menyimpan data yang berelasi
+
+Kamu tidak perlu mengisi `penulis_id` sendiri. Cukup hubungkan objeknya, dan SQLAlchemy
+mengisi foreign key saat `commit()`. Ada dua cara:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Penulis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100), nullable=False)
+    buku = db.relationship("Buku", back_populates="penulis")
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis_id = db.Column(db.Integer, db.ForeignKey("penulis.id"), nullable=False)
+    penulis = db.relationship("Penulis", back_populates="buku")
+
+with app.app_context():
+    db.create_all()
+    tere = Penulis(nama="Tere Liye")
+    andrea = Penulis(nama="Andrea Hirata")
+
+    # Cara 1: isi atribut penulis saat membuat buku
+    bumi = Buku(judul="Bumi", penulis=tere)
+    # Cara 2: tambahkan buku ke list milik penulis
+    tere.buku.append(Buku(judul="Hujan"))
+    andrea.buku.append(Buku(judul="Laskar Pelangi"))
+
+    print("Sebelum commit, penulis_id Bumi:", bumi.penulis_id)
+    db.session.add_all([tere, andrea])
+    db.session.commit()
+    print("Sesudah commit, penulis_id Bumi:", bumi.penulis_id)
+
+    print([b.judul for b in tere.buku])
+    print(bumi.penulis.nama)`} />
+
+Hanya penulis yang di-`add`, tapi bukunya ikut tersimpan. SQLAlchemy ikut menyimpan objek
+yang terhubung lewat relasi.
+
+`back_populates` juga langsung bekerja di Python, bahkan sebelum `commit()`: begitu
+`bumi.penulis = tere` diisi, `tere.buku` sudah berisi `bumi`.
+
+## Membaca lewat relasi di dalam route
+
+Ikuti satu request yang membaca buku, lalu "melompat" ke penulisnya lewat relasi:
+
+<CodeTrace caption="buku.penulis memakai penulis_id untuk mengambil baris penulis yang cocok." code={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+class Penulis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100))
+    buku = db.relationship("Buku", back_populates="penulis")
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100))
+    penulis_id = db.Column(db.Integer, db.ForeignKey("penulis.id"))
+    penulis = db.relationship("Penulis", back_populates="buku")
+@app.get("/buku/<int:id>")
+def detail_buku(id):
+    buku = db.get_or_404(Buku, id)
+    return f"{buku.judul} karya {buku.penulis.nama}"
+with app.app_context():
+    db.create_all()
+    tere = Penulis(nama="Tere Liye")
+    db.session.add(Buku(judul="Bumi", penulis=tere))
+    db.session.commit()
+r = app.test_client().get("/buku/1")
+print(r.get_data(as_text=True))`} steps={[
+  { line: 9, say: "Penulis.buku: jalan pintas ke semua buku milik penulis ini." },
+  { line: 13, say: "penulis_id: kolom foreign key yang menunjuk ke penulis.id." },
+  { line: 14, say: "Buku.penulis: jalan pintas ke arah sebaliknya, dihubungkan dengan back_populates." },
+  { line: 20, say: "Buat kedua tabel." },
+  { line: 21, say: "Objek penulis baru, belum punya buku.", vars: { "len(tere.buku)": "0" } },
+  { line: 22, say: "Buku dibuat dengan penulis=tere. Karena back_populates, tere.buku langsung ikut berisi buku itu.", vars: { "len(tere.buku)": "1" } },
+  { line: 23, say: "commit() menyimpan penulis dan bukunya. Penulis mendapat id 1, dan penulis_id buku diisi 1.", vars: { "tere.id": "1" } },
+  { line: 24, say: "Test client meminta /buku/1." },
+  { line: 17, say: "View mengambil buku dengan id 1. Kolom penulis_id-nya berisi 1.", vars: { "buku.penulis_id": "1" } },
+  { line: 18, say: "buku.penulis mengambil penulis dengan id 1 dari database, lalu namanya dipakai di response.", vars: { "buku.penulis.nama": "'Tere Liye'" } },
+  { line: 25, say: "Response kembali ke program utama.", vars: { "buku.penulis_id": null, "buku.penulis.nama": null }, out: "Bumi karya Tere Liye" },
+]} />
+
+## Mencari data dengan join
+
+Bagaimana mencari semua buku karya Tere Liye, kalau yang kamu tahu hanya namanya? Gabungkan
+kedua tabel dengan `join()`, lalu saring dengan kolom milik tabel lain:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Penulis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100), nullable=False)
+    buku = db.relationship("Buku", back_populates="penulis")
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis_id = db.Column(db.Integer, db.ForeignKey("penulis.id"), nullable=False)
+    penulis = db.relationship("Penulis", back_populates="buku")
+
+with app.app_context():
+    db.create_all()
+    tere = Penulis(nama="Tere Liye")
+    andrea = Penulis(nama="Andrea Hirata")
+    db.session.add_all([
+        Buku(judul="Bumi", penulis=tere),
+        Buku(judul="Laskar Pelangi", penulis=andrea),
+        Buku(judul="Hujan", penulis=tere),
+        Buku(judul="Sang Pemimpi", penulis=andrea),
+    ])
+    db.session.commit()
+
+    query = (
+        db.select(Buku)
+        .join(Buku.penulis)
+        .where(Penulis.nama == "Tere Liye")
+        .order_by(Buku.judul)
+    )
+    hasil = db.session.execute(query).scalars().all()
+    print("Karya Tere Liye:", [b.judul for b in hasil])
+
+    semua = db.session.execute(db.select(Buku).order_by(Buku.judul)).scalars().all()
+    for b in semua:
+        print(b.judul, "-", b.penulis.nama)`} />
+
+Query di atas ditulis dalam tanda kurung `( ... )` supaya bisa dipecah menjadi beberapa baris,
+satu method per baris. Python membaca semuanya sebagai satu ekspresi, sama seperti
+`db.select(Buku).join(Buku.penulis).where(...).order_by(...)` dalam satu baris panjang.
+
+Kalau sudah punya objek penulisnya, cara paling mudah tetap `tere.buku`. `join()` berguna saat
+kamu menyaring berdasarkan data di tabel lain, misalnya dari kotak pencarian.
+
+## Relasi di template
+
+Relasi sangat enak dipakai di template. Halaman profil penulis bisa langsung mengulang
+`penulis.buku`:
+
+<Playground initialCode={`from flask import Flask, render_template
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Penulis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100), nullable=False)
+    buku = db.relationship("Buku", back_populates="penulis")
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis_id = db.Column(db.Integer, db.ForeignKey("penulis.id"), nullable=False)
+    penulis = db.relationship("Penulis", back_populates="buku")
+
+@app.get("/penulis/<int:id>")
+def profil_penulis(id):
+    penulis = db.get_or_404(Penulis, id)
+    return render_template("profil.html", penulis=penulis)
+
+with app.app_context():
+    db.create_all()
+    tere = Penulis(nama="Tere Liye")
+    tere.buku.append(Buku(judul="Bumi"))
+    tere.buku.append(Buku(judul="Hujan"))
+    tere.buku.append(Buku(judul="Pulang"))
+    db.session.add(tere)
+    db.session.commit()
+
+client = app.test_client()
+print(client.get("/penulis/1").get_data(as_text=True))
+print(client.get("/penulis/5").status_code)`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Toko Buku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/profil.html": `{% extends "base.html" %}
+
+{% block judul %}{{ penulis.nama }}{% endblock %}
+
+{% block isi %}
+  <h1>{{ penulis.nama }}</h1>
+  <p>{{ penulis.buku|length }} buku</p>
+  <ul>
+    {% for b in penulis.buku %}
+      <li>{{ b.judul }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}` }} />
+
+Block `judul` juga bisa memakai data dari relasi: tab browser menampilkan nama penulisnya.
+
+## Menghapus penulis beserta bukunya
+
+Apa yang terjadi pada buku-buku kalau penulisnya dihapus? Secara bawaan, SQLAlchemy mencoba
+mengosongkan `penulis_id` buku-bukunya. Karena kolom itu `nullable=False`, hasilnya error.
+
+Kalau buku memang tidak berarti tanpa penulisnya, tambahkan `cascade="all, delete-orphan"`
+di sisi "satu". Sekarang menghapus penulis ikut menghapus semua bukunya. (Di contoh ini, buku
+juga langsung diberikan saat membuat penulis: `Penulis(nama=..., buku=[...])` sama dengan
+`append()` satu per satu.)
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Penulis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100), nullable=False)
+    buku = db.relationship("Buku", back_populates="penulis", cascade="all, delete-orphan")
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis_id = db.Column(db.Integer, db.ForeignKey("penulis.id"), nullable=False)
+    penulis = db.relationship("Penulis", back_populates="buku")
+
+def jumlah_buku():
+    return len(db.session.execute(db.select(Buku)).scalars().all())
+
+with app.app_context():
+    db.create_all()
+    tere = Penulis(nama="Tere Liye", buku=[Buku(judul="Bumi"), Buku(judul="Hujan")])
+    andrea = Penulis(nama="Andrea Hirata", buku=[Buku(judul="Laskar Pelangi")])
+    db.session.add_all([tere, andrea])
+    db.session.commit()
+    print("Jumlah buku:", jumlah_buku())
+
+    db.session.delete(tere)
+    db.session.commit()
+    print("Setelah Tere Liye dihapus:", jumlah_buku())`} />
+
+Pikirkan baik-baik sebelum memakai cascade. Untuk catatan milik satu pengguna, ikut terhapus
+itu wajar. Untuk data penting seperti riwayat transaksi, mungkin lebih aman melarang
+penghapusan.
+
+<Callout type="info">
+  Di tutorial lain kamu akan sering melihat `db.relationship("Buku", backref="penulis")`.
+  `backref` membuat sisi sebaliknya (`Buku.penulis`) secara otomatis, jadi cukup ditulis di
+  satu model. Hasilnya sama, tapi `back_populates` lebih jelas karena kedua sisi tertulis di
+  modelnya masing-masing.
+</Callout>
+
+<Callout type="warning">
+  Menambah relasi berarti menambah kolom `penulis_id` ke tabel yang mungkin sudah ada. Ingat,
+  `db.create_all()` tidak mengubah tabel lama. Di proyek sungguhan, pakai **Flask-Migrate**:
+  `flask db migrate -m "tambah penulis"` membuat file migration dari perubahan model, lalu
+  `flask db upgrade` menerapkannya ke database tanpa menghapus data yang sudah ada.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Catatan per mata kuliah"
+  steps={[
+    "Import `Flask` dan `SQLAlchemy`, buat `app`, atur `SQLALCHEMY_DATABASE_URI` ke `\"sqlite://\"`, lalu buat `db = SQLAlchemy(app)`.",
+    "Buat model `MataKuliah` dengan kolom `id` (primary key) dan `nama` (`db.String(100)`), plus `catatan = db.relationship(\"Catatan\", back_populates=\"mata_kuliah\")`.",
+    "Buat model `Catatan` dengan kolom `id` (primary key), `judul` (`db.String(100)`), dan `mata_kuliah_id = db.Column(db.Integer, db.ForeignKey(\"mata_kuliah.id\"))`.",
+    "Masih di `Catatan`, tambahkan `mata_kuliah = db.relationship(\"MataKuliah\", back_populates=\"catatan\")`.",
+    "Buat route `GET /matkul/<int:id>` dengan view `detail_matkul`: ambil mata kuliah dengan `db.get_or_404`, lalu kembalikan nama diikuti `: ` dan judul catatannya yang digabung dengan `, `.",
+    "Di dalam `with app.app_context():`, panggil `db.create_all()`, buat `basis_data = MataKuliah(nama=\"Basis Data\")`, tambahkan dua catatan dengan `mata_kuliah=basis_data`, lalu `commit()`.",
+    "Buat test client. Cetak isi halaman `/matkul/1`, lalu cetak status code `/matkul/2`. Klik Cek jawaban.",
+  ]}
+  tests={[
+    { output: `Basis Data: Normalisasi tabel, Primary key dan foreign key
+404` },
+  ]}
+  hints={[
+    "Nama tabel untuk class `MataKuliah` adalah `mata_kuliah`. `db.ForeignKey` memakai nama tabel, `db.relationship` memakai nama class.",
+    "`back_populates` di satu sisi berisi nama atribut relasi di sisi lainnya: `MataKuliah.catatan` berpasangan dengan `Catatan.mata_kuliah`.",
+    "Di view: `judul = [c.judul for c in mk.catatan]`, lalu `return mk.nama + \": \" + \", \".join(judul)`.",
+    "Data awal: `db.session.add(Catatan(judul=\"Normalisasi tabel\", mata_kuliah=basis_data))`, lalu catatan kedua dengan cara yang sama.",
+  ]}
+  solution={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class MataKuliah(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100))
+    catatan = db.relationship("Catatan", back_populates="mata_kuliah")
+
+class Catatan(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100))
+    mata_kuliah_id = db.Column(db.Integer, db.ForeignKey("mata_kuliah.id"))
+    mata_kuliah = db.relationship("MataKuliah", back_populates="catatan")
+
+@app.get("/matkul/<int:id>")
+def detail_matkul(id):
+    mk = db.get_or_404(MataKuliah, id)
+    judul = [c.judul for c in mk.catatan]
+    return mk.nama + ": " + ", ".join(judul)
+
+with app.app_context():
+    db.create_all()
+    basis_data = MataKuliah(nama="Basis Data")
+    db.session.add(Catatan(judul="Normalisasi tabel", mata_kuliah=basis_data))
+    db.session.add(Catatan(judul="Primary key dan foreign key", mata_kuliah=basis_data))
+    db.session.commit()
+
+client = app.test_client()
+print(client.get("/matkul/1").get_data(as_text=True))
+print(client.get("/matkul/2").status_code)`}
+  reflect="Mata kuliah tidak pernah di-add ke session, tapi tetap tersimpan dan mendapat id. Kenapa bisa begitu?"
+>
+
+Buat dari nol aplikasi catatan kuliah dengan dua model yang berelasi one-to-many: satu
+`MataKuliah` (kolom `id`, `nama`) punya banyak `Catatan` (kolom `id`, `judul`, dan foreign key
+`mata_kuliah_id`). Hubungkan keduanya dengan `back_populates`: `MataKuliah.catatan` dan
+`Catatan.mata_kuliah`.
+
+Simpan satu mata kuliah `Basis Data` dengan dua catatan, berurutan: `Normalisasi tabel` dan
+`Primary key dan foreign key`. Route `GET /matkul/<id>` membalas nama mata kuliah, `: `, lalu
+judul catatannya dipisah `, `. Mata kuliah yang tidak ada dibalas 404.
+
+Cetak isi halaman `/matkul/1`, lalu status code `/matkul/2`. Output-nya persis:
+
+```
+Basis Data: Normalisasi tabel, Primary key dan foreign key
+404
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Satu kelas punya banyak siswa. Di tabel mana kolom foreign key ditaruh?",
+      options: ["Di tabel kelas (kelas.siswa_id)", "Di tabel siswa (siswa.kelas_id)", "Di kedua tabel"],
+      answer: 1,
+      explanation: "Foreign key selalu ada di sisi \"banyak\": setiap siswa menyimpan id kelasnya.",
+    },
+    {
+      question: "Mana yang benar-benar menjadi kolom di database?",
+      options: ["penulis_id = db.Column(db.Integer, db.ForeignKey(\"penulis.id\"))", "penulis = db.relationship(\"Penulis\", back_populates=\"buku\")", "Keduanya"],
+      answer: 0,
+      explanation: "db.relationship hanya jalan pintas di Python. Yang disimpan di database adalah kolom foreign key.",
+    },
+    {
+      question: "Apa yang dicetak program ini? (Model Penulis dan Buku seperti di lesson, dengan back_populates.)",
+      code: `with app.app_context():
+    tere = Penulis(nama="Tere Liye")
+    bumi = Buku(judul="Bumi", penulis=tere)
+    hujan = Buku(judul="Hujan", penulis=tere)
+    print(len(tere.buku))`,
+      options: ["0, karena belum di-commit", "2", "Error, karena belum ada penulis_id"],
+      answer: 1,
+      explanation: "back_populates menyinkronkan kedua sisi di Python, bahkan sebelum commit. tere.buku sudah berisi dua buku.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Relasi one-to-many: satu penulis punya banyak buku; foreign key ada di sisi "banyak".
+- `db.ForeignKey("penulis.id")` membuat kolom foreign key (pakai **nama tabel**).
+- `db.relationship("Penulis", back_populates="buku")` membuat jalan pintas Python (pakai **nama
+  class**); `back_populates` menghubungkan dua sisinya.
+- Hubungkan objek (`Buku(penulis=tere)` atau `tere.buku.append(...)`); SQLAlchemy mengisi
+  foreign key saat `commit()`.
+- `join()` dipakai untuk menyaring berdasarkan kolom di tabel lain.
+- `cascade="all, delete-orphan"` ikut menghapus data anak saat induknya dihapus.
+- Perubahan struktur tabel di proyek sungguhan dikelola dengan Flask-Migrate.

@@ -30,6 +30,26 @@ print(harga_baru)
 harga_baru = [h + 2000 for h in harga]
 print(harga_baru)`} />
 
+<CodeTrace caption="Perhatikan harga_baru tumbuh satu per satu di loop, lalu comprehension membuat list yang sama dalam satu baris." code={`harga = [10000, 15000, 8000]
+harga_baru = []
+for h in harga:
+    harga_baru.append(h + 2000)
+print(harga_baru)
+harga_baru = [h + 2000 for h in harga]
+print(harga_baru)`} steps={[
+  { line: 1, say: "Ini daftar harga awal.", vars: { harga: "[10000, 15000, 8000]" } },
+  { line: 2, say: "Cara lama dimulai dari list kosong.", vars: { harga_baru: "[]" } },
+  { line: 3, say: "Loop mengambil harga pertama.", vars: { h: "10000" } },
+  { line: 4, say: "Harga ditambah 2000, lalu append() memasukkannya ke list.", vars: { harga_baru: "[12000]" } },
+  { line: 3, say: "Putaran kedua.", vars: { h: "15000" } },
+  { line: 4, say: "List bertambah satu isi lagi.", vars: { harga_baru: "[12000, 17000]" } },
+  { line: 3, say: "Putaran terakhir.", vars: { h: "8000" } },
+  { line: 4, say: "Sekarang ketiga harga sudah naik.", vars: { harga_baru: "[12000, 17000, 10000]" } },
+  { line: 5, say: "Loop selesai karena harganya habis, dan hasilnya dicetak.", out: "[12000, 17000, 10000]" },
+  { line: 6, say: "Comprehension menjalankan h + 2000 untuk setiap h di harga, semuanya dalam satu baris.", vars: { harga_baru: "[12000, 17000, 10000]" } },
+  { line: 7, say: "Hasilnya persis sama dengan cara lama, tapi kodenya jauh lebih ringkas.", out: "[12000, 17000, 10000]" },
+]} />
+
 Bacanya dari kiri: "`h + 2000`, **untuk** setiap `h` **di** `harga`". Bentuk umumnya:
 
 ```python
@@ -120,6 +140,86 @@ label = []
 
 print(murah)
 print(label)`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki daftar remedial"
+  steps={[
+    "Klik Jalankan dan ketik `80 60 75 90`. Daftar remedial malah berisi nilai yang tinggi. Remedial artinya nilainya **di bawah** 75, jadi perbaiki syarat `if`-nya.",
+    "Baris `Status` mencetak `True`/`False`, bukan `Lulus`/`Remedial`. Urutan ekspresi `if`/`else` di depan `for` adalah `nilai_jika_benar if syarat else nilai_jika_salah`.",
+    "Tukar posisinya sehingga menjadi `\"Lulus\" if n >= 75 else \"Remedial\"`.",
+    "Jalankan lagi dengan input yang sama, lalu klik Cek jawaban.",
+  ]}
+  starter={`nilai = []
+for n in input("Nilai: ").split():
+    nilai.append(int(n))
+
+remedial = [n for n in nilai if n > 75]
+status = [n >= 75 if "Lulus" else "Remedial" for n in nilai]
+
+print("Remedial:", remedial)
+print("Status:", status)
+`}
+  tests={[
+    { input: ["80 60 75 90"], output: "Remedial: [60]\nStatus: ['Lulus', 'Remedial', 'Lulus', 'Lulus']" },
+    { input: ["70 74 95"], output: "Remedial: [70, 74]\nStatus: ['Remedial', 'Remedial', 'Lulus']" },
+  ]}
+  hints={[
+    "`if` di belakang menyaring: hanya `n` yang syaratnya benar yang masuk list.",
+    "`remedial = [n for n in nilai if n < 75]` dan `status = [\"Lulus\" if n >= 75 else \"Remedial\" for n in nilai]`.",
+  ]}
+  solution={`nilai = []
+for n in input("Nilai: ").split():
+    nilai.append(int(n))
+
+remedial = [n for n in nilai if n < 75]
+status = ["Lulus" if n >= 75 else "Remedial" for n in nilai]
+
+print("Remedial:", remedial)
+print("Status:", status)`}
+  reflect={"Loop di tiga baris pertama juga bisa ditulis sebagai comprehension. Coba tulis ulang `nilai` dalam satu baris."}
+>
+
+Guru ingin tahu siapa yang harus remedial (nilai di bawah 75) dan status setiap nilai. Program di
+bawah memakai dua list comprehension, tapi hasilnya salah. Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Diskon belanja di atas Rp20.000"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["10000 25000 40000"], output: "[10000, 22500, 36000]\nTotal: Rp68500" },
+    { input: ["20000 19999"], output: "[18000, 19999]\nTotal: Rp37999" },
+    { input: ["5000"], output: "[5000]\nTotal: Rp5000" },
+  ]}
+  hints={[
+    "Ubah input menjadi list angka dulu: `[int(h) for h in input().split()]`.",
+    "Setiap harga tetap masuk list, hanya nilainya yang berbeda. Jadi pakai `if`/`else` di **depan** `for`.",
+    "Harga setelah diskon 10% bisa dihitung tanpa desimal dengan `h * 90 // 100`.",
+  ]}
+  solution={`harga = [int(h) for h in input("Harga: ").split()]
+
+bayar = [h * 90 // 100 if h >= 20000 else h for h in harga]
+print(bayar)
+print(f"Total: Rp{sum(bayar)}")`}
+  reflect={"Kalau kamu memakai `if` di belakang `for`, apa yang terjadi pada barang yang harganya di bawah Rp20.000?"}
+>
+
+Minimarket dekat kampus memberi diskon 10% untuk setiap barang yang harganya **Rp20.000 atau
+lebih**. Minta harga-harga barang dalam satu baris (dipisah spasi), lalu cetak list harga
+setelah diskon (bilangan bulat) dan totalnya:
+
+```
+[10000, 22500, 36000]
+Total: Rp68500
+```
+
+Pakai list comprehension.
+
+</Exercise>
 
 ## Kuis
 

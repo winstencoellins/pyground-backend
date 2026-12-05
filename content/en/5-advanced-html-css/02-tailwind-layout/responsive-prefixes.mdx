@@ -1,0 +1,364 @@
+---
+title: Responsive Prefixes
+slug: responsive-prefixes
+stage: 5
+module: Tailwind Layout
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: "Build pages that adapt to the screen with the sm:, md:, lg:, and xl: prefixes, in place of media queries."
+---
+
+# Responsive Prefixes
+
+In Stage 4 you made pages responsive with **media queries**: base styles for phones, then
+`@media (min-width: 600px) { ... }` for wider screens. Tailwind uses the same way of thinking,
+**mobile-first**, but you don't write the media queries yourself. You just add a **prefix** in
+front of a class.
+
+## Unprefixed classes apply at every size
+
+This is the most important rule in this lesson:
+
+- A class **without a prefix**, such as `flex-col`, applies at **every** screen size, from
+  phones to monitors.
+- A class **with a prefix**, such as `md:flex-row`, applies **from** a certain width up, and
+  overrides the unprefixed class.
+
+So `flex flex-col md:flex-row` means: "stacked everywhere, but side by side from `md` up".
+Exactly like the CSS you wrote in Stage 4:
+
+```css
+.menu {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 48rem) {
+  .menu {
+    flex-direction: row;
+  }
+}
+```
+
+## Five breakpoints
+
+Tailwind comes with breakpoints that almost every team uses:
+
+| Prefix | Applies from | Roughly |
+| --- | --- | --- |
+| (no prefix) | 0 | Every screen, phones included |
+| `sm:` | 40rem (640px) | A phone turned sideways |
+| `md:` | 48rem (768px) | Tablet |
+| `lg:` | 64rem (1024px) | Laptop |
+| `xl:` | 80rem (1280px) | Wide monitor |
+
+Each prefix means "**from this size up**". `md:` doesn't mean "tablets only": it also applies on
+laptops and monitors, unless an `lg:` or `xl:` class overrides it.
+
+<Callout type="warning">
+  The most common mistake: writing `sm:flex-col` for phones. That actually means "from 640px up".
+  For phones, write the class **without a prefix**, then add prefixes for wider screens.
+</Callout>
+
+## Bu Sari's responsive menu
+
+Watch Bu Sari's menu being built mobile-first. The preview in this animation is narrow, like a
+phone screen, so the `md:` classes are written but not active yet. That's exactly what we expect:
+
+<PageTrace
+  caption="Mobile-first with Tailwind: unprefixed classes for phones, md: prefixes for screens from 48rem."
+  steps={[
+    {
+      say: "Base styles for phones: a one-column grid (grid-cols-1). The cards stack and are easy to read.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-1 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Fried rice</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Chicken noodles</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Iced tea</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "md:grid-cols-3 adds a rule: from 48rem, three columns. This preview is narrower than 48rem, so the cards stay stacked.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Fried rice</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Chicken noodles</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Iced tea</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "A promo banner for wide screens only: hidden hides it everywhere, md:block shows it from 48rem.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <p class="hidden md:block bg-teal-600 text-white p-4 rounded-lg mb-4">Free iced tea with every fried rice!</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Fried rice</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Chicken noodles</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Iced tea</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Prefixes work on other classes too: p-4 md:p-8 gives roomier padding on wide screens, and text-2xl md:text-4xl enlarges the heading.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 md:p-8">
+    <h1 class="text-2xl md:text-4xl font-bold mb-4">Bu Sari's Menu</h1>
+    <p class="hidden md:block bg-teal-600 text-white p-4 rounded-lg mb-4">Free iced tea with every fried rice!</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Fried rice</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Chicken noodles</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Iced tea</div>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+The editor's preview has two screens. The monitor icon shows your page on a 960px laptop screen
+(above 48rem, so `md:` classes apply), scaled down to fit. The phone icon shows it 375px wide, so
+only the unprefixed classes apply. Switch between them and watch the layout change. On your own
+page, just make the browser window wider and narrower.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 bg-amber-100 p-4 rounded-lg mb-4">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-4">
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+    <p class="hidden md:block bg-teal-600 text-white p-4 rounded-lg mb-4">Free iced tea with every fried rice!</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Fried rice</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Chicken noodles</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Iced tea</div>
+    </div>
+  </body>
+</html>`} />
+
+Compare how much you write. In Stage 4, every change needed its own `@media` block in
+style.css, far from the HTML. In Tailwind, all the rules for one element live in one `class`
+attribute, so you can see right away how that element looks at every size.
+
+<Callout type="tip">
+  Don't forget `<meta name="viewport" content="width=device-width, initial-scale=1">` in
+  `<head>`, just like in Stage 4. Without it, phones pretend to be 980px wide and every `md:`
+  class switches on.
+</Callout>
+
+## Practice
+
+The answer checker views your page in a frame about 900px wide. That's above 48rem, so `md:`
+classes **are active** when checked, while `lg:` (64rem) is not.
+
+<Exercise
+  type="guided"
+  title="A navbar that adapts"
+  steps={[
+    "Give `<header>` the classes `flex flex-col`: on phones, the logo and links stack.",
+    "Add `md:flex-row md:justify-between` so from 48rem they sit side by side, logo on the left and links on the right.",
+    "Give the promo `<p>` the classes `hidden md:block`: hidden on phones, shown from 48rem.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <header class="bg-amber-100 p-4 gap-2">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-4">
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+    <p class="bg-teal-600 text-white p-4">Free iced tea with every fried rice!</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<header>` uses `flex` and stacks on phones (`flex-col`)", selector: "header[class~=\"flex-col\"]", style: { display: "flex" } },
+    { name: "From `md:`, `<header>` is a row (`md:flex-row`)", selector: "header[class~=\"md:flex-row\"]", style: { "flex-direction": "row" } },
+    { name: "From `md:`, the logo and links are pushed to the edges (`md:justify-between`)", selector: "header[class~=\"md:justify-between\"]", style: { "justify-content": "space-between" } },
+    { name: "The promo is hidden on phones (`hidden`)", selector: "p[class~=\"hidden\"]" },
+    { name: "The promo shows from `md:` (`md:block`)", selector: "p[class~=\"md:block\"]", style: { display: "block" } },
+  ]}
+  hints={[
+    "Classes for phones have no prefix. Classes for wide screens get the `md:` prefix, for example `md:flex-row`.",
+    "Each class gets its own prefix: `md:flex-row md:justify-between`, not `md:flex-row-justify-between`.",
+    "`hidden` and `md:block` both go on the same `<p>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <header class="bg-amber-100 p-4 gap-2 flex flex-col md:flex-row md:justify-between">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-4">
+        <li>Menu</li>
+        <li>Location</li>
+        <li>Contact</li>
+      </ul>
+    </header>
+    <p class="hidden md:block bg-teal-600 text-white p-4">Free iced tea with every fried rice!</p>
+  </body>
+</html>`}
+  reflect="Why doesn't `md:justify-between` need an unprefixed partner for phones? Hint: on phones, `<header>` uses `flex-col`."
+>
+
+Bu Sari's navbar should stack on phones and sit in a row on wide screens. The promo only shows
+on wide screens.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A cake display for every screen"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <h1 class="font-bold">Bu Ani's Cakes</h1>
+    <div class="grid gap-4">
+      <div class="bg-pink-100 p-4 rounded-lg">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "The display is one column on phones (`grid-cols-1`)", selector: "div.grid[class~=\"grid-cols-1\"]" },
+    { name: "The display is three columns from `md:` (`md:grid-cols-3`)", selector: "div.grid[class~=\"md:grid-cols-3\"]", style: { "grid-template-columns": "repeat(3, minmax(0, 1fr))" } },
+    { name: "The display is four columns from `lg:` (`lg:grid-cols-4`)", selector: "div.grid[class~=\"lg:grid-cols-4\"]" },
+    { name: "`<body>` has 1rem of padding on phones (`p-4`)", selector: "body[class~=\"p-4\"]" },
+    { name: "`<body>` has 2rem of padding from `md:` (`md:p-8`)", selector: "body[class~=\"md:p-8\"]", style: { "padding-top": "2rem" } },
+    { name: "The heading is `text-2xl` on phones and `text-4xl` from `md:`", selector: "h1[class~=\"text-2xl\"][class~=\"md:text-4xl\"]", style: { "font-size": "var(--text-4xl)" } },
+  ]}
+  hints={[
+    "Write the phone classes first, without a prefix (`grid-cols-1`, `p-4`, `text-2xl`), then add the `md:` and `lg:` versions.",
+    "One element can have several prefixes at once: `grid-cols-1 md:grid-cols-3 lg:grid-cols-4`.",
+    "The checker sees a frame about 900px wide, so it sees three columns, not four. `lg:` is only checked for presence.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 md:p-8">
+    <h1 class="font-bold text-2xl md:text-4xl">Bu Ani's Cakes</h1>
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-3 lg:grid-cols-4">
+      <div class="bg-pink-100 p-4 rounded-lg">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  reflect="On a 1100px screen, how many columns show? Which class wins, even though `md:grid-cols-3` is also active at that width?"
+>
+
+Build a cake display that fits every screen, mobile-first:
+
+- The display is one column on phones, three columns from `md`, and four columns from `lg`.
+- `<body>` has 1rem of padding on phones and 2rem from `md`.
+- The heading is `text-2xl` on phones and `text-4xl` from `md`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "On a 375px phone, how many columns show for grid-cols-1 md:grid-cols-3?",
+      options: ["1", "3", "None, because grid-cols-1 is only for md"],
+      answer: 0,
+      explanation: "375px is smaller than 48rem (768px), so md:grid-cols-3 isn't active yet. The unprefixed class, grid-cols-1, applies.",
+    },
+    {
+      question: "What does md:flex-row mean?",
+      options: ["flex-direction: row on tablets only", "flex-direction: row from 48rem up", "flex-direction: row below 48rem"],
+      answer: 1,
+      explanation: "Every prefix means from that size up, like @media (min-width: 48rem).",
+    },
+    {
+      question: "You want a button to show only on phones and disappear from md up. Which classes are right?",
+      options: ["hidden md:block", "block md:hidden", "sm:block md:hidden"],
+      answer: 1,
+      explanation: "block applies at every size, then md:hidden hides it from 48rem. hidden md:block does the opposite.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Tailwind is mobile-first: classes **without a prefix** apply at every size.
+- `sm:` (40rem), `md:` (48rem), `lg:` (64rem), and `xl:` (80rem) mean "from this size up".
+- `flex-col md:flex-row` and `grid-cols-1 md:grid-cols-3` are the most common patterns.
+- `hidden md:block` hides an element on phones, `block md:hidden` does the opposite.
+- Prefixes replace `@media (min-width: ...)` blocks and keep all the rules in one `class` attribute.
+- Still write the viewport meta tag in `<head>`.

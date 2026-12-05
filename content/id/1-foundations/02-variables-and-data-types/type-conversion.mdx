@@ -39,6 +39,20 @@ print(berat + 1)`} />
 Ini akan sangat berguna di pelajaran berikutnya: semua yang diketik pengguna lewat `input()`
 selalu berupa **teks**, jadi harus diubah dulu sebelum dihitung.
 
+<CodeTrace caption="Perhatikan tanda kutip hilang saat teks diubah menjadi angka." code={`harga_teks = "15000"
+jumlah_teks = "3"
+total = int(harga_teks) * int(jumlah_teks)
+print("Total bayar:", total)
+berat = float("2.5")
+print(berat + 1)`} steps={[
+  { line: 1, say: "harga_teks masih teks, jadi belum bisa dihitung.", vars: { harga_teks: "'15000'" } },
+  { line: 2, say: "jumlah_teks juga teks, terlihat dari tanda kutipnya.", vars: { jumlah_teks: "'3'" } },
+  { line: 3, say: "int() mengubah kedua teks menjadi angka dulu, baru keduanya bisa dikalikan.", vars: { "int(harga_teks)": "15000", total: "45000" } },
+  { line: 4, say: "total sudah berupa angka hasil perkalian, bukan teks yang disambung.", out: "Total bayar: 45000" },
+  { line: 5, say: "Teks berisi desimal diubah dengan float(), bukan int().", vars: { berat: "2.5" } },
+  { line: 6, say: "Karena berat sudah angka, + menjumlahkan: 2.5 + 1 = 3.5.", out: "3.5" },
+]} />
+
 ## Hal-hal yang perlu diperhatikan
 
 `int()` pada angka desimal akan **membuang** bagian desimalnya (bukan membulatkan):

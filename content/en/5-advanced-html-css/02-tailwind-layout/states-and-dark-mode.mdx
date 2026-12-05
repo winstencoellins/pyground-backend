@@ -1,0 +1,325 @@
+---
+title: States and Dark Mode
+slug: states-and-dark-mode
+stage: 5
+module: Tailwind Layout
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: Change how elements look when hovered, focused with the keyboard, pressed, or disabled, then support dark mode with dark:.
+---
+
+# States and Dark Mode
+
+A good button gives signals: its color changes when the mouse passes over it, an outline appears
+when you reach it with the keyboard, and it looks faded when it can't be clicked yet. In plain
+CSS you write `:hover` or `:focus` in the selector. In Tailwind, it works like the responsive
+prefixes: put a **state prefix** in front of a class.
+
+## State prefixes
+
+`hover:bg-teal-700` means "use `bg-teal-700` only while the mouse is over this element". Outside
+that state, the unprefixed class applies.
+
+| Prefix | Plain CSS | Active when |
+| --- | --- | --- |
+| `hover:` | `:hover` | The mouse is over the element |
+| `focus:` | `:focus` | The element has focus (clicked or reached with Tab) |
+| `focus-visible:` | `:focus-visible` | Focused with the **keyboard** (the browser decides) |
+| `active:` | `:active` | Being pressed |
+| `disabled:` | `:disabled` | A button or input has the `disabled` attribute |
+
+Prefixes work on any class: colors, shadows, sizes, borders.
+
+## Why focus-visible matters
+
+Lots of people use a keyboard instead of a mouse: out of habit, because of a hand injury, or
+because they use a screen reader. They move between buttons with the **Tab** key, and they need a
+clear sign of where they are right now.
+
+`focus:` also shows when a button is clicked with the mouse, and some designers dislike that
+outline. `focus-visible:` only shows when the browser judges the sign is needed, usually when
+using the keyboard. So keyboard users still get help, and mouse users aren't bothered.
+
+<Callout type="warning">
+  Never remove the focus outline without replacing it. If you write `outline-none`, add a
+  `focus-visible:` outline or ring to replace it. We go deeper in the Accessibility module.
+</Callout>
+
+Watch an order button get its states one at a time. At each step, try hovering over the button in
+the preview, clicking it, then pressing Tab:
+
+<PageTrace
+  caption="The hover:, focus-visible:, active:, and disabled: prefixes give a button a signal for every state."
+  steps={[
+    {
+      say: "A basic teal-600 button. It doesn't change, whatever you do.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg">Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "hover:bg-teal-700 darkens the button when the mouse passes over it, a sign that it can be clicked.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700">Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "focus-visible:outline-2 and outline-offset-2 draw a thick outline around the button when you reach it with Tab.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800">Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "active:bg-teal-800 makes the button darker still while it's pressed, so it feels like a real button.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 active:bg-teal-800">Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "The second button has the disabled attribute. disabled:opacity-50 fades it, and disabled:cursor-not-allowed changes the cursor.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 active:bg-teal-800">Order now</button>
+    <button disabled class="bg-teal-600 text-white px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">Sold out</button>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## group: when the wrapper is hovered
+
+Sometimes the mouse is over a **card**, but what should change is the **heading inside it**. For
+that:
+
+1. Give the wrapper the class `group`.
+2. On the child, use the `group-hover:` prefix, for example `group-hover:text-teal-700`.
+
+Now the heading changes color when the mouse is anywhere over the card, not just over the
+heading.
+
+## Dark mode with dark:
+
+Phones and laptops now have a **dark mode** setting. The `dark:` prefix follows that setting:
+`bg-white dark:bg-gray-900` means white normally, but a very dark gray if the user's operating
+system is in dark mode. Behind the scenes, Tailwind v4 writes the media query
+`@media (prefers-color-scheme: dark)` for you.
+
+Pair every background and text color: if the background turns dark, the text has to turn light.
+
+Hover over the card below. Then switch your computer's display setting to dark mode (or light
+mode) and watch the card switch with it:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 bg-gray-100 dark:bg-gray-950">
+    <a href="#" class="group block max-w-sm bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg">
+      <h2 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-pink-600">Pandan sponge</h2>
+      <p class="text-gray-600 dark:text-gray-300">Soft, fragrant, and naturally green from pandan leaves.</p>
+      <span class="text-pink-600 font-semibold group-hover:underline">See details</span>
+    </a>
+  </body>
+</html>`} />
+
+<Callout type="info">
+  The answer checker views your page without a mouse, without focus, and in light mode. So classes
+  like `hover:` and `dark:` are checked for presence in the `class` attribute, while unprefixed
+  classes are checked by how the page looks.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="An order button that responds"
+  steps={[
+    "Add `hover:bg-teal-700` to the first button so it darkens when hovered.",
+    "Add `focus-visible:outline-2 focus-visible:outline-teal-800` for a keyboard focus outline.",
+    "Add `active:bg-teal-800` for when it's pressed.",
+    "Give the second button (the `disabled` one) the class `disabled:opacity-50`, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg">Order now</button>
+    <button disabled class="bg-teal-600 text-white px-4 py-2 rounded-lg">Sold out</button>
+  </body>
+</html>`}
+  checks={[
+    { name: "The first button has a `teal-600` background", selector: "button:not([disabled])", style: { "background-color": "var(--color-teal-600)" } },
+    { name: "The first button darkens when hovered (`hover:bg-teal-700`)", selector: "button[class~=\"hover:bg-teal-700\"]" },
+    { name: "The first button has a keyboard focus outline (`focus-visible:outline-2`)", selector: "button[class~=\"focus-visible:outline-2\"][class~=\"focus-visible:outline-teal-800\"]" },
+    { name: "The first button darkens when pressed (`active:bg-teal-800`)", selector: "button[class~=\"active:bg-teal-800\"]" },
+    { name: "The disabled button looks faded (`disabled:opacity-50`)", selector: "button[disabled]", style: { opacity: "0.5" } },
+  ]}
+  hints={[
+    "A state prefix goes right in front of a normal class, with no space: `hover:bg-teal-700`.",
+    "The focus outline needs two classes, each with its own prefix: `focus-visible:outline-2` and `focus-visible:outline-teal-800`.",
+    "`disabled:opacity-50` only applies to a button that has the `disabled` attribute.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-teal-800 active:bg-teal-800">Order now</button>
+    <button disabled class="bg-teal-600 text-white px-4 py-2 rounded-lg disabled:opacity-50">Sold out</button>
+  </body>
+</html>`}
+  reflect="Click inside the preview, then press Tab until the first button is selected. When does the focus outline show: when clicked with the mouse, when reached with Tab, or both?"
+>
+
+Bu Sari's order button gives no signals yet. Give it signals for the mouse, the keyboard, and
+being pressed, then fade the sold-out button.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A cake card with dark mode"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#" class="block max-w-sm p-6 rounded-xl shadow">
+      <h2 class="text-xl font-bold">Lapis legit</h2>
+      <p>Twenty layers, baked one at a time.</p>
+    </a>
+  </body>
+</html>`}
+  checks={[
+    { name: "The `<a>` card has a white background in light mode", selector: "a", style: { "background-color": "var(--color-white)" } },
+    { name: "The card has a `gray-800` background in dark mode (`dark:bg-gray-800`)", selector: "a[class~=\"dark:bg-gray-800\"]" },
+    { name: "The heading is `gray-900`, and white in dark mode", selector: "h2[class~=\"dark:text-white\"]", style: { color: "var(--color-gray-900)" } },
+    { name: "The card is a `group` wrapper", selector: "a[class~=\"group\"]" },
+    { name: "The heading turns `pink-600` when the card is hovered (`group-hover:text-pink-600`)", selector: "a h2[class~=\"group-hover:text-pink-600\"]" },
+    { name: "The card has a keyboard focus outline (`focus-visible:outline-2`)", selector: "a[class~=\"focus-visible:outline-2\"]" },
+  ]}
+  hints={[
+    "Pair every color: `bg-white dark:bg-gray-800` on the card, `text-gray-900 dark:text-white` on the heading.",
+    "`group` goes on the `<a>` wrapper, and `group-hover:` on the `<h2>` heading.",
+    "Links can be reached with Tab too, so give it `focus-visible:outline-2`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#" class="group block max-w-sm p-6 rounded-xl shadow bg-white dark:bg-gray-800 focus-visible:outline-2 focus-visible:outline-pink-600">
+      <h2 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-pink-600">Lapis legit</h2>
+      <p>Twenty layers, baked one at a time.</p>
+    </a>
+  </body>
+</html>`}
+  reflect="The `<p>` in your answer has no `dark:` color yet. How does it look in dark mode, and which class would you add?"
+>
+
+Make Bu Ani's cake card comfortable in both light and dark mode, and alive when hovered:
+
+- The `<a>` card has a white background, and `gray-800` in dark mode.
+- The heading is `gray-900`, and white in dark mode.
+- When the mouse is anywhere over the card, the heading turns `pink-600`.
+- The card has a `focus-visible:outline-2` focus outline for keyboard users.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "When does the class hover:bg-teal-700 apply?",
+      options: ["Always", "Only while the mouse is over that element", "Only on wide screens"],
+      answer: 1,
+      explanation: "The hover: prefix is the same as :hover in CSS. Otherwise the unprefixed class applies.",
+    },
+    {
+      question: "Why is focus-visible: often better than focus: for a focus outline?",
+      options: ["focus-visible: is faster", "The outline shows for keyboard users without bothering mouse users", "focus: doesn't work on buttons"],
+      answer: 1,
+      explanation: "The browser shows focus-visible when a focus sign is needed, usually when using Tab, not when clicking with the mouse.",
+    },
+    {
+      question: "A heading inside a card should change color when the mouse is over the card. What do you write?",
+      options: ["hover:text-pink-600 on the card", "group on the card, group-hover:text-pink-600 on the heading", "group-hover on the card, group on the heading"],
+      answer: 1,
+      explanation: "group marks the wrapper, then group-hover: on a child reacts when that wrapper is hovered.",
+    },
+    {
+      question: "In Tailwind v4, when does dark:bg-gray-900 apply by default?",
+      options: ["When the user clicks a dark button", "When the user's operating system is in dark mode", "After 6 pm"],
+      answer: 1,
+      explanation: "By default dark: uses the prefers-color-scheme: dark media query, which follows the operating system setting.",
+    },
+  ]}
+/>
+
+## Summary
+
+- State prefixes write a CSS pseudo-class in front of a class: `hover:`, `focus:`,
+  `focus-visible:`, `active:`, `disabled:`.
+- `focus-visible:` gives keyboard users a focus sign. Never remove focus outlines without a
+  replacement.
+- `group` on the wrapper and `group-hover:` on a child make the child react when the wrapper is
+  hovered.
+- `dark:` follows the operating system's dark mode (`prefers-color-scheme: dark`).
+- Pair background and text colors: `bg-white dark:bg-gray-800`, `text-gray-900 dark:text-white`.

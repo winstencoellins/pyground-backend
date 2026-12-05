@@ -1,0 +1,303 @@
+---
+title: Text and Lists
+slug: text-and-lists
+stage: 4
+module: HTML Basics
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Build heading levels, paragraphs, bold and italic text, and bulleted and numbered lists.
+---
+
+# Text and Lists
+
+A web page rarely holds just one paragraph. There's a big heading, subheadings, paragraphs, and
+lists: a food menu, recipe steps, boarding-house rules. In this lesson you'll learn the tags
+that organize all of that so the page is easy to read.
+
+## Heading levels: `<h1>` to `<h6>`
+
+HTML has six heading levels. `<h1>` is the most important, `<h6>` the smallest. Think of a
+book's table of contents: `<h1>` is the book title, `<h2>` a chapter, `<h3>` a section.
+
+<WebPlayground html={`<h1>Warung Bu Sari</h1>
+<h2>Menu</h2>
+<h3>Food</h3>
+<p>Fried rice, fried noodles, chicken soto.</p>
+<h3>Drinks</h3>
+<p>Iced sweet tea, iced orange.</p>
+<h2>Address</h2>
+<p>Jl. Melati No. 5</p>`} />
+
+Two simple rules:
+
+- **One `<h1>` per page**, for its main heading.
+- **Don't skip levels**: after `<h2>` comes `<h3>`, not straight to `<h5>`.
+
+<Callout type="warning">
+  Don't pick a heading level for its font size. `<h4>` doesn't mean "a slightly smaller
+  heading", it means "a subsection of an `<h3>`". Screen readers (apps that read pages aloud for
+  blind users) use heading levels to jump between sections. Font size comes later, with CSS.
+</Callout>
+
+## Paragraphs, line breaks, bold, and italic
+
+Try typing several lines inside one `<p>` in this editor. The browser joins them into a single
+line, because **line breaks and extra spaces in HTML are ignored**.
+
+<WebPlayground html={`<p>Warung Bu Sari
+is open     every day.</p>
+<p>Jl. Melati No. 5<br>Bandung</p>
+<p>Order <strong>by 10 a.m. at the latest</strong>, please.</p>
+<p>The sambal is <em>really</em> spicy.</p>`} />
+
+| Tag | Use |
+| --- | --- |
+| `<p>` | One paragraph. Paragraphs get space between them. |
+| `<br>` | A line break inside a paragraph (addresses, poems). Stands alone, no closing tag. |
+| `<strong>` | **Important** text. Usually shown bold. |
+| `<em>` | Text **emphasized** when read aloud. Usually shown in italics. |
+
+Want a new paragraph? Use a new `<p>`, not a pile of `<br>` tags.
+
+## Lists: `<ul>`, `<ol>`, and `<li>`
+
+There are two kinds of lists. Both hold their items in `<li>` (*list item*):
+
+- `<ul>` (*unordered list*): a bulleted list, when the order doesn't matter. Example: a menu.
+- `<ol>` (*ordered list*): a numbered list, when the order matters. Example: recipe steps.
+
+Watch how the menu list is built, and how one list goes inside another:
+
+<PageTrace
+  caption="A list is a <ul> or <ol> wrapping several <li>. Lists can be nested inside an <li>."
+  steps={[
+    {
+      say: "The page's main heading: one <h1>.",
+      html: `<h1>Warung Bu Sari Menu</h1>`,
+    },
+    {
+      say: "<ul> opens a bulleted list. Each <li> becomes one bullet.",
+      html: `<h1>Warung Bu Sari Menu</h1>
+<ul>
+  <li>Fried rice</li>
+  <li>Chicken soto</li>
+</ul>`,
+    },
+    {
+      say: "Lists can nest: a new <ul> INSIDE an <li> makes an indented sublist.",
+      html: `<h1>Warung Bu Sari Menu</h1>
+<ul>
+  <li>Fried rice
+    <ul>
+      <li>Regular</li>
+      <li>Special (with egg)</li>
+    </ul>
+  </li>
+  <li>Chicken soto</li>
+</ul>`,
+    },
+    {
+      say: "The order of how to order matters, so use <ol>. The browser numbers it for you.",
+      html: `<h1>Warung Bu Sari Menu</h1>
+<ul>
+  <li>Fried rice
+    <ul>
+      <li>Regular</li>
+      <li>Special (with egg)</li>
+    </ul>
+  </li>
+  <li>Chicken soto</li>
+</ul>
+<h2>How to order</h2>
+<ol>
+  <li>Pick from the menu.</li>
+  <li>Pay at the counter.</li>
+  <li>Wait for your name to be called.</li>
+</ol>`,
+    },
+  ]}
+/>
+
+<Callout type="tip">
+  A sublist goes **inside** the `<li>`, before `</li>`. If you put the second `<ul>` outside the
+  `<li>`, the browser still shows it, but the structure is wrong.
+</Callout>
+
+Try changing the `<ol>` below into a `<ul>` (both the opening and closing tag) and watch the
+numbers turn into bullets.
+
+<WebPlayground html={`<h2>House rules</h2>
+<ol>
+  <li>Guests leave before 10 p.m.</li>
+  <li>Turn off the light when you leave your room.</li>
+  <li>Pay rent by the 5th of the month.</li>
+</ol>`} />
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The warung menu"
+  steps={[
+    "Below the `<h1>`, add an `<h2>` that says `Food`.",
+    "Below it, add a `<ul>` with three `<li>`: `Fried rice`, `Fried noodles`, `Chicken soto`.",
+    "Add an `<h2>` that says `Drinks`, then a `<ul>` with two `<li>`: `Iced sweet tea`, `Iced orange`.",
+    "In the last paragraph, wrap `Rp15,000` in `<strong>`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari Menu</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari Menu</h1>
+
+    <p>Every dish is Rp15,000.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "There is still only one `<h1>`", selector: "body h1", count: 1 },
+    { name: "There are two `<h2>`", selector: "body h2", count: 2 },
+    { name: "There is an `<h2>` that says `Food`", selector: "body h2", text: "Food" },
+    { name: "There is an `<h2>` that says `Drinks`", selector: "body h2", text: "Drinks" },
+    { name: "There are two `<ul>`", selector: "body ul", count: 2 },
+    { name: "There are five `<li>` inside the `<ul>`s", selector: "body ul > li", count: 5 },
+    { name: "There is an `<li>` that says `Chicken soto`", selector: "body ul > li", text: "Chicken soto" },
+    { name: "There is an `<li>` that says `Iced orange`", selector: "body ul > li", text: "Iced orange" },
+    { name: "`Rp15,000` is wrapped in `<strong>` inside the `<p>`", selector: "body p strong", text: "Rp15,000" },
+  ]}
+  hints={[
+    "One list: `<ul>`, then a few `<li>...</li>`, then `</ul>`.",
+    "The order is: `<h2>Food</h2>`, the food `<ul>`, `<h2>Drinks</h2>`, the drinks `<ul>`, then the paragraph.",
+    "The last paragraph becomes `<p>Every dish is <strong>Rp15,000</strong>.</p>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari Menu</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari Menu</h1>
+    <h2>Food</h2>
+    <ul>
+      <li>Fried rice</li>
+      <li>Fried noodles</li>
+      <li>Chicken soto</li>
+    </ul>
+    <h2>Drinks</h2>
+    <ul>
+      <li>Iced sweet tea</li>
+      <li>Iced orange</li>
+    </ul>
+    <p>Every dish is <strong>Rp15,000</strong>.</p>
+  </body>
+</html>`}
+  reflect="Why are `Food` and `Drinks` written as `<h2>` rather than a second and third `<h1>`?"
+>
+
+Bu Sari wants her menu to look tidy: grouped into food and drinks, with the price standing out.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Iced sweet tea recipe"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Recipe</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "There is one `<h1>` that says `Iced Sweet Tea`", selector: "body h1", count: 1, text: "Iced Sweet Tea" },
+    { name: "The steps are in an `<ol>` with four `<li>`", selector: "body ol > li", count: 4 },
+    { name: "The first step holds a `<ul>` of three ingredients", selector: "body ol > li:first-child > ul > li", count: 3 },
+    { name: "One ingredient is `Ice cubes`", selector: "body ol > li:first-child > ul > li", text: "Ice cubes" },
+    { name: "The word `hot` is wrapped in `<em>`", selector: "body ol em", text: "hot" },
+    { name: "The last step says `Pour into a glass full of ice.`", selector: "body ol > li:last-child", text: "Pour into a glass full of ice." },
+  ]}
+  hints={[
+    "Recipe steps have an order, so use `<ol>`. Ingredients don't, so use `<ul>`.",
+    "The ingredient sublist goes inside the first `<li>`, before `</li>`: `<li>Get the ingredients: <ul>...</ul></li>`.",
+    "The second step: `<li>Brew the tea in <em>hot</em> water.</li>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Recipe</title>
+  </head>
+  <body>
+    <h1>Iced Sweet Tea</h1>
+    <ol>
+      <li>Get the ingredients:
+        <ul>
+          <li>Tea bags</li>
+          <li>Sugar</li>
+          <li>Ice cubes</li>
+        </ul>
+      </li>
+      <li>Brew the tea in <em>hot</em> water.</li>
+      <li>Add the sugar and stir.</li>
+      <li>Pour into a glass full of ice.</li>
+    </ol>
+  </body>
+</html>`}
+  reflect="The ingredients use `<ul>`, the steps use `<ol>`. What decided which one you picked?"
+>
+
+Write down Bu Sari's famous iced sweet tea recipe. The main heading is `Iced Sweet Tea`, then one
+**numbered** list with four steps:
+
+1. `Get the ingredients:` followed by a **bulleted** list inside it: `Tea bags`, `Sugar`, `Ice cubes`.
+2. `Brew the tea in hot water.` with the word `hot` emphasized using `<em>`.
+3. `Add the sugar and stir.`
+4. `Pour into a glass full of ice.`
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "How many <h1> should a page have?",
+      options: ["One", "One for each section", "As many as you like"],
+      answer: 0,
+      explanation: "<h1> is the page's main heading. The sections below it use <h2>, <h3>, and so on.",
+    },
+    {
+      question: "You're writing the steps for connecting a gas cylinder. Which tag fits best?",
+      options: ["<ul>", "<ol>", "<p> with a <br> on every line"],
+      answer: 1,
+      explanation: "The order of the steps matters, so use the numbered list <ol>.",
+    },
+    {
+      question: "Where does a sublist go?",
+      options: ["After the parent list's </ul>", "Inside the <li>, before </li>", "Inside an <h2>"],
+      answer: 1,
+      explanation: "A sublist belongs to one item, so its new <ul> or <ol> goes inside that <li>.",
+    },
+    {
+      question: "You press Enter three times in the middle of a <p>. What shows up?",
+      options: ["Three blank lines", "The text stays on one line; the Enters are ignored", "An error"],
+      answer: 1,
+      explanation: "Line breaks and extra spaces in HTML are ignored. Use <br> or a new <p> to start a new line.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Headings have six levels, `<h1>` to `<h6>`. One `<h1>` per page, and don't skip levels.
+- `<p>` for paragraphs, `<br>` for a line break inside one. Extra spaces and Enters are ignored.
+- `<strong>` for important text (bold), `<em>` for emphasis (italic).
+- `<ul>` for bulleted lists, `<ol>` for numbered lists, with `<li>` items. Sublists go inside an `<li>`.

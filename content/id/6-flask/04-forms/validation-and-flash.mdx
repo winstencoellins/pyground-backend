@@ -1,0 +1,454 @@
+---
+title: Validasi, Redirect, dan Flash
+slug: validation-and-flash
+stage: 6
+module: Formulir
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Periksa isi formulir di view, pakai pola Post/Redirect/Get, dan beri tahu pengguna hasilnya dengan flash message.
+---
+
+# Validasi, Redirect, dan Flash
+
+Formulir dari lesson sebelumnya menerima apa saja: nama kosong, jumlah pesanan `"dua"`, bahkan
+request tanpa isian sama sekali. Aplikasi sungguhan harus **memeriksa** data dulu sebelum
+memakainya. Setelah datanya benar, ada dua hal lagi yang perlu dipikirkan: ke mana pengguna
+diarahkan, dan bagaimana memberi tahu bahwa datanya sudah tersimpan.
+
+## Validasi di dalam view
+
+Validasi artinya mengecek setiap isian sesuai aturan. Kalau ada yang salah, kumpulkan pesan
+errornya dan balas dengan status **400**, tanda bahwa kesalahannya ada di data kiriman.
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+def validasi_pesanan(form):
+    errors = []
+    nama = form.get("nama", "").strip()
+    jumlah = form.get("jumlah", "")
+    if not nama:
+        errors.append("Nama wajib diisi")
+    if not jumlah.isdigit() or int(jumlah) < 1:
+        errors.append("Jumlah harus angka 1 atau lebih")
+    return errors
+
+@app.post("/pesan")
+def pesan():
+    errors = validasi_pesanan(request.form)
+    if errors:
+        return "; ".join(errors), 400
+    return "Pesanan diterima"
+
+client = app.test_client()
+percobaan = [
+    {"nama": "Dodi", "jumlah": "2"},
+    {"nama": "   ", "jumlah": "2"},
+    {"nama": "Sari", "jumlah": "nol"},
+    {},
+]
+for data in percobaan:
+    r = client.post("/pesan", data=data)
+    print(r.status_code, r.get_data(as_text=True))`} />
+
+Beberapa kebiasaan baik di sini:
+
+- `.strip()` membuang spasi di awal dan akhir, jadi nama `"   "` dianggap kosong.
+- `.get(..., "")` membuat isian yang tidak dikirim tetap bisa dicek, tanpa 400 otomatis.
+- Fungsi validasi dipisah dari view, jadi mudah diuji dan dipakai ulang.
+
+## Tampilkan lagi formulirnya, lengkap dengan error
+
+Di browser, membalas `"Nama wajib diisi"` saja kurang ramah. Lebih baik tampilkan formulir
+yang sama, berikut daftar error dan **isian yang sudah diketik**, supaya pengguna tidak perlu
+mengetik ulang semuanya.
+
+<Playground initialCode={`from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/daftar", methods=["GET", "POST"])
+def daftar():
+    nama = request.form.get("nama", "").strip()
+    kelas = request.form.get("kelas", "")
+    errors = []
+    if request.method == "POST":
+        if not nama:
+            errors.append("Nama wajib diisi")
+        if kelas not in ["10", "11", "12"]:
+            errors.append("Kelas harus 10, 11, atau 12")
+        if not errors:
+            return f"Pendaftaran {nama} berhasil"
+    status = 400 if errors else 200
+    return render_template("daftar.html", errors=errors, nama=nama, kelas=kelas), status
+
+client = app.test_client()
+r = client.post("/daftar", data={"nama": "Rina", "kelas": "13"})
+print(r.status_code)
+print(r.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Ekskul SMA 3{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/daftar.html": `{% extends "base.html" %}
+
+{% block judul %}Daftar Ekskul{% endblock %}
+
+{% block isi %}
+  <h1>Daftar Ekskul Robotika</h1>
+  {% for e in errors %}
+    <p class="error">{{ e }}</p>
+  {% endfor %}
+  <form method="post">
+    <label>Nama <input name="nama" value="{{ nama }}"></label>
+    <label>Kelas <input name="kelas" value="{{ kelas }}"></label>
+    <button>Daftar</button>
+  </form>
+{% endblock %}` }} />
+
+Lihat bagian `<main>` di output: pesan error tampil di atas formulir, dan `value="Rina"` membuat
+nama yang sudah diketik tetap ada di isiannya, jadi pengguna cukup membetulkan kelasnya.
+
+## Masalah tombol refresh
+
+Bayangkan view yang menyimpan pesanan lalu langsung membalas `"Pesanan diterima"`. Pengguna
+menekan refresh, dan browser bertanya "Kirim ulang formulir?". Kalau dijawab ya, POST yang
+sama dikirim lagi, dan pesanannya tersimpan **dua kali**.
+
+Solusinya adalah pola **Post/Redirect/Get (PRG)**:
+
+1. Browser mengirim **POST** berisi formulir.
+2. Kalau datanya valid, server menyimpan lalu membalas **redirect** (302) ke halaman lain.
+3. Browser otomatis membuka halaman itu dengan **GET**.
+
+Sekarang yang terakhir dibuka browser adalah GET, jadi refresh hanya memuat ulang daftar,
+tidak mengirim ulang pesanan. Kalau datanya *tidak* valid, jangan redirect: tampilkan formulir
+dengan error seperti tadi.
+
+Ikuti kedua jalurnya:
+
+<CodeTrace caption="Data tidak valid dibalas 400; data valid dibalas redirect." code={`from flask import Flask, request, redirect
+app = Flask(__name__)
+@app.post("/tugas")
+def tambah_tugas():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        return "Judul wajib diisi", 400
+    return redirect("/")
+client = app.test_client()
+r = client.post("/tugas", data={"judul": "   "})
+print(r.status_code, r.get_data(as_text=True))
+r = client.post("/tugas", data={"judul": "Kuis statistik"})
+print(r.status_code, r.headers["Location"])`} steps={[
+  { line: 9, say: "Test client siap mengirim request." },
+  { line: 10, say: "Kirim formulir yang judulnya hanya berisi spasi." },
+  { line: 5, say: ".strip() membuang semua spasi, jadi judul menjadi string kosong.", vars: { "judul": "''" } },
+  { line: 6, say: "String kosong bernilai False, jadi not judul bernilai True." },
+  { line: 7, say: "Data tidak valid: balas pesan error dengan status 400, tanpa redirect." },
+  { line: 11, say: "Kembali di program utama, response-nya 400.", vars: { "judul": null }, out: "400 Judul wajib diisi" },
+  { line: 12, say: "Kirim lagi, kali ini dengan judul yang benar." },
+  { line: 5, say: "Judul tidak kosong setelah di-strip.", vars: { "judul": "'Kuis statistik'" } },
+  { line: 8, say: "Data valid: balas redirect ke beranda. Di sini biasanya data disimpan dulu." },
+  { line: 13, say: "Status 302, dan header Location memberi tahu browser ke mana harus pergi.", vars: { "judul": null }, out: "302 /" },
+]} />
+
+Ingat `follow_redirects=True` dari modul Route: test client ikut membuka halaman tujuan
+redirect, seperti browser. Yang baru di sini adalah `r.request.path`, yaitu path halaman
+terakhir yang dibuka test client.
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for
+
+app = Flask(__name__)
+daftar_tugas = []
+
+@app.get("/tugas")
+def lihat_tugas():
+    return "Tugas: " + ", ".join(daftar_tugas)
+
+@app.post("/tugas")
+def tambah_tugas():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        return "Judul wajib diisi", 400
+    daftar_tugas.append(judul)
+    return redirect(url_for("lihat_tugas"))
+
+client = app.test_client()
+r = client.post("/tugas", data={"judul": "Kuis statistik"})
+print(r.status_code, r.headers["Location"])
+
+r = client.post("/tugas", data={"judul": "Makalah sejarah"}, follow_redirects=True)
+print(r.status_code, r.request.path)
+print(r.get_data(as_text=True))`} />
+
+<Callout type="info">
+  `daftar_tugas` di sini hanya list biasa, jadi isinya hilang setiap aplikasi dimulai ulang.
+  Di modul berikutnya kamu menyimpannya di database.
+</Callout>
+
+## Flash message: pesan sekali tampil
+
+Setelah redirect, halaman tujuan tidak tahu apa yang barusan terjadi. Bagaimana menampilkan
+"Tugas berhasil disimpan"? Flask punya **flash message**: pesan yang disimpan sebentar, lalu
+ditampilkan **satu kali** di request berikutnya.
+
+- `flash("pesan")` di view yang memproses POST.
+- `get_flashed_messages()` di template (atau di view) halaman tujuan. Fungsi ini otomatis
+  tersedia di setiap template, jadi tidak perlu dikirim lewat `render_template`. Setelah
+  dibaca, pesannya dihapus.
+
+Flash disimpan di **session**: tempat Flask menyimpan data kecil milik satu pengunjung di antara
+dua request. Datanya dititipkan di cookie browser dan **ditandatangani** dengan `SECRET_KEY`,
+supaya pengunjung tidak bisa mengubah isinya diam-diam. Karena itu, aplikasi wajib punya
+`SECRET_KEY` (session dibahas lagi di modul Flask-Login). Test client menyimpan cookie antar
+request, persis seperti browser.
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for, flash, render_template
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-rahasia"
+daftar_tugas = []
+
+@app.get("/tugas")
+def lihat_tugas():
+    return render_template("tugas.html", tugas=daftar_tugas)
+
+@app.post("/tugas")
+def tambah_tugas():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        return "Judul wajib diisi", 400
+    daftar_tugas.append(judul)
+    flash(f"Tugas {judul} disimpan")
+    return redirect(url_for("lihat_tugas"))
+
+client = app.test_client()
+r = client.post("/tugas", data={"judul": "Kuis statistik"}, follow_redirects=True)
+print(r.get_data(as_text=True))
+r = client.get("/tugas")
+print("Pesan flash masih ada?", 'class="flash"' in r.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Daftar Tugas{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% for pesan in get_flashed_messages() %}
+    <p class="flash">{{ pesan }}</p>
+  {% endfor %}
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/tugas.html": `{% extends "base.html" %}
+
+{% block isi %}
+  <h1>Daftar Tugas</h1>
+  <p>Jumlah tugas: {{ tugas|length }}</p>
+{% endblock %}` }} />
+
+Pesan flash ditampilkan di `base.html`, di atas `<main>`. Dengan begitu, halaman mana pun yang
+dituju redirect bisa menampilkan pesannya. Halaman pertama yang dicetak berisi
+`<p class="flash">Tugas Kuis statistik disimpan</p>`. Kunjungan kedua tidak menampilkan pesan
+lagi, karena flash sudah "dipakai".
+
+## Kategori pesan
+
+Pesan sukses dan pesan peringatan biasanya diberi warna berbeda. `flash()` menerima argumen
+kedua, yaitu kategori. Baca keduanya dengan `get_flashed_messages(with_categories=True)`,
+yang mengembalikan pasangan `(kategori, pesan)`.
+
+<Playground initialCode={`from flask import Flask, redirect, url_for, flash, render_template
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-rahasia"
+
+@app.get("/")
+def beranda():
+    return render_template("beranda.html")
+
+@app.post("/bayar")
+def bayar():
+    flash("Pembayaran berhasil", "sukses")
+    flash("Stok es teh tinggal 2", "peringatan")
+    return redirect(url_for("beranda"))
+
+client = app.test_client()
+r = client.post("/bayar", follow_redirects=True)
+print(r.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Warung Bu Ani{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% for kategori, pesan in get_flashed_messages(with_categories=True) %}
+    <p class="{{ kategori }}">{{ pesan }}</p>
+  {% endfor %}
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/beranda.html": `{% extends "base.html" %}
+
+{% block isi %}
+  <h1>Warung Bu Ani</h1>
+{% endblock %}`, "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 2rem;
+}
+
+.sukses {
+  color: green;
+}
+
+.peringatan {
+  color: darkorange;
+}` }} />
+
+Kategori dipakai sebagai `class`, jadi `static/style.css` bisa memberi warna berbeda untuk
+`.sukses` dan `.peringatan`.
+
+<Callout type="warning">
+  Formulir POST punya celah keamanan bernama **CSRF** (Cross-Site Request Forgery): situs lain
+  bisa diam-diam membuat browser penggunamu mengirim formulir ke aplikasimu. Di proyek
+  sungguhan, pakai ekstensi **Flask-WTF**. Ia menambahkan token rahasia ke setiap formulir
+  (`form.hidden_tag()` atau `csrf_token()`) dan menolak POST yang tidak membawa token itu.
+  Flask-WTF juga punya cara rapi untuk menulis aturan validasi. Di playground ini kita menulis
+  validasi sendiri supaya kamu paham apa yang terjadi di baliknya.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="challenge"
+  title="Pendaftaran ekskul"
+  tests={[
+    { input: ["Sari", "11"], output: `200
+Selamat datang, Sari!` },
+    { input: ["   ", "10"], output: `400
+Nama wajib diisi` },
+    { input: ["Bima", "13"], output: `400
+Kelas tidak valid` },
+    { input: ["  Rudi ", "12"], output: `200
+Selamat datang, Rudi!` },
+  ]}
+  hints={[
+    "Kerangkanya: import, `app`, `SECRET_KEY`, dua view (`beranda` dan `daftar`), lalu test client. `flash` butuh `app.config[\"SECRET_KEY\"]`.",
+    "Beranda cukup `return \" | \".join(get_flashed_messages())`. Import `get_flashed_messages` dari `flask`.",
+    "Buang spasi nama dengan `.strip()`. Kalau data salah, jangan redirect: langsung `return \"Nama wajib diisi\", 400`. Kelas dicek dengan `kelas not in [\"10\", \"11\", \"12\"]`.",
+    "Kalau semuanya benar: `flash(f\"Selamat datang, {nama}!\")` lalu `return redirect(url_for(\"beranda\"))`. Di bawah, kirim dengan `client.post(\"/daftar\", data={...}, follow_redirects=True)`.",
+  ]}
+  solution={`from flask import Flask, request, redirect, url_for, flash, get_flashed_messages
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "rahasia-ekskul"
+
+@app.get("/")
+def beranda():
+    return " | ".join(get_flashed_messages())
+
+@app.post("/daftar")
+def daftar():
+    nama = request.form.get("nama", "").strip()
+    kelas = request.form.get("kelas", "")
+    if not nama:
+        return "Nama wajib diisi", 400
+    if kelas not in ["10", "11", "12"]:
+        return "Kelas tidak valid", 400
+    flash(f"Selamat datang, {nama}!")
+    return redirect(url_for("beranda"))
+
+client = app.test_client()
+nama = input("Nama: ")
+kelas = input("Kelas: ")
+r = client.post("/daftar", data={"nama": nama, "kelas": kelas}, follow_redirects=True)
+print(r.status_code)
+print(r.get_data(as_text=True))`}
+  reflect="Kenapa response untuk data yang salah tidak memakai redirect dan flash, padahal data yang benar memakainya?"
+>
+
+Ekskul robotika membuka pendaftaran. Tulis dari nol aplikasi Flask dengan `SECRET_KEY` dan dua
+route:
+
+- `GET /` (view `beranda`) membalas semua flash message yang menunggu, digabung dengan `" | "`.
+- `POST /daftar` (view `daftar`) membaca isian `nama` dan `kelas`:
+  - Nama dibersihkan dengan `.strip()`. Kalau kosong, balas `Nama wajib diisi` dengan status 400.
+  - Kalau nama terisi tapi kelas bukan `10`, `11`, atau `12`, balas `Kelas tidak valid` dengan
+    status 400.
+  - Kalau semuanya benar, flash `Selamat datang, <nama>!` lalu redirect ke `beranda`.
+
+Program-mu lalu membaca nama dengan `input("Nama: ")` dan kelas dengan `input("Kelas: ")`,
+mengirimnya ke `/daftar` lewat test client dengan `follow_redirects=True`, lalu mencetak
+status code response, kemudian isi halamannya. Untuk nama `Sari` dan kelas `11`, output-nya:
+
+```
+200
+Selamat datang, Sari!
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Mengapa setelah POST yang berhasil sebaiknya membalas redirect?",
+      options: ["Supaya halaman lebih cepat", "Supaya refresh tidak mengirim ulang formulir", "Karena Flask tidak bisa membalas POST dengan teks"],
+      answer: 1,
+      explanation: "Dengan Post/Redirect/Get, request terakhir di browser adalah GET, jadi refresh hanya memuat ulang halaman.",
+    },
+    {
+      question: "Data formulir tidak valid. Apa balasan yang tepat?",
+      options: ["Redirect ke beranda dengan status 302", "Tampilkan formulir lagi beserta error, status 400", "Status 200 dengan halaman kosong"],
+      answer: 1,
+      explanation: "Jangan redirect kalau data salah. Tampilkan formulirnya lagi supaya pengguna bisa membetulkannya.",
+    },
+    {
+      question: "Apa yang dicetak baris terakhir program ini?",
+      code: `@app.get("/")
+def beranda():
+    return str(len(get_flashed_messages()))
+
+@app.post("/simpan")
+def simpan():
+    flash("Tersimpan")
+    return redirect("/")
+
+client = app.test_client()
+client.post("/simpan", follow_redirects=True)
+print(client.get("/").get_data(as_text=True))`,
+      options: ["1", "0", "2"],
+      answer: 1,
+      explanation: "Pesan flash sudah dibaca saat redirect diikuti. GET kedua tidak punya pesan lagi, jadi panjangnya 0.",
+    },
+    {
+      question: "Apa yang wajib diatur supaya flash() bisa dipakai?",
+      options: ["app.config[\"SECRET_KEY\"]", "app.config[\"DEBUG\"]", "Folder templates/"],
+      answer: 0,
+      explanation: "Flash disimpan di session, dan session butuh SECRET_KEY untuk menandatangani cookie-nya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Validasi setiap isian di view: `.strip()`, cek kosong, cek angka, cek pilihan yang boleh.
+- Data tidak valid: tampilkan lagi formulirnya dengan error dan isian lama, status 400.
+- Data valid: simpan, lalu **redirect** (Post/Redirect/Get) supaya refresh tidak mengirim ulang.
+- `follow_redirects=True` membuat test client mengikuti redirect seperti browser.
+- `flash("pesan", "kategori")` menyimpan pesan untuk request berikutnya;
+  `get_flashed_messages()` membacanya sekali. Butuh `SECRET_KEY`.
+- Di proyek sungguhan, lindungi formulir dari CSRF dengan Flask-WTF.

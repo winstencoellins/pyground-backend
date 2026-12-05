@@ -1,12 +1,15 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { jakartaDayNumber, jakartaDayStart } from "../../lib/jakarta";
 
-// Daily-rotating marketer codes: HANDLE-XXXXX. XXXXX = HMAC(marketer's secret, Jakarta day number), so
-// there is nothing to generate or store per day; replacing a marketer's secret revokes all their codes.
+// Marketer promo codes. Buyers see an ordinary voucher, never the marketer's handle:
+// - permanent: the marketer's promoCode, 6 random characters ("K7Q2MX");
+// - daily: PROMOCODE-XXXXX, XXXXX = HMAC(marketer's secret, Jakarta day number), so there is nothing to store per
+//   day. Resetting a marketer replaces both the secret and the promoCode, revoking every code they shared.
 
 /** No I or O (read as 1 and 0); 32 symbols, so each 5-bit chunk maps to exactly one, without bias. */
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const SUFFIX = 5; // 32^5 = 33.5 million per day, behind a rate limit
+const PROMO = 6; // 32^6 = 1 billion
 /** Yesterday's code still works until 06:00 WIB, so a code shared late in the evening isn't wasted. */
 const GRACE_MS = 6 * 3_600_000;
 /** How far back an old code is still recognised, to tell the buyer it expired rather than "invalid". */
@@ -16,6 +19,9 @@ export const HANDLE_RE = /^[A-Z0-9]{3,12}$/;
 
 export const newCodeSecret = () => randomBytes(32).toString("base64url");
 
+/** A fresh permanent code. Each byte & 31 picks one of 32 symbols without bias. */
+export const newPromoCode = () => [...randomBytes(PROMO)].map((b) => ALPHABET[b & 31]).join("");
+
 export function suffixFor(secret: string, day: number): string {
   const mac = createHmac("sha256", secret).update(`pyground-marketer-code:${day}`).digest();
   let out = "";
@@ -23,23 +29,24 @@ export function suffixFor(secret: string, day: number): string {
   return out;
 }
 
-export const codeFor = (m: { handle: string; codeSecret: string }, day: number) =>
-  `${m.handle}-${suffixFor(m.codeSecret, day)}`;
+export const codeFor = (m: { promoCode: string; codeSecret: string }, day: number) =>
+  `${m.promoCode}-${suffixFor(m.codeSecret, day)}`;
 
 /** Today's code, plus when it stops being today's (the next 00:00 WIB). */
-export function todaysCode(m: { handle: string; codeSecret: string }, now = new Date()) {
+export function todaysCode(m: { promoCode: string; codeSecret: string }, now = new Date()) {
   const day = jakartaDayNumber(now);
   return { code: codeFor(m, day), rotatesAt: jakartaDayStart(day + 1) };
 }
 
-/** "rina-7k3qx", " RINA 7K3QX ", "RINA7K3QX" -> { handle: "RINA", suffix: "7K3QX" }; null if it can't be a code. */
-export function parseCode(input: string): { handle: string; suffix: string } | null {
+/**
+ * "k7q2mx" -> { promoCode: "K7Q2MX", suffix: null } (permanent); "k7q2mx-7k3qx", " K7Q2MX 7K3QX " ->
+ * { promoCode: "K7Q2MX", suffix: "7K3QX" } (daily); null if it can't be a code.
+ */
+export function parseCode(input: string): { promoCode: string; suffix: string | null } | null {
   const compact = input.toUpperCase().replace(/[\s-]/g, "");
-  if (compact.length < 3 + SUFFIX || compact.length > 12 + SUFFIX) return null;
-  const handle = compact.slice(0, -SUFFIX);
-  const suffix = compact.slice(-SUFFIX);
-  if (!HANDLE_RE.test(handle) || ![...suffix].every((c) => ALPHABET.includes(c))) return null;
-  return { handle, suffix };
+  if (compact.length !== PROMO && compact.length !== PROMO + SUFFIX) return null;
+  if (![...compact].every((c) => ALPHABET.includes(c))) return null;
+  return { promoCode: compact.slice(0, PROMO), suffix: compact.slice(PROMO) || null };
 }
 
 const same = (a: string, b: string) => timingSafeEqual(Buffer.from(a), Buffer.from(b));

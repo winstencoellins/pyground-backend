@@ -61,6 +61,20 @@ del harga_menu["mie ayam"]        # dihapus
 
 print(harga_menu)`} />
 
+<CodeTrace caption="Perhatikan pasangan kunci dan nilai di harga_menu bertambah, berubah, dan hilang." code={`harga_menu = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
+print(harga_menu["mie ayam"])
+harga_menu["soto"] = 13000
+harga_menu["es teh"] = 5000
+del harga_menu["mie ayam"]
+print(harga_menu)`} steps={[
+  { line: 1, say: "Setiap menu disimpan sebagai pasangan kunci dan nilai.", vars: { harga_menu: "{'nasi goreng': 15000, 'mie ayam': 12000, 'es teh': 4000}" } },
+  { line: 2, say: "Python mencari lewat kunci, bukan nomor urut, lalu memberi nilainya.", out: "12000" },
+  { line: 3, say: "Kunci soto belum ada, jadi pasangan baru ditambahkan.", vars: { harga_menu: "{'nasi goreng': 15000, 'mie ayam': 12000, 'es teh': 4000, 'soto': 13000}" } },
+  { line: 4, say: "Kunci es teh sudah ada, jadi nilainya saja yang diganti.", vars: { harga_menu: "{'nasi goreng': 15000, 'mie ayam': 12000, 'es teh': 5000, 'soto': 13000}" } },
+  { line: 5, say: "del membuang kunci mie ayam beserta nilainya.", vars: { harga_menu: "{'nasi goreng': 15000, 'es teh': 5000, 'soto': 13000}" } },
+  { line: 6, say: "print menampilkan isi dictionary yang terbaru.", out: "{'nasi goreng': 15000, 'es teh': 5000, 'soto': 13000}" },
+]} />
+
 ## KeyError dan cara mengecek kunci
 
 Kalau kamu membaca kunci yang tidak ada, Python berhenti dengan `KeyError`:
@@ -101,18 +115,89 @@ print(f"Stok {barang}: {stok.get(barang, 0)}")`} />
 
 ## Latihan
 
-Buat data kos milik Budi. Tambahkan kunci `"wifi"`, naikkan harga sewa, lalu tampilkan
-nomor kamar dengan `get()` (pakai nilai bawaan kalau tidak ada).
+<Exercise
+  type="guided"
+  title="Cek harga menu"
+  steps={[
+    "Tambahkan menu baru dengan menulis kunci baru: `harga_menu['soto'] = 13000`.",
+    "Jalankan dan ketik `bakso`. Program berhenti dengan `KeyError`, karena kunci itu tidak ada.",
+    "Sebelum membaca harga, cek dulu dengan `if pesanan in harga_menu:`. Kalau tidak ada, cetak `Maaf, bakso tidak ada di menu` (dengan nama pesanan yang diketik).",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`harga_menu = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
 
-<Playground initialCode={`kos = {"nama": "Budi", "kamar": "A3", "sewa": 800000}
+# Tambahkan soto dengan harga 13000 di sini
 
-# 1. Tambahkan kunci "wifi" dengan nilai True
+pesanan = input("Pesan apa? ")
+print(f"Harga {pesanan}: Rp{harga_menu[pesanan]:,}")
+`}
+  tests={[
+    { input: ["mie ayam"], output: "Harga mie ayam: Rp12,000" },
+    { input: ["soto"], output: "Harga soto: Rp13,000" },
+    { input: ["bakso"], output: "Maaf, bakso tidak ada di menu" },
+  ]}
+  hints={[
+    "`in` pada dictionary memeriksa kunci, jadi `'bakso' in harga_menu` bernilai `False`.",
+    "Pindahkan `print` harga ke dalam `if`, lalu tambahkan `else` dengan `print(f'Maaf, {pesanan} tidak ada di menu')`.",
+  ]}
+  solution={`harga_menu = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
 
-# 2. Naikkan sewa menjadi 850000
+harga_menu["soto"] = 13000
 
-# 3. Tampilkan nomor kamar dengan get(), nilai bawaan "belum ada"
+pesanan = input("Pesan apa? ")
+if pesanan in harga_menu:
+    print(f"Harga {pesanan}: Rp{harga_menu[pesanan]:,}")
+else:
+    print(f"Maaf, {pesanan} tidak ada di menu")`}
+  reflect="Program ini juga bisa ditulis dengan `get()`. Kapan kamu memilih `in`, dan kapan `get()`?"
+>
 
-print(kos)`} />
+Pembeli mengetik nama menu, lalu program menampilkan harganya, misalnya
+`Harga mie ayam: Rp12,000`. Warung baru menambah menu `soto` seharga Rp13,000, dan program ini
+berhenti dengan error kalau menunya tidak ada. Perbaiki keduanya. Untuk menu yang tidak ada,
+cetak misalnya `Maaf, bakso tidak ada di menu`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Stok warung"
+  starter={`# Tulis programmu di sini
+stok = {"beras": 10, "telur": 30, "minyak": 5}
+`}
+  tests={[
+    { input: ["telur", "3"], output: "Terjual 3 telur, sisa 27" },
+    { input: ["beras", "15"], output: "Stok beras tidak cukup, sisa 10" },
+    { input: ["beras", "10"], output: "Terjual 10 beras, sisa 0" },
+    { input: ["gula", "1"], output: "Stok gula tidak cukup, sisa 0" },
+  ]}
+  hints={[
+    "`stok.get(barang, 0)` memberi 0 untuk barang yang tidak ada, tanpa `KeyError`.",
+    "Bandingkan sisa stok dengan jumlah yang dibeli. Kalau sama persis, stoknya masih cukup.",
+    "Kurangi stok dengan `stok[barang] = stok[barang] - jumlah`, lalu cetak sisanya.",
+  ]}
+  solution={`stok = {"beras": 10, "telur": 30, "minyak": 5}
+
+barang = input("Barang: ")
+jumlah = int(input("Jumlah: "))
+
+if stok.get(barang, 0) >= jumlah:
+    stok[barang] = stok[barang] - jumlah
+    print(f"Terjual {jumlah} {barang}, sisa {stok[barang]}")
+else:
+    print(f"Stok {barang} tidak cukup, sisa {stok.get(barang, 0)}")`}
+  reflect="Bagaimana kalau pembeli mengetik jumlah `-5`? Apa yang terjadi pada stok, dan bagaimana mencegahnya?"
+>
+
+Stok warung disimpan di dictionary yang sudah tersedia di editor. Minta nama barang, lalu jumlah
+yang dibeli.
+
+- Kalau stoknya cukup, kurangi stok lalu cetak `Terjual 3 telur, sisa 27`.
+- Kalau tidak cukup, cetak `Stok beras tidak cukup, sisa 10`.
+
+Barang yang tidak ada di stok dianggap sisanya 0.
+
+</Exercise>
 
 ## Kuis
 

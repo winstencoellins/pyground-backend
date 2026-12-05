@@ -1,0 +1,491 @@
+---
+title: Transisi dan Animasi
+slug: transitions-and-motion
+stage: 5
+module: CSS Modern
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: Buat perubahan tampilan yang halus dengan transition dan transform, buat animasi dengan @keyframes, dan hormati pengguna yang memilih gerakan minim.
+---
+
+# Transisi dan Animasi
+
+Arahkan mouse ke sebuah tombol di situs yang rapi: warnanya tidak berganti tiba-tiba, tapi
+memudar dalam sepersekian detik. Tombolnya mungkin sedikit terangkat. Gerakan kecil seperti
+itu membuat halaman terasa hidup dan memberi tanda "ini bisa diklik".
+
+Semuanya bisa dibuat dengan CSS saja, tanpa JavaScript.
+
+## `transition`: perubahan yang halus
+
+Tanpa transition, perubahan gaya (misalnya saat `:hover`) terjadi seketika. Dengan
+transition, browser mengisi langkah-langkah di antaranya. Transition punya tiga bagian utama:
+
+```css
+.tombol {
+  transition: background-color 0.3s ease;
+}
+```
+
+| Bagian | Contoh | Artinya |
+| --- | --- | --- |
+| Properti | `background-color`, `transform`, `all` | Apa yang dibuat halus |
+| Durasi | `0.3s`, `200ms` | Berapa lama perubahannya |
+| Easing | `ease`, `ease-in`, `ease-out`, `linear` | Pola kecepatannya |
+
+`ease-out` mulai cepat lalu melambat: terasa paling alami untuk respons tombol. Durasi 150ms
+sampai 300ms biasanya pas. Lebih lama dari itu, halamannya terasa lamban.
+
+Transition ditulis di aturan **biasa** (`.tombol`), bukan di `:hover`, supaya berlaku ke dua
+arah: saat mouse masuk dan saat mouse keluar.
+
+## `transform`: geser, perbesar, putar
+
+`transform` mengubah tampilan elemen tanpa menggeser elemen lain di sekitarnya:
+
+- `translateY(-4px)`: geser 4px ke atas (`translateX` untuk ke samping),
+- `scale(1.05)`: perbesar 5%,
+- `rotate(-6deg)`: putar 6 derajat berlawanan arah jarum jam.
+
+Bisa digabung dengan spasi: `transform: translateY(-4px) scale(1.05);`.
+
+Arahkan mouse ke tombol dan kartu di pratinjau ini:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="kartu">
+      <span class="lencana">Baru!</span>
+      <h2>Nasi goreng rendang</h2>
+      <button class="tombol">Pesan</button>
+    </div>
+  </body>
+</html>`} css={`.kartu {
+  width: 220px;
+  padding: 16px;
+  background-color: #fffbeb;
+  transition: transform 0.3s ease-out;
+}
+
+.kartu:hover {
+  transform: translateY(-6px);
+}
+
+.lencana {
+  display: inline-block;
+  background-color: #dc2626;
+  color: white;
+  padding: 2px 8px;
+  transform: rotate(-6deg);
+}
+
+.tombol {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  transition: transform 0.2s ease-out, background-color 0.2s ease-out;
+}
+
+.tombol:hover {
+  background-color: #115e59;
+  transform: scale(1.05);
+}`} />
+
+## Animasikan hanya `transform` dan `opacity`
+
+Kamu bisa membuat transition untuk `width`, `margin`, atau `top`. Tapi setiap kali properti
+seperti itu berubah, browser harus menghitung ulang posisi semua elemen di sekitarnya, berkali-kali
+dalam satu detik. Di ponsel murah, gerakannya jadi patah-patah.
+
+`transform` dan `opacity` berbeda: browser bisa menggerakkannya tanpa menghitung ulang tata
+letak. Jadi aturan praktisnya: **mau menggeser, pakai `translate`; mau memperbesar, pakai
+`scale`; mau memudar, pakai `opacity`.**
+
+## `@keyframes` dan `animation`
+
+Transition butuh pemicu (misalnya hover). Kalau kamu ingin gerakan yang berjalan sendiri,
+misalnya titik loading yang berdenyut, pakai **animation**. Langkahnya:
+
+<PageTrace
+  caption="Animasi butuh dua bagian: @keyframes yang mendefinisikan gerakannya, dan animation yang memasangnya ke elemen."
+  steps={[
+    {
+      say: "Tiga titik loading yang diam.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Memuat</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="loading">
+      <span class="titik"></span>
+      <span class="titik"></span>
+      <span class="titik"></span>
+    </div>
+  </body>
+</html>`,
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.titik {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+}`,
+    },
+    {
+      say: "@keyframes denyut memberi nama pada sebuah gerakan: dari normal, di tengah mengecil dan memudar, lalu kembali. Belum ada yang bergerak, karena belum dipasang.",
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.titik {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+}
+
+@keyframes denyut {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}`,
+    },
+    {
+      say: "animation: denyut 1s ease-in-out infinite memasangnya: nama gerakan, durasi satu putaran, easing, dan diulang terus.",
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.titik {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+  animation: denyut 1s ease-in-out infinite;
+}
+
+@keyframes denyut {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}`,
+    },
+    {
+      say: "animation-delay membuat titik kedua dan ketiga mulai sedikit terlambat, jadi denyutnya berjalan seperti gelombang.",
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.titik {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+  animation: denyut 1s ease-in-out infinite;
+}
+
+.titik:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.titik:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes denyut {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}`,
+    },
+  ]}
+/>
+
+Urutan di `animation` bebas, kecuali dua waktu: yang pertama durasi, yang kedua delay.
+
+## Gerakan minim: `prefers-reduced-motion`
+
+Sebagian orang merasa pusing atau mual melihat gerakan di layar. Mereka bisa menyalakan
+pengaturan "kurangi gerakan" di ponsel atau laptopnya, dan CSS bisa membacanya:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .kartu {
+    transition: none;
+  }
+
+  .kartu:hover {
+    transform: none;
+  }
+}
+```
+
+Untuk hiasan, matikan saja gerakannya. Untuk gerakan yang punya arti, seperti indikator
+loading, jangan dihapus total (orang tetap perlu tahu halamannya sedang memuat): perlambat
+atau sederhanakan saja, misalnya `animation-duration: 3s`.
+
+<Callout type="warning">
+  Cek jawaban melihat halamanmu tanpa mouse, jadi tidak ada hover. Karena itu cek di latihan
+  melihat aturan `transition` dan `animation` di elemennya, bukan hasil hover. Coba gerakannya
+  sendiri dengan mouse di pratinjau.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Tombol yang terangkat"
+  steps={[
+    "Di `.tombol`, tambahkan `transition: transform 0.2s ease-out;`.",
+    "Tambahkan aturan `.tombol:hover` dengan `transform: translateY(-4px) scale(1.05);`.",
+    "Di `.lencana`, tambahkan `transform: rotate(-6deg);` supaya lencananya miring.",
+    "Arahkan mouse ke tombol di pratinjau, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <span class="lencana">Promo</span>
+    <h1>Es teh gratis hari ini</h1>
+    <button class="tombol">Ambil promo</button>
+  </body>
+</html>`}
+  files={{ "style.css": `.lencana {
+  display: inline-block;
+  background-color: #dc2626;
+  color: white;
+  padding: 2px 8px;
+}
+
+.tombol {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  checks={[
+    { name: "`.tombol` memberi transition pada `transform`", selector: ".tombol", style: { "transition-property": "transform" } },
+    { name: "Durasinya `0.2s`", selector: ".tombol", style: { "transition-duration": "0.2s" } },
+    { name: "Easing-nya `ease-out`", selector: ".tombol", style: { "transition-timing-function": "ease-out" } },
+    { name: "`.lencana` diputar `-6deg`", selector: ".lencana", style: { transform: "rotate(-6deg)" } },
+  ]}
+  hints={[
+    "Transition ditulis di `.tombol`, bukan di `.tombol:hover`, supaya halus ke dua arah.",
+    "Gabungkan beberapa transform dengan spasi, bukan koma: `translateY(-4px) scale(1.05)`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <span class="lencana">Promo</span>
+    <h1>Es teh gratis hari ini</h1>
+    <button class="tombol">Ambil promo</button>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.lencana {
+  display: inline-block;
+  background-color: #dc2626;
+  color: white;
+  padding: 2px 8px;
+  transform: rotate(-6deg);
+}
+
+.tombol {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  transition: transform 0.2s ease-out;
+}
+
+.tombol:hover {
+  transform: translateY(-4px) scale(1.05);
+}` }}
+  reflect="Pindahkan `transition` dari `.tombol` ke `.tombol:hover`. Apa bedanya saat mouse keluar dari tombol?"
+>
+
+Bu Sari ingin tombol promonya terasa hidup: saat diarahkan mouse, tombolnya terangkat dan
+sedikit membesar dengan halus. Lencana "Promo" di atasnya dibuat miring supaya menarik perhatian.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Titik loading"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Memuat pesanan</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Pesananmu sedang diproses</p>
+    <div class="loading">
+      <span class="titik"></span>
+      <span class="titik"></span>
+      <span class="titik"></span>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.loading {
+  display: flex;
+  gap: 8px;
+}
+
+.titik {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #be185d;
+}` }}
+  checks={[
+    { name: "Setiap `.titik` memakai animasi bernama `denyut`", selector: ".titik", count: 3, style: { "animation-name": "denyut" } },
+    { name: "Animasinya diulang terus (`infinite`)", selector: ".titik", style: { "animation-iteration-count": "infinite" } },
+    { name: "Easing-nya `ease-in-out`", selector: ".titik", style: { "animation-timing-function": "ease-in-out" } },
+    { name: "Titik kedua mulai `0.2s` lebih lambat", selector: ".titik:nth-child(2)", style: { "animation-delay": "0.2s" } },
+  ]}
+  hints={[
+    "Tulis dulu `@keyframes denyut { }` dengan `0%, 100%` dan `50%`. Animasikan `transform: scale(...)` dan `opacity`, bukan `width`.",
+    "Pasang dengan `animation: denyut 1s ease-in-out infinite;` di `.titik`.",
+    "Untuk titik kedua: `.titik:nth-child(2) { animation-delay: 0.2s; }`. Untuk gerakan minim: `@media (prefers-reduced-motion: reduce) { .titik { animation-duration: 3s; } }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Memuat pesanan</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Pesananmu sedang diproses</p>
+    <div class="loading">
+      <span class="titik"></span>
+      <span class="titik"></span>
+      <span class="titik"></span>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.loading {
+  display: flex;
+  gap: 8px;
+}
+
+.titik {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #be185d;
+  animation: denyut 1s ease-in-out infinite;
+}
+
+.titik:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.titik:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes denyut {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titik {
+    animation-duration: 3s;
+  }
+}` }}
+  reflect="Untuk indikator loading kamu memperlambat animasinya, bukan mematikannya. Kapan sebaiknya animasi dimatikan total?"
+>
+
+Toko Kue Bu Rina butuh indikator "sedang memuat". Buat animasi bernama `denyut` yang
+mengecilkan dan memudarkan titik lalu mengembalikannya. Setiap `.titik` memakainya dengan
+easing `ease-in-out`, diulang terus. Titik kedua mulai `0.2s` lebih lambat (titik ketiga
+`0.4s`, kalau mau). Untuk pengguna yang memilih gerakan minim, perlambat animasinya.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Di mana sebaiknya transition ditulis supaya halus saat mouse masuk dan keluar?",
+      options: ["Di .tombol:hover", "Di .tombol", "Di @keyframes"],
+      answer: 1,
+      explanation: "Transition di aturan biasa berlaku untuk setiap perubahan, jadi halus ke dua arah. Di :hover, transisinya hilang begitu mouse keluar.",
+    },
+    {
+      question: "Kamu ingin kartu bergeser 10px ke atas dengan mulus, juga di ponsel murah. Properti apa yang dianimasikan?",
+      options: ["margin-top", "top", "transform: translateY(-10px)"],
+      answer: 2,
+      explanation: "transform tidak memaksa browser menghitung ulang tata letak, jadi gerakannya tetap mulus.",
+    },
+    {
+      question: "Apa guna @media (prefers-reduced-motion: reduce)?",
+      options: ["Mempercepat animasi di ponsel", "Mengurangi atau mematikan gerakan untuk orang yang memilihnya", "Mematikan semua CSS"],
+      answer: 1,
+      explanation: "Media query ini berlaku kalau pengguna menyalakan pengaturan kurangi gerakan di perangkatnya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `transition: properti durasi easing` membuat perubahan gaya berjalan halus; tulis di aturan biasa, bukan di `:hover`.
+- `transform` menggeser (`translate`), memperbesar (`scale`), dan memutar (`rotate`) tanpa mengganggu elemen lain.
+- `@keyframes nama { }` mendefinisikan gerakan, `animation: nama 1s ease-in-out infinite` memasangnya.
+- Animasikan hanya `transform` dan `opacity` supaya gerakannya mulus.
+- Hormati `@media (prefers-reduced-motion: reduce)`: matikan hiasan, perlambat gerakan yang penting.

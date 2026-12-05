@@ -1,0 +1,166 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-data-basics
+stage: 7
+module: Mengenal Data
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Mengenal Data."
+---
+
+# Uji Kemampuan: Mengenal Data
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. File CSV-nya sudah tersedia di tab sebelah `main.py`. Baca soalnya baik-baik, intip datanya, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hasilnya harus persis sama dengan contoh, termasuk teks dan spasinya.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Analis data sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Rekap arisan"
+  files={{ "arisan.csv": `nama,bulan,setoran
+Bu Ani,Januari,100000
+Bu Rina,Januari,100000
+Bu Sari,Januari,75000
+Bu Tuti,Januari,100000
+Bu Ani,Februari,100000
+Bu Rina,Februari,50000
+Bu Sari,Februari,100000
+Bu Tuti,Februari,100000` }}
+  solutionFiles={{ "arisan.csv": `nama,bulan,setoran
+Bu Ani,Januari,100000
+Bu Rina,Januari,100000
+Bu Sari,Januari,75000
+Bu Tuti,Januari,100000
+Bu Ani,Februari,100000
+Bu Rina,Februari,50000
+Bu Sari,Februari,100000
+Bu Tuti,Februari,100000` }}
+  tests={[
+    { output: "Total terkumpul: 725000\nSetoran kurang: 2\nKekurangan: 75000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("arisan.csv")
+kurang = df[df["setoran"] < 100000]
+print("Total terkumpul:", df["setoran"].sum())
+print("Setoran kurang:", len(kurang))
+print("Kekurangan:", len(kurang) * 100000 - kurang["setoran"].sum())`}
+  reflect={"Kekurangan bisa dihitung sebagai `len(kurang) * 100000 - total setoran yang kurang`. Cara apa yang kamu pakai, dan apakah tetap benar kalau ada setoran 0?"}
+>
+
+Setiap anggota arisan wajib menyetor **100000** per bulan. Catatannya ada di `arisan.csv`.
+Cetak total uang yang terkumpul, berapa setoran yang kurang dari 100000, dan berapa total
+kekurangannya:
+
+```
+Total terkumpul: 725000
+Setoran kurang: 2
+Kekurangan: 75000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Makanan berat yang laris"
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Transaksi: 4\nPendapatan: 219000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+berat = df["menu"].isin(["Nasi Goreng", "Mie Ayam", "Soto Ayam"])
+laris = df[berat & (df["porsi"] >= 3)]
+print("Transaksi:", len(laris))
+print("Pendapatan:", (laris["porsi"] * laris["harga"]).sum())`}
+  reflect={"Kamu bisa memilih menu dengan `.isin()` atau dengan `!= \"Es Teh\"`. Mana yang tetap benar kalau besok Bu Sari menambah menu Es Jeruk?"}
+>
+
+Bu Sari ingin tahu seberapa laris makanan beratnya: **Nasi Goreng, Mie Ayam, dan Soto Ayam**.
+Dari `penjualan.csv`, ambil transaksi makanan berat yang porsinya **minimal 3**. Cetak banyaknya
+transaksi itu dan pendapatannya (porsi kali harga, dijumlahkan):
+
+```
+Transaksi: 4
+Pendapatan: 219000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Daftar remedial"
+  files={{ "rapor.csv": `nama,kelas,matematika,ipa
+Hana,8A,84,79
+Irfan,8B,70,88
+Joko,8A,91,85
+Kirana,8B,77,72
+Lina,8A,68,74
+Made,8B,82,90
+Nadia,8A,79,83
+Oscar,8B,88,81` }}
+  solutionFiles={{ "rapor.csv": `nama,kelas,matematika,ipa
+Hana,8A,84,79
+Irfan,8B,70,88
+Joko,8A,91,85
+Kirana,8B,77,72
+Lina,8A,68,74
+Made,8B,82,90
+Nadia,8A,79,83
+Oscar,8B,88,81` }}
+  tests={[
+    { output: "Remedial: 3 siswa\nIrfan\nKirana\nLina\nRata-rata matematika 8A: 80.5" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("rapor.csv")
+remedial = df[(df["matematika"] < 75) | (df["ipa"] < 75)]
+print("Remedial:", len(remedial), "siswa")
+for nama in remedial["nama"]:
+    print(nama)
+
+kelas_8a = df[df["kelas"] == "8A"]
+print("Rata-rata matematika 8A:", round(kelas_8a["matematika"].mean(), 1))`}
+  reflect={"Siswa remedial cukup kurang di **salah satu** pelajaran. Apa yang berubah pada daftarmu kalau kamu memakai `&` dan bukan `|`?"}
+>
+
+Nilai minimum di sekolah ini adalah **75**. Siswa yang nilai matematika **atau** IPA-nya di bawah
+75 harus ikut remedial. Dari `rapor.csv`, cetak banyaknya siswa remedial, nama mereka satu per
+baris (sesuai urutan di file), lalu rata-rata matematika kelas 8A dengan satu angka di belakang koma:
+
+```
+Remedial: 3 siswa
+Irfan
+Kirana
+Lina
+Rata-rata matematika 8A: 80.5
+```
+
+</Exercise>

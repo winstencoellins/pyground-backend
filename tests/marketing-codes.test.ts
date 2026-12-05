@@ -5,14 +5,20 @@ import {
   checkSuffix,
   codeFor,
   newCodeSecret,
+  newPromoCode,
   parseCode,
   suffixFor,
   todaysCode,
 } from "../src/modules/marketing/codes";
-import { codePricing } from "../src/modules/marketing/settings";
+import {
+  codePricing,
+  commissionPercent,
+  discountPercent,
+  passPrice,
+} from "../src/modules/marketing/settings";
 import { cleanupUsers, createUser } from "./helpers";
 
-const rina = { handle: "RINA", codeSecret: newCodeSecret() };
+const rina = { promoCode: "K7Q2MX", codeSecret: newCodeSecret() };
 const env = { ...process.env };
 afterEach(() => {
   process.env = { ...env };
@@ -23,9 +29,9 @@ const midnightWib = new Date("2026-11-25T17:00:00Z");
 const at = (iso: string) => new Date(iso);
 
 describe("daily codes", () => {
-  it("HANDLE-XXXXX with 5 unambiguous characters, stable within a Jakarta day", () => {
+  it("PROMOCODE-XXXXX with 5 unambiguous characters, stable within a Jakarta day", () => {
     const { code } = todaysCode(rina, at("2026-11-25T17:00:00Z"));
-    expect(code).toMatch(/^RINA-[A-HJ-NP-Z2-9]{5}$/);
+    expect(code).toMatch(/^K7Q2MX-[A-HJ-NP-Z2-9]{5}$/);
     expect(todaysCode(rina, at("2026-11-26T16:59:59Z")).code).toBe(code); // 23:59:59 WIB, same day
   });
 
@@ -37,14 +43,14 @@ describe("daily codes", () => {
     expect(after.rotatesAt).toEqual(at("2026-11-26T17:00:00Z"));
   });
 
-  it("differs per marketer, even with the same handle", () => {
-    const other = { handle: "RINA", codeSecret: newCodeSecret() };
+  it("differs per marketer, even with the same promo code", () => {
+    const other = { promoCode: "K7Q2MX", codeSecret: newCodeSecret() };
     expect(codeFor(other, 20000)).not.toBe(codeFor(rina, 20000));
   });
 
   it("today's code is valid; yesterday's until 06:00 WIB, then expired", () => {
-    const yesterday = todaysCode(rina, new Date(midnightWib.getTime() - 1)).code.slice(5);
-    const today = todaysCode(rina, midnightWib).code.slice(5);
+    const yesterday = todaysCode(rina, new Date(midnightWib.getTime() - 1)).code.slice(7);
+    const today = todaysCode(rina, midnightWib).code.slice(7);
     expect(checkSuffix(rina, today, midnightWib)).toBe("valid");
     expect(checkSuffix(rina, yesterday, at("2026-11-25T22:59:59Z"))).toBe("valid"); // 05:59:59 WIB
     expect(checkSuffix(rina, yesterday, at("2026-11-25T23:00:00Z"))).toBe("expired"); // 06:00 WIB
@@ -62,25 +68,37 @@ describe("daily codes", () => {
   it("a new secret revokes every code", () => {
     const { code } = todaysCode(rina, midnightWib);
     const reset = { ...rina, codeSecret: newCodeSecret() };
-    expect(checkSuffix(reset, code.slice(5), midnightWib)).toBe("invalid");
+    expect(checkSuffix(reset, code.slice(7), midnightWib)).toBe("invalid");
+  });
+});
+
+describe("newPromoCode", () => {
+  it("6 unambiguous characters, different each time", () => {
+    const codes = Array.from({ length: 50 }, newPromoCode);
+    for (const c of codes) expect(c).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+    expect(new Set(codes).size).toBe(50);
   });
 });
 
 describe("parseCode", () => {
-  it("accepts case, spaces and a missing hyphen", () => {
-    for (const input of ["RINA-7K3QX", "rina-7k3qx", "  RINA 7K3QX ", "rina7k3qx"]) {
-      expect(parseCode(input)).toEqual({ handle: "RINA", suffix: "7K3QX" });
+  it("reads a daily code, accepting case, spaces and a missing hyphen", () => {
+    for (const input of ["K7Q2MX-7K3QX", "k7q2mx-7k3qx", "  K7Q2MX 7K3QX ", "k7q2mx7k3qx"]) {
+      expect(parseCode(input)).toEqual({ promoCode: "K7Q2MX", suffix: "7K3QX" });
     }
   });
-  it("rejects what can't be a code", () => {
+  it("reads a permanent code", () => {
+    expect(parseCode(" k7q2mx ")).toEqual({ promoCode: "K7Q2MX", suffix: null });
+  });
+  it("rejects what can't be a code, including a marketer's handle", () => {
     for (const input of [
       "",
       "RINA",
-      "RI-7K3QX",
-      "RINA-7K3Q0",
-      "RINA-7K3QI",
-      "TOOLONGHANDLE1-7K3QX",
-      "RINA_-7K3QX",
+      "RINA-7K3QX",
+      "K7Q2M-7K3QX",
+      "K7Q2MX-7K3Q0",
+      "K7Q2MX-7K3QI",
+      "K7Q2MX-7K3QXX",
+      "K7Q2M_-7K3QX",
     ]) {
       expect(parseCode(input)).toBeNull();
     }
@@ -88,10 +106,8 @@ describe("parseCode", () => {
 });
 
 describe("pricing", () => {
-  it("defaults: 10% off for the buyer, 20% of the paid amount for the marketer", () => {
-    delete process.env.MARKETING_DISCOUNT_PERCENT;
-    delete process.env.MARKETING_COMMISSION_PERCENT;
-    expect(codePricing(49000)).toEqual({
+  it("10% off for the buyer, 20% of the paid amount for the marketer", () => {
+    expect(codePricing(49000, { discountPercent: 10, commissionPercent: 20 })).toEqual({
       listPrice: 49000,
       discount: 4900,
       amount: 44100,
@@ -99,24 +115,25 @@ describe("pricing", () => {
     });
   });
   it("rounds down so the buyer never pays more and amount + discount = list price", () => {
-    Object.assign(process.env, {
-      MARKETING_DISCOUNT_PERCENT: "15",
-      MARKETING_COMMISSION_PERCENT: "25",
-    });
-    const p = codePricing(49999); // 15% = 7499.85
+    const p = codePricing(49999, { discountPercent: 15, commissionPercent: 25 }); // 15% = 7499.85
     expect(p).toEqual({ listPrice: 49999, discount: 7499, amount: 42500, commission: 10625 });
   });
-  it("bad rates fail loudly, and the production config check reports them", () => {
-    process.env.MARKETING_DISCOUNT_PERCENT = "95";
-    expect(() => codePricing(49000)).toThrow("MARKETING_DISCOUNT_PERCENT");
+  it("env defaults (used until an admin saves); bad env values fail the production config check", () => {
+    delete process.env.MARKETING_DISCOUNT_PERCENT;
+    delete process.env.MARKETING_COMMISSION_PERCENT;
+    delete process.env.ACCESS_PASS_PRICE_IDR;
+    expect([passPrice(), discountPercent(), commissionPercent()]).toEqual([60000, 10, 30]);
     const { errors } = checkProductionConfig({
       ...env,
       BETTER_AUTH_SECRET: "x".repeat(32),
       WEB_URL: "https://pyground.id",
+      DATA_ENCRYPTION_KEY: Buffer.alloc(32).toString("base64"),
+      ACCESS_PASS_PRICE_IDR: "49.000",
       MARKETING_DISCOUNT_PERCENT: "ten",
       MARKETING_COMMISSION_PERCENT: "101",
     });
     expect(errors).toEqual([
+      'ACCESS_PASS_PRICE_IDR must be an integer Rupiah amount >= 1000, got "49.000"',
       'MARKETING_DISCOUNT_PERCENT must be a whole percentage from 0 to 90, got "ten"',
       'MARKETING_COMMISSION_PERCENT must be a whole percentage from 0 to 100, got "101"',
     ]);

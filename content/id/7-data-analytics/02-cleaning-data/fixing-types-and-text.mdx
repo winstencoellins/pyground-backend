@@ -1,0 +1,370 @@
+---
+title: Merapikan Tipe dan Teks
+slug: fixing-types-and-text
+stage: 7
+module: Membersihkan Data
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Ubah angka yang tersimpan sebagai teks menjadi angka sungguhan, dan seragamkan teks yang ditulis berbeda-beda.
+---
+
+# Merapikan Tipe dan Teks
+
+Minggu ini catatan Bu Sari diketik ulang oleh keponakannya dari buku tulis. Hasilnya lengkap, tidak
+ada sel kosong, tapi coba lihat tipe datanya:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df)
+print()
+print(df.dtypes)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,dua,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+Keempat kolom bertipe `str`. Untuk `porsi`, satu nilai `dua` sudah cukup membuat seluruh kolom
+dianggap teks. Untuk `harga`, setiap nilainya diawali `Rp` dan memakai titik ribuan. Selama masih
+teks, `df["harga"].sum()` tidak menjumlahkan angka, melainkan menyambung teksnya menjadi
+`'Rp15.000Rp4.000Rp13.000...'`.
+
+Kolom `menu` juga bermasalah, walau tipenya memang sudah benar. Kita mulai dari situ.
+
+## Teks yang ditulis berbeda-beda
+
+Bagi manusia, `es teh`, `ES TEH`, dan `Es Teh` jelas menu yang sama. Bagi pandas, ketiganya tiga
+teks yang berbeda. Spasi di awal atau akhir lebih licik lagi, karena tidak kelihatan:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df["menu"].value_counts())
+print("Banyak nama menu:", df["menu"].nunique())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,dua,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+Ada 8 nama menu, padahal Bu Sari hanya menjual 4. Lihat `Mie Ayam` yang muncul dua kali di daftar:
+salah satunya sebenarnya `"Mie Ayam "`, dengan spasi di akhir. (`.nunique()` menghitung banyaknya
+nilai yang berbeda.)
+
+Kolom teks punya kumpulan method di balik `.str`. Method itu bekerja seperti method string biasa,
+tapi untuk **setiap baris** sekaligus:
+
+| Kode | Hasil untuk `" es TEH "` |
+| --- | --- |
+| `df["menu"].str.strip()` | `"es TEH"` (spasi di awal dan akhir hilang) |
+| `df["menu"].str.lower()` | `" es teh "` (huruf kecil semua) |
+| `df["menu"].str.title()` | `" Es Teh "` (huruf awal setiap kata kapital) |
+| `df["menu"].str.replace("TEH", "jeruk")` | `" es jeruk "` |
+
+Method `.str` bisa disambung. `df["menu"].str.strip().str.title()` membuang spasi dulu, lalu
+merapikan huruf besarnya. Hasilnya Series baru, jadi simpan kembali ke kolomnya:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["menu"] = df["menu"].str.strip().str.title()
+print(df["menu"].value_counts())
+print("Banyak nama menu:", df["menu"].nunique())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,dua,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+Sekarang tinggal 4 menu: Nasi Goreng dan Es Teh masing-masing 3 transaksi, Mie Ayam dan Soto Ayam
+masing-masing 2.
+
+## Angka yang tersimpan sebagai teks
+
+Untuk `harga`, langkahnya: buang `Rp`, buang titik ribuan, lalu ubah tipenya. `.astype(int)` mengubah
+seluruh kolom menjadi bilangan bulat, tapi hanya kalau **setiap** nilainya bisa dibaca sebagai angka.
+
+Untuk `porsi`, ada satu nilai `dua` yang tidak bisa diubah begitu saja. `pd.to_numeric()` dengan
+`errors="coerce"` mengubah yang bisa menjadi angka, dan yang tidak bisa menjadi `NaN`, sel kosong
+yang sudah kamu kenal dari pelajaran sebelumnya.
+
+<CodeTrace caption="Teks dibersihkan dulu, baru diubah tipenya. Yang tidak bisa dibaca menjadi NaN." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+harga = df["harga"].str.replace("Rp", "").str.replace(".", "")
+df["harga"] = harga.astype(int)
+df["porsi"] = pd.to_numeric(df["porsi"], errors="coerce")
+print(df["porsi"].isna().sum(), "porsi tidak terbaca")
+print("Pendapatan:", int((df["porsi"] * df["harga"]).sum()))`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,dua,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} steps={[
+  { line: 3, say: "Semua kolom terbaca sebagai teks. Harga pertama adalah teks 'Rp15.000'.", vars: { "df.loc[0, \"harga\"]": "'Rp15.000'", "str(df[\"harga\"].dtype)": "'str'" } },
+  { line: 4, say: "Dua kali str.replace: 'Rp' diganti teks kosong, lalu titik juga. Hasilnya masih teks, tapi isinya tinggal angka.", vars: { "harga[0]": "'15000'" } },
+  { line: 5, say: "Karena setiap nilai kini tinggal angka, astype(int) berhasil. Kolom harga diganti dengan versi angkanya. np.int64 adalah bilangan bulat versi pandas.", vars: { "df.loc[0, \"harga\"]": "np.int64(15000)", "str(df[\"harga\"].dtype)": "'int64'", "int(df[\"harga\"].sum())": "111000" } },
+  { line: 6, say: "to_numeric mengubah porsi menjadi angka. 'dua' tidak bisa dibaca, jadi errors=\"coerce\" mengubahnya menjadi NaN, bukan error.", vars: { "list(df[\"porsi\"])": "[3.0, 5.0, 2.0, 4.0, 6.0, nan, 3.0, 4.0, 5.0, 1.0]" } },
+  { line: 7, say: "Seperti sel kosong biasa, NaN ini bisa dihitung dengan isna().sum().", out: "1 porsi tidak terbaca" },
+  { line: 8, say: "Porsi kali harga untuk setiap baris, lalu dijumlahkan. Baris yang porsinya NaN tidak ikut.", out: "Pendapatan: 319000" },
+]} />
+
+Kenapa tidak langsung `astype(int)` untuk porsi? Karena `astype` menyerah di nilai pertama yang
+tidak bisa dibaca:
+
+<Playground expectError initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["porsi"] = df["porsi"].astype(int)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,dua,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+`ValueError: invalid literal for int() with base 10: 'dua'`, pesan yang sama dengan `int("dua")` di
+Python biasa. Jadi pilih alatnya sesuai keadaan:
+
+- `astype(int)` saat kamu yakin semua nilainya angka. Kalau ternyata tidak, kamu langsung diberi tahu.
+- `pd.to_numeric(..., errors="coerce")` saat ada nilai aneh yang ingin kamu temukan dulu.
+
+## Setelah coerce: cek, lalu perbaiki
+
+`errors="coerce"` bukan akhir cerita. Nilai `dua` tadi bukan sampah: artinya jelas 2 porsi. Cari
+barisnya, perbaiki dengan `df.loc[index, kolom] = nilai`, lalu kembalikan kolomnya ke bilangan bulat:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+asli = df["porsi"]
+df["porsi"] = pd.to_numeric(df["porsi"], errors="coerce")
+
+# Nilai asli dari baris yang gagal dibaca
+print(asli[df["porsi"].isna()])
+
+df.loc[5, "porsi"] = 2
+df["porsi"] = df["porsi"].astype(int)
+print("Total porsi:", df["porsi"].sum())
+print(df.dtypes)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,dua,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+<Callout type="warning">
+  Titik ribuan bisa menipu dengan diam-diam. Kalau kolom harga berisi `15.000`, `4.000`, dan `13.500`
+  **tanpa** `Rp`, pandas membacanya sebagai desimal `15.0`, `4.0`, dan `13.5`, dengan tipe
+  `float64` yang tampak benar. Tidak ada error. Jadi jangan hanya mengecek `df.dtypes`: lihat juga
+  beberapa nilainya dengan `df.head()`, dan pastikan angkanya masuk akal.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Satu menu, satu nama"
+  steps={[
+    "Jalankan programnya dulu. Ketiga baris mencetak `Ellipsis`.",
+    "Ganti `...` pertama dengan `df[\"menu\"].nunique()`.",
+    "Di bawah print pertama, rapikan kolom menu dan simpan kembali: `df[\"menu\"] = df[\"menu\"].str.strip().str.title()`.",
+    "Ganti `...` kedua dengan `df[\"menu\"].nunique()` lagi.",
+    "Ganti `...` ketiga dengan total porsi Es Teh: saring `df[\"menu\"] == \"Es Teh\"`, lalu jumlahkan kolom porsinya.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Nama menu sebelum:", ...)
+print("Nama menu sesudah:", ...)
+print("Porsi Es Teh:", ...)
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-12,Nasi Goreng,3,15000
+2026-01-12,es teh ,5,4000
+2026-01-13,MIE AYAM,2,13000
+2026-01-13, Nasi goreng,4,15000
+2026-01-14,Es Teh,6,4000
+2026-01-14,soto ayam,2,14000
+2026-01-15,Mie Ayam,3,13000
+2026-01-15,ES TEH,4,4000
+2026-01-16,nasi goreng ,5,15000
+2026-01-16,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-12,Nasi Goreng,3,15000
+2026-01-12,es teh ,5,4000
+2026-01-13,MIE AYAM,2,13000
+2026-01-13, Nasi goreng,4,15000
+2026-01-14,Es Teh,6,4000
+2026-01-14,soto ayam,2,14000
+2026-01-15,Mie Ayam,3,13000
+2026-01-15,ES TEH,4,4000
+2026-01-16,nasi goreng ,5,15000
+2026-01-16,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Nama menu sebelum: 10\nNama menu sesudah: 4\nPorsi Es Teh: 15" },
+  ]}
+  hints={[
+    "Urutannya penting: hitung `nunique()` yang pertama **sebelum** merapikan kolom menu.",
+    "Tanpa `.str.strip()`, `\"Es Teh \"` dan `\"Es Teh\"` tetap dianggap berbeda walaupun huruf besarnya sudah rapi.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Nama menu sebelum:", df["menu"].nunique())
+df["menu"] = df["menu"].str.strip().str.title()
+print("Nama menu sesudah:", df["menu"].nunique())
+print("Porsi Es Teh:", df[df["menu"] == "Es Teh"]["porsi"].sum())`}
+  reflect={"Sebelum dirapikan, berapa porsi Es Teh yang akan kamu dapat dengan saringan `== \"Es Teh\"`? Kenapa angka yang salah itu lebih berbahaya daripada error?"}
+>
+
+Pencatatan minggu kedua juga ditulis seenaknya: setiap baris punya nama menu yang sedikit berbeda.
+Cetak banyaknya nama menu sebelum dan sesudah dirapikan, lalu total porsi Es Teh:
+
+```
+Nama menu sebelum: 10
+Nama menu sesudah: 4
+Porsi Es Teh: 15
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pengeluaran kos yang berantakan"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-02-01,makan,Rp25.000
+2026-02-01,Transport,Rp12.000
+2026-02-02,Makan ,Rp30.000
+2026-02-03,PULSA,Rp50.000
+2026-02-03,makan,Rp22.000
+2026-02-04,transport,lupa
+2026-02-05,Makan,Rp28.000
+2026-02-06,Laundry,Rp35.000
+2026-02-07, makan,Rp26.000
+2026-02-07,Transport,Rp10.000` }}
+  solutionFiles={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-02-01,makan,Rp25.000
+2026-02-01,Transport,Rp12.000
+2026-02-02,Makan ,Rp30.000
+2026-02-03,PULSA,Rp50.000
+2026-02-03,makan,Rp22.000
+2026-02-04,transport,lupa
+2026-02-05,Makan,Rp28.000
+2026-02-06,Laundry,Rp35.000
+2026-02-07, makan,Rp26.000
+2026-02-07,Transport,Rp10.000` }}
+  tests={[
+    { output: "Jumlah tidak terbaca: 1\nTotal: 238000\nMakan: 131000" },
+  ]}
+  hints={[
+    "Rapikan kategori dengan `.str.strip().str.title()`, supaya semua variasi menjadi `Makan`.",
+    "Untuk jumlah: buang `Rp` dan titik dengan `.str.replace()`, lalu `pd.to_numeric(..., errors=\"coerce\")`, karena `lupa` tidak bisa menjadi angka.",
+    "Setelah coerce, kolomnya `float64`, jadi totalnya `238000.0`. Bungkus dengan `int()`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("pengeluaran.csv")
+df["kategori"] = df["kategori"].str.strip().str.title()
+jumlah = df["jumlah"].str.replace("Rp", "").str.replace(".", "")
+df["jumlah"] = pd.to_numeric(jumlah, errors="coerce")
+
+print("Jumlah tidak terbaca:", df["jumlah"].isna().sum())
+print("Total:", int(df["jumlah"].sum()))
+makan = df[df["kategori"] == "Makan"]
+print("Makan:", int(makan["jumlah"].sum()))`}
+  reflect="Satu pengeluaran Transport tercatat `lupa`. Apa yang sebaiknya Bayu tulis di laporannya supaya total 238000 tidak disalahpahami?"
+>
+
+Bayu mencatat pengeluaran kosnya di HP dengan terburu-buru. Kategorinya ditulis dengan huruf
+besar kecil dan spasi yang berbeda-beda, jumlahnya memakai `Rp` dan titik ribuan, dan ada satu
+yang ditulis `lupa`. Cetak berapa jumlah yang tidak bisa dibaca, total pengeluaran yang terbaca,
+dan total untuk kategori Makan:
+
+```
+Jumlah tidak terbaca: 1
+Total: 238000
+Makan: 131000
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+s = pd.Series([" es teh", "Es Teh ", "ES TEH"])
+print(s.nunique(), s.str.strip().str.title().nunique())`,
+      question: "Apa yang dicetak?",
+      options: ["1 1", "3 1", "3 3", "3 2"],
+      answer: 1,
+      explanation: "Sebelum dirapikan ketiganya berbeda. Setelah strip() dan title(), ketiganya menjadi \"Es Teh\".",
+    },
+    {
+      question: "Apa hasil pd.to_numeric() dengan errors=\"coerce\" untuk nilai \"dua\"?",
+      options: ["2", "0", "NaN", "ValueError"],
+      answer: 2,
+      explanation: "coerce mengubah setiap nilai yang tidak bisa dibaca sebagai angka menjadi NaN. pandas tidak mengerti kata \"dua\".",
+    },
+    {
+      question: "Kolom harga berisi \"Rp15.000\" dan sejenisnya. Kenapa df[\"harga\"].astype(int) error?",
+      options: [
+        "Karena astype hanya untuk desimal",
+        "Karena \"Rp\" dan titik bukan bagian dari angka, jadi harus dibuang dulu",
+        "Karena kolomnya harus diubah ke float dulu",
+      ],
+      answer: 1,
+      explanation: "astype(int) hanya berhasil kalau setiap nilai bisa dibaca sebagai angka. Buang \"Rp\" dan titiknya dengan str.replace() dulu.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Satu nilai yang bukan angka (`dua`, `Rp15.000`) membuat seluruh kolom bertipe `str`.
+- Method di balik `.str` bekerja untuk setiap baris: `.str.strip()`, `.str.lower()`, `.str.title()`,
+  `.str.replace(lama, baru)`. Bisa disambung.
+- `.nunique()` menghitung nilai yang berbeda, cara cepat untuk melihat teks yang belum seragam.
+- `.astype(int)` mengubah tipe kolom, tapi gagal kalau ada satu nilai saja yang bukan angka.
+- `pd.to_numeric(..., errors="coerce")` mengubah nilai yang tidak terbaca menjadi `NaN`. Cari
+  barisnya, lalu perbaiki dengan `df.loc[index, kolom] = nilai` kalau artinya jelas.
+- Selalu lihat beberapa nilai, bukan hanya `dtypes`: `15.000` bisa terbaca sebagai `15.0`.

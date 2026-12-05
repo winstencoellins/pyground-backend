@@ -1,0 +1,205 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-oop-basics
+stage: 3
+module: OOP Bagian 1
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang OOP Bagian 1."
+---
+
+# Uji Kemampuan: OOP Bagian 1
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Buku nilai dengan koreksi"
+  tests={[
+    { input: ["Budi,85", "Ani,120", "Ani,92", "Citra,70", "Budi,-1", "Citra,64", "selesai"], output: "Ditolak: Nilai harus 0 sampai 100\nDitolak: Nilai harus 0 sampai 100\nBudi: 85 (A)\nAni: 92 (A)\nCitra: 64 (C)" },
+    { input: ["selesai"], output: "Belum ada data" },
+    { input: ["Dodi,100", "Eka,0", "Fajar,70", "Fajar,84", "selesai"], output: "Dodi: 100 (A)\nEka: 0 (C)\nFajar: 84 (B)" },
+  ]}
+  solution={`class Siswa:
+    def __init__(self, nama, nilai):
+        self.nama = nama
+        self.nilai = nilai
+
+    @property
+    def nilai(self):
+        return self._nilai
+
+    @nilai.setter
+    def nilai(self, baru):
+        if baru < 0 or baru > 100:
+            raise ValueError("Nilai harus 0 sampai 100")
+        self._nilai = baru
+
+    @property
+    def predikat(self):
+        if self.nilai >= 85:
+            return "A"
+        if self.nilai >= 70:
+            return "B"
+        return "C"
+
+buku = {}
+while True:
+    teks = input("Nama,nilai: ")
+    if teks == "selesai":
+        break
+    nama, nilai = teks.split(",")
+    try:
+        if nama in buku:
+            buku[nama].nilai = int(nilai)
+        else:
+            buku[nama] = Siswa(nama, int(nilai))
+    except ValueError as e:
+        print("Ditolak:", e)
+
+if not buku:
+    print("Belum ada data")
+for s in buku.values():
+    print(f"{s.nama}: {s.nilai} ({s.predikat})")`}
+  reflect={"Nilai dicek di dua situasi: saat siswa baru dibuat dan saat nilainya dikoreksi. Berapa kali aturan 0 sampai 100 ditulis di programmu?"}
+>
+
+Buat class `Siswa` dengan property `nilai` yang setter-nya hanya menerima 0 sampai 100 (kalau
+tidak, lempar `ValueError("Nilai harus 0 sampai 100")`), dan property read-only `predikat`: `A`
+untuk 85 ke atas, `B` untuk 70 sampai 84, selain itu `C`.
+
+Minta data satu per satu dengan format `nama,nilai` sampai diketik `selesai`. Nama yang belum ada
+berarti siswa baru; nama yang sudah ada berarti **koreksi** nilainya. Nilai yang salah mencetak
+`Ditolak: ` diikuti pesan error-nya, dan datanya tidak berubah (siswa baru tidak ikut dicatat).
+Di akhir, cetak setiap siswa sesuai urutan pertama dicatat:
+
+```
+Budi: 85 (A)
+Ani: 92 (A)
+Citra: 64 (C)
+```
+
+Kalau tidak ada siswa sama sekali, cetak `Belum ada data`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Keranjang belanja dua pembeli"
+  tests={[
+    { input: ["Budi", "telur,2500,10", "kopi,5000,0", "selesai", "Ani", "gula,16000,1", "selesai"], output: "Jumlah tidak valid: kopi\nBudi: 1 barang, total Rp25000\nAni: 1 barang, total Rp16000" },
+    { input: ["Citra", "selesai", "Dodi", "beras,60000,1", "minyak,35000,2", "selesai"], output: "Citra: 0 barang, total Rp0\nDodi: 2 barang, total Rp130000" },
+  ]}
+  solution={`class Item:
+    def __init__(self, nama, harga, jumlah):
+        self.nama = nama
+        self.harga = harga
+        self.jumlah = jumlah
+
+    @property
+    def total(self):
+        return self.harga * self.jumlah
+
+class Keranjang:
+    def __init__(self, pemilik):
+        self.pemilik = pemilik
+        self.isi = []
+
+    def tambah(self, item):
+        if item.jumlah <= 0:
+            raise ValueError("Jumlah tidak valid: " + item.nama)
+        self.isi.append(item)
+
+    @property
+    def total(self):
+        return sum(item.total for item in self.isi)
+
+keranjang = []
+for _ in range(2):
+    k = Keranjang(input("Pembeli: "))
+    while True:
+        teks = input("Barang: ")
+        if teks == "selesai":
+            break
+        nama, harga, jumlah = teks.split(",")
+        try:
+            k.tambah(Item(nama, int(harga), int(jumlah)))
+        except ValueError as e:
+            print(e)
+    keranjang.append(k)
+
+for k in keranjang:
+    print(f"{k.pemilik}: {len(k.isi)} barang, total Rp{k.total}")`}
+  reflect={"Kedua class punya property bernama `total`. Kenapa itu tidak bentrok, dan bagaimana `Keranjang.total` memakai `Item.total`?"}
+>
+
+Warung melayani dua pembeli. Untuk setiap pembeli, minta namanya, lalu barang-barangnya satu per
+satu dengan format `nama,harga,jumlah` (misalnya `telur,2500,10`) sampai diketik `selesai`.
+
+Buat class `Item` dengan property `total` (harga × jumlah), dan class `Keranjang` yang menyimpan
+item milik **satu** pembeli saja, dengan property `total` untuk semua item di dalamnya. Barang
+dengan jumlah 0 atau kurang ditolak dengan `ValueError`; cetak `Jumlah tidak valid: kopi` lalu
+lanjutkan. Setelah kedua pembeli selesai, cetak:
+
+```
+Budi: 1 barang, total Rp25000
+Ani: 1 barang, total Rp16000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Antrean klinik dengan kuota"
+  tests={[
+    { input: ["Budi", "Ani", "Citra", "Dodi", "selesai"], output: "#1 Budi\n#2 Ani\n#3 Citra\nMaaf Dodi, kuota hari ini habis\nTerlayani: 3 dari kuota 3" },
+    { input: ["Eka", "selesai"], output: "#1 Eka\nTerlayani: 1 dari kuota 3" },
+    { input: ["selesai"], output: "Terlayani: 0 dari kuota 3" },
+  ]}
+  solution={`class Pasien:
+    kuota = 3
+    jumlah = 0
+
+    def __init__(self, nama):
+        if Pasien.jumlah >= Pasien.kuota:
+            raise ValueError("kuota habis")
+        self.nama = nama
+        Pasien.jumlah += 1
+        self.nomor = Pasien.jumlah
+
+while True:
+    nama = input("Nama pasien: ")
+    if nama == "selesai":
+        break
+    try:
+        p = Pasien(nama)
+        print(f"#{p.nomor} {p.nama}")
+    except ValueError:
+        print(f"Maaf {nama}, kuota hari ini habis")
+
+print(f"Terlayani: {Pasien.jumlah} dari kuota {Pasien.kuota}")`}
+  reflect={"`kuota` dan `jumlah` sama-sama atribut class, tapi yang satu tidak pernah berubah dan yang lain terus bertambah. Mana yang boleh dibaca lewat `self`, dan mana yang harus diubah lewat nama class?"}
+>
+
+Klinik dekat kampus hanya melayani **3 pasien** per hari. Buat class `Pasien` dengan dua atribut
+class: `kuota = 3` dan penghitung pasien yang sudah terdaftar. Setiap pasien baru mendapat nomor
+antrean mulai dari 1. Kalau kuotanya sudah penuh, `__init__` melempar `ValueError`.
+
+Minta nama pasien satu per satu sampai diketik `selesai`, lalu cetak:
+
+```
+#1 Budi
+#2 Ani
+#3 Citra
+Maaf Dodi, kuota hari ini habis
+Terlayani: 3 dari kuota 3
+```
+
+</Exercise>

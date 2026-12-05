@@ -73,6 +73,23 @@ fills it in. So `Student("Budi", "XI Science 1")` sends `"Budi"` to `name` and
 `"XI Science 1"` to `classroom`. The line `self.name = name` means "store this name on this
 object".
 
+<CodeTrace caption="Watch self fill up while __init__ runs, then the object come back to budi." code={`class Student:
+    def __init__(self, name, classroom):
+        self.name = name
+        self.classroom = classroom
+
+budi = Student("Budi", "XI Science 1")
+print(budi.name)
+print(budi.classroom)`} steps={[
+  { line: 1, say: "Python records the Student blueprint; no object exists yet." },
+  { line: 6, say: "Calling Student(...) creates a new empty object, then Python runs __init__ with that object as self." },
+  { line: 3, say: "name holds 'Budi', and this line stores it on the object being built.", vars: { name: "'Budi'", "self.name": "'Budi'" } },
+  { line: 4, say: "Same for classroom, so the object now has two attributes.", vars: { "self.classroom": "'XI Science 1'" } },
+  { line: 6, say: "__init__ is done, and the filled-in object is handed to budi.", vars: { "self.classroom": null, "self.name": null, "name": null, "budi.name": "'Budi'", "budi.classroom": "'XI Science 1'" } },
+  { line: 7, say: "The dot reads the name attribute stored on budi.", out: "Budi" },
+  { line: 8, say: "classroom is stored on the same object.", out: "XI Science 1" },
+]} />
+
 <Callout type="tip">
   `__init__` starts and ends with **two** underscores. If you write `_init_` or `__init`,
   Python won't run it and your attributes never get set.
@@ -145,6 +162,110 @@ Write a `Motorbike` class for ojek data. Each motorbike has a `plate`, a `brand`
 
 # TODO: print each motorbike's plate and driver
 print("Done")`} />
+
+<Exercise
+  type="guided"
+  title="Fix the Book class"
+  steps={[
+    "Click Run and type `Laskar Pelangi`, `Andrea Hirata`, then `529`. The result is `Laskar Pelangi by Laskar Pelangi, 0 pages`.",
+    "Look at `__init__`. `self.author` is filled from the wrong parameter. Every attribute should come from its matching parameter.",
+    "`self.pages` is always 0, even though the page count arrives in the `pages` parameter. Fill `self.pages` from it.",
+    "Run it once more with the same input, then click Check answer.",
+  ]}
+  starter={`class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = title
+        self.pages = 0
+
+title = input("Title: ")
+author = input("Author: ")
+pages = int(input("Pages: "))
+
+book = Book(title, author, pages)
+print(f"{book.title} by {book.author}, {book.pages} pages")
+`}
+  tests={[
+    { input: ["Laskar Pelangi", "Andrea Hirata", "529"], output: "Laskar Pelangi by Andrea Hirata, 529 pages" },
+    { input: ["Bumi Manusia", "Pramoedya Ananta Toer", "535"], output: "Bumi Manusia by Pramoedya Ananta Toer, 535 pages" },
+  ]}
+  hints={[
+    "`self.author = title` stores the title in the author attribute.",
+    "Write `self.author = author` and `self.pages = pages`.",
+  ]}
+  solution={`class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = author
+        self.pages = pages
+
+title = input("Title: ")
+author = input("Author: ")
+pages = int(input("Pages: "))
+
+book = Book(title, author, pages)
+print(f"{book.title} by {book.author}, {book.pages} pages")`}
+  reflect={"Inside `__init__`, `pages` and `self.pages` have similar names. What's the difference, and which one still exists after `__init__` finishes?"}
+>
+
+The school library records books with a `Book` class. The program below asks for a title, an
+author, and a page count, creates a `Book` object, then prints its data. But the data is wrong. Find the
+mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Cheapest kos room"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3", "A1 800000", "B2 650000", "C3 950000"], output: "A1 - Rp800000\nB2 - Rp650000\nC3 - Rp950000\nCheapest: B2" },
+    { input: ["1", "D4 700000"], output: "D4 - Rp700000\nCheapest: D4" },
+    { input: ["2", "E5 900000", "F6 900000"], output: "E5 - Rp900000\nF6 - Rp900000\nCheapest: E5" },
+  ]}
+  hints={[
+    "Write a `Room` class with `__init__(self, number, price)` that stores both on `self`.",
+    "For each input line, `number, price = input().split()`, then add `Room(number, int(price))` to a list.",
+    "Start with `cheapest = rooms[0]`, then replace it only when a room is **cheaper**, not the same price.",
+  ]}
+  solution={`class Room:
+    def __init__(self, number, price):
+        self.number = number
+        self.price = price
+
+count = int(input("Number of rooms: "))
+rooms = []
+for _ in range(count):
+    number, price = input("Number and price: ").split()
+    rooms.append(Room(number, int(price)))
+
+for r in rooms:
+    print(f"{r.number} - Rp{r.price}")
+
+cheapest = rooms[0]
+for r in rooms:
+    if r.price < cheapest.price:
+        cheapest = r
+print("Cheapest:", cheapest.number)`}
+  reflect={"When two rooms are equally cheap, your program picks the first one. Which part of your code decides that?"}
+>
+
+A kos owner wants to see the list of rooms and find the cheapest one. First, ask for the number of
+rooms. Then for each room, ask for its number and price on one line (for example `A1 800000`).
+
+Store each room as an object of your own `Room` class, then print:
+
+```
+A1 - Rp800000
+B2 - Rp650000
+C3 - Rp950000
+Cheapest: B2
+```
+
+If several rooms are equally cheap, pick the one typed first.
+
+</Exercise>
 
 ## Quiz
 

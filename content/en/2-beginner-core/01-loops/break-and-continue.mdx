@@ -28,6 +28,24 @@ keywords for that.
     print(number)
 print("Loop finished")`} />
 
+<CodeTrace caption="Watch what happens when number reaches 5: break leaves the loop right away, even though range goes up to 10." code={`for number in range(1, 11):
+    if number == 5:
+        print("Found 5, stopping!")
+        break
+    print(number)
+print("Loop finished")`} steps={[
+  { line: 1, say: "First round: number holds 1.", vars: { number: "1" } },
+  { line: 2, say: "1 isn't 5, so the condition is False and the if block is skipped.", vars: { "number == 5": "False" } },
+  { line: 5, say: "print(number) is outside the if, so it still runs.", out: "1" },
+  { line: 5, say: "Round 2: the condition is still False, so number is printed.", vars: { number: "2" }, out: "2" },
+  { line: 5, say: "Round 3: same, not 5 yet.", vars: { number: "3" }, out: "3" },
+  { line: 5, say: "Round 4: still not 5.", vars: { number: "4" }, out: "4" },
+  { line: 2, say: "Now number holds 5, so the condition is True.", vars: { number: "5", "number == 5": "True" } },
+  { line: 3, say: "The if block runs and prints the message.", out: "Found 5, stopping!" },
+  { line: 4, say: "break stops the loop right now. print(number) and the numbers 6 to 10 never run." },
+  { line: 6, say: "The program moves on to the line after the loop.", out: "Loop finished" },
+]} />
+
 A very common pattern is `while True` with `break`. The loop runs "forever", but stops as soon as
 the user types a certain command:
 
@@ -66,10 +84,16 @@ print("Number of vowels:", vowels)`} />
 
 ## Practice
 
-Build a number guessing game. The secret number is `7`. Keep asking for guesses until it's
-right, then show how many guesses it took. Give hints: "too low" or "too high".
-
-<Playground initialCode={`secret = 7
+<Exercise
+  type="guided"
+  title="Guess the number"
+  steps={[
+    "Delete the `break` line at the bottom. Now the loop can't stop yet, so don't run it.",
+    "Add `if guess == secret:` that prints the success message with an f-string, then `break`.",
+    "Below it, add an `if`/`else` that prints `Too low` or `Too high`.",
+    "Run it, guess a few times, then click Check answer.",
+  ]}
+  starter={`secret = 7
 guesses = 0
 
 while True:
@@ -77,7 +101,78 @@ while True:
     guesses += 1
     # Continue: give a hint, and break when it's right
     break
-`} />
+`}
+  tests={[
+    { input: ["7"], output: "Correct! Number of guesses: 1" },
+    { input: ["3", "9", "7"], output: "Too low\nToo high\nCorrect! Number of guesses: 3" },
+    { input: ["1", "2", "10", "7"], output: "Too low\nToo low\nToo high\nCorrect! Number of guesses: 4" },
+  ]}
+  hints={[
+    "`break` should only happen when the guess is right, so put it inside the `if`.",
+    "`print(f'Correct! Number of guesses: {guesses}')` then `break` on the next line.",
+  ]}
+  solution={`secret = 7
+guesses = 0
+
+while True:
+    guess = int(input("Guess a number from 1 to 10: "))
+    guesses += 1
+    if guess == secret:
+        print(f"Correct! Number of guesses: {guesses}")
+        break
+    if guess < secret:
+        print("Too low")
+    else:
+        print("Too high")`}
+  reflect="Why is `guesses += 1` written before the `if`, not at the bottom of the loop? Move it, then see which test fails."
+>
+
+Finish this number guessing game. The secret number is `7`. The program keeps asking for guesses
+until one is right:
+
+- guess too small: print `Too low`;
+- guess too big: print `Too high`;
+- right: print `Correct! Number of guesses: 3` (with the real number), then stop.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Class fund"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["5000", "10000", "5000", "done"], output: "3 students paid, total Rp20,000" },
+    { input: ["5000", "0", "-2000", "10000", "done"], output: "2 students paid, total Rp15,000" },
+    { input: ["done"], output: "0 students paid, total Rp0" },
+  ]}
+  hints={[
+    "Use `while True`, then `break` when the input is `done`. Check for `done` **before** turning the text into a number.",
+    "If the payment is `<= 0`, use `continue` so the rest of the round (adding and counting) is skipped.",
+    "Set `total = 0` and `count = 0` before the loop.",
+  ]}
+  solution={`total = 0
+count = 0
+
+while True:
+    entry = input("Payment: ")
+    if entry == "done":
+        break
+    payment = int(entry)
+    if payment <= 0:
+        continue
+    total += payment
+    count += 1
+
+print(f"{count} students paid, total Rp{total:,}")`}
+  reflect="What happens if you write `int(input(...))` straight away and the treasurer types `done`?"
+>
+
+The class treasurer records fund payments one at a time, then types `done`. Sometimes they mistype
+`0` or a negative number. Those payments are skipped and not counted. At the end, print
+`3 students paid, total Rp20,000`.
+
+</Exercise>
 
 ## Quiz
 

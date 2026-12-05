@@ -1,0 +1,406 @@
+---
+title: Keyboard and Focus
+slug: keyboard-and-focus
+stage: 5
+module: Accessibility
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Make a page fully usable with the keyboard, with real buttons, a visible focus ring, a skip link, and sr-only text.
+---
+
+# Keyboard and Focus
+
+Try this now: put your mouse far away, then open your favorite site using only the keyboard. Many
+people use the web this way every day, because of an injury, a motor impairment, or simply because
+it's faster. The rule is simple: **everything you can click must work with the keyboard.**
+
+## The keys that matter
+
+| Key | What it does |
+| --- | --- |
+| Tab | Move to the next focusable element (link, button, field) |
+| Shift + Tab | Move back to the previous one |
+| Enter | Follow a link, press a button |
+| Space | Press a button, tick a checkbox |
+
+The element currently receiving keystrokes is **focused**. The browser marks it with a line around
+it, called the *focus outline* or focus ring. For keyboard users, that ring is their cursor.
+Without it, they don't know where they are.
+
+## Use real buttons and links
+
+The most common mistake is making a "button" out of a `<div>`:
+
+```html
+<div class="bg-teal-700 text-white px-4 py-2 cursor-pointer">Order now</div>
+```
+
+It looks like a button, but Tab skips it, Enter does nothing, and screen readers read it as plain
+text. `<button>` and `<a href>` give you all of that for free:
+
+- `<a href="...">` to **go somewhere else** (another page, or another part of the same page).
+- `<button type="button">` to **do something** on this page: open a menu, add to cart. Inside a
+  form, `<button type="submit">` submits it.
+
+Also remember: an `<a>` without `href` can't be focused. A link always needs an `href`.
+
+## Don't remove the focus ring
+
+The browser's default focus ring is sometimes considered ugly, so people remove it with
+`outline-none`. That makes your page unusable with a keyboard. If you want a different style,
+**replace it, don't remove it**:
+
+```html
+<button class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">
+  Order now
+</button>
+```
+
+`focus-visible:` applies when the element is focused **with the keyboard**. A mouse click usually
+doesn't trigger it, so the designer is happy and keyboard users still get help. `ring-4` draws a
+4px ring around the button.
+
+## `sr-only` and skip links
+
+`sr-only` (*screen reader only*) hides text from the eye, but screen readers still read it. Handy
+for icon buttons:
+
+```html
+<button type="button">🛒 <span class="sr-only">Cart</span></button>
+```
+
+Its partner, `focus:not-sr-only`, shows the element again when it's focused. Together they make a
+**skip link**: the first link on the page, jumping straight to the main content, so keyboard users
+don't have to Tab through the whole menu on every page.
+
+```html
+<a href="#content" class="sr-only focus:not-sr-only">Skip to content</a>
+...
+<main id="content">
+```
+
+Watch this page get fixed step by step:
+
+<PageTrace
+  caption="A real button, a replacement focus ring, and a skip link make the page fully usable with the keyboard."
+  steps={[
+    {
+      say: "This button is really a <div>. Tab skips it, so keyboard users can't order at all.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Home</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Chicken Soto</h1>
+      <div class="inline-block bg-teal-700 text-white px-4 py-2 rounded-lg cursor-pointer">Order now</div>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "Replaced with <button type=\"button\">. Same look, but now Tab stops here and Enter or Space presses it.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Home</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Chicken Soto</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Order now</button>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "focus-visible:ring-4 draws a ring when the button is focused with the keyboard. Here ring-4 is applied permanently, just to show what it looks like.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Home</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Chicken Soto</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg ring-4 ring-teal-300">Order now</button>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "A skip link as the first element in <body>. sr-only hides it, and it only appears when the first Tab reaches it.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#content" class="sr-only focus:not-sr-only">Skip to content</a>
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Home</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main id="content" class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Chicken Soto</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Order now</button>
+    </main>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Order and `tabindex`
+
+Tab follows the **order of elements in the HTML**, not their position on screen. If you move
+something with CSS (say, `order` in flexbox), the Tab order still follows the HTML. So write the
+HTML in a sensible order, then arrange it with CSS.
+
+The `tabindex` attribute changes focus behavior:
+
+| Value | Meaning | When to use it |
+| --- | --- | --- |
+| `tabindex="0"` | The element joins the Tab order at its place in the HTML | Rarely, for custom components that really need focus |
+| `tabindex="-1"` | Not in the Tab order, but JavaScript can focus it | Dialogs, error messages |
+| `tabindex="1"` or more | Jumps to the front of the Tab queue | **Avoid.** The order gets messy and hard to maintain |
+
+If you use `<button>`, `<a href>`, and form fields, you almost never need `tabindex` at all.
+
+Now try it. Click inside the preview, then press **Tab** a few times. Notice: the skip link
+appears first, the fake `<div>` is skipped, and the link styled `outline-none` leaves no trace when
+focused.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Try Tab</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <a href="#content" class="sr-only focus:not-sr-only focus:underline">Skip to content</a>
+    <nav class="space-x-4">
+      <a href="#" class="underline focus-visible:ring-4 focus-visible:ring-amber-300">Home</a>
+      <a href="#" class="underline outline-none">Menu (no ring)</a>
+    </nav>
+    <main id="content" class="space-y-4">
+      <div class="inline-block bg-gray-300 px-4 py-2 rounded-lg cursor-pointer">fake div</div>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Real button</button>
+      <button type="button" class="bg-gray-100 px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">
+        🔍 <span class="sr-only">Search the menu</span>
+      </button>
+    </main>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  The preview and the answer checker don't press Tab for you, so `focus-visible:` and `focus:`
+  classes are checked by their presence in the `class` attribute. Always test with Tab yourself
+  before real people use your page.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="An order button that works with the keyboard"
+  steps={[
+    "Replace the `Order now` `<div>` with `<button type=\"button\">`. Remove `inline-block` and `cursor-pointer`, keep the rest.",
+    "Add `focus-visible:ring-4 focus-visible:ring-teal-300` to that button.",
+    "As the first element in `<body>`, add `<a href=\"#content\" class=\"sr-only focus:not-sr-only\">Skip to content</a>`.",
+    "Give `<main>` the attribute `id=\"content\"`, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Home</a>
+      <a href="menu.html" class="underline">Menu</a>
+      <a href="contact.html" class="underline">Contact</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Chicken Soto</h1>
+      <p>Free-range chicken soto with koya, Rp15,000.</p>
+      <div class="inline-block bg-teal-700 text-white px-4 py-2 rounded-lg cursor-pointer">Order now</div>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`Order now` is a `<button>`", selector: "button", count: 1, text: "Order now" },
+    { name: "The button has `focus-visible:ring-4`", selector: "button[class~=\"focus-visible:ring-4\"]", count: 1 },
+    { name: "The first element in `<body>` is a skip link to `#content` saying `Skip to content`", selector: "body > a:first-child", text: "Skip to content", attr: { href: "#content" } },
+    { name: "The skip link is hidden with `sr-only`", selector: "a[href=\"#content\"]", style: { position: "absolute", width: "1px" } },
+    { name: "The skip link appears on focus (`focus:not-sr-only`)", selector: "a[href=\"#content\"][class~=\"focus:not-sr-only\"]", count: 1 },
+    { name: "`<main>` has `id=\"content\"`", selector: "main#content", count: 1 },
+  ]}
+  hints={[
+    "`href=\"#content\"` jumps to the element with `id=\"content\"`, without the `#` in the `id`.",
+    "Why remove `inline-block`? A `<button>` is already inline from the start.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#content" class="sr-only focus:not-sr-only">Skip to content</a>
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Home</a>
+      <a href="menu.html" class="underline">Menu</a>
+      <a href="contact.html" class="underline">Contact</a>
+    </nav>
+    <main id="content" class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Chicken Soto</h1>
+      <p>Free-range chicken soto with koya, Rp15,000.</p>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Order now</button>
+    </main>
+  </body>
+</html>`}
+  reflect="Click your answer's preview and press Tab. What appears first, and where does focus go after you press Enter on it?"
+>
+
+Rizal wants to order soto, but he can only use the keyboard. The order button turns out to be a
+`<div>` that Tab skips. Fix the button, give it a focus ring, and add a skip link.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A keyboard-friendly navbar"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Batik Laras</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" tabindex="3">Home</a>
+        <a href="collection.html" tabindex="1">Collection</a>
+        <span class="cursor-pointer">Cart</span>
+      </nav>
+      <button type="button" class="bg-amber-100 px-3 py-2 rounded-lg outline-none">🔍</button>
+    </header>
+    <main class="mt-6">
+      <h1 class="text-3xl font-bold">Hand-drawn Pekalongan Batik</h1>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "No positive `tabindex`", selector: "[tabindex]:not([tabindex=\"0\"]):not([tabindex=\"-1\"])", count: 0 },
+    { name: "`Cart` is a link to `cart.html` inside the `<nav>`", selector: "nav a[href=\"cart.html\"]", text: "Cart" },
+    { name: "The `<nav>` holds three links", selector: "nav a", count: 3 },
+    { name: "No more `outline-none`", selector: "[class~=\"outline-none\"]", count: 0 },
+    { name: "The search button has `focus-visible:ring-4`", selector: "header button[class~=\"focus-visible:ring-4\"]", count: 1 },
+    { name: "The search button contains `<span class=\"sr-only\">Search</span>`", selector: "header button span", text: "Search", style: { position: "absolute", width: "1px" } },
+  ]}
+  hints={[
+    "The right Tab order is already in your HTML: Home, Collection, Cart. Just remove every `tabindex`.",
+    "A `<span>` can't be focused. A link needs an `<a>` with an `href`.",
+    "The 🔍 icon means nothing to a screen reader. Add hidden text inside the button: `🔍 <span class=\"sr-only\">Search</span>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Batik Laras</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html">Home</a>
+        <a href="collection.html">Collection</a>
+        <a href="cart.html">Cart</a>
+      </nav>
+      <button type="button" class="bg-amber-100 px-3 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-amber-400">🔍 <span class="sr-only">Search</span></button>
+    </header>
+    <main class="mt-6">
+      <h1 class="text-3xl font-bold">Hand-drawn Pekalongan Batik</h1>
+    </main>
+  </body>
+</html>`}
+  reflect="With the starter's `tabindex` values, where would the first Tab stop? Why is that order confusing?"
+>
+
+Toko Batik Laras's navbar is hard to use with a keyboard. Fix it without changing how it looks:
+
+- Remove the artificial Tab order: no positive `tabindex` allowed.
+- `Cart` must be focusable: make it a link to `cart.html`.
+- The search button lost its focus ring. Remove `outline-none` and add `focus-visible:ring-4` (any
+  color).
+- The search button holds only an icon. Add the text `Search`, read only by screen readers.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Why is <div class=\"cursor-pointer\"> not a replacement for <button>?",
+      options: ["Because a <div> can't be colored", "Because a <div> can't be focused with Tab and doesn't react to Enter or Space", "Because cursor-pointer doesn't exist in Tailwind"],
+      answer: 1,
+      explanation: "A <button> can already be focused, pressed with Enter and Space, and is announced as a button by screen readers. A <div> has none of that.",
+    },
+    {
+      question: "A designer asks you to remove the focus ring because it looks ugly. What should you do?",
+      options: ["Use outline-none on every button", "Replace it with another focus style, such as focus-visible:ring-4 in the brand color", "Leave it, there are few keyboard users"],
+      answer: 1,
+      explanation: "Without a focus indicator, keyboard users don't know where they are. Replace the style, don't remove it. focus-visible only shows when using the keyboard.",
+    },
+    {
+      question: "Which tabindex value takes an element out of the Tab order but still lets JavaScript focus it?",
+      options: ["tabindex=\"0\"", "tabindex=\"-1\"", "tabindex=\"5\""],
+      answer: 1,
+      explanation: "tabindex=\"-1\" removes the element from the Tab order. Positive values are best avoided because they scramble the order.",
+    },
+    {
+      question: "What does the sr-only class do?",
+      options: ["Removes the element from the page", "Hides the element from the eye, but screen readers still read it", "Shows the element only on small screens"],
+      answer: 1,
+      explanation: "sr-only makes the element tiny and invisible, but it's still on the page, so screen readers still read it.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Everything clickable must work with the keyboard: Tab, Shift + Tab, Enter, Space.
+- Use `<a href>` to go somewhere and `<button>` for actions, not a clickable `<div>`.
+- Don't remove the focus ring. To restyle it, use `focus-visible:ring-4` with your color.
+- A `Skip to content` link (`sr-only focus:not-sr-only`) jumps past the menu straight to `<main>`.
+- `sr-only` gives screen readers text without showing it, for example in icon buttons.
+- Tab order follows the HTML order. `tabindex="0"` and `"-1"` have their uses; avoid positive values.

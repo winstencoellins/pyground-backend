@@ -1,0 +1,147 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-loops
+stage: 2
+module: Perulangan
+order: 6
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Perulangan."
+---
+
+# Uji Kemampuan: Perulangan
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Menabung sampai target"
+  tests={[
+    { input: ["100000", "40000", "40000", "30000"], output: "Minggu 1: Rp40,000\nMinggu 2: Rp80,000\nMinggu 3: Rp110,000\nTarget tercapai dalam 3 minggu" },
+    { input: ["50000", "0", "50000"], output: "Setoran tidak valid\nMinggu 1: Rp50,000\nTarget tercapai dalam 1 minggu" },
+    { input: ["30000", "10000", "-5000", "20000"], output: "Minggu 1: Rp10,000\nSetoran tidak valid\nMinggu 2: Rp30,000\nTarget tercapai dalam 2 minggu" },
+  ]}
+  solution={`target = int(input("Target tabungan: "))
+tabungan = 0
+minggu = 0
+
+while tabungan < target:
+    setoran = int(input("Setoran minggu ini: "))
+    if setoran <= 0:
+        print("Setoran tidak valid")
+        continue
+    tabungan += setoran
+    minggu += 1
+    print(f"Minggu {minggu}: Rp{tabungan:,}")
+
+print(f"Target tercapai dalam {minggu} minggu")`}
+  reflect={"Setoran yang tidak valid tidak menambah hitungan minggu. Di mana kamu menaruh `minggu += 1` supaya itu benar?"}
+>
+
+Kamu menabung untuk membeli sepatu. Program meminta **target tabungan**, lalu terus meminta
+setoran mingguan sampai tabungannya mencapai target (sama dengan target sudah cukup).
+
+- Setelah setiap setoran, cetak total tabungan sejauh ini: `Minggu 1: Rp40,000`.
+- Setoran `0` atau negatif adalah salah ketik: cetak `Setoran tidak valid`, dan minggu itu tidak dihitung.
+- Setelah target tercapai, cetak `Target tercapai dalam 3 minggu`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Statistik nilai ujian"
+  tests={[
+    { input: ["78", "95", "120", "65", "84", "selesai"], output: "Diabaikan: 120\nJumlah nilai: 4\nRata-rata: 80.5\nTertinggi: 95\nTerendah: 65" },
+    { input: ["70", "selesai"], output: "Jumlah nilai: 1\nRata-rata: 70.0\nTertinggi: 70\nTerendah: 70" },
+    { input: ["selesai"], output: "Belum ada nilai" },
+    { input: ["-5", "100", "0", "selesai"], output: "Diabaikan: -5\nJumlah nilai: 2\nRata-rata: 50.0\nTertinggi: 100\nTerendah: 0" },
+  ]}
+  solution={`jumlah = 0
+total = 0
+tertinggi = 0
+terendah = 100
+
+while True:
+    masukan = input("Nilai: ")
+    if masukan == "selesai":
+        break
+    nilai = int(masukan)
+    if nilai < 0 or nilai > 100:
+        print("Diabaikan:", nilai)
+        continue
+    jumlah += 1
+    total += nilai
+    if nilai > tertinggi:
+        tertinggi = nilai
+    if nilai < terendah:
+        terendah = nilai
+
+if jumlah == 0:
+    print("Belum ada nilai")
+else:
+    print("Jumlah nilai:", jumlah)
+    print(f"Rata-rata: {total / jumlah:.1f}")
+    print("Tertinggi:", tertinggi)
+    print("Terendah:", terendah)`}
+  reflect={"Apa nilai awal yang kamu pilih untuk nilai terendah? Kenapa `0` akan membuat hasilnya salah?"}
+>
+
+Guru mengetik nilai ujian satu per satu, lalu `selesai`. Nilai yang sah adalah 0 sampai 100.
+Nilai di luar itu salah ketik: cetak misalnya `Diabaikan: 120` lalu lanjut ke nilai berikutnya.
+
+Di akhir, cetak rekap dari nilai yang sah, dengan rata-rata satu angka di belakang koma:
+
+```
+Jumlah nilai: 4
+Rata-rata: 80.5
+Tertinggi: 95
+Terendah: 65
+```
+
+Kalau tidak ada satu pun nilai yang sah, cetak `Belum ada nilai` saja.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Nomor kursi ujian"
+  tests={[
+    { input: ["2", "3", "5"], output: "Baris 1: 1 2 3\nBaris 2: 4 X 6" },
+    { input: ["3", "2", "0"], output: "Baris 1: 1 2\nBaris 2: 3 4\nBaris 3: 5 6" },
+    { input: ["1", "4", "4"], output: "Baris 1: 1 2 3 X" },
+  ]}
+  solution={`baris = int(input("Jumlah baris: "))
+kolom = int(input("Kursi per baris: "))
+rusak = int(input("Nomor kursi rusak: "))
+
+nomor = 0
+for b in range(1, baris + 1):
+    teks = f"Baris {b}:"
+    for k in range(kolom):
+        nomor += 1
+        if nomor == rusak:
+            teks = teks + " X"
+        else:
+            teks = teks + f" {nomor}"
+    print(teks)`}
+  reflect={"Nomor kursi tidak mulai lagi dari 1 di setiap baris. Variabel mana yang membuatnya terus berlanjut, dan kenapa ia ditulis di luar kedua loop?"}
+>
+
+Panitia ujian menomori kursi di ruang kelas. Program meminta jumlah baris, jumlah kursi per baris,
+dan nomor satu kursi yang rusak (`0` kalau tidak ada yang rusak).
+
+Kursi dinomori berurutan dari 1, baris demi baris. Cetak denahnya, dengan kursi yang rusak
+ditulis `X` (nomornya tetap terpakai):
+
+```
+Baris 1: 1 2 3
+Baris 2: 4 X 6
+```
+
+</Exercise>

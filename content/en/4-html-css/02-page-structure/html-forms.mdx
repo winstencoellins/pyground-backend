@@ -1,0 +1,380 @@
+---
+title: HTML Forms
+slug: html-forms
+stage: 4
+module: Page Structure
+order: 3
+isFree: true
+estimatedMinutes: 25
+description: Build forms with labels, inputs, selects, and a submit button, and understand the name attribute that Flask will read later.
+---
+
+# HTML Forms
+
+So far your pages can only be **read**. Forms let visitors **send** something: an order, a
+sign-up, feedback. The visitor fills it in, presses a button, and the browser sends what they
+typed to a **server**.
+
+This lesson matters for the next stage. In the Flask stage, your Python app is that server, and
+it will receive the data from the forms you write now.
+
+<WebPlayground html={`<form>
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name">
+  <button type="submit">Send</button>
+</form>`} />
+
+<Callout type="warning">
+  The preview here has **no server**, so the form isn't really sent anywhere. You can type and
+  pick options to see how it looks. Actually sending it comes in the Flask stage.
+</Callout>
+
+## Parts of a form
+
+| Tag | What it's for |
+| --- | --- |
+| `<form>` | Wraps all the fields. `action` = where to send, `method` = how to send |
+| `<label>` | The caption for a field |
+| `<input>` | A one-line field. Its kind is set with `type` |
+| `<textarea>` | A multi-line field, for longer text |
+| `<select>` + `<option>` | A list of choices (a *dropdown*) |
+| `<button type="submit">` | The button that sends the form |
+
+`<input>` stands alone with no closing tag, like `<meta>`. `<textarea>`, `<select>`, and
+`<button>` do have closing tags.
+
+## Building an order form
+
+Watch how Warung Bu Sari's order form is put together:
+
+<PageTrace
+  caption="The order form is built one field at a time. Each field has a name: the name the server receives."
+  steps={[
+    {
+      say: "<form> wraps the form. action=\"/order\": the data is sent to the address /order. method=\"post\": it travels inside the request, not in the address.",
+      html: `<form action="/order" method="post">
+</form>`,
+    },
+    {
+      say: "The name field: <label for=\"name\"> is linked to <input id=\"name\">. name=\"name\" is what this field is called when it's sent.",
+      html: `<form action="/order" method="post">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" required>
+</form>`,
+    },
+    {
+      say: "<select> holds several <option> elements. What gets sent is the value of the chosen option.",
+      html: `<form action="/order" method="post">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" required>
+
+  <label for="dish">Dish</label>
+  <select id="dish" name="dish">
+    <option value="fried-rice">Fried rice</option>
+    <option value="fried-noodles">Fried noodles</option>
+  </select>
+</form>`,
+    },
+    {
+      say: "type=\"number\" only accepts numbers. <textarea> is for longer notes.",
+      html: `<form action="/order" method="post">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" required>
+
+  <label for="dish">Dish</label>
+  <select id="dish" name="dish">
+    <option value="fried-rice">Fried rice</option>
+    <option value="fried-noodles">Fried noodles</option>
+  </select>
+
+  <label for="quantity">Quantity</label>
+  <input type="number" id="quantity" name="quantity">
+
+  <label for="notes">Notes</label>
+  <textarea id="notes" name="notes"></textarea>
+</form>`,
+    },
+    {
+      say: "The submit button sends it all. The server receives name and value pairs, for example name=Budi, dish=fried-rice, quantity=2.",
+      html: `<form action="/order" method="post">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" required>
+
+  <label for="dish">Dish</label>
+  <select id="dish" name="dish">
+    <option value="fried-rice">Fried rice</option>
+    <option value="fried-noodles">Fried noodles</option>
+  </select>
+
+  <label for="quantity">Quantity</label>
+  <input type="number" id="quantity" name="quantity">
+
+  <label for="notes">Notes</label>
+  <textarea id="notes" name="notes"></textarea>
+
+  <button type="submit">Order</button>
+</form>`,
+    },
+  ]}
+/>
+
+## The `name` attribute: what the server receives
+
+This is the most important part of the lesson. When a form is sent, the server **doesn't see your
+page**. It has no idea there's a `Name` label or a box on the left. All it gets are pairs of
+**name** and **value**:
+
+| In the HTML | The visitor enters | The server receives |
+| --- | --- | --- |
+| `<input name="name">` | Budi | `name` = `Budi` |
+| `<select name="dish">` | picks Fried rice | `dish` = `fried-rice` (from `value`) |
+| `<input name="quantity">` | 2 | `quantity` = `2` |
+
+In the Flask stage you'll read those values using **the same names**, for example
+`request.form["name"]` for the customer's name and `request.form["dish"]` for the dish. So the
+`name` in your HTML and the name in your Python code must match **exactly**, including upper and
+lower case. If the HTML says `name="dish"` but Python looks for `"Dish"`, the value isn't found.
+
+<Callout type="warning">
+  A field **without** a `name` isn't sent at all. The box still shows up and can be filled in, so
+  this mistake is invisible on the page. You only find out when the server receives nothing.
+</Callout>
+
+`id` and `name` often hold the same word, but they do different jobs:
+
+- `id` is used **on the page**: it links a `<label for="...">` to its field.
+- `name` is used **when sending**: it becomes the field's name on the server.
+
+## Linked labels
+
+`<label for="name">` is linked to the field with `id="name"`. Click the words `Name` or `Email`
+below: the cursor jumps straight into the box. Screen readers also know what the box is for. The
+`City` label isn't linked, so clicking it does nothing.
+
+<WebPlayground html={`<form>
+  <p>
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name">
+  </p>
+  <p>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+  </p>
+  <p>
+    <label>City</label>
+    <input type="text" name="city">
+  </p>
+  <p>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password">
+  </p>
+  <button type="submit">Sign up</button>
+</form>`} />
+
+## Kinds of `input`
+
+| `type` | What it's for |
+| --- | --- |
+| `text` | Plain one-line text |
+| `email` | An email address; the browser checks it has an `@` |
+| `number` | Numbers only; phones show a number keypad |
+| `password` | The text is hidden behind dots |
+
+The `required` attribute makes a field **mandatory**. The browser refuses to send the form while
+that field is empty and shows a warning. It needs no value: just write `required` inside the
+opening tag.
+
+<Callout type="info">
+  `method="post"` is for forms that send data like orders or sign-ups. Without a `method`, the
+  browser uses `get` and the values show up in the page address, passwords included. In the Flask
+  stage you'll see both from the server's side.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The stall's order form"
+  steps={[
+    "Give the `<form>` `action=\"/order\"` and `method=\"post\"`.",
+    "Below the `Name` label, add `<input type=\"text\" id=\"name\" name=\"name\" required>`.",
+    "Below the `Dish` label, add `<select id=\"dish\" name=\"dish\">` with three `<option>` elements: `Fried rice`, `Fried noodles`, `Iced tea`. Give each `<option>` a `value`.",
+    "Below the `Quantity` label, add `<input type=\"number\" id=\"quantity\" name=\"quantity\">`.",
+    "Add `<button type=\"submit\">Order</button>` at the end of the form.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order Food</title>
+  </head>
+  <body>
+    <h1>Order at Warung Bu Sari</h1>
+    <form>
+      <label for="name">Name</label>
+
+      <label for="dish">Dish</label>
+
+      <label for="quantity">Quantity</label>
+
+    </form>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<form>` is sent to `/order` with `method=\"post\"`", selector: "form", count: 1, attr: { action: "/order", method: "post" } },
+    { name: "A text field with `name=\"name\"` and `id=\"name\"`", selector: "form input[name=\"name\"]", count: 1, attr: { type: "text", id: "name" } },
+    { name: "The name field is required (`required`)", selector: "input[name=\"name\"][required]", count: 1 },
+    { name: "A `<select name=\"dish\">` with three `<option>` elements", selector: "form select[name=\"dish\"] option", count: 3 },
+    { name: "Every `<option>` has a `value`", selector: "select[name=\"dish\"] option[value]", count: 3 },
+    { name: "A number field with `name=\"quantity\"`", selector: "form input[name=\"quantity\"]", count: 1, attr: { type: "number" } },
+    { name: "An `Order` button with `type=\"submit\"`", selector: "form button", count: 1, attr: { type: "submit" }, text: "Order" },
+  ]}
+  hints={[
+    "Attributes go inside the opening tag: `<form action=\"/order\" method=\"post\">`.",
+    "One choice: `<option value=\"fried-rice\">Fried rice</option>`. All three go between `<select ...>` and `</select>`.",
+    "Every field and the button must come before `</form>`, otherwise they aren't sent with the form.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order Food</title>
+  </head>
+  <body>
+    <h1>Order at Warung Bu Sari</h1>
+    <form action="/order" method="post">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required>
+
+      <label for="dish">Dish</label>
+      <select id="dish" name="dish">
+        <option value="fried-rice">Fried rice</option>
+        <option value="fried-noodles">Fried noodles</option>
+        <option value="iced-tea">Iced tea</option>
+      </select>
+
+      <label for="quantity">Quantity</label>
+      <input type="number" id="quantity" name="quantity">
+
+      <button type="submit">Order</button>
+    </form>
+  </body>
+</html>`}
+  reflect="A customer called Budi orders 2 portions of fried noodles. Which three name and value pairs does the server receive?"
+>
+
+Bu Sari wants customers to order through her web page. The labels are there; the fields are
+missing. Pay attention to every `name`: in the Flask stage, your Python code will look for fields
+by these names.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Arisan sign-up"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan Sign-up</title>
+  </head>
+  <body>
+    <h1>Neighbourhood Arisan Sign-up</h1>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "`<form>` is sent to `/signup` with `method=\"post\"`", selector: "form", count: 1, attr: { action: "/signup", method: "post" } },
+    { name: "A required text field `name=\"name\"`", selector: "form input[name=\"name\"][required]", count: 1, attr: { type: "text" } },
+    { name: "A required email field `name=\"email\"`", selector: "form input[name=\"email\"][required]", count: 1, attr: { type: "email" } },
+    { name: "A `<textarea name=\"notes\">` (may stay empty)", selector: "form textarea[name=\"notes\"]", count: 1 },
+    { name: "Three `<label>` elements", selector: "form label", count: 3 },
+    { name: "A `<label for=\"email\">`", selector: "form label[for=\"email\"]", count: 1 },
+    { name: "The email field has `id=\"email\"`, matching its label's `for`", selector: "form input#email", count: 1, attr: { name: "email" } },
+    { name: "A `Sign up` button with `type=\"submit\"`", selector: "form button", count: 1, attr: { type: "submit" }, text: "Sign up" },
+  ]}
+  hints={[
+    "Start with `<form action=\"/signup\" method=\"post\">`, then add each field: a label, then its field.",
+    "The pattern for each field: `<label for=\"email\">Email</label>` then `<input type=\"email\" id=\"email\" name=\"email\" required>`.",
+    "`<textarea>` has a closing tag: `<textarea id=\"notes\" name=\"notes\"></textarea>`. Don't make it `required`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan Sign-up</title>
+  </head>
+  <body>
+    <h1>Neighbourhood Arisan Sign-up</h1>
+    <form action="/signup" method="post">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes"></textarea>
+
+      <button type="submit">Sign up</button>
+    </form>
+  </body>
+</html>`}
+  reflect="If you forget the `name` on the email field, what looks different on the page? What's different for the server?"
+>
+
+The neighbourhood head collects sign-ups for the arisan (a rotating savings group) online. Build a
+form that is sent to `/signup` with `method="post"`, containing:
+
+- a text field `name` (required),
+- an email field `email` (required),
+- a `<textarea>` `notes` (optional),
+- a submit button that says `Sign up`.
+
+Each field has a `<label>` linked to it. Use the `name` values exactly as above: the server will
+look for fields with those names.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "A visitor types Budi into <input type=\"text\" id=\"buyer\" name=\"name\">. What does the server receive?",
+      options: ["buyer = Budi", "name = Budi", "text = Budi"],
+      answer: 1,
+      explanation: "The server receives each value under the field's name attribute. id is only used on the page, for example by a <label>.",
+    },
+    {
+      question: "In the Flask stage you'll write request.form[\"dish\"]. Which HTML field does it read?",
+      options: ["<select id=\"dish\">", "<select name=\"dish\">", "<label for=\"dish\">"],
+      answer: 1,
+      explanation: "request.form looks fields up by name, and the name has to match exactly.",
+    },
+    {
+      question: "An <input> has no name attribute. What happens when the form is sent?",
+      options: ["The browser shows an error", "Its value isn't sent", "The server uses the id instead"],
+      answer: 1,
+      explanation: "A field without a name isn't sent. The box still shows up, so this mistake is easy to miss.",
+    },
+    {
+      question: "What does <label for=\"email\"> do?",
+      options: ["Links the label to the field with id=\"email\"", "Names the field that's sent to the server", "Checks that the value is an email address"],
+      answer: 0,
+      explanation: "for points at a field's id. Clicking the label moves the cursor into that field, and screen readers know what the box is for.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `<form action="..." method="post">` wraps the fields; `action` is where to send, `method` is
+  how.
+- Fields: `<input>` (`text`, `email`, `number`, `password`), `<textarea>`, `<select>` with
+  `<option value="...">`. A `<button type="submit">` sends the form.
+- `<label for="x">` links to the field with `id="x"`. `required` makes a field mandatory.
+- **`name` is what the server receives.** Later in Flask, `request.form["name"]` reads the field
+  with `name="name"`. A field without a `name` isn't sent.
+- The preview here has no server, so forms aren't really sent yet.

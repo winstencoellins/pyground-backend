@@ -1,0 +1,363 @@
+---
+title: Why Tailwind?
+slug: why-tailwind
+stage: 5
+module: Tailwind Basics
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Learn Tailwind CSS's utility-first approach, its CDN line, and how every class turns into CSS you already know.
+---
+
+# Why Tailwind?
+
+In Stage 4 you wrote every style in `style.css`. For one warung page, that's comfortable. But
+imagine the site grows to 20 pages, with menu cards, buttons, announcements and order forms. The
+`style.css` file swells with it, and new problems show up:
+
+- **Naming gets painful.** `.card`, `.menu-card`, `.menu-card-title`, `.promo-card-small-title`...
+  Before long you spend more time inventing names than designing.
+- **Dead CSS.** You delete a card from the HTML, but its rules stay behind in `style.css`. You're
+  afraid to delete them, in case another page still uses them.
+- **Jumping between files.** To change one card, you open `index.html` to find its class, then
+  `style.css` to find its rules, then go back again.
+
+**Tailwind CSS** offers another way of building pages that is now widely used.
+
+## Utility-first: small classes, one job each
+
+Tailwind is a set of thousands of small classes that each do **just one thing**. You don't write
+CSS rules yourself. You combine those classes right in the HTML's `class` attribute:
+
+```html
+<div class="bg-teal-600 text-white p-4 rounded-lg">Today's promo</div>
+```
+
+This style is called **utility-first**. There are no names to think up, no second file to open,
+and when you delete the element, its styling goes with it.
+
+Most importantly: **Tailwind is still CSS.** Every class is just shorthand for a CSS declaration
+you already know.
+
+| Class | CSS it generates | Meaning |
+| --- | --- | --- |
+| `p-4` | `padding: 1rem;` | 1rem (16px) of padding on all four sides |
+| `bg-teal-600` | `background-color: (teal, shade 600);` | A fairly dark teal background |
+| `text-white` | `color: white;` | White text |
+| `rounded-lg` | `border-radius: 0.5rem;` | 8px rounded corners |
+| `text-2xl` | `font-size: 1.5rem;` | 24px text |
+| `font-bold` | `font-weight: 700;` | Bold text |
+| `text-center` | `text-align: center;` | Centered |
+
+Once you can read the pattern, class names are easy to guess: `bg-` for backgrounds, `text-` for
+text color or size, `p-` for padding.
+
+## The same card, two ways
+
+Watch one promo card built first with plain CSS, then rebuilt with Tailwind:
+
+<PageTrace
+  caption="The same card: first with style.css, then with Tailwind classes right in the HTML."
+  steps={[
+    {
+      say: "The Stage 4 way: the HTML gives the card a class, and style.css sets its background, text color, padding, corners and heading.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="card">
+      <h2>Friday Promo</h2>
+      <p>Buy 2 fried rice, get a free iced tea.</p>
+    </div>
+  </body>
+</html>`,
+      css: `.card {
+  background-color: #0d9488;
+  color: white;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.card h2 {
+  font-size: 1.5rem;
+  font-weight: bold;
+}`,
+    },
+    {
+      say: "Now the Tailwind version. No more style.css; instead <head> loads Tailwind's CDN line. Notice: <h2> shrinks to body-text size and the body margin is gone. That's preflight.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div>
+      <h2>Friday Promo</h2>
+      <p>Buy 2 fried rice, get a free iced tea.</p>
+    </div>
+  </body>
+</html>`,
+      css: ``,
+    },
+    {
+      say: "Four classes on the <div> replace the whole .card rule: teal background, white text, 1rem padding, rounded corners. p-4 on <body> adds space from the screen edge.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2>Friday Promo</h2>
+      <p>Buy 2 fried rice, get a free iced tea.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Finally, text-2xl and font-bold make the heading big and bold again. Same result as the plain CSS version, without a single rule written by you.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2 class="text-2xl font-bold">Friday Promo</h2>
+      <p>Buy 2 fried rice, get a free iced tea.</p>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## The CDN line: switching Tailwind on
+
+The browser doesn't know classes like `p-4`. For them to work, the page has to load Tailwind with
+this line inside `<head>`:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+```
+
+It works like the `<link>` for `style.css`: **without this line, Tailwind classes do nothing.**
+Try deleting the `<script>` line in this editor and watch the card go plain. Then put it back and
+change `bg-teal-600` to `bg-rose-600`.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2 class="text-2xl font-bold">Friday Promo</h2>
+      <p>Buy 2 fried rice, get a free iced tea.</p>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="info">
+  This CDN line is great for learning and quick prototypes. In real projects, Tailwind is usually
+  installed with npm, and a *build step* reads every class in your HTML and writes one CSS file
+  containing only the classes you actually use. The result is still an ordinary CSS file loaded
+  with `<link>`. In these lessons, the CDN line is all we need.
+</Callout>
+
+## Preflight: browser styles wiped
+
+As soon as Tailwind is on, it adds **preflight**: CSS that removes the browser's built-in styles.
+The effect surprises everyone at first:
+
+- `<h1>` to `<h6>` are as small and light as body text.
+- `<ul>` and `<ol>` lose their bullets and numbers.
+- The margins on `body`, headings and paragraphs become zero.
+
+This is on purpose. Every element starts from zero, so it only looks the way your classes say.
+Compare the two headings below:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Preflight</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <h1>Heading without classes</h1>
+    <h1 class="text-3xl font-bold">Heading with text-3xl font-bold</h1>
+    <ul>
+      <li>This list lost its bullets</li>
+      <li>because of preflight</li>
+    </ul>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  Your heading looks like normal text? That's not an error. On a Tailwind page, every heading needs
+  its own size and weight, for example `text-3xl font-bold`.
+</Callout>
+
+## When is plain CSS still fine?
+
+Tailwind doesn't replace CSS; it's another way of writing it. Plain CSS still makes sense for a
+small page with one or two rules, for a project that already uses `style.css`, or for special
+effects that have no ready-made class. And to read Tailwind classes, you still need your CSS
+knowledge from Stage 4: `p-4` only makes sense if you know what padding is.
+
+In the next module you'll learn layout (*flex* and *grid*) and styles for when the pointer hovers
+an element, also with classes.
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Switch Tailwind on for the promo card"
+  steps={[
+    "Inside `<head>`, below `<title>`, add the CDN line: `<script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script>`.",
+    "Look at the card: the classes on the `<div>` work right away. The heading is still small because of preflight.",
+    "Give the `<h2>` the classes `text-2xl font-bold`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2>Friday Promo</h2>
+      <p>Buy 2 fried rice, get a free iced tea.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "The `<div>` has a `bg-teal-600` background (so Tailwind is on)", selector: "div", style: { "background-color": "var(--color-teal-600)" } },
+    { name: "The `<div>` has `p-4` padding (1rem)", selector: "div", style: { "padding-top": "1rem", "padding-left": "1rem" } },
+    { name: "The `<div>` has rounded corners (`rounded-lg`)", selector: "div", style: { "border-top-left-radius": "var(--radius-lg)" } },
+    { name: "The `<h2>` is `text-2xl`", selector: "h2", style: { "font-size": "var(--text-2xl)" } },
+    { name: "The `<h2>` is bold (`font-bold`)", selector: "h2", style: { "font-weight": "700" } },
+  ]}
+  hints={[
+    "Copy the `<script>` line exactly as in the lesson, including the closing `</script>` tag.",
+    "Classes go in the `class` attribute, separated by spaces: `<h2 class=\"text-2xl font-bold\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2 class="text-2xl font-bold">Friday Promo</h2>
+      <p>Buy 2 fried rice, get a free iced tea.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="The classes on the `<div>` were there from the start. Why did the card only get its color after you added the `<script>` line?"
+>
+
+Bu Sari already wrote Tailwind classes on her promo card, but the page is still plain. Switch
+Tailwind on, then make the heading big and bold again.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Boarding house notice"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+  </head>
+  <body>
+    <h1>Kos Melati</h1>
+    <p>No water on Sunday from 08.00 to 12.00.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "The `<body>` has 1rem of padding", selector: "body", style: { "padding-top": "1rem" } },
+    { name: "The `<h1>` is `text-3xl` and bold", selector: "h1", style: { "font-size": "var(--text-3xl)", "font-weight": "700" } },
+    { name: "The `<p>` has an `amber-100` background", selector: "p", style: { "background-color": "var(--color-amber-100)" } },
+    { name: "The `<p>` text is `amber-900`", selector: "p", style: { color: "var(--color-amber-900)" } },
+    { name: "The `<p>` has 1rem of padding and 0.5rem rounded corners", selector: "p", style: { "padding-left": "1rem", "border-top-left-radius": "0.5rem" } },
+    { name: "The `<p>` text is centered", selector: "p", style: { "text-align": "center" } },
+  ]}
+  hints={[
+    "This page doesn't load Tailwind yet. Start with the CDN line in `<head>`.",
+    "Same pattern as `bg-teal-600` and `text-white`: an `amber-100` background is `bg-amber-100`, `amber-900` text is `text-amber-900`.",
+    "Check the table in the lesson: 1rem of padding is `p-4`, 0.5rem corners are `rounded-lg`, centered is `text-center`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <h1 class="text-3xl font-bold">Kos Melati</h1>
+    <p class="bg-amber-100 text-amber-900 p-4 rounded-lg text-center">No water on Sunday from 08.00 to 12.00.</p>
+  </body>
+</html>`}
+  reflect="You never opened `style.css`. If the notice is deleted tomorrow, what happens to its styling?"
+>
+
+The landlady wants the water outage notice to stand out. Write these styles as Tailwind classes:
+
+- The whole page has 1rem of padding.
+- The heading is `text-3xl` and bold.
+- The notice paragraph has an `amber-100` background, `amber-900` text, 1rem of padding, 0.5rem
+  rounded corners, and centered text.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does the class p-4 mean in Tailwind?",
+      options: ["padding: 4px", "padding: 1rem", "4 paragraphs"],
+      answer: 1,
+      explanation: "One Tailwind spacing step is 0.25rem, so p-4 = 4 x 0.25rem = 1rem (16px).",
+    },
+    {
+      question: "You put bg-teal-600 on a <div>, but its background stays white. What is the most likely cause?",
+      options: ["Tailwind has no teal", "<head> doesn't load Tailwind's CDN line yet", "Classes must be written in style.css"],
+      answer: 1,
+      explanation: "Without Tailwind's CDN <script> line the browser doesn't know what the class means, just like style.css without <link>.",
+    },
+    {
+      question: "On a Tailwind page, an <h1> without classes is as small as body text. Why?",
+      options: ["The HTML has an error", "Preflight removes the browser's built-in styles", "Tailwind doesn't support <h1>"],
+      answer: 1,
+      explanation: "Preflight makes every element start from zero. Give headings their own size and weight, for example text-3xl font-bold.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **Tailwind** is a set of small classes that each do one thing (*utility-first*).
+- Classes go right in the HTML, so there's nothing to name and no jumping to `style.css`.
+- Every class is still plain CSS: `p-4` = `padding: 1rem`, `font-bold` = `font-weight: 700`.
+- Tailwind only works when `<head>` loads its CDN line (in real projects: a CSS file from a *build*).
+- **Preflight** wipes the browser's built-in styles: headings and lists need their own styling.

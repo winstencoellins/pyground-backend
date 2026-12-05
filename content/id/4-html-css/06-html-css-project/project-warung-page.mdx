@@ -1,0 +1,1338 @@
+---
+title: Proyek Halaman Warung Bu Sari
+slug: project-warung-page
+stage: 4
+module: Proyek
+order: 1
+isFree: true
+estimatedMinutes: 60
+description: Bangun halaman lengkap Warung Bu Sari langkah demi langkah, dari navbar sampai formulir pesanan, dengan semua HTML dan CSS Tahap 4.
+---
+
+# Proyek: Halaman Warung Bu Sari
+
+Saatnya menggabungkan semua yang sudah kamu pelajari di Tahap 4. Bu Sari akhirnya ingin
+halaman web sungguhan untuk warungnya, dan kamu yang membuatnya. Halaman ini punya:
+
+- **navbar** dengan nama warung dan tautan ke setiap bagian,
+- **hero**: sambutan besar di bagian atas,
+- **menu** berupa kartu-kartu dalam grid, lengkap dengan harga,
+- **tabel jam buka**,
+- **formulir pesanan**,
+- **footer** di paling bawah.
+
+Kita bangun dalam lima langkah. Setiap langkah dimulai dari hasil langkah sebelumnya, jadi di
+akhir kamu punya satu halaman utuh. Sebelum mulai, lihat dulu rencananya:
+
+<PageTrace
+  caption="Rencana halaman: kerangka semantik dulu, isinya diisi per langkah di latihan."
+  steps={[
+    {
+      say: "Kerangka dulu: head lengkap dengan meta viewport dan link ke style.css. Body masih kosong.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+  </body>
+</html>`,
+    },
+    {
+      say: "<header> dengan nama warung dan <nav>. Tautan #menu dan kawan-kawan akan melompat ke section yang punya id itu.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav><a href="#menu">Menu</a> <a href="#jam">Jam buka</a> <a href="#pesan">Pesan</a></nav>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "<main> berisi empat <section>: hero, menu, jam buka, dan pesan. Satu <h1> saja, di hero.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav><a href="#menu">Menu</a> <a href="#jam">Jam buka</a> <a href="#pesan">Pesan</a></nav>
+    </header>
+    <main>
+      <section class="hero"><h1>Masakan rumahan, harga pelajar</h1></section>
+      <section id="menu"><h2>Menu</h2></section>
+      <section id="jam"><h2>Jam buka</h2></section>
+      <section id="pesan"><h2>Pesan</h2></section>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "<footer> menutup halaman. Struktur semantiknya sudah lengkap, walau isinya masih kerangka.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav><a href="#menu">Menu</a> <a href="#jam">Jam buka</a> <a href="#pesan">Pesan</a></nav>
+    </header>
+    <main>
+      <section class="hero"><h1>Masakan rumahan, harga pelajar</h1></section>
+      <section id="menu"><h2>Menu</h2></section>
+      <section id="jam"><h2>Jam buka</h2></section>
+      <section id="pesan"><h2>Pesan</h2></section>
+    </main>
+    <footer>
+      <p>Warung Bu Sari</p>
+    </footer>
+  </body>
+</html>`,
+    },
+    {
+      say: "CSS dari modul Tata Letak: flexbox untuk navbar, garis tipis di bawah setiap section, footer gelap.",
+      css: `.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fef3c7;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  border-bottom: 1px dashed #a8a29e;
+}
+
+footer {
+  background-color: #292524;
+  color: white;
+  text-align: center;
+}`,
+    },
+  ]}
+/>
+
+Rencana ini memakai elemen semantik dari modul Struktur Halaman: `<header>`, `<nav>`,
+`<main>`, `<section>`, `<footer>`. Setiap `<section>` punya `id`, sehingga tautan di navbar
+seperti `href="#menu"` melompat langsung ke bagian itu.
+
+<Callout type="tip">
+  Setiap langkah punya tab style.css sendiri yang sudah berisi CSS dari langkah sebelumnya.
+  Tambahkan aturan baru di **bawah** aturan lama. Coba juga tombol tampilan ponsel di setiap
+  langkah: halaman ini harus enak dibuka di ponsel pelanggan Bu Sari.
+</Callout>
+
+## Langkah 1: Kerangka dan navbar
+
+<Exercise
+  type="guided"
+  title="Navbar warung"
+  steps={[
+    "Di `<head>`, di bawah `<meta charset>`, tambahkan `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.",
+    "Masih di `<head>`, di bawah `<title>`, tambahkan `<link rel=\"stylesheet\" href=\"style.css\">`.",
+    "Di `<body>`, buat `<header class=\"navbar\">` berisi `<strong class=\"logo\">Warung Bu Sari</strong>` dan sebuah `<nav>`.",
+    "Di dalam `<nav>`, tulis tiga tautan: `<a href=\"#menu\">Menu</a>`, `<a href=\"#jam\">Jam buka</a>`, `<a href=\"#pesan\">Pesan</a>`.",
+    "Di style.css, tambahkan `display: flex;`, `justify-content: space-between;`, dan `align-items: center;` ke aturan `.navbar`.",
+    "Tambahkan aturan baru `nav { display: flex; gap: 16px; }`, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}` }}
+  checks={[
+    { name: "Ada `<meta name=\"viewport\">`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "`<header class=\"navbar\">` berisi `<strong class=\"logo\">`", selector: "header.navbar > strong.logo", count: 1, text: "Warung Bu Sari" },
+    { name: "`nav` punya tautan ke `#menu`", selector: "header.navbar nav a[href='#menu']", count: 1, text: "Menu" },
+    { name: "`nav` punya tautan ke `#jam`", selector: "header.navbar nav a[href='#jam']", count: 1, text: "Jam buka" },
+    { name: "`nav` punya tautan ke `#pesan`", selector: "header.navbar nav a[href='#pesan']", count: 1, text: "Pesan" },
+    { name: "`.navbar`: `display: flex`, `justify-content: space-between`, `align-items: center`", selector: ".navbar", style: { "display": "flex", "justify-content": "space-between", "align-items": "center" } },
+    { name: "`nav`: `display: flex` dengan `gap: 16px`", selector: ".navbar nav", style: { "display": "flex", "column-gap": "16px" } },
+  ]}
+  hints={[
+    "Tanpa `<link>`, CSS di tab style.css tidak berlaku sama sekali. Cek dulu baris itu kalau tampilannya tidak berubah.",
+    "Tautan `#menu`, `#jam`, `#pesan` belum ke mana-mana karena section-nya belum ada. Itu wajar, nanti kita buat.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}` }}
+  reflect="Tautan di navbar sudah ada, tapi section tujuannya belum. Apa yang terjadi kalau kamu mengklik `Menu` sekarang?"
+>
+
+Mulai dari kerangka kosong. Buat halamannya siap untuk ponsel dan tersambung ke style.css, lalu buat navbar: nama warung di kiri, tiga tautan di kanan.
+
+</Exercise>
+
+## Langkah 2: Hero dan menu dalam grid
+
+<Exercise
+  type="guided"
+  title="Hero dan kartu menu"
+  steps={[
+    "Di bawah `</header>`, buat `<main>`. Semua bagian berikutnya ada di dalam `<main>`.",
+    "Di dalam `<main>`, buat `<section class=\"hero\">` berisi `<h1>Masakan rumahan, harga pelajar</h1>`, sebuah `<p>`, dan tautan `<a href=\"#pesan\">Pesan sekarang</a>`.",
+    "Di bawah hero, buat `<section id=\"menu\">` berisi `<h2>Menu</h2>` dan `<div class=\"menu-grid\">`.",
+    "Di dalam `.menu-grid`, buat empat `<article class=\"kartu\">`. Setiap kartu berisi `<h3>` (nama menu) lalu `<p class=\"harga\">` (harganya).",
+    "Di style.css, tambahkan `section { padding: 24px 16px; }` dan `.hero { background-color: #fef3c7; text-align: center; }`.",
+    "Tambahkan `.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }` dan `.kartu { border: 1px solid #e7e5e4; padding: 12px; }`.",
+    "Terakhir, tambahkan media query `@media (min-width: 700px)` yang mengubah `.menu-grid` menjadi `repeat(4, 1fr)`. Lihat di tampilan ponsel dan lebar, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}` }}
+  checks={[
+    { name: "Ada `<main>` setelah `<header>`", selector: "header + main", count: 1 },
+    { name: "Satu-satunya `<h1>` ada di `.hero`", selector: "h1", count: 1 },
+    { name: "`.hero` berisi `<h1>`", selector: "main > section.hero > h1", count: 1 },
+    { name: "`.hero` berlatar `#fef3c7`", selector: "section.hero", style: { "background-color": "#fef3c7" } },
+    { name: "`section#menu` berisi `<h2>`", selector: "main > section#menu > h2", count: 1 },
+    { name: "`.menu-grid` berisi empat `<article class=\"kartu\">`", selector: "#menu .menu-grid > article.kartu", count: 4 },
+    { name: "Setiap kartu punya `<h3>` dan `<p class=\"harga\">`", selector: "article.kartu > h3 + p.harga", count: 4 },
+    { name: "`.menu-grid`: `display: grid` dengan `gap: 16px`", selector: ".menu-grid", style: { "display": "grid", "column-gap": "16px", "row-gap": "16px" } },
+  ]}
+  hints={[
+    "`<h1>` hanya satu di seluruh halaman, dan tempatnya di hero. Nama warung di navbar memakai `<strong>`, bukan `<h1>`.",
+    "Dalam setiap kartu, `<p class=\"harga\">` harus tepat setelah `<h3>`.",
+    "Di ponsel menu tampil dua kolom, di layar lebar empat kolom. Kalau di layar lebar masih dua kolom, periksa kurung kurawal media query-mu.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Masakan rumahan, harga pelajar</h1>
+        <p>Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan">Pesan sekarang</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="kartu">
+            <h3>Nasi goreng</h3>
+            <p class="harga">Rp15.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Mie ayam</h3>
+            <p class="harga">Rp12.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Soto ayam</h3>
+            <p class="harga">Rp13.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Es teh</h3>
+            <p class="harga">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}` }}
+  reflect="Kenapa nama warung di navbar memakai `<strong>`, sementara `<h1>` dipakai untuk kalimat di hero?"
+>
+
+Isi bagian utama halaman: sambutan besar (hero), lalu daftar menu dalam bentuk kartu. Di ponsel kartunya dua kolom, di layar lebar empat kolom.
+
+</Exercise>
+
+## Langkah 3: Tabel jam buka
+
+<Exercise
+  type="guided"
+  title="Tabel jam buka"
+  steps={[
+    "Di dalam `<main>`, di bawah section menu, buat `<section id=\"jam\">` berisi `<h2>Jam buka</h2>`.",
+    "Di bawah judul itu, buat `<table>` dengan `<caption>Jam buka Warung Bu Sari</caption>`.",
+    "Tambahkan `<thead>` berisi satu baris dengan dua `<th>`: `Hari` dan `Jam`.",
+    "Tambahkan `<tbody>` berisi tiga baris `<tr>`: Senin sampai Jumat (07.00 sampai 21.00), Sabtu (07.00 sampai 22.00), Minggu (Tutup).",
+    "Di style.css, tambahkan `table { border-collapse: collapse; }` dan aturan `th, td { border: 1px solid #d6d3d1; padding: 8px; }`. Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Masakan rumahan, harga pelajar</h1>
+        <p>Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan">Pesan sekarang</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="kartu">
+            <h3>Nasi goreng</h3>
+            <p class="harga">Rp15.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Mie ayam</h3>
+            <p class="harga">Rp12.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Soto ayam</h3>
+            <p class="harga">Rp13.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Es teh</h3>
+            <p class="harga">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}` }}
+  checks={[
+    { name: "`section#jam` ada di dalam `<main>`", selector: "main > section#jam", count: 1 },
+    { name: "Tabel punya `<caption>`", selector: "#jam table > caption", count: 1 },
+    { name: "`<thead>` berisi dua `<th>`", selector: "#jam table > thead th", count: 2 },
+    { name: "`<tbody>` berisi tiga baris", selector: "#jam table > tbody > tr", count: 3 },
+    { name: "Tabel memakai `border-collapse: collapse`", selector: "#jam table", style: { "border-collapse": "collapse" } },
+    { name: "Sel `<td>` punya `padding: 8px`", selector: "#jam td", style: { "padding-top": "8px", "padding-left": "8px" } },
+  ]}
+  hints={[
+    "Setiap baris `<tr>` di `<tbody>` berisi dua `<td>`: hari dan jamnya.",
+    "`border-collapse: collapse` menggabungkan garis sel yang berdempetan menjadi satu garis.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Masakan rumahan, harga pelajar</h1>
+        <p>Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan">Pesan sekarang</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="kartu">
+            <h3>Nasi goreng</h3>
+            <p class="harga">Rp15.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Mie ayam</h3>
+            <p class="harga">Rp12.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Soto ayam</h3>
+            <p class="harga">Rp13.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Es teh</h3>
+            <p class="harga">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam">
+        <h2>Jam buka</h2>
+        <table>
+          <caption>Jam buka Warung Bu Sari</caption>
+          <thead>
+            <tr><th>Hari</th><th>Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Senin sampai Jumat</td><td>07.00 sampai 21.00</td></tr>
+            <tr><td>Sabtu</td><td>07.00 sampai 22.00</td></tr>
+            <tr><td>Minggu</td><td>Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}` }}
+  reflect="Jam buka ditulis dengan tabel, sedangkan menu ditulis dengan grid. Kenapa tidak sebaliknya?"
+>
+
+Pelanggan sering bertanya kapan warung buka. Tambahkan tabel jam buka yang rapi, lengkap dengan judul tabel.
+
+</Exercise>
+
+## Langkah 4: Formulir pesanan
+
+<Exercise
+  type="guided"
+  title="Formulir pesanan"
+  steps={[
+    "Di dalam `<main>`, di bawah section jam buka, buat `<section id=\"pesan\">` berisi `<h2>Pesan</h2>`.",
+    "Di bawah judul itu, buat `<form action=\"/pesan\" method=\"post\">`.",
+    "Di dalam form: `<label for=\"nama\">Nama</label>` lalu `<input type=\"text\" id=\"nama\" name=\"nama\" required>`.",
+    "Lalu `<label for=\"pilihan-menu\">Menu</label>` dan `<select id=\"pilihan-menu\" name=\"menu\">` berisi empat `<option>`, satu untuk setiap menu.",
+    "Lalu `<label for=\"jumlah\">Jumlah</label>` dan `<input type=\"number\" id=\"jumlah\" name=\"jumlah\" min=\"1\" value=\"1\">`, dan terakhir `<button type=\"submit\">Kirim pesanan</button>`.",
+    "Di style.css, tambahkan `form { display: flex; flex-direction: column; gap: 8px; max-width: 360px; }`. Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Masakan rumahan, harga pelajar</h1>
+        <p>Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan">Pesan sekarang</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="kartu">
+            <h3>Nasi goreng</h3>
+            <p class="harga">Rp15.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Mie ayam</h3>
+            <p class="harga">Rp12.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Soto ayam</h3>
+            <p class="harga">Rp13.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Es teh</h3>
+            <p class="harga">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam">
+        <h2>Jam buka</h2>
+        <table>
+          <caption>Jam buka Warung Bu Sari</caption>
+          <thead>
+            <tr><th>Hari</th><th>Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Senin sampai Jumat</td><td>07.00 sampai 21.00</td></tr>
+            <tr><td>Sabtu</td><td>07.00 sampai 22.00</td></tr>
+            <tr><td>Minggu</td><td>Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}` }}
+  checks={[
+    { name: "`<form>` di `section#pesan` dengan `action=\"/pesan\"` dan `method=\"post\"`", selector: "main > section#pesan form", count: 1, attr: { "action": "/pesan", "method": "post" } },
+    { name: "Input teks wajib dengan `name=\"nama\"`", selector: "form input[type='text'][name='nama'][required]#nama", count: 1 },
+    { name: "`<label for=\"nama\">` untuk input itu", selector: "form label[for='nama']", count: 1 },
+    { name: "`<select name=\"menu\">` berisi empat `<option>`", selector: "form select[name='menu'] > option", count: 4 },
+    { name: "`<label for=\"pilihan-menu\">` untuk `<select>`", selector: "form label[for='pilihan-menu']", count: 1 },
+    { name: "Input angka dengan `name=\"jumlah\"`", selector: "form input[type='number'][name='jumlah']", count: 1 },
+    { name: "Tombol `type=\"submit\"`", selector: "form button[type='submit']", count: 1 },
+    { name: "`form`: `display: flex`, `flex-direction: column`, `gap: 8px`", selector: "form", style: { "display": "flex", "flex-direction": "column", "row-gap": "8px" } },
+  ]}
+  hints={[
+    "`for` di `<label>` harus sama persis dengan `id` di input pasangannya.",
+    "`name` adalah nama yang diterima server. Tanpa `name`, isian itu tidak ikut terkirim.",
+    "Flexbox berarah kolom membuat label dan input bertumpuk rapi dengan jarak yang sama.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Masakan rumahan, harga pelajar</h1>
+        <p>Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan">Pesan sekarang</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="kartu">
+            <h3>Nasi goreng</h3>
+            <p class="harga">Rp15.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Mie ayam</h3>
+            <p class="harga">Rp12.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Soto ayam</h3>
+            <p class="harga">Rp13.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Es teh</h3>
+            <p class="harga">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam">
+        <h2>Jam buka</h2>
+        <table>
+          <caption>Jam buka Warung Bu Sari</caption>
+          <thead>
+            <tr><th>Hari</th><th>Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Senin sampai Jumat</td><td>07.00 sampai 21.00</td></tr>
+            <tr><td>Sabtu</td><td>07.00 sampai 22.00</td></tr>
+            <tr><td>Minggu</td><td>Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="pesan">
+        <h2>Pesan</h2>
+        <form action="/pesan" method="post">
+          <label for="nama">Nama</label>
+          <input type="text" id="nama" name="nama" required>
+          <label for="pilihan-menu">Menu</label>
+          <select id="pilihan-menu" name="menu">
+            <option>Nasi goreng</option>
+            <option>Mie ayam</option>
+            <option>Soto ayam</option>
+            <option>Es teh</option>
+          </select>
+          <label for="jumlah">Jumlah</label>
+          <input type="number" id="jumlah" name="jumlah" min="1" value="1">
+          <button type="submit">Kirim pesanan</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}` }}
+  reflect="Formulir ini belum bisa dikirim karena belum ada server. Data apa saja yang nanti diterima server, dan dengan nama apa?"
+>
+
+Bu Sari ingin pelanggan bisa memesan dari halaman ini. Buat formulir dengan nama pemesan, pilihan menu, jumlah, dan tombol kirim. Di pratinjau formulir tidak benar-benar terkirim, karena belum ada server yang menerimanya.
+
+</Exercise>
+
+## Langkah 5: Footer
+
+<Exercise
+  type="guided"
+  title="Footer penutup"
+  steps={[
+    "Di bawah `</main>` (masih di dalam `<body>`), buat `<footer>` berisi satu `<p>` dengan alamat warung.",
+    "Di style.css, tambahkan aturan `footer` dengan `background-color: #292524;`, `color: white;`, `text-align: center;`, dan `padding: 16px;`.",
+    "Lihat seluruh halaman di tampilan ponsel dan tampilan lebar, coba klik tautan di navbar, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Masakan rumahan, harga pelajar</h1>
+        <p>Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan">Pesan sekarang</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="kartu">
+            <h3>Nasi goreng</h3>
+            <p class="harga">Rp15.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Mie ayam</h3>
+            <p class="harga">Rp12.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Soto ayam</h3>
+            <p class="harga">Rp13.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Es teh</h3>
+            <p class="harga">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam">
+        <h2>Jam buka</h2>
+        <table>
+          <caption>Jam buka Warung Bu Sari</caption>
+          <thead>
+            <tr><th>Hari</th><th>Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Senin sampai Jumat</td><td>07.00 sampai 21.00</td></tr>
+            <tr><td>Sabtu</td><td>07.00 sampai 22.00</td></tr>
+            <tr><td>Minggu</td><td>Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="pesan">
+        <h2>Pesan</h2>
+        <form action="/pesan" method="post">
+          <label for="nama">Nama</label>
+          <input type="text" id="nama" name="nama" required>
+          <label for="pilihan-menu">Menu</label>
+          <select id="pilihan-menu" name="menu">
+            <option>Nasi goreng</option>
+            <option>Mie ayam</option>
+            <option>Soto ayam</option>
+            <option>Es teh</option>
+          </select>
+          <label for="jumlah">Jumlah</label>
+          <input type="number" id="jumlah" name="jumlah" min="1" value="1">
+          <button type="submit">Kirim pesanan</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}` }}
+  checks={[
+    { name: "`<footer>` ada setelah `<main>`", selector: "body > main + footer", count: 1 },
+    { name: "`<footer>` berisi `<p>`", selector: "footer > p", count: 1 },
+    { name: "`<footer>` berlatar `#292524` dengan teks `white`", selector: "footer", style: { "background-color": "#292524", "color": "white" } },
+    { name: "Teks `<footer>` rata tengah", selector: "footer", style: { "text-align": "center" } },
+  ]}
+  hints={[
+    "`<footer>` adalah saudara `<main>`, bukan anaknya. Tulis setelah `</main>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <strong class="logo">Warung Bu Sari</strong>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Masakan rumahan, harga pelajar</h1>
+        <p>Buka setiap hari di Jalan Melati 12.</p>
+        <a href="#pesan">Pesan sekarang</a>
+      </section>
+      <section id="menu">
+        <h2>Menu</h2>
+        <div class="menu-grid">
+          <article class="kartu">
+            <h3>Nasi goreng</h3>
+            <p class="harga">Rp15.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Mie ayam</h3>
+            <p class="harga">Rp12.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Soto ayam</h3>
+            <p class="harga">Rp13.000</p>
+          </article>
+          <article class="kartu">
+            <h3>Es teh</h3>
+            <p class="harga">Rp4.000</p>
+          </article>
+        </div>
+      </section>
+      <section id="jam">
+        <h2>Jam buka</h2>
+        <table>
+          <caption>Jam buka Warung Bu Sari</caption>
+          <thead>
+            <tr><th>Hari</th><th>Jam</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Senin sampai Jumat</td><td>07.00 sampai 21.00</td></tr>
+            <tr><td>Sabtu</td><td>07.00 sampai 22.00</td></tr>
+            <tr><td>Minggu</td><td>Tutup</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="pesan">
+        <h2>Pesan</h2>
+        <form action="/pesan" method="post">
+          <label for="nama">Nama</label>
+          <input type="text" id="nama" name="nama" required>
+          <label for="pilihan-menu">Menu</label>
+          <select id="pilihan-menu" name="menu">
+            <option>Nasi goreng</option>
+            <option>Mie ayam</option>
+            <option>Soto ayam</option>
+            <option>Es teh</option>
+          </select>
+          <label for="jumlah">Jumlah</label>
+          <input type="number" id="jumlah" name="jumlah" min="1" value="1">
+          <button type="submit">Kirim pesanan</button>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <p>Warung Bu Sari, Jalan Melati 12. Pesan juga lewat WhatsApp.</p>
+    </footer>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  margin: 0;
+  font-family: sans-serif;
+  line-height: 1.5;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #b45309;
+}
+
+.navbar a,
+.logo {
+  color: white;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: #fef3c7;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  border: 1px solid #e7e5e4;
+  padding: 12px;
+}
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d6d3d1;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}
+
+footer {
+  background-color: #292524;
+  color: white;
+  text-align: center;
+  padding: 16px;
+}` }}
+  reflect="Lihat lagi seluruh halamanmu. Bagian mana yang paling sering akan berubah isinya kalau Bu Sari mengganti menu atau harga?"
+>
+
+Tutup halaman dengan footer berwarna gelap berisi alamat warung.
+
+</Exercise>
+
+## Selanjutnya: halaman ini jadi template Flask
+
+Selamat, Tahap 4 selesai! Kamu baru saja membangun halaman web lengkap dengan tanganmu sendiri:
+struktur semantik, grid, flexbox, tabel, formulir, dan tampilan yang responsif.
+
+Perhatikan satu hal: semua isinya kamu ketik langsung. Kalau Bu Sari menambah menu atau
+mengubah harga, seseorang harus mengedit HTML-nya. Formulirnya pun belum ke mana-mana.
+
+Di **Tahap 6 (Flask)**, halaman inilah yang akan menjadi **template**. Kartu menu tidak lagi
+ditulis satu per satu, tapi dibuat dengan perulangan dari list menu di Python. Harga diambil
+dari data. Dan formulir pesanan benar-benar terkirim: Python membacanya dengan
+`request.form["nama"]`, persis memakai `name` yang kamu tulis tadi. HTML dan CSS-nya tetap
+sama, kamu tinggal mengisinya dengan data.
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Tautan <a href=\"#jam\"> di navbar melompat ke mana?",
+      options: ["Ke halaman lain bernama jam", "Ke elemen yang punya id=\"jam\"", "Ke elemen yang punya class=\"jam\""],
+      answer: 1,
+      explanation: "#jam menunjuk elemen di halaman yang sama dengan id=\"jam\", di sini <section id=\"jam\">.",
+    },
+    {
+      question: "Di Tahap 6, Flask membaca isian nama pemesan dengan request.form[\"nama\"]. Dari mana kata \"nama\" itu berasal?",
+      options: ["Dari id input", "Dari atribut name input", "Dari teks <label>"],
+      answer: 1,
+      explanation: "Server menerima setiap isian dengan nama dari atribut name. id dan label hanya untuk browser dan pengunjung.",
+    },
+    {
+      question: "Kenapa kartu menu memakai grid, sedangkan isi navbar memakai flexbox?",
+      options: ["Grid lebih baru", "Kartu butuh kolom yang lurus di setiap baris; navbar hanya satu baris", "Flexbox tidak bisa dipakai di dalam <main>"],
+      answer: 1,
+      explanation: "Grid cocok untuk susunan dua arah. Navbar cukup satu arah, jadi flexbox lebih sederhana.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Rencanakan struktur semantik dulu (`<header>`, `<main>`, `<section>`, `<footer>`), baru isi dan gaya.
+- Flexbox untuk satu arah (navbar, formulir), grid untuk kartu yang berbaris dan berkolom.
+- Mobile-first: gaya dasar untuk ponsel, media query untuk layar lebar.
+- Atribut `name` di formulir adalah yang nanti dibaca Flask di Tahap 6.

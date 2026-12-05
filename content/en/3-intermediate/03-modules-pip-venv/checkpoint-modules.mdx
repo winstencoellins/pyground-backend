@@ -1,0 +1,166 @@
+---
+title: Skill Check
+slug: checkpoint-modules
+stage: 3
+module: Modules, pip, and venv
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about modules, pip, and venv."
+---
+
+# Skill Check: Modules, pip, and venv
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="School parking cashier"
+  files={{ "parking_rates.py": `RATE_PER_HOUR = {"motorbike": 2000, "car": 5000}
+
+def fee(vehicle, hours):
+    return RATE_PER_HOUR[vehicle] * hours
+
+if __name__ == "__main__":
+    print("Test motorbike 3 hours:", fee("motorbike", 3))` }}
+  solutionFiles={{ "parking_rates.py": `RATE_PER_HOUR = {"motorbike": 2000, "car": 5000}
+
+def fee(vehicle, hours):
+    return RATE_PER_HOUR[vehicle] * hours
+
+if __name__ == "__main__":
+    print("Test motorbike 3 hours:", fee("motorbike", 3))` }}
+  tests={[
+    { input: ["motorbike", "150"], output: "motorbike, hours: 3, fee: Rp6000" },
+    { input: ["CAR ", "60"], output: "car, hours: 1, fee: Rp5000" },
+    { input: ["motorbike", "10"], output: "motorbike, hours: 1, fee: Rp2000" },
+    { input: ["bicycle", "30"], output: "Unknown vehicle type" },
+  ]}
+  solution={`from math import ceil
+from parking_rates import RATE_PER_HOUR, fee
+
+vehicle = input("Vehicle type: ").strip().lower()
+minutes = int(input("Minutes parked: "))
+
+if vehicle not in RATE_PER_HOUR:
+    print("Unknown vehicle type")
+else:
+    hours = ceil(minutes / 60)
+    print(f"{vehicle}, hours: {hours}, fee: Rp{fee(vehicle, hours)}")`}
+  reflect={"If the school adds a rate for bicycles, which file needs to change? What do you gain by keeping the rates in their own module?"}
+>
+
+The school's parking rates are already written in the `parking_rates.py` module (see its tab). Use
+that module rather than writing the rates again. Ask for the vehicle type and the minutes parked.
+Every hour that has started counts as a full hour, so 150 minutes counts as 3 hours. Print:
+
+```
+motorbike, hours: 3, fee: Rp6000
+```
+
+The vehicle type may be typed in capitals or with extra spaces. If the type isn't in the rates,
+print `Unknown vehicle type`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Warung ratings"
+  tests={[
+    { input: ["5 4 5 3 5 4"], output: "Average: 4.33\nMedian: 4.5\nStars 5: ***\nStars 4: **\nStars 3: *\nStars 2:\nStars 1:" },
+    { input: ["5 5 5"], output: "Average: 5.00\nMedian: 5.0\nStars 5: ***\nStars 4:\nStars 3:\nStars 2:\nStars 1:" },
+    { input: ["1 2 4"], output: "Average: 2.33\nMedian: 2.0\nStars 5:\nStars 4: *\nStars 3:\nStars 2: *\nStars 1: *" },
+  ]}
+  solution={`import statistics
+from collections import Counter
+
+ratings = []
+for r in input("Ratings: ").split():
+    ratings.append(int(r))
+
+print(f"Average: {statistics.mean(ratings):.2f}")
+print(f"Median: {statistics.median(ratings):.1f}")
+
+counts = Counter(ratings)
+for stars in range(5, 0, -1):
+    print(f"Stars {stars}: {'*' * counts[stars]}")`}
+  reflect={"`counts[2]` still works even though nobody gave 2 stars. What would happen if `counts` were an ordinary dict?"}
+>
+
+Bu Ani's warung collects ratings from 1 to 5 from its customers. Ask for all the ratings on one
+line (separated by spaces), then print the average (2 decimal places), the median (1 decimal
+place), and a star chart: one `*` per customer, from 5 stars down to 1 star.
+
+```
+Average: 4.33
+Median: 4.5
+Stars 5: ***
+Stars 4: **
+Stars 3: *
+Stars 2:
+Stars 1:
+```
+
+Use the `statistics` and `collections` modules.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Check libraries before running a project"
+  files={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1`, "installed.txt": `flask==2.3.0
+requests==2.32.3
+urllib3==2.2.3` }}
+  solutionFiles={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1`, "installed.txt": `flask==2.3.0
+requests==2.32.3
+urllib3==2.2.3` }}
+  tests={[
+    { input: ["requests"], output: "requests: up to date (2.32.3)" },
+    { input: ["Flask"], output: "flask: needs 3.0.3, installed 2.3.0" },
+    { input: ["python-dotenv"], output: "python-dotenv: not installed, run pip install python-dotenv==1.0.1" },
+    { input: ["urllib3"], output: "urllib3 is not in requirements.txt" },
+  ]}
+  solution={`def read_versions(file_name):
+    versions = {}
+    with open(file_name, encoding="utf-8") as f:
+        for line in f:
+            name, number = line.strip().split("==")
+            versions[name.lower()] = number
+    return versions
+
+needed = read_versions("requirements.txt")
+installed = read_versions("installed.txt")
+
+name = input("Library: ").strip().lower()
+if name not in needed:
+    print(name, "is not in requirements.txt")
+elif name not in installed:
+    print(f"{name}: not installed, run pip install {name}=={needed[name]}")
+elif installed[name] == needed[name]:
+    print(f"{name}: up to date ({needed[name]})")
+else:
+    print(f"{name}: needs {needed[name]}, installed {installed[name]}")`}
+  reflect={"On your computer, which command fixes all of these differences at once? And why should you run it inside a venv?"}
+>
+
+A friend shared a project along with its `requirements.txt`. You saved the `pip freeze` output of
+your venv in `installed.txt` (see both tabs). Ask for a library name, then print one of:
+
+- `requests: up to date (2.32.3)` if the versions match,
+- `flask: needs 3.0.3, installed 2.3.0` if the versions differ,
+- `python-dotenv: not installed, run pip install python-dotenv==1.0.1` if it isn't in your venv,
+- `urllib3 is not in requirements.txt` if the project doesn't need it.
+
+Like pip, treat capitals and lowercase as the same, and write library names in lowercase.
+
+</Exercise>

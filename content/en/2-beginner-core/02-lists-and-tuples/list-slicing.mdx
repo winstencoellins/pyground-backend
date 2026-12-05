@@ -59,6 +59,20 @@ print("original:", original)
 print("copy1:", copy1)
 print("copy2:", copy2)`} />
 
+<CodeTrace caption="Watch a change through b, while copy1 stays the same." code={`a = [1, 2, 3]
+b = a
+copy1 = a.copy()
+b.append(4)
+print("a:", a)
+print("copy1:", copy1)`} steps={[
+  { line: 1, say: "Python creates one list and names it a.", vars: { a: "[1, 2, 3]" } },
+  { line: 2, say: "b = a doesn't make a new list; it sticks a second label on the same one.", vars: { b: "[1, 2, 3]", "a is b": "True" } },
+  { line: 3, say: "copy() builds a new list with the same items, so copy1 is not a's list.", vars: { copy1: "[1, 2, 3]", "copy1 is a": "False" } },
+  { line: 4, say: "Through b we change the list that is also called a, so both look changed.", vars: { a: "[1, 2, 3, 4]", b: "[1, 2, 3, 4]" } },
+  { line: 5, say: "a now holds 4 even though we never touched a directly.", out: "a: [1, 2, 3, 4]" },
+  { line: 6, say: "copy1 is a separate list, so it didn't change.", out: "copy1: [1, 2, 3]" },
+]} />
+
 ## Lists inside lists
 
 A list item can be another list. This is useful for table-like data:
@@ -79,18 +93,95 @@ The first index picks the row, the second picks the item inside that row.
 
 ## Exercise
 
-From the daily temperatures below, print the first 3 days, the last 3 days, and make a
-sorted copy without changing the original list.
+<Exercise
+  type="guided"
+  title="A week of temperatures"
+  steps={[
+    "Run it and compare the output with the `temps` list. `temps[1:3]` takes only 2 items and skips the first day.",
+    "First 3 days: leave out the start, `temps[:3]`. Last 3 days: leave out the end, `temps[-3:]`.",
+    "Look at the `Original:` line. The original list got sorted too, because `ordered = temps` doesn't copy. Copy it first with `temps.copy()`.",
+    "Click Check answer.",
+  ]}
+  starter={`temps = [31, 33, 30, 29, 34, 32, 28]
 
-<Playground initialCode={`temps = [31, 33, 30, 29, 34, 32, 28]
+print("First 3 days:", temps[1:3])
+print("Last 3 days:", temps[-3:-1])
 
-# first 3 days
+ordered = temps
+ordered.sort()
+print("Sorted:", ordered)
+print("Original:", temps)
+`}
+  tests={[
+    { output: "First 3 days: [31, 33, 30]\nLast 3 days: [34, 32, 28]\nSorted: [28, 29, 30, 31, 32, 33, 34]\nOriginal: [31, 33, 30, 29, 34, 32, 28]" },
+  ]}
+  hints={[
+    "`temps[-3:-1]` stops **before** the last item.",
+    "`ordered = temps.copy()` then `ordered.sort()`. Or simply `ordered = sorted(temps)`.",
+  ]}
+  solution={`temps = [31, 33, 30, 29, 34, 32, 28]
 
-# last 3 days
+print("First 3 days:", temps[:3])
+print("Last 3 days:", temps[-3:])
 
-# sorted copy (temps must not change)
+ordered = temps.copy()
+ordered.sort()
+print("Sorted:", ordered)
+print("Original:", temps)`}
+  reflect="If `temps` only had 2 days, `temps[:3]` would still be fine, but `temps[2]` would crash. Why?"
+>
 
-print("Original:", temps)`} />
+From this list of daily temperatures, the program should print the first 3 days, the last 3 days,
+and a sorted copy **without** changing the original list:
+
+```
+First 3 days: [31, 33, 30]
+Last 3 days: [34, 32, 28]
+Sorted: [28, 29, 30, 31, 32, 33, 34]
+Original: [31, 33, 30, 29, 34, 32, 28]
+```
+
+There are three mistakes. Find and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Contest top three"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["5", "78", "92", "65", "95", "88"], output: "Top three: [95, 92, 88]\nList order: [78, 92, 65, 95, 88]" },
+    { input: ["2", "70", "80"], output: "Top three: [80, 70]\nList order: [70, 80]" },
+  ]}
+  hints={[
+    "Build the list of scores with `append()` inside a loop.",
+    "`sorted(scores, reverse=True)` makes a sorted copy, largest first, without changing `scores`.",
+    "Take the first three items of that copy with the slice `[:3]`. Slicing doesn't crash even if there are fewer than 3.",
+  ]}
+  solution={`count = int(input("Number of contestants: "))
+scores = []
+for i in range(count):
+    scores.append(int(input("Score: ")))
+
+top = sorted(scores, reverse=True)[:3]
+print("Top three:", top)
+print("List order:", scores)`}
+  reflect="If you use `scores.sort(reverse=True)`, the second line comes out wrong. Why?"
+>
+
+The organisers of a school quiz contest type the number of contestants, then each contestant's
+score in attendance-list order. Print the three highest scores, largest first, then all scores in
+their original order (which must not change):
+
+```
+Top three: [95, 92, 88]
+List order: [78, 92, 65, 95, 88]
+```
+
+If there are fewer than 3 contestants, show all of them.
+
+</Exercise>
 
 ## Quiz
 

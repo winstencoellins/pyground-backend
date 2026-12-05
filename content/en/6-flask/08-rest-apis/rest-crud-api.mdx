@@ -1,0 +1,433 @@
+---
+title: A CRUD API and Error Handling
+slug: rest-crud-api
+stage: 6
+module: REST APIs
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Build a complete REST API for one resource, with the right status codes and errors that stay in JSON.
+---
+
+# A CRUD API and Error Handling
+
+In the previous lesson you built JSON endpoints one at a time. Now we'll put them together into
+a **complete** API for one kind of data (called a **resource**): the book collection of a class
+library, with Create, Read, Update, and Delete.
+
+## The REST conventions
+
+REST is a set of habits for arranging URLs and methods that almost every API follows. A resource
+has two kinds of URL: the collection (`/api/books`) and a single item (`/api/books/<id>`). The
+HTTP method decides what happens:
+
+| Method and URL | Meaning | Status on success |
+| --- | --- | --- |
+| `GET /api/books` | Get all books | `200` |
+| `POST /api/books` | Add a new book | `201` |
+| `GET /api/books/3` | Get book number 3 | `200` |
+| `PUT /api/books/3` | Replace book number 3's data | `200` |
+| `DELETE /api/books/3` | Delete book number 3 | `204` |
+
+And statuses for when things go wrong: `400` if the data sent is invalid, `404` if the book
+doesn't exist.
+
+## The collection: list and add
+
+We'll use a `Book` model in SQLite. Notice the validation in `add_book`: data from outside must
+never be trusted as is.
+
+<Playground initialCode={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "title": self.title, "author": self.author}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Book(title="Laskar Pelangi", author="Andrea Hirata"))
+    db.session.commit()
+
+@app.get("/api/books")
+def book_list():
+    books = db.session.execute(db.select(Book).order_by(Book.id)).scalars()
+    return {"books": [b.to_dict() for b in books]}
+
+@app.post("/api/books")
+def add_book():
+    data = request.get_json()
+    title = data.get("title", "").strip()
+    author = data.get("author", "").strip()
+    if not title or not author:
+        return {"error": "title and author are required"}, 400
+    book = Book(title=title, author=author)
+    db.session.add(book)
+    db.session.commit()
+    return book.to_dict(), 201
+
+client = app.test_client()
+r = client.post("/api/books", json={"title": "Bumi Manusia", "author": "Pramoedya Ananta Toer"})
+print(r.status_code, r.get_json())
+r = client.post("/api/books", json={"title": "No Author"})
+print(r.status_code, r.get_json())
+print(len(client.get("/api/books").get_json()["books"]))`} />
+
+The second book is rejected with `400` and a clear message, so the calling program knows what to
+fix.
+
+## One item, and a 404 in JSON
+
+`db.get_or_404(Book, id)` fetches a book by id, or stops the request with a 404 straight away if
+it doesn't exist. The catch: Flask's built-in 404 page is **HTML**. For an API we want errors in
+JSON too. That's what `@app.errorhandler(404)` is for:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "title": self.title, "author": self.author}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Book(title="Laskar Pelangi", author="Andrea Hirata"))
+    db.session.commit()
+
+@app.errorhandler(404)
+def not_found(error):
+    return {"error": "Not found"}, 404
+
+@app.get("/api/books/<int:id>")
+def book_detail(id):
+    book = db.get_or_404(Book, id)
+    return book.to_dict()
+
+client = app.test_client()
+r = client.get("/api/books/1")
+print(r.status_code, r.get_json())
+r = client.get("/api/books/99")
+print(r.status_code, r.content_type, r.get_json())
+r = client.get("/api/wrong-page")
+print(r.status_code, r.get_json())`} />
+
+The error handler applies to **every** 404 in the app: a book that doesn't exist, or a mistyped
+URL. Under the hood, `abort(404)` and `db.get_or_404` work the same way: both raise an exception
+that Flask catches and passes to the handler.
+
+<CodeTrace caption="abort(404) stops the view, then Flask calls the error handler, which returns JSON." code={`from flask import Flask, abort
+app = Flask(__name__)
+books = {1: "Laskar Pelangi"}
+@app.errorhandler(404)
+def not_found(error):
+    return {"error": "Not found"}, 404
+@app.get("/api/books/<int:number>")
+def get_book(number):
+    if number not in books:
+        abort(404)
+    return {"id": number, "title": books[number]}
+client = app.test_client()
+found = client.get("/api/books/1")
+print(found.get_json())
+missing = client.get("/api/books/9")
+print(missing.get_json())`} steps={[
+  { line: 4, say: "The error handler for 404 is registered. The function only runs when a 404 happens." },
+  { line: 13, say: "The first request asks for book number 1." },
+  { line: 9, say: "Book 1 exists, so abort doesn't run.", vars: { "number": "1" } },
+  { line: 11, say: "The view returns a dict, and Flask turns it into JSON." },
+  { line: 14, say: "The response is back. Its body is printed as a dict.", vars: { "number": null }, out: "{'id': 1, 'title': 'Laskar Pelangi'}" },
+  { line: 15, say: "The second request asks for book number 9." },
+  { line: 9, say: "Book 9 isn't in the dict.", vars: { "number": "9" } },
+  { line: 10, say: "abort(404) raises a NotFound exception. The rest of the view doesn't run.", error: "NotFound" },
+  { line: 6, say: "Flask catches NotFound and calls not_found. Even the error is JSON.", vars: { "number": null } },
+  { line: 16, say: "The calling program gets an error message it can read.", out: "{'error': 'Not found'}" },
+]} />
+
+## Updating and deleting
+
+`PUT` replaces a book's data, `DELETE` removes it. A successful `DELETE` responds with
+`204 No Content`: it worked, and there's no body to send back.
+
+<Playground initialCode={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "title": self.title, "author": self.author}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Book(title="Laskar Pelangi", author="Andrea"))
+    db.session.commit()
+
+@app.errorhandler(404)
+def not_found(error):
+    return {"error": "Not found"}, 404
+
+@app.put("/api/books/<int:id>")
+def update_book(id):
+    book = db.get_or_404(Book, id)
+    data = request.get_json()
+    title = data.get("title", "").strip()
+    author = data.get("author", "").strip()
+    if not title or not author:
+        return {"error": "title and author are required"}, 400
+    book.title = title
+    book.author = author
+    db.session.commit()
+    return book.to_dict()
+
+@app.delete("/api/books/<int:id>")
+def delete_book(id):
+    book = db.get_or_404(Book, id)
+    db.session.delete(book)
+    db.session.commit()
+    return "", 204
+
+client = app.test_client()
+r = client.put("/api/books/1", json={"title": "Laskar Pelangi", "author": "Andrea Hirata"})
+print(r.status_code, r.get_json())
+r = client.delete("/api/books/1")
+print(r.status_code, repr(r.get_data(as_text=True)))
+r = client.delete("/api/books/1")
+print(r.status_code, r.get_json())`} />
+
+`repr(...)` is used so the empty body shows up as `''`; with a plain `print`, empty text is
+invisible. Deleting the same book twice gives a `404` on the second try, because the book is
+already gone.
+
+<Callout type="info">
+  Besides `PUT` there's also `PATCH`, for changing only part of the data (for example just the
+  title). The pattern is the same: `@app.patch(...)`, then change only the keys present in the
+  JSON.
+</Callout>
+
+## 400 errors with `abort`, and data that isn't JSON
+
+When validation appears in many views, `abort(400, description="...")` is tidier. The message
+can be read in the error handler through `error.description`. While we're at it, let's handle
+requests that carry no JSON at all: `request.get_json(silent=True)` returns `None` instead of
+stopping the request.
+
+<Playground initialCode={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+books = []
+
+@app.errorhandler(400)
+def bad_request(error):
+    return {"error": error.description}, 400
+
+@app.errorhandler(405)
+def wrong_method(error):
+    return {"error": "Method not allowed"}, 405
+
+@app.post("/api/books")
+def add_book():
+    data = request.get_json(silent=True)
+    if data is None:
+        abort(400, description="Send the data as JSON")
+    title = str(data.get("title", "")).strip()
+    if not title:
+        abort(400, description="title is required")
+    new = {"id": len(books) + 1, "title": title}
+    books.append(new)
+    return new, 201
+
+client = app.test_client()
+r = client.post("/api/books", data="title=Bumi Manusia")
+print(r.status_code, r.get_json())
+r = client.post("/api/books", json={"title": "   "})
+print(r.status_code, r.get_json())
+r = client.post("/api/books", json={"title": "Bumi Manusia"})
+print(r.status_code, r.get_json())
+r = client.delete("/api/books")
+print(r.status_code, r.get_json())`} />
+
+<Callout type="tip">
+  Pick one error shape, for example always `{"error": "message"}`, and use it across the whole
+  API. The calling program then only has to check the status code, and read the `error` key when
+  something went wrong.
+</Callout>
+
+## Trying it on your computer
+
+You can call your API from another Python script with `requests`, just like in Stage 3 (if it
+isn't installed yet: `pip install requests`). Copy the first Playground into `app.py` without the
+test-client lines at the bottom, then run `flask --app app run --debug`. While that server runs,
+save this script as `try_api.py` and run it in a second terminal. The script only works while the
+server is running:
+
+```python
+import requests
+
+r = requests.post("http://127.0.0.1:5000/api/books",
+                  json={"title": "Bumi Manusia", "author": "Pramoedya Ananta Toer"})
+print(r.status_code, r.json())
+```
+
+<TerminalBlock command="python try_api.py" output={`201 {'author': 'Pramoedya Ananta Toer', 'id': 2, 'title': 'Bumi Manusia'}`} />
+
+<Exercise
+  type="challenge"
+  title="Add and delete books"
+  tests={[
+    { input: ["Bumi Manusia"], output: `201 {'id': 2, 'title': 'Bumi Manusia'}
+204
+404 {'error': 'Not found'}
+{'books': [{'id': 2, 'title': 'Bumi Manusia'}]}` },
+    { input: [""], output: `400 {'error': 'title is required'}
+204
+404 {'error': 'Not found'}
+{'books': []}` },
+    { input: ["   "], output: `400 {'error': 'title is required'}
+204
+404 {'error': 'Not found'}
+{'books': []}` },
+  ]}
+  hints={[
+    'The outline of the program: imports, `app`, the dict `books = {1: "Laskar Pelangi"}`, a 404 error handler, three routes, then the test-client part.',
+    'For GET, turn the dict into a list: `[{"id": i, "title": t} for i, t in books.items()]`.',
+    "In POST, clean the title with `.strip()` first: a title made only of spaces is not valid either. The new id can be computed with `max(books) + 1` (the largest existing id, plus 1).",
+    'In DELETE, if `id not in books`, call `abort(404)`. Otherwise `del books[id]` then `return "", 204`.',
+  ]}
+  solution={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+books = {1: "Laskar Pelangi"}
+
+@app.errorhandler(404)
+def not_found(error):
+    return {"error": "Not found"}, 404
+
+@app.get("/api/books")
+def book_list():
+    return {"books": [{"id": i, "title": t} for i, t in books.items()]}
+
+@app.post("/api/books")
+def add_book():
+    title = request.get_json().get("title", "").strip()
+    if not title:
+        return {"error": "title is required"}, 400
+    new_id = max(books) + 1
+    books[new_id] = title
+    return {"id": new_id, "title": title}, 201
+
+@app.delete("/api/books/<int:id>")
+def delete_book(id):
+    if id not in books:
+        abort(404)
+    del books[id]
+    return "", 204
+
+title = input()
+client = app.test_client()
+r = client.post("/api/books", json={"title": title})
+print(r.status_code, r.get_json())
+r = client.delete("/api/books/1")
+print(r.status_code)
+r = client.delete("/api/books/1")
+print(r.status_code, r.get_json())
+print(client.get("/api/books").get_json())`}
+  reflect="Why is it better to answer 404 when deleting a book that's already deleted, instead of 204 again? What does the calling program learn from that answer?"
+>
+
+Write a small book API from scratch. To keep the program short, the data lives in a dict
+`books = {1: "Laskar Pelangi"}` (key = id, value = title), not in a database.
+
+- `GET /api/books` returns `{"books": [...]}`, holding a dict `{"id": ..., "title": ...}` for each
+  book.
+- `POST /api/books` accepts JSON `{"title": "..."}`. A title that's empty or only spaces is
+  rejected with `{"error": "title is required"}` and status `400`. If it's valid, store it under
+  the largest existing id plus 1, then return `{"id": ..., "title": ...}` with status `201`.
+- `DELETE /api/books/<id>` deletes the book and returns an empty body with status `204`.
+- Every 404 is answered with the JSON `{"error": "Not found"}` through an error handler.
+
+Then at the bottom of the program:
+
+1. Read a title with `input()` and send a `POST` with that title. Print the status code and JSON.
+2. Delete book number 1 and print the status code.
+3. Delete book number 1 again, then print the status code and JSON.
+4. Print the JSON from `GET /api/books`.
+
+For the input `Bumi Manusia` the output is:
+
+```
+201 {'id': 2, 'title': 'Bumi Manusia'}
+204
+404 {'error': 'Not found'}
+{'books': [{'id': 2, 'title': 'Bumi Manusia'}]}
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Following REST conventions, which request deletes book number 5?",
+      options: ["GET /api/delete-book?id=5", "POST /api/books/5/delete", "DELETE /api/books/5"],
+      answer: 2,
+      explanation: "The URL points to the resource (/api/books/5); the DELETE method states the action.",
+    },
+    {
+      question: "A client sends a POST without a title. Which status code fits best?",
+      options: ["201", "400", "404"],
+      answer: 1,
+      explanation: "400 Bad Request means the data the client sent is invalid.",
+    },
+    {
+      question: "What does @app.errorhandler(404) do in an API?",
+      options: ["Stops every 404 from happening", "Replaces the built-in HTML 404 page with a JSON response", "Turns 404 into 200"],
+      answer: 1,
+      explanation: "The handler is called for every 404, including those from abort(404) and db.get_or_404, and can return JSON.",
+    },
+    {
+      question: "What does a successful DELETE view return?",
+      code: `@app.delete("/api/books/<int:id>")
+def delete_book(id):
+    book = db.get_or_404(Book, id)
+    db.session.delete(book)
+    db.session.commit()
+    return "", 204`,
+      options: ["Status 204 with an empty body", "Status 200 with the book as JSON", "Status 404"],
+      answer: 0,
+      explanation: "204 No Content: it worked, and no body is sent back.",
+    },
+  ]}
+/>
+
+## Summary
+
+- REST: the URL points to the resource (`/api/books`, `/api/books/<id>`), the method decides
+  the action (`GET`, `POST`, `PUT`/`PATCH`, `DELETE`).
+- Status codes: `200` success, `201` created, `204` deleted with no body, `400` invalid data,
+  `404` not found.
+- Validate all incoming data before saving it, and answer with a clear error message.
+- `db.get_or_404` and `abort(...)` stop a view; `@app.errorhandler(...)` turns errors into JSON
+  with the same shape across the whole API.

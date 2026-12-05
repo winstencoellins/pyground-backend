@@ -67,6 +67,19 @@ if nilai >= 75:
 else:
     print("Belum lulus, coba lagi ya.")`} />
 
+<CodeTrace caption="Perhatikan baris mana yang disorot: dengan nilai 60, baris di dalam if tidak pernah dijalankan." input={["60"]} code={`nilai = int(input("Masukkan nilai ujian: "))
+
+if nilai >= 75:
+    print("Selamat, kamu lulus!")
+else:
+    print("Belum lulus, coba lagi ya.")
+print("Program selesai")`} steps={[
+  { line: 1, say: "Kamu mengetik 60. int() mengubah teks \"60\" menjadi angka supaya bisa dibandingkan.", out: "Masukkan nilai ujian: 60", vars: { nilai: "60" } },
+  { line: 3, say: "60 lebih kecil dari 75, jadi syaratnya False. Python melompati blok if.", vars: { "nilai >= 75": "False" } },
+  { line: 6, say: "Karena syarat if False, blok else yang jalan.", out: "Belum lulus, coba lagi ya." },
+  { line: 7, say: "Baris ini tidak menjorok, jadi di luar if dan else. Ia selalu jalan.", out: "Program selesai" },
+]} />
+
 ## Contoh: ganjil atau genap
 
 Ingat operator `%`? Angka genap kalau sisa baginya dengan 2 adalah 0:

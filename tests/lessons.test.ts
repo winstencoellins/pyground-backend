@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { getCatalog, loadCatalog, resolveLesson } from "../src/modules/lessons/content";
 import { call, cleanupUsers, createUser, type ErrorBody } from "./helpers";
+import { componentProps } from "./mdx-props";
+import { PYTHON } from "./python";
 
 const DAY = 86_400_000;
 let withAccess: string, expired: string, admin: string;
@@ -41,55 +43,170 @@ describe("real content", () => {
       "elif",
       "checkpoint-conditionals",
       "cashier-project",
+      "python-setup",
       "for-loops",
       "while-loops",
       "break-and-continue",
+      "nested-loops",
       "loop-patterns",
+      "checkpoint-loops",
       "lists",
       "list-methods",
       "list-slicing",
       "tuples",
+      "checkpoint-lists",
       "dictionaries",
       "dictionary-loops",
       "sets",
+      "checkpoint-dictionaries",
       "functions",
       "parameters-and-return",
       "default-and-keyword-arguments",
       "variable-scope",
+      "checkpoint-functions",
       "reading-tracebacks",
       "common-errors",
       "debugging-techniques",
+      "checkpoint-debugging",
       "grade-book-project",
       "try-except",
       "raising-exceptions",
+      "checkpoint-error-handling",
       "files-basics",
       "csv-files",
       "json-files",
+      "checkpoint-files",
       "modules-and-imports",
       "standard-library",
       "pip-and-venv",
+      "checkpoint-modules",
       "list-comprehensions",
       "dict-and-set-comprehensions",
+      "checkpoint-comprehensions",
       "classes-and-objects",
       "instance-methods",
       "class-attributes",
+      "encapsulation",
+      "checkpoint-oop-basics",
       "inheritance",
+      "polymorphism",
+      "abstraction",
       "special-methods",
       "dataclasses",
+      "checkpoint-oop-advanced",
       "args-and-kwargs",
       "unpacking-arguments",
+      "checkpoint-args-kwargs",
       "functions-as-objects",
       "decorators",
+      "checkpoint-decorators",
       "iterators",
       "generators",
+      "checkpoint-generators",
       "datetime-basics",
       "http-requests",
+      "checkpoint-datetime-requests",
       "type-hints",
       "testing-with-pytest",
+      "checkpoint-testing",
       "expense-tracker-project",
+      "what-is-html",
+      "text-and-lists",
+      "links-and-images",
+      "checkpoint-html-basics",
+      "semantic-html",
+      "tables",
+      "html-forms",
+      "checkpoint-page-structure",
+      "what-is-css",
+      "selectors",
+      "colors-and-fonts",
+      "checkpoint-css-basics",
+      "box-model",
+      "sizing-and-display",
+      "checkpoint-box-model",
+      "flexbox",
+      "css-grid",
+      "responsive-design",
+      "checkpoint-layout",
+      "project-warung-page",
+      "why-tailwind",
+      "spacing-and-sizing",
+      "colors-and-typography",
+      "checkpoint-tailwind-basics",
+      "flex-utilities",
+      "grid-utilities",
+      "responsive-prefixes",
+      "states-and-dark-mode",
+      "checkpoint-tailwind-layout",
+      "buttons-and-badges",
+      "cards-and-navbar",
+      "theme-tokens",
+      "checkpoint-tailwind-components",
+      "why-accessibility",
+      "keyboard-and-focus",
+      "accessible-forms",
+      "aria-and-contrast",
+      "checkpoint-accessibility",
+      "custom-properties",
+      "modern-selectors",
+      "fluid-sizing",
+      "transitions-and-motion",
+      "checkpoint-modern-css",
+      "seo-and-meta",
+      "responsive-images",
+      "performance-basics",
+      "checkpoint-production-html",
+      "project-warung-tailwind",
       "how-the-web-works",
+      "first-flask-app",
+      "dynamic-routes",
+      "requests-and-responses",
+      "checkpoint-routes",
+      "jinja-templates",
+      "template-inheritance",
+      "checkpoint-jinja",
+      "handling-forms",
+      "validation-and-flash",
+      "checkpoint-forms",
+      "models-and-tables",
+      "crud-operations",
+      "relationships",
+      "checkpoint-databases",
+      "password-hashing",
+      "login-and-logout",
+      "checkpoint-auth",
+      "app-factory",
+      "blueprints",
+      "checkpoint-blueprints",
+      "json-apis",
+      "rest-crud-api",
+      "checkpoint-rest-apis",
+      "preparing-for-production",
+      "deploying-your-app",
+      "capstone-notes-app",
+      "what-is-data-analysis",
+      "first-dataframe",
+      "selecting-rows-and-columns",
+      "checkpoint-data-basics",
+      "missing-values",
+      "fixing-types-and-text",
+      "duplicates-and-odd-values",
+      "checkpoint-cleaning-data",
+      "new-columns-and-sorting",
+      "groupby-and-aggregation",
+      "combining-tables",
+      "checkpoint-transforming-data",
+      "first-charts",
+      "distribution-charts",
+      "honest-charts",
+      "checkpoint-charts",
+      "dates-in-pandas",
+      "trends-over-time",
+      "checkpoint-time-data",
+      "project-warung-sales",
     ]);
-    expect(catalog.byLocale.en.size).toBe(66);
+    expect(catalog.byLocale.en.size).toBe(181);
   });
 
   it("every <Playground initialCode> is valid Python", () => {
@@ -97,6 +214,7 @@ describe("real content", () => {
     for (const locale of ["id", "en"] as const) {
       for (const lesson of getCatalog().byLocale[locale].values()) {
         // `<Playground expectError initialCode=...>` is a deliberate error for the learner to fix.
+        // initialCode must be the first prop after expectError (extra props such as `files` go after it).
         for (const [, broken, code] of lesson.source.matchAll(
           /<Playground (expectError )?initialCode=\{`([\s\S]*?)`\}/g,
         )) {
@@ -112,7 +230,7 @@ for name, code in json.load(sys.stdin):
         compile(code, name, "exec")
     except SyntaxError as e:
         print(f"{name}: {e}")`;
-    const py = Bun.spawnSync(["python3", "-c", check], {
+    const py = Bun.spawnSync([PYTHON, "-c", check], {
       stdin: new TextEncoder().encode(JSON.stringify(snippets)),
     });
     expect(py.stderr.toString()).toBe("");
@@ -125,47 +243,32 @@ type Exercise = {
   title: string;
   steps?: string[];
   starter?: string;
-  tests: { input?: string[]; output: string }[];
+  files?: Record<string, string>;
+  solutionFiles?: Record<string, string>;
+  htmlOutput?: boolean;
+  tests?: { input?: string[]; output: string }[];
+  checks?: WebCheck[];
   hints?: string[];
   solution: string;
   reflect?: string;
 };
 
-/** Reads the props of every <Exercise …> in an MDX source. Prop values are JS (our own content), so eval is fine. */
-function exercises(source: string): Exercise[] {
-  const found: Exercise[] = [];
-  for (const m of source.matchAll(/<Exercise\b/g)) {
-    const props: Record<string, unknown> = {};
-    let i = m.index! + m[0].length;
-    for (;;) {
-      while (/\s/.test(source[i]!)) i++;
-      if (source[i] === ">" || source.startsWith("/>", i)) break;
-      const name = /^[A-Za-z]+/.exec(source.slice(i))![0];
-      i += name.length + 1; // skip `name=`
-      const start = i;
-      if (source[i] === '"') i = source.indexOf('"', i + 1) + 1;
-      else {
-        // Balanced { … }, skipping over strings and template literals.
-        let depth = 0;
-        do {
-          const c = source[i]!;
-          if (c === '"' || c === "'" || c === "`") {
-            i++;
-            while (source[i] !== c) i += source[i] === "\\" ? 2 : 1;
-          } else if ("{[(".includes(c)) depth++;
-          else if ("}])".includes(c)) depth--;
-          i++;
-        } while (depth > 0);
-      }
-      const raw = source.slice(start, i);
-      props[name] = raw.startsWith('"')
-        ? JSON.parse(raw)
-        : new Function(`return (${raw.slice(1, -1)})`)();
-    }
-    found.push(props as Exercise);
-  }
-  return found;
-}
+// HTML & CSS exercises (Stage 4) are graded in the browser against the rendered page (pyground-web lib/web/grade.ts).
+type WebCheck = {
+  name: string;
+  selector: string;
+  count?: number;
+  text?: string;
+  attr?: Record<string, string>;
+  style?: Record<string, string>;
+};
+const FLASK_STAGE = 6;
+
+const exercises = (source: string) => componentProps<Exercise>(source, "Exercise");
+
+// Projects are the test themselves; these modules (setup, web basics, deployment) have nothing to run in the browser.
+const isProject = (moduleDir: string) => /(mini-project|-project|capstone)$/.test(moduleDir);
+const NO_CHECKPOINT = /setup|how-the-web-works|deployment/;
 
 describe("hands-on exercises", () => {
   const all: [string, Exercise][] = [];
@@ -174,21 +277,27 @@ describe("hands-on exercises", () => {
       for (const ex of exercises(lesson.source))
         all.push([`${locale}/${lesson.slug}: ${ex.title}`, ex]);
 
-  it("every free lesson has a guided exercise and a solo challenge, in both locales", () => {
+  it("every Stage 1-4 lesson has a guided exercise and a solo challenge, in both locales", () => {
     for (const locale of ["id", "en"] as const) {
       for (const lesson of getCatalog().byLocale[locale].values()) {
-        if (lesson.stage !== 1 || lesson.slug.startsWith("checkpoint-")) continue;
+        if (
+          lesson.stage === FLASK_STAGE ||
+          lesson.slug.startsWith("checkpoint-") ||
+          isProject(lesson.moduleDir) ||
+          NO_CHECKPOINT.test(lesson.moduleDir)
+        )
+          continue;
         const types = exercises(lesson.source).map((e) => e.type);
         expect(`${locale}/${lesson.slug}: ${types.sort().join(",")}`).toMatch(/challenge.*guided/);
       }
     }
   });
 
-  it("every free module except the mini project ends with a checkpoint of unguided problems", () => {
+  it("every module ends with a checkpoint of unguided problems (except projects and non-runnable ones)", () => {
     for (const locale of ["id", "en"] as const) {
-      const lessons = [...getCatalog().byLocale[locale].values()].filter((l) => l.stage === 1);
+      const lessons = [...getCatalog().byLocale[locale].values()];
       const modules = new Set(
-        lessons.map((l) => l.moduleDir).filter((m) => !m.includes("mini-project")),
+        lessons.map((l) => l.moduleDir).filter((m) => !isProject(m) && !NO_CHECKPOINT.test(m)),
       );
       for (const moduleDir of modules) {
         const inModule = lessons.filter((l) => l.moduleDir === moduleDir);
@@ -211,7 +320,7 @@ describe("hands-on exercises", () => {
         name,
         ex.title.length > 0,
         ex.solution.trim().length > 0,
-        ex.tests.length > 0,
+        (ex.tests?.length ?? 0) > 0 !== (ex.checks?.length ?? 0) > 0, // one or the other
       ]).toEqual([name, true, true, true]);
       if (ex.type === "guided") expect([name, (ex.steps?.length ?? 0) > 0]).toEqual([name, true]);
       // apply = no help at all: empty editor, no steps, no hints.
@@ -224,7 +333,7 @@ describe("hands-on exercises", () => {
         ]);
       // Challenge and apply show one example and hide the rest. Before input() is taught a program has nothing
       // to vary, so those have a single test.
-      if (ex.type !== "guided")
+      if (ex.type !== "guided" && ex.tests)
         expect([name, ex.tests.length >= 2 || !ex.solution.includes("input(")]).toEqual([
           name,
           true,
@@ -232,41 +341,85 @@ describe("hands-on exercises", () => {
     }
   });
 
+  it("HTML & CSS exercises are well-formed (their answers are checked in a browser by pyground-web)", () => {
+    const web = all.filter(([, ex]) => ex.checks);
+    for (const [name, ex] of web) {
+      expect([name, Object.keys(ex.files ?? {}).every((f) => f === "style.css")]).toEqual([
+        name,
+        true,
+      ]);
+      expect([name, Object.keys(ex.solutionFiles ?? {}).every((f) => f === "style.css")]).toEqual([
+        name,
+        true,
+      ]);
+      for (const c of ex.checks!) {
+        const keys = Object.keys(c).filter(
+          (k) => !["name", "selector", "count", "text", "attr", "style"].includes(k),
+        );
+        expect([name, c.name, c.selector?.length > 0, keys]).toEqual([name, c.name, true, []]);
+      }
+      expect([name, new Set(ex.checks!.map((c) => c.name)).size]).toEqual([
+        name,
+        ex.checks!.length,
+      ]);
+    }
+  });
+
   it("every sample answer passes its tests, and no starter code passes already", () => {
     // Same rules as the browser checker: input() prints nothing, trailing spaces and blank lines don't count.
-    const harness = `import builtins, contextlib, io, json, sys
-def run(code, inputs):
+    const harness = `import builtins, contextlib, io, json, os, sys, tempfile
+try:  # Stage 7: plt.show() draws nothing here (the browser shows it as an image; checks grade printed text only)
+    import logging
+    logging.getLogger("matplotlib").setLevel(logging.ERROR)  # a fresh install logs "building the font cache"
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.show = lambda *args, **kwargs: plt.close("all")
+except ImportError:
+    pass
+def run(code, inputs, files):
     queue, out = list(inputs), io.StringIO()
     def fake_input(prompt=""):
         if not queue:
             raise RuntimeError("asked for more input than the test gives")
         return queue.pop(0)
     saved, builtins.input = builtins.input, fake_input
-    try:
-        with contextlib.redirect_stdout(out):
-            exec(compile(code, "main.py", "exec"), {"__name__": "__main__"})
-        return out.getvalue(), None
-    except BaseException as e:
-        return out.getvalue(), repr(e)
-    finally:
-        builtins.input = saved
+    home = os.getcwd()
+    with tempfile.TemporaryDirectory() as tmp:  # extra files (templates) sit next to main.py, like the playground
+        os.chdir(tmp)
+        for path, text in (files or {}).items():
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text.strip())  # the playground trims files too
+        try:
+            with contextlib.redirect_stdout(out):
+                exec(compile(code, "main.py", "exec"), {"__name__": "__main__"})
+            return out.getvalue(), None
+        except BaseException as e:
+            return out.getvalue(), repr(e)
+        finally:
+            builtins.input = saved
+            os.chdir(home)
 norm = lambda t: "\\n".join(l.rstrip() for l in t.replace("\\r", "").split("\\n")).rstrip()
+# htmlOutput (printed templates): indentation and blank lines don't count either, like the browser checker.
+norm_html = lambda t: "\\n".join(l.strip() for l in t.replace("\\r", "").split("\\n") if l.strip())
 for name, ex in json.load(sys.stdin):
     for i, t in enumerate(ex["tests"], 1):
-        got, err = run(ex["solution"], t.get("input", []))
-        if err or norm(got) != norm(t["output"]):
+        got, err = run(ex["solution"], t.get("input", []), ex.get("solutionFiles"))
+        n = norm_html if ex.get("htmlOutput") else norm
+        if err or n(got) != n(t["output"]):
             print(f"{name}, test {i}: sample answer gives {err or repr(norm(got))}, expected {norm(t['output'])!r}")
-    starter = [run(ex.get("starter", ""), t.get("input", [])) for t in ex["tests"]]
+    starter = [run(ex.get("starter", ""), t.get("input", []), ex.get("files")) for t in ex["tests"]]
     if all(e is None and norm(g) == norm(t["output"]) for (g, e), t in zip(starter, ex["tests"])):
         print(f"{name}: the starter code already passes")
 `;
     expect(all.length).toBeGreaterThan(0);
-    const py = Bun.spawnSync(["python3", "-c", harness], {
-      stdin: new TextEncoder().encode(JSON.stringify(all)),
+    const py = Bun.spawnSync([PYTHON, "-c", harness], {
+      stdin: new TextEncoder().encode(JSON.stringify(all.filter(([, ex]) => ex.tests))),
     });
     expect(py.stderr.toString()).toBe("");
     expect(py.stdout.toString()).toBe("");
-  });
+  }, 180_000); // runs every sample answer (~30 s locally); Stage 6 ones start Flask apps
 });
 
 describe("loader validation + locale fallback", () => {
@@ -353,17 +506,24 @@ describe("GET /api/lessons", () => {
       [1, "Dasar-Dasar", true],
       [2, "Inti Pemula", false],
       [3, "Menengah", false],
-      [4, "Pengembangan Web dengan Flask", false],
+      [4, "HTML & CSS", true],
+      [5, "HTML & CSS Lanjutan", false],
+      [6, "Pengembangan Web dengan Flask", false],
+      [7, "Analisis Data", false],
     ]);
     expect(idx.stages[0]!.modules[0]).toMatchObject({
       id: "01-what-is-programming",
       title: "Apa Itu Pemrograman",
     });
     expect(lessons(idx)[0]).toMatchObject({ slug: "what-is-programming", locked: false });
-    const paidStages = idx.stages.slice(1).flatMap((s) => s.modules.flatMap((m) => m.lessons));
-    expect(paidStages.length).toBe(47);
+    const paidStages = idx.stages
+      .filter((s) => !s.isFree)
+      .flatMap((s) => s.modules.flatMap((m) => m.lessons));
+    expect(paidStages.length).toBe(142);
     expect(paidStages.every((l) => l.locked)).toBe(true);
-    expect(idx.stages[0]!.modules.flatMap((m) => m.lessons).some((l) => l.locked)).toBe(false);
+    for (const free of [idx.stages[0]!, idx.stages[3]!]) {
+      expect(free.modules.flatMap((m) => m.lessons).some((l) => l.locked)).toBe(false);
+    }
   });
 
   it("?locale=en returns English titles", async () => {
@@ -381,7 +541,7 @@ describe("GET /api/lessons", () => {
     const idx = (await (
       await call("/api/lessons", { headers: { cookie: expired } })
     ).json()) as Index;
-    expect(lessons(idx).filter((l) => l.locked).length).toBe(47);
+    expect(lessons(idx).filter((l) => l.locked).length).toBe(142);
   });
 
   it("rejects unknown locales", async () => {

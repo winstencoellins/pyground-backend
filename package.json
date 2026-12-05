@@ -18,7 +18,10 @@
     "types:build": "bun types-package/build.ts",
     "cron:reminders": "bun src/cron/send-reminders.ts",
     "cron:expire-orders": "bun src/cron/expire-orders.ts",
-    "cron:backup": "bun src/cron/backup.ts"
+    "cron:backup": "bun src/cron/backup.ts",
+    "cron:release-commissions": "bun src/cron/release-commissions.ts",
+    "cron:marketer-statements": "bun src/cron/marketer-statements.ts",
+    "cron:marketer-tiers": "bun src/cron/marketer-tiers.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

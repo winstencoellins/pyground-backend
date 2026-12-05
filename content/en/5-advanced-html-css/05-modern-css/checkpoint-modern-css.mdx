@@ -1,0 +1,219 @@
+---
+title: Skill Check
+slug: checkpoint-modern-css
+stage: 5
+module: Modern CSS
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems without help to test what you know about modern CSS."
+---
+
+# Skill Check: Modern CSS
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden tests: every requirement is in the problem and in the list of checks.
+- Write the whole page yourself, including `<link rel="stylesheet" href="style.css">`. Without it, the CSS in the style.css tab doesn't apply.
+- Check answer looks at your page on a screen about 900px wide, in light mode, without hover. Try the movement and hover yourself in the preview.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Theming the warung from one place"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There is a `<header>` with an `<h1>` saying `Bu Sari's Warung`", selector: "header > h1", count: 1, text: "Bu Sari's Warung" },
+    { name: "There is a `<section class=\"promo\">` with a `<button>` inside", selector: "section.promo button", count: 1 },
+    { name: "`:root` declares `--brand: #0f766e`", selector: "html", style: { "--brand": "#0f766e" } },
+    { name: "The `<header>` background uses `--brand` (`#0f766e`)", selector: "header", style: { "background-color": "#0f766e" } },
+    { name: "`.promo` overrides `--brand` to `#c2410c`", selector: ".promo", style: { "--brand": "#c2410c" } },
+    { name: "The button inside `.promo` has a `#c2410c` background", selector: ".promo button", style: { "background-color": "#c2410c" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>
+      <h1>Bu Sari's Warung</h1>
+    </header>
+    <section class="promo">
+      <p>Free iced tea on orders over Rp50,000.</p>
+      <button>Get the promo</button>
+    </section>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `:root {
+  --brand: #0f766e;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.promo {
+  --brand: #c2410c;
+  border: 2px solid var(--brand);
+  padding: 12px;
+}
+
+button {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  reflect="Your `button` rule uses `var(--brand)`. What color would a button placed outside `.promo` be?"
+>
+
+Build Bu Sari's warung page with its color controlled by one variable. A `<header>` holds an
+`<h1>` saying `Bu Sari's Warung`, followed by a `<section class="promo">` with a `<button>`
+inside. In style.css:
+
+- Declare `--brand: #0f766e;` on `:root`, and use it for the header background.
+- Inside `.promo`, the brand color becomes orange `#c2410c`, and the button uses that color
+  through `var(--brand)`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Menu cards that know what's inside"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There are three `<article class=\"card\">`, each with an `<h2>`", selector: "article.card > h2", count: 3 },
+    { name: "Exactly two cards have an `<img>` with `alt`", selector: ".card:has(img[alt])", count: 2 },
+    { name: "Cards with an image get a `2px` border in `#f59e0b`", selector: ".card:has(img)", style: { "border-top-width": "2px", "border-top-color": "#f59e0b" } },
+    { name: "The card without an image has no border", selector: ".card:not(:has(img))", count: 1, style: { "border-top-width": "0px" } },
+    { name: "Card `<h2>` titles use `font-size: clamp(1.25rem, 3vw, 2rem)`", selector: ".card h2", style: { "font-size": "clamp(1.25rem, 3vw, 2rem)" } },
+    { name: "Card images are shaped `4 / 3`", selector: ".card img", style: { "aspect-ratio": "4 / 3" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="card">
+      <img src="https://placehold.co/400x300" alt="A plate of fried rice">
+      <h2>Fried rice</h2>
+    </article>
+    <article class="card">
+      <h2>Sweet iced tea</h2>
+    </article>
+    <article class="card">
+      <img src="https://placehold.co/400x300" alt="A bowl of chicken noodles">
+      <h2>Chicken noodles</h2>
+    </article>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.card {
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: #fffbeb;
+
+  &:has(img) {
+    border: 2px solid #f59e0b;
+  }
+
+  & h2 {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  & img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+}` }}
+  reflect="You gave a border only to cards with an image, without adding any class to the HTML. How would you have done that before `:has()` existed?"
+>
+
+Build three menu cards, `<article class="card">`, each with an `<h2>` title. Two of them have
+an `<img>` (with `alt`), one doesn't. Without adding other classes to the HTML:
+
+- Cards with an image get a `2px` solid `#f59e0b` border. The card without an image has no border.
+- Card titles have a fluid size: `clamp(1.25rem, 3vw, 2rem)`.
+- Card images are as wide as the card and always shaped 4 by 3.
+
+Feel free to use nesting inside `.card { }`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="A fluid, lively product card"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There is a `<main class=\"wrap\">` containing a `<div class=\"product\">`", selector: "main.wrap > .product", count: 1 },
+    { name: "`.product` contains an `<img>` followed by an `<h2>`", selector: ".product > img + h2", count: 1 },
+    { name: "`.wrap` uses `container-type: inline-size`", selector: ".wrap", style: { "container-type": "inline-size" } },
+    { name: "In a wide container, `.product` is side by side (`display: flex`)", selector: ".product", style: { display: "flex" } },
+    { name: "`.product` has a `0.3s` transition on `transform`", selector: ".product", style: { "transition-property": "transform", "transition-duration": "0.3s" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="product">
+        <img src="https://placehold.co/160x120" alt="Layered lapis legit cake" width="160" height="120">
+        <h2>Lapis legit</h2>
+      </div>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.wrap {
+  container-type: inline-size;
+}
+
+.product {
+  background-color: #fce7f3;
+  padding: 12px;
+  transition: transform 0.3s ease-out;
+}
+
+.product:hover {
+  transform: translateY(-4px);
+}
+
+@container (min-width: 15rem) {
+  .product {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product:hover {
+    transform: none;
+  }
+}` }}
+  reflect="Try the phone view. The card stacks because its container is narrow, not because the screen is. Where would that difference matter?"
+>
+
+Build a product card for Bu Rina's Cake Shop. A `<main class="wrap">` holds a
+`<div class="product">`, and inside it an `<img>` followed by an `<h2>`. In style.css:
+
+- `.wrap` is a container (`inline-size`). When the container is at least `15rem` wide, the
+  image and title in `.product` sit side by side (flexbox). When it's narrower, they stay stacked.
+- On hover, `.product` lifts a little with `transform`, smoothed by a `0.3s` transition on
+  `transform`.
+- For people who prefer less motion, the card doesn't lift at all.
+
+</Exercise>

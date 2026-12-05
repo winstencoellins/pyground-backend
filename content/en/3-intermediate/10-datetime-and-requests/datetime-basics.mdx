@@ -135,6 +135,24 @@ print("A week ago:", a_week_ago)`} />
 Subtracting two dates gives a `timedelta`, and its `.days` attribute gives the number of days
 as a plain number. Python also handles month changes and leap years for you.
 
+<CodeTrace caption="Watch the value types: a date plus a timedelta is a date, and a date minus a date is a timedelta." code={`from datetime import date, timedelta
+
+borrowed_on = date(2026, 9, 1)
+due_date = borrowed_on + timedelta(days=14)
+print("Book is due:", due_date)
+today = date(2026, 9, 10)
+assignment_deadline = date(2026, 9, 25)
+remaining = assignment_deadline - today
+print("Days left:", remaining.days)`} steps={[
+  { line: 3, say: "date() makes a real date object, not a string, so you can calculate with it.", vars: { borrowed_on: "datetime.date(2026, 9, 1)" } },
+  { line: 4, say: "Adding a 14-day span to a date gives a new date.", vars: { due_date: "datetime.date(2026, 9, 15)" } },
+  { line: 5, say: "print shows the date as year-month-day.", out: "Book is due: 2026-09-15" },
+  { line: 6, say: "A fixed date stands in for today so the result is always the same.", vars: { today: "datetime.date(2026, 9, 10)" } },
+  { line: 7, say: "One more date for the deadline.", vars: { assignment_deadline: "datetime.date(2026, 9, 25)" } },
+  { line: 8, say: "Subtracting two dates gives not a date but a timedelta: the span between them.", vars: { remaining: "datetime.timedelta(days=15)" } },
+  { line: 9, say: ".days pulls out the number of days as a plain number.", out: "Days left: 15" },
+]} />
+
 ## Time zones with `zoneinfo`
 
 A plain `datetime` doesn't know about time zones. For times tied to a place, such as WIB
@@ -158,11 +176,16 @@ print(meeting.astimezone(ZoneInfo("Asia/Makassar")))  # 2026-08-17 10:00:00+08:0
 
 ## Exercise
 
-Budi pays his kos rent every 30 days. His last payment was on 20 October 2026. Work out the
-next payment date, show it with Indonesian day and month names, then count how many days are
-left from 1 November 2026.
-
-<Playground initialCode={`from datetime import date, timedelta
+<Exercise
+  type="guided"
+  title="Kos payment schedule"
+  steps={[
+    "Click Run. The next payment date is still the same as the last payment, and the days left are `0`.",
+    "Work out `next_payment = last_payment + timedelta(days=30)`.",
+    "Build text like `Kamis, 19 November 2026` with `DAYS[next_payment.weekday()]` and `MONTHS[next_payment.month - 1]`, then print it after `Next payment:`.",
+    "Work out `days_left = (next_payment - today).days`. Run it, then click Check answer.",
+  ]}
+  starter={`from datetime import date, timedelta
 
 DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -179,7 +202,94 @@ print("Next payment:", next_payment)
 
 # TODO: work out the days left with .days
 days_left = 0
-print("Days left:", days_left)`} />
+print("Days left:", days_left)
+`}
+  tests={[
+    { output: "Next payment: Kamis, 19 November 2026\nDays left: 18" },
+  ]}
+  hints={[
+    "A date plus a `timedelta` gives a new date. Python handles the change of month for you.",
+    "`month` starts at 1, but list indexes start at 0. That's why it's `MONTHS[... .month - 1]`.",
+    "A date minus a date gives a `timedelta`. Get the number with `.days`.",
+  ]}
+  solution={`from datetime import date, timedelta
+
+DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+          "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+last_payment = date(2026, 10, 20)
+today = date(2026, 11, 1)
+
+next_payment = last_payment + timedelta(days=30)
+day = DAYS[next_payment.weekday()]
+month = MONTHS[next_payment.month - 1]
+text = f"{day}, {next_payment.day} {month} {next_payment.year}"
+print("Next payment:", text)
+
+days_left = (next_payment - today).days
+print("Days left:", days_left)`}
+  reflect={"What if Budi forgets to pay and `today` is already past the payment date? What is `days_left`, and how could you show it more kindly?"}
+>
+
+Budi pays his kos rent every 30 days. His last payment was on 20 October 2026. Work out the
+next payment date, show it with Indonesian day and month names, then count how many days are
+left from 1 November 2026:
+
+```
+Next payment: Kamis, 19 November 2026
+Days left: 18
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="University assignment deadline"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["10/09/2026", "25/09/2026"], output: "Deadline: Jumat, 25/09/2026\n15 days left" },
+    { input: ["25/09/2026", "25/09/2026"], output: "Deadline: Jumat, 25/09/2026\nDeadline is today!" },
+    { input: ["28/09/2026", "25/09/2026"], output: "Deadline: Jumat, 25/09/2026\n3 days late" },
+    { input: ["20/12/2026", "05/01/2027"], output: "Deadline: Selasa, 05/01/2027\n16 days left" },
+  ]}
+  hints={[
+    "`datetime.strptime(text, \"%d/%m/%Y\")` turns `25/09/2026` into a date.",
+    "Indonesian day name: make a `DAYS` list from Senin to Minggu, then take `DAYS[deadline.weekday()]`. Write the date again with `strftime(\"%d/%m/%Y\")`.",
+    "`(deadline - today).days` can be positive, zero or negative. When it's late, print the number without the minus sign.",
+  ]}
+  solution={`from datetime import datetime
+
+DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+today = datetime.strptime(input("Today: "), "%d/%m/%Y")
+deadline = datetime.strptime(input("Deadline: "), "%d/%m/%Y")
+
+print(f"Deadline: {DAYS[deadline.weekday()]}, {deadline.strftime('%d/%m/%Y')}")
+
+left = (deadline - today).days
+if left > 0:
+    print(f"{left} days left")
+elif left == 0:
+    print("Deadline is today!")
+else:
+    print(f"{-left} days late")`}
+  reflect={"The last test crosses into a new year. How much code did you have to write yourself to handle that? Imagine if the dates were stored as plain strings."}
+>
+
+The program asks for today's date and the deadline of a university assignment, both in the
+format `day/month/year` like `25/09/2026`. Print two lines:
+
+```
+Deadline: Jumat, 25/09/2026
+15 days left
+```
+
+The day name is in Indonesian. The second line becomes `Deadline is today!` if the dates are
+the same, or `3 days late` if the deadline has passed.
+
+</Exercise>
 
 ## Quiz
 

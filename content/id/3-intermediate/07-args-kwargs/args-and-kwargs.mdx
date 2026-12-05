@@ -65,6 +65,21 @@ pesan_ojek("Citra", "sekolah", "warung", ongkos=12000, helm="bawa sendiri")`} />
 `"Citra"` masuk ke `nama`, sisa argumen posisi masuk ke `tujuan`, `ongkos=12000` mengisi
 parameter default, dan argumen bernama yang tidak dikenal (`helm`) masuk ke `catatan`.
 
+<CodeTrace caption="Perhatikan ke mana setiap argumen pergi saat fungsi dipanggil." code={`def pesan_ojek(nama, *tujuan, ongkos=10000, **catatan):
+    print("Penumpang:", nama)
+    print("Tujuan:", tujuan)
+    print("Catatan:", catatan)
+    print("Total:", ongkos * len(tujuan))
+
+pesan_ojek("Citra", "sekolah", "warung", ongkos=12000, helm="bawa sendiri")`} steps={[
+  { line: 1, say: "def hanya menyimpan fungsi; isinya belum dijalankan." },
+  { line: 7, say: "Saat dipanggil, Python membagi argumen: posisi pertama ke nama, sisa posisi ke tujuan, ongkos lewat namanya, sisanya ke catatan." },
+  { line: 2, say: "Semua parameter sudah terisi sebelum baris pertama fungsi berjalan.", vars: { nama: "'Citra'", tujuan: "('sekolah', 'warung')", ongkos: "12000", catatan: "{'helm': 'bawa sendiri'}" }, out: "Penumpang: Citra" },
+  { line: 3, say: "*tujuan mengumpulkan argumen posisi yang tersisa ke dalam tuple.", out: "Tujuan: ('sekolah', 'warung')" },
+  { line: 4, say: "**catatan mengumpulkan argumen bernama yang tidak dikenal ke dalam dict.", out: "Catatan: {'helm': 'bawa sendiri'}" },
+  { line: 5, say: "tujuan berisi 2 tempat, jadi 12000 x 2 = 24000.", out: "Total: 24000" },
+]} />
+
 ## Aturan urutan parameter
 
 Saat menulis parameter fungsi, pakai urutan ini:
@@ -88,16 +103,97 @@ Python langsung menolak:
 
 ## Latihan
 
-Lengkapi fungsi `struk` supaya mencetak nama pembeli, total semua harga, dan setiap
-catatan tambahan.
-
-<Playground initialCode={`def struk(pembeli, *harga, **catatan):
+<Exercise
+  type="guided"
+  title="Struk dengan catatan"
+  steps={[
+    "Klik Jalankan. Baru nama pembeli yang tercetak.",
+    "`harga` adalah tuple berisi semua harga. Cetak totalnya dengan `print(f\"Total: Rp{sum(harga):,}\")`.",
+    "`catatan` adalah dict. Pakai `for kunci, nilai in catatan.items():` untuk mencetak setiap catatan dengan format `kunci: nilai`.",
+    "Hapus `pass`, jalankan lagi, lalu klik Cek jawaban. Perhatikan panggilan untuk Ani yang tanpa catatan.",
+  ]}
+  starter={`def struk(pembeli, *harga, **catatan):
     print("Pembeli:", pembeli)
     # TODO: cetak total semua harga
     # TODO: cetak setiap catatan dengan format "kunci: nilai"
     pass
 
-struk("Budi", 5000, 12000, 3500, meja=4, bungkus="tidak")`} />
+struk("Budi", 5000, 12000, 3500, meja=4, bungkus="tidak")
+struk("Ani", 15000)
+`}
+  tests={[
+    { output: "Pembeli: Budi\nTotal: Rp20,500\nmeja: 4\nbungkus: tidak\nPembeli: Ani\nTotal: Rp15,000" },
+  ]}
+  hints={[
+    "Di dalam fungsi, `harga` sudah berupa tuple, jadi `sum(harga)` langsung bisa dipakai.",
+    "Untuk Ani, `catatan` adalah dict kosong. Loop pada dict kosong tidak mencetak apa-apa, jadi tidak perlu `if`.",
+  ]}
+  solution={`def struk(pembeli, *harga, **catatan):
+    print("Pembeli:", pembeli)
+    print(f"Total: Rp{sum(harga):,}")
+    for kunci, nilai in catatan.items():
+        print(f"{kunci}: {nilai}")
+
+struk("Budi", 5000, 12000, 3500, meja=4, bungkus="tidak")
+struk("Ani", 15000)`}
+  reflect={"Bagaimana kalau seseorang memanggil `struk(\"Dodi\")` tanpa harga sama sekali? Coba tebak hasilnya, lalu jalankan."}
+>
+
+Lengkapi fungsi `struk` supaya mencetak nama pembeli, total semua harga dengan format
+`Total: Rp20,500`, lalu setiap catatan tambahan di barisnya sendiri dengan format `meja: 4`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Rapor singkat"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["Budi", "80", "90", "85", "baik"], output: "Rapor Budi\nRata-rata: 85.0\n- sikap: baik\nRapor Dodi\nRata-rata: -" },
+    { input: ["Ani", "80", "85", "86", "sangat baik"], output: "Rapor Ani\nRata-rata: 83.7\n- sikap: sangat baik\nRapor Dodi\nRata-rata: -" },
+  ]}
+  hints={[
+    "Header fungsinya: `def rapor(nama, *nilai, **catatan):`.",
+    "Kalau `nilai` kosong, `len(nilai)` bernilai `0` dan pembagiannya error. Cek dulu dengan `if nilai:`.",
+    "Satu angka di belakang koma: `f\"Rata-rata: {rata:.1f}\"`.",
+  ]}
+  solution={`def rapor(nama, *nilai, **catatan):
+    print("Rapor", nama)
+    if nilai:
+        rata = sum(nilai) / len(nilai)
+        print(f"Rata-rata: {rata:.1f}")
+    else:
+        print("Rata-rata: -")
+    for kunci, isi in catatan.items():
+        print(f"- {kunci}: {isi}")
+
+nama = input("Nama: ")
+n1 = int(input("Nilai 1: "))
+n2 = int(input("Nilai 2: "))
+n3 = int(input("Nilai 3: "))
+sikap = input("Sikap: ")
+
+rapor(nama, n1, n2, n3, sikap=sikap)
+rapor("Dodi")`}
+  reflect={"Fungsi `rapor` sekarang bisa menerima nilai dan catatan sebanyak apa pun. Bagaimana kamu menambahkan catatan `hadir=20` untuk Budi tanpa mengubah isi fungsinya?"}
+>
+
+Buat fungsi `rapor(nama, *nilai, **catatan)` yang mencetak:
+
+```
+Rapor Budi
+Rata-rata: 85.0
+- sikap: baik
+```
+
+Rata-rata ditulis dengan satu angka di belakang koma. Kalau tidak ada nilai sama sekali,
+cetak `Rata-rata: -`. Setiap catatan dicetak di barisnya sendiri seperti `- sikap: baik`.
+
+Program meminta nama, tiga nilai, dan sikap, lalu memanggil `rapor(nama, n1, n2, n3, sikap=sikap)`.
+Setelah itu panggil `rapor("Dodi")` untuk Dodi yang belum ikut ujian.
+
+</Exercise>
 
 ## Kuis
 

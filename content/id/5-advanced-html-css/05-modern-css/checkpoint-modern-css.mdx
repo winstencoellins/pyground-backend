@@ -1,0 +1,219 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-modern-css
+stage: 5
+module: CSS Modern
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang CSS Modern."
+---
+
+# Uji Kemampuan: CSS Modern
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada tes tersembunyi: semua syarat sudah tertulis di soal dan di daftar cek.
+- Tulis halaman lengkapnya sendiri, termasuk `<link rel="stylesheet" href="style.css">`. Tanpa itu, CSS di tab style.css tidak berlaku.
+- Cek jawaban memeriksa halamanmu di layar selebar sekitar 900px, dalam mode terang, tanpa hover. Gerakan dan hover kamu coba sendiri di pratinjau.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Tema warung dari satu tempat"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada `<header>` berisi `<h1>` `Warung Bu Sari`", selector: "header > h1", count: 1, text: "Warung Bu Sari" },
+    { name: "Ada `<section class=\"promo\">` berisi sebuah `<button>`", selector: "section.promo button", count: 1 },
+    { name: "`:root` mendeklarasikan `--brand: #0f766e`", selector: "html", style: { "--brand": "#0f766e" } },
+    { name: "Latar `<header>` memakai `--brand` (`#0f766e`)", selector: "header", style: { "background-color": "#0f766e" } },
+    { name: "`.promo` menimpa `--brand` menjadi `#c2410c`", selector: ".promo", style: { "--brand": "#c2410c" } },
+    { name: "Tombol di dalam `.promo` berlatar `#c2410c`", selector: ".promo button", style: { "background-color": "#c2410c" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>
+      <h1>Warung Bu Sari</h1>
+    </header>
+    <section class="promo">
+      <p>Es teh gratis untuk pesanan di atas Rp50.000.</p>
+      <button>Ambil promo</button>
+    </section>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `:root {
+  --brand: #0f766e;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.promo {
+  --brand: #c2410c;
+  border: 2px solid var(--brand);
+  padding: 12px;
+}
+
+button {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  reflect="Aturan `button` kamu memakai `var(--brand)`. Tombol yang ditaruh di luar `.promo` akan berwarna apa?"
+>
+
+Buat halaman Warung Bu Sari dengan warna yang diatur dari satu variabel. Sebuah `<header>`
+berisi `<h1>` bertuliskan `Warung Bu Sari`, lalu sebuah `<section class="promo">` berisi
+sebuah `<button>`. Di style.css:
+
+- Deklarasikan `--brand: #0f766e;` di `:root`, dan pakai untuk latar header.
+- Di dalam `.promo`, warna brand menjadi oranye `#c2410c`, dan tombolnya memakai warna itu
+  lewat `var(--brand)`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kartu menu yang tahu isinya"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada tiga `<article class=\"kartu\">`, masing-masing dengan `<h2>`", selector: "article.kartu > h2", count: 3 },
+    { name: "Tepat dua kartu punya `<img>` dengan `alt`", selector: ".kartu:has(img[alt])", count: 2 },
+    { name: "Kartu bergambar diberi garis `2px` warna `#f59e0b`", selector: ".kartu:has(img)", style: { "border-top-width": "2px", "border-top-color": "#f59e0b" } },
+    { name: "Kartu tanpa gambar tidak bergaris", selector: ".kartu:not(:has(img))", count: 1, style: { "border-top-width": "0px" } },
+    { name: "`<h2>` kartu memakai `font-size: clamp(1.25rem, 3vw, 2rem)`", selector: ".kartu h2", style: { "font-size": "clamp(1.25rem, 3vw, 2rem)" } },
+    { name: "Gambar kartu berbentuk `4 / 3`", selector: ".kartu img", style: { "aspect-ratio": "4 / 3" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="kartu">
+      <img src="https://placehold.co/400x300" alt="Sepiring nasi goreng">
+      <h2>Nasi goreng</h2>
+    </article>
+    <article class="kartu">
+      <h2>Es teh manis</h2>
+    </article>
+    <article class="kartu">
+      <img src="https://placehold.co/400x300" alt="Semangkuk mie ayam">
+      <h2>Mie ayam</h2>
+    </article>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.kartu {
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: #fffbeb;
+
+  &:has(img) {
+    border: 2px solid #f59e0b;
+  }
+
+  & h2 {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  & img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+}` }}
+  reflect="Kamu memberi garis hanya pada kartu bergambar tanpa menambah class apa pun di HTML. Bagaimana caramu dulu, sebelum ada `:has()`?"
+>
+
+Buat tiga kartu menu `<article class="kartu">`, masing-masing dengan judul `<h2>`. Dua di
+antaranya punya gambar `<img>` (dengan `alt`), satu tidak. Tanpa menambah class lain di HTML:
+
+- Kartu yang punya gambar diberi garis `2px` solid `#f59e0b`. Kartu tanpa gambar tidak bergaris.
+- Judul kartu berukuran lentur: `clamp(1.25rem, 3vw, 2rem)`.
+- Gambar kartu selebar kartunya dan selalu berbentuk 4 banding 3.
+
+Boleh pakai nesting di dalam `.kartu { }`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kartu produk yang lentur dan hidup"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada `<main class=\"wadah\">` berisi `<div class=\"produk\">`", selector: "main.wadah > .produk", count: 1 },
+    { name: "`.produk` berisi `<img>` dan `<h2>`", selector: ".produk > img + h2", count: 1 },
+    { name: "`.wadah` memakai `container-type: inline-size`", selector: ".wadah", style: { "container-type": "inline-size" } },
+    { name: "Di wadah yang lebar, `.produk` berjajar (`display: flex`)", selector: ".produk", style: { display: "flex" } },
+    { name: "`.produk` memberi transition `0.3s` pada `transform`", selector: ".produk", style: { "transition-property": "transform", "transition-duration": "0.3s" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="wadah">
+      <div class="produk">
+        <img src="https://placehold.co/160x120" alt="Lapis legit berlapis-lapis" width="160" height="120">
+        <h2>Lapis legit</h2>
+      </div>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.wadah {
+  container-type: inline-size;
+}
+
+.produk {
+  background-color: #fce7f3;
+  padding: 12px;
+  transition: transform 0.3s ease-out;
+}
+
+.produk:hover {
+  transform: translateY(-4px);
+}
+
+@container (min-width: 15rem) {
+  .produk {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .produk:hover {
+    transform: none;
+  }
+}` }}
+  reflect="Coba tampilan ponsel. Kartunya bertumpuk karena wadahnya sempit, bukan karena layarnya. Di mana bedanya akan terasa?"
+>
+
+Buat kartu produk untuk Toko Kue Bu Rina. Sebuah `<main class="wadah">` berisi
+`<div class="produk">`, dan di dalamnya sebuah `<img>` lalu `<h2>`. Di style.css:
+
+- `.wadah` adalah container (`inline-size`). Kalau wadahnya minimal `15rem`, gambar dan judul
+  di `.produk` berjajar (flexbox). Kalau lebih sempit, tetap bertumpuk.
+- Saat diarahkan mouse, `.produk` terangkat sedikit dengan `transform`, dibuat halus dengan
+  transition `0.3s` pada `transform`.
+- Untuk pengguna yang memilih gerakan minim, kartunya tidak terangkat sama sekali.
+
+</Exercise>

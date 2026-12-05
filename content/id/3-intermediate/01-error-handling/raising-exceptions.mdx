@@ -58,6 +58,27 @@ try:
 except ValueError as e:
     print("Gagal:", e)`} />
 
+<CodeTrace caption="Perhatikan bagaimana raise menghentikan fungsi di tengah jalan, lalu except menangkap error-nya." code={`def harga_setelah_diskon(harga, persen):
+    if persen < 0 or persen > 100:
+        raise ValueError("Diskon harus antara 0 dan 100 persen")
+    return harga - harga * persen // 100
+
+print(harga_setelah_diskon(20000, 10))
+try:
+    print(harga_setelah_diskon(20000, 150))
+except ValueError as e:
+    print("Gagal:", e)`} steps={[
+  { line: 6, say: "Python memanggil fungsi dengan diskon 10 persen." },
+  { line: 2, say: "10 ada di antara 0 dan 100, jadi syaratnya tidak terpenuhi dan raise dilewati.", vars: { harga: "20000", persen: "10" } },
+  { line: 4, say: "Datanya masuk akal, jadi fungsi menghitung dan mengembalikan harga barunya." },
+  { line: 6, say: "Hasil 18000 kembali ke pemanggil lalu dicetak.", out: "18000", vars: { "persen": null, "harga": null } },
+  { line: 8, say: "Kali ini diskonnya 150 persen, dan panggilannya ada di dalam try." },
+  { line: 2, say: "150 lebih dari 100, jadi syaratnya terpenuhi.", vars: { persen: "150" } },
+  { line: 3, say: "raise memunculkan ValueError: fungsi berhenti di sini dan tidak pernah sampai ke return.", error: "ValueError" },
+  { line: 9, say: "Error-nya cocok dengan except ValueError, dan pesannya disimpan di e.", vars: { "persen": null, e: "ValueError('Diskon harus antara 0 dan 100 persen')" } },
+  { line: 10, say: "Program tidak berhenti, ia mencetak pesan dari raise tadi.", out: "Gagal: Diskon harus antara 0 dan 100 persen", vars: { "e": null } },
+]} />
+
 Kalau error dari `raise` tidak ditangkap, program berhenti dan menampilkan pesanmu:
 
 <Playground expectError initialCode={`def set_nilai(nilai):
@@ -164,6 +185,117 @@ ongkos Rp2500 per km. Tangkap error-nya di bagian bawah.
 for jarak in [4, 0, -2]:
     # TODO: bungkus dengan try/except ValueError dan cetak pesannya
     print("Ongkos:", pesan_ojek(jarak))`} />
+
+<Exercise
+  type="guided"
+  title="Tarik tunai yang menolak dengan tegas"
+  steps={[
+    "Klik Jalankan dan ketik `30000`. Hasilnya benar. Sekarang coba `150000`: saldonya jadi minus, tanpa error apa pun.",
+    "Di awal `tarik_tunai()`, tambahkan `if jumlah <= 0:` yang menjalankan `raise ValueError(\"Jumlah harus lebih dari 0\")`.",
+    "Tambahkan juga `if jumlah > saldo:` dengan `raise ValueError(\"Saldo tidak cukup\")`.",
+    "Di bagian bawah, bungkus pemanggilan fungsinya dengan `try:` dan `except ValueError as e:` yang mencetak `print(\"Gagal:\", e)`. Cetak sisa saldo di `else:`.",
+    "Jalankan dengan `30000`, `150000`, dan `0`, lalu klik Cek jawaban.",
+  ]}
+  starter={`def tarik_tunai(saldo, jumlah):
+    return saldo - jumlah
+
+saldo = 100000
+jumlah = int(input("Jumlah tarik: "))
+saldo = tarik_tunai(saldo, jumlah)
+print(f"Sisa saldo: Rp{saldo:,}")
+`}
+  tests={[
+    { input: ["30000"], output: "Sisa saldo: Rp70,000" },
+    { input: ["150000"], output: "Gagal: Saldo tidak cukup" },
+    { input: ["0"], output: "Gagal: Jumlah harus lebih dari 0" },
+    { input: ["100000"], output: "Sisa saldo: Rp0" },
+  ]}
+  hints={[
+    "`raise` menghentikan fungsi di tempat itu, jadi `return` di bawahnya tidak dijalankan.",
+    "`e` berisi pesan yang kamu tulis di `raise`, jadi `print(\"Gagal:\", e)` mencetak `Gagal: Saldo tidak cukup`.",
+  ]}
+  solution={`def tarik_tunai(saldo, jumlah):
+    if jumlah <= 0:
+        raise ValueError("Jumlah harus lebih dari 0")
+    if jumlah > saldo:
+        raise ValueError("Saldo tidak cukup")
+    return saldo - jumlah
+
+saldo = 100000
+jumlah = int(input("Jumlah tarik: "))
+try:
+    saldo = tarik_tunai(saldo, jumlah)
+except ValueError as e:
+    print("Gagal:", e)
+else:
+    print(f"Sisa saldo: Rp{saldo:,}")`}
+  reflect="Fungsinya hanya menolak, dan pemanggil yang memutuskan cara memberi tahu pengguna. Kalau fungsi yang sama dipakai di aplikasi ATM dan aplikasi HP, kenapa pembagian tugas ini berguna?"
+>
+
+Saldo tabungan Rp100,000. Program meminta jumlah penarikan, lalu mencetak `Sisa saldo: Rp70,000`.
+Tapi fungsi `tarik_tunai()` menerima apa saja, termasuk penarikan yang lebih besar dari saldo.
+
+Buat fungsinya menolak data yang salah dengan `raise ValueError`, lalu tangkap errornya:
+
+- jumlah 0 atau kurang: cetak `Gagal: Jumlah harus lebih dari 0`;
+- jumlah lebih dari saldo: cetak `Gagal: Saldo tidak cukup`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Stok nasi kuning"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3", "4", "5", "selesai"], output: "Terjual 3, sisa 7\nTerjual 4, sisa 3\nDitolak: stok tinggal 3\nSisa stok: 3" },
+    { input: ["0", "dua", "10", "selesai"], output: "Jumlah tidak valid\nJumlah tidak valid\nTerjual 10, sisa 0\nSisa stok: 0" },
+    { input: ["selesai"], output: "Sisa stok: 10" },
+  ]}
+  hints={[
+    "Buat jenis error dengan `class StokHabis(Exception):` lalu `pass` di baris berikutnya.",
+    "Di `jual()`: `raise ValueError(...)` untuk jumlah 0 atau kurang, `raise StokHabis(f\"stok tinggal {stok}\")` kalau jumlah melebihi stok.",
+    "`int(\"dua\")` juga memberi `ValueError`, jadi satu `except ValueError:` menangani keduanya. Tangkap `StokHabis` di `except` terpisah.",
+  ]}
+  solution={`class StokHabis(Exception):
+    pass
+
+def jual(stok, jumlah):
+    if jumlah <= 0:
+        raise ValueError("jumlah harus lebih dari 0")
+    if jumlah > stok:
+        raise StokHabis(f"stok tinggal {stok}")
+    return stok - jumlah
+
+stok = 10
+teks = input("Jumlah pesanan (atau selesai): ")
+while teks != "selesai":
+    try:
+        jumlah = int(teks)
+        stok = jual(stok, jumlah)
+    except ValueError:
+        print("Jumlah tidak valid")
+    except StokHabis as e:
+        print("Ditolak:", e)
+    else:
+        print(f"Terjual {jumlah}, sisa {stok}")
+    teks = input("Jumlah pesanan (atau selesai): ")
+
+print(f"Sisa stok: {stok}")`}
+  reflect="Bayangkan kamu menangkap stok habis dengan `except ValueError` juga. Apa yang hilang dari pesan untuk pembeli, dan kenapa jenis error bernama lebih jelas?"
+>
+
+Kantin punya **10 porsi** nasi kuning. Program terus meminta jumlah pesanan sampai pengguna
+mengetik `selesai`. Untuk setiap pesanan:
+
+- kalau berhasil, cetak `Terjual 3, sisa 7`;
+- kalau jumlahnya bukan angka, atau 0 atau kurang, cetak `Jumlah tidak valid`;
+- kalau jumlahnya melebihi stok, cetak `Ditolak: stok tinggal 3` dan stok tidak berubah.
+
+Terakhir, cetak `Sisa stok: 3`. Buat fungsi `jual(stok, jumlah)` yang mengembalikan stok baru, dan
+memunculkan jenis error buatanmu sendiri, `StokHabis`, kalau stoknya tidak cukup.
+
+</Exercise>
 
 ## Kuis
 

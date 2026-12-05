@@ -42,6 +42,18 @@ print(score)`} />
 Read `score = score + 5` as: take the current value of `score` (25), add 5, then store the result
 back in `score`.
 
+<CodeTrace caption="Each line runs in turn; watch the value stored under score change." code={`score = 10
+print(score)
+score = 25
+score = score + 5
+print(score)`} steps={[
+  { line: 1, say: "Python stores 10 under the name score.", vars: { score: "10" } },
+  { line: 2, say: "print looks up score and shows its value.", out: "10" },
+  { line: 3, say: "A new value replaces the old one: score is now 25.", vars: { score: "25" } },
+  { line: 4, say: "Right side first: score + 5 is 25 + 5 = 30. Then 30 is stored back in score.", vars: { score: "30" } },
+  { line: 5, say: "print shows the latest value, 30.", out: "30" },
+]} />
+
 ## Printing several values at once
 
 `print()` accepts several values separated by commas. Python puts a space between them:

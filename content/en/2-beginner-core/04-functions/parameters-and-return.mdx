@@ -52,6 +52,22 @@ print("Budi's fee:", fee_budi)
 print("Ani's fee:", fee_ani)
 print("Total:", fee_budi + fee_ani)`} />
 
+<CodeTrace caption="Watch the argument become the parameter, then the returned value land in the caller's variable." code={`def delivery_fee(distance_km):
+    return 5000 + distance_km * 2500
+
+fee_budi = delivery_fee(4)
+fee_ani = delivery_fee(10)
+print("Total:", fee_budi + fee_ani)`} steps={[
+  { line: 1, say: "def creates a function with one parameter, distance_km, but doesn't run it yet." },
+  { line: 4, say: "The right side must be worked out first, so Python calls the function with the argument 4." },
+  { line: 2, say: "The argument 4 lands in the parameter distance_km, and return sends 5000 + 4 * 2500 back.", vars: { distance_km: "4" } },
+  { line: 4, say: "The returned 15000 lands where the call was, then gets stored in fee_budi.", vars: { "distance_km": null, fee_budi: "15000" } },
+  { line: 5, say: "The same function is called again, this time with the argument 10." },
+  { line: 2, say: "This time distance_km holds 10, so the result is different.", vars: { distance_km: "10" } },
+  { line: 5, say: "The result 30000 comes back to the caller and is stored in fee_ani.", vars: { "distance_km": null, fee_ani: "30000" } },
+  { line: 6, say: "Both are returned numbers, so we can still add them together.", out: "Total: 45000" },
+]} />
+
 ## `return` is not `print`
 
 This is the most common beginner confusion. `print()` only **shows** text on the screen.
@@ -124,6 +140,107 @@ return `0` early.
 
 print(calculate_change(27000, 50000))  # should be 23000
 print(calculate_change(27000, 20000))  # should be 0`} />
+
+<Exercise
+  type="guided"
+  title="Swap print for return"
+  steps={[
+    "Click Run and type `2` then `3`. The numbers appear, but `Fried rice:` and `Iced tea:` show `None`.",
+    "`calculate_total()` only shows its result; it doesn't return it. Replace `print(price * quantity)` with `return price * quantity`.",
+    "Now `rice` and `tea` hold numbers. Change both `print()` calls at the bottom to f-strings with the format `Rp{rice:,}`.",
+    "Add a last line that prints `Total: Rp...` from `rice + tea`, then click Check answer.",
+  ]}
+  starter={`def calculate_total(price, quantity):
+    print(price * quantity)
+
+portions = int(input("Portions of fried rice: "))
+glasses = int(input("Glasses of iced tea: "))
+
+rice = calculate_total(15000, portions)
+tea = calculate_total(4000, glasses)
+print("Fried rice:", rice)
+print("Iced tea:", tea)
+`}
+  tests={[
+    { input: ["2", "3"], output: "Fried rice: Rp30,000\nIced tea: Rp12,000\nTotal: Rp42,000" },
+    { input: ["1", "0"], output: "Fried rice: Rp15,000\nIced tea: Rp0\nTotal: Rp15,000" },
+  ]}
+  hints={[
+    "A function without `return` always returns `None`, even if it has a `print()` inside.",
+    "`print(f'Fried rice: Rp{rice:,}')`, then the same for iced tea and for `rice + tea`.",
+  ]}
+  solution={`def calculate_total(price, quantity):
+    return price * quantity
+
+portions = int(input("Portions of fried rice: "))
+glasses = int(input("Glasses of iced tea: "))
+
+rice = calculate_total(15000, portions)
+tea = calculate_total(4000, glasses)
+print(f"Fried rice: Rp{rice:,}")
+print(f"Iced tea: Rp{tea:,}")
+print(f"Total: Rp{rice + tea:,}")`}
+  reflect="With `print()` inside the function, you couldn't add the results together. Which built-in functions you use often also return a value instead of printing it?"
+>
+
+A warung wants to work out the bill for fried rice (Rp15,000 a portion) and iced tea (Rp4,000 a
+glass), then the total. The program asks for the number of portions and glasses, then prints:
+
+```
+Fried rice: Rp30,000
+Iced tea: Rp12,000
+Total: Rp42,000
+```
+
+The function is already there, but its result can't be used. Fix the program.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Assignment score summary"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["80", "90", "85"], output: "Average: 85.0\nStatus: Pass" },
+    { input: ["60", "70", "75"], output: "Average: 68.3\nStatus: Not yet" },
+    { input: ["70", "70", "70"], output: "Average: 70.0\nStatus: Pass" },
+  ]}
+  hints={[
+    "A function can return two values at once: `return average, status`.",
+    "Inside the function, decide the status with `if average >= 70:`.",
+    "Unpack the result: `avg, status = summarize_scores(a, b, c)`, then print `f'Average: {avg:.1f}'`.",
+  ]}
+  solution={`def summarize_scores(a, b, c):
+    average = (a + b + c) / 3
+    if average >= 70:
+        status = "Pass"
+    else:
+        status = "Not yet"
+    return average, status
+
+a = int(input("Assignment 1: "))
+b = int(input("Assignment 2: "))
+c = int(input("Assignment 3: "))
+
+avg, status = summarize_scores(a, b, c)
+print(f"Average: {avg:.1f}")
+print(f"Status: {status}")`}
+  reflect="Your function returns two values, and the printing happens outside it. If the scores later need to show up in a different app, which part can be reused unchanged?"
+>
+
+Write a function `summarize_scores(a, b, c)` that takes three university assignment scores and
+**returns two values**: their average, and the status `Pass` (an average of 70 or more) or `Not yet`.
+
+The program asks for three scores (whole numbers), calls the function, then prints the average with
+one digit after the decimal point:
+
+```
+Average: 85.0
+Status: Pass
+```
+
+</Exercise>
 
 ## Quiz
 

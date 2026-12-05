@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, mock, spyOn } from "bun:test";
 import { prisma } from "../src/lib/prisma";
-import { call, cleanupUsers, createUser, type ErrorBody } from "./helpers";
+import { call, cleanupUsers, createUser, type ErrorBody, withoutSavedPricing } from "./helpers";
 
 const realFetch = globalThis.fetch;
 const env = { ...process.env };
@@ -24,6 +24,8 @@ function fakeMidtrans(
     return url.endsWith("/status") ? Response.json(statusBody) : Response.json(body, { status });
   }) as unknown as typeof fetch;
 }
+withoutSavedPricing();
+
 const snapCalls = () => sent.filter((s) => s.url.includes("/snap/"));
 
 beforeAll(async () => {

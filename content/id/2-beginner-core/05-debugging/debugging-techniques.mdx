@@ -72,6 +72,18 @@ print("Harga akhir:", harga_akhir)`} />
 Pesan setelah koma ikut muncul di traceback, jadi tulis pesan yang menjelaskan dugaanmu. Di
 sini bugnya: `persen` seharusnya dibagi 100.
 
+<CodeTrace caption="Perhatikan nilai yang kembali dari fungsi, lalu bagaimana assert menangkapnya." code={`def diskon(harga, persen):
+    return harga * persen
+
+harga_akhir = 50000 - diskon(50000, 10)
+assert harga_akhir >= 0, "harga akhir tidak boleh negatif"
+print("Harga akhir:", harga_akhir)`} steps={[
+  { line: 4, say: "Untuk menghitung sisi kanan, Python memanggil diskon dulu." },
+  { line: 2, say: "persen berisi 10, bukan 0.1, jadi diskonnya jadi 500000.", vars: { harga: "50000", persen: "10" } },
+  { line: 4, say: "Hasil 500000 kembali, dan 50000 - 500000 menjadi negatif tanpa ada error.", vars: { "persen": null, "harga": null, harga_akhir: "-450000" } },
+  { line: 5, say: "Dugaanmu ternyata salah, jadi assert menghentikan program tepat di sini.", error: "AssertionError" },
+]} />
+
 ## Memperkecil masalah
 
 Kalau programmu panjang dan kamu tidak tahu bagian mana yang salah, **perkecil**. Salin
@@ -131,6 +143,110 @@ kembalian = hitung_kembalian(50000, [12000, 15000, 8000])
 # TODO: tampilkan nilai dengan f-string debug, misalnya print(f"{kembalian=}")
 # TODO: tambahkan assert kembalian == 15000 setelah fungsinya diperbaiki
 print("Kembalian:", kembalian)`} />
+
+<Exercise
+  type="guided"
+  title="Lacak bug nilai huruf"
+  steps={[
+    "Klik Jalankan dan ketik `90`: hasilnya `A`, benar. Sekarang coba `85` dan `70`. Menurut tabel, keduanya seharusnya `A` dan `B`.",
+    "Tulis dugaanmu sebagai kode. Di atas baris `input()`, tambahkan `assert huruf_nilai(85) == \"A\"` dan `assert huruf_nilai(70) == \"B\"`, lalu jalankan. Assert mana yang gagal?",
+    "Untuk melihat apa yang sebenarnya dikembalikan, tambahkan sementara `print(f\"{huruf_nilai(85)=}\")` di atas assert-nya.",
+    "Perbaiki kedua syarat yang salah, di nilai batas 85 dan 70. Jalankan sampai semua assert lolos.",
+    "Hapus `print()` debug-nya, tapi biarkan assert-nya. Lalu klik Cek jawaban.",
+  ]}
+  starter={`def huruf_nilai(skor):
+    if skor > 85:
+        return "A"
+    elif skor > 70:
+        return "B"
+    elif skor >= 55:
+        return "C"
+    else:
+        return "D"
+
+skor = int(input("Skor: "))
+print(f"Nilai: {huruf_nilai(skor)}")
+`}
+  tests={[
+    { input: ["90"], output: "Nilai: A" },
+    { input: ["85"], output: "Nilai: A" },
+    { input: ["70"], output: "Nilai: B" },
+    { input: ["54"], output: "Nilai: D" },
+  ]}
+  hints={[
+    "Kalau `huruf_nilai(85)` mengembalikan `B`, berarti syarat `A` tidak terpenuhi saat skornya tepat 85.",
+    "Ganti `>` dengan `>=` di dua syarat pertama.",
+  ]}
+  solution={`def huruf_nilai(skor):
+    if skor >= 85:
+        return "A"
+    elif skor >= 70:
+        return "B"
+    elif skor >= 55:
+        return "C"
+    else:
+        return "D"
+
+assert huruf_nilai(85) == "A"
+assert huruf_nilai(70) == "B"
+assert huruf_nilai(54) == "D"
+
+skor = int(input("Skor: "))
+print(f"Nilai: {huruf_nilai(skor)}")`}
+  reflect="Skor `90` lolos dari awal, jadi kalau kamu hanya mencoba satu angka, bug ini tidak ketahuan. Kenapa nilai batas seperti 85 dan 70 paling layak dijadikan assert?"
+>
+
+Guru memakai aturan ini untuk nilai huruf:
+
+| Skor | Nilai |
+| --- | --- |
+| 85 ke atas | A |
+| 70 sampai 84 | B |
+| 55 sampai 69 | C |
+| di bawah 55 | D |
+
+Program meminta skor, lalu mencetak misalnya `Nilai: A`. Programnya tidak error, tapi ada siswa
+yang protes nilainya salah. Pakai `assert` dan `f"{x=}"` untuk menemukan bugnya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Diskon toko buku"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["50000", "10"], output: "Harga akhir: Rp45,000" },
+    { input: ["85000", "0"], output: "Harga akhir: Rp85,000" },
+    { input: ["85000", "100"], output: "Harga akhir: Rp0" },
+    { input: ["33000", "15"], output: "Harga akhir: Rp28,050" },
+  ]}
+  hints={[
+    "Ingat bug di pelajaran ini: persen harus dibagi 100. Potongannya `harga * persen // 100`.",
+    "Contoh assert: `assert harga_akhir(50000, 100) == 0`. Kalau ada yang gagal, cek dengan `print(f\"{harga_akhir(50000, 100)=}\")`.",
+    "Taruh semua assert setelah fungsi dan sebelum `input()`.",
+  ]}
+  solution={`def harga_akhir(harga, persen):
+    return harga - harga * persen // 100
+
+assert harga_akhir(50000, 10) == 45000
+assert harga_akhir(50000, 0) == 50000
+assert harga_akhir(50000, 100) == 0
+
+harga = int(input("Harga buku: "))
+persen = int(input("Diskon (%): "))
+print(f"Harga akhir: Rp{harga_akhir(harga, persen):,}")`}
+  reflect="Tiga assert-mu menguji diskon 10, 0, dan 100 persen. Kalau besok ada yang mengubah fungsinya dan merusaknya, kapan kamu akan tahu?"
+>
+
+Toko buku memberi diskon dalam persen (0 sampai 100). Buat fungsi `harga_akhir(harga, persen)`
+yang mengembalikan harga setelah diskon. Potongannya dibulatkan ke bawah dengan `//`.
+
+Sebelum meminta input, tulis **minimal tiga `assert`** untuk fungsimu: diskon biasa, diskon `0`,
+dan diskon `100`. Lalu program meminta harga dan persen diskon, dan mencetak
+`Harga akhir: Rp45,000`.
+
+</Exercise>
 
 ## Kuis
 

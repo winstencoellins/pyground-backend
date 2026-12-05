@@ -36,6 +36,22 @@ item = "iced coffee"
 print(f"{quantity} {item.title()} = Rp{price * quantity}")
 print(f"Next year I will be {17 + 1}")`} />
 
+<CodeTrace caption="Watch each pair of curly braces get replaced by its value." code={`name = "Rudi"
+age = 20
+print(f"Hi {name}, you are {age} years old")
+price = 15000
+quantity = 3
+print(f"{quantity} cups = Rp{price * quantity}")
+print(f"Next year you will be {age + 1}")`} steps={[
+  { line: 1, say: "Python stores the text Rudi in name.", vars: { name: "'Rudi'" } },
+  { line: 2, say: "age holds a number, not text.", vars: { age: "20" } },
+  { line: 3, say: "The f tells Python to replace {name} and {age} with their values, turning the number into text for you.", out: "Hi Rudi, you are 20 years old" },
+  { line: 4, say: "Python stores price.", vars: { price: "15000" } },
+  { line: 5, say: "Python stores quantity.", vars: { quantity: "3" } },
+  { line: 6, say: "Curly braces can hold a calculation: 15000 * 3 is worked out first, then the result goes in.", out: "3 cups = Rp45000" },
+  { line: 7, say: "age + 1 is calculated inside the braces, but age itself doesn't change.", out: "Next year you will be 21" },
+]} />
+
 ## Formatting numbers
 
 After a colon inside the curly braces, you can control how a number looks:

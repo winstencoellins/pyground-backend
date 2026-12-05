@@ -1,0 +1,240 @@
+---
+title: Python di Komputermu
+slug: python-setup
+stage: 2
+module: Persiapan
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Install Python di laptop atau PC, cek bahwa ia berjalan, lalu jalankan program pertamamu dari terminal.
+---
+
+# Python di Komputermu
+
+Selama Stage 1 kamu menulis kode di browser, tanpa meng-install apa pun. Itu tetap berlaku:
+**playground di setiap pelajaran tetap bisa kamu pakai**, termasuk di Stage 2 ini.
+
+Tapi program sungguhan biasanya berjalan di laptop atau PC. Pelajaran berikutnya, proyek, dan
+pekerjaan nyata nanti butuh Python yang ter-install di komputermu. Di pelajaran ini kita
+menyiapkannya, sekali saja.
+
+<Callout type="info">
+  Bagian ini tidak bisa dilakukan di HP. Kalau sekarang kamu belajar dari HP, lanjutkan saja
+  pelajaran lain di playground, lalu kembali ke sini saat sedang di depan laptop atau PC.
+</Callout>
+
+## Yang kamu butuhkan
+
+- Laptop atau PC dengan Windows, macOS, atau Linux.
+- Sekitar 15 menit.
+- Koneksi internet untuk mengunduh installer.
+
+Pilih bagian yang sesuai dengan sistem operasimu, lalu lanjut ke "Cek apakah sudah berhasil".
+
+## Windows
+
+1. Buka **python.org**, klik menu **Downloads**, lalu unduh versi terbaru **Python 3**.
+2. Jalankan file installer yang baru diunduh.
+3. Di layar pertama installer, centang **"Add python.exe to PATH"**, baru klik **Install Now**.
+
+<Callout type="warning">
+  Jangan lewatkan kotak **"Add python.exe to PATH"**. Ini jebakan paling umum bagi pemula:
+  kalau tidak dicentang, Python sudah ter-install tapi terminal tidak bisa menemukan perintah
+  `python`.
+</Callout>
+
+Di Windows, installer dari python.org juga memasang perintah **`py`**. Perintah ini tetap
+berjalan walaupun kotak PATH lupa dicentang, jadi bisa jadi cadangan:
+
+<TerminalBlock command="py --version" output={`Python 3.13.1`} />
+
+Python dari **Microsoft Store** juga boleh. Yang penting, pilih salah satu saja (python.org
+atau Microsoft Store) dan pakai terus, supaya tidak ada dua Python yang saling tertukar.
+
+## macOS
+
+1. Buka **python.org**, klik **Downloads**, lalu unduh installer macOS versi terbaru
+   **Python 3**.
+2. Buka file `.pkg`-nya dan ikuti langkah installer sampai selesai.
+
+Di macOS, perintahnya adalah **`python3`**, bukan `python`. Perintah `python` saja bisa jadi
+tidak ada sama sekali.
+
+Kalau kamu sudah biasa memakai Homebrew, `brew install python` juga bisa.
+
+## Linux
+
+Kebanyakan distro Linux sudah punya Python. Cek dulu:
+
+<TerminalBlock command="python3 --version" output={`Python 3.12.3`} />
+
+Kalau belum ada, di Ubuntu atau Debian install dengan:
+
+<TerminalBlock command="sudo apt install python3 python3-venv" />
+
+## Membuka terminal
+
+Terminal adalah jendela tempat kamu mengetik perintah.
+
+- **Windows:** tekan tombol Windows, ketik **Terminal** (atau **PowerShell**), lalu buka.
+- **macOS:** tekan `Cmd + Spasi`, ketik **Terminal**, lalu tekan Enter.
+- **Linux:** buka menu aplikasi dan cari **Terminal** (di Ubuntu bisa juga `Ctrl + Alt + T`).
+
+## Cek apakah sudah berhasil
+
+Buka terminal **baru**, lalu ketik perintah versi sesuai sistem operasimu:
+
+| Sistem operasi | Perintah |
+| --- | --- |
+| Windows | `python --version` (atau `py --version`) |
+| macOS | `python3 --version` |
+| Linux | `python3 --version` |
+
+Kalau berhasil, kamu akan melihat versi Python. Angkanya boleh berbeda, yang penting diawali
+`Python 3`:
+
+<TerminalBlock command="python --version" output={`Python 3.13.1`} />
+
+### Kalau muncul error
+
+Di Windows kamu mungkin melihat:
+
+```text
+'python' is not recognized as an internal or external command
+```
+
+Di macOS atau Linux, pesannya `command not found`. Artinya sama: terminal tidak menemukan
+program bernama `python`. Python-nya bisa jadi belum ter-install, atau sudah ter-install tapi
+tidak terdaftar di PATH (daftar folder tempat terminal mencari perintah).
+
+Cara memperbaikinya:
+
+- **Windows:** jalankan installer lagi dan centang **"Add python.exe to PATH"**, atau pakai
+  `py` sebagai pengganti `python`.
+- **macOS dan Linux:** pakai `python3`, bukan `python`.
+- Setelah itu, **tutup terminal dan buka jendela baru**. Terminal yang sudah terbuka tidak
+  tahu ada perubahan.
+
+## Editor kode
+
+Untuk menulis file Python, kamu butuh editor. Pilihan yang banyak dipakai adalah **VS Code**
+(unduh di code.visualstudio.com). Setelah ter-install, buka bagian **Extensions** dan pasang
+extension **"Python"** dari Microsoft.
+
+Editor lain juga boleh, bahkan Notepad sekalipun, asalkan file disimpan dengan akhiran `.py`.
+
+## Program pertamamu di komputer
+
+Buat folder bernama `belajar-python`, lalu di dalamnya buat file `halo.py`:
+
+<FileTree>
+{`belajar-python/
+└── halo.py`}
+</FileTree>
+
+Isi `halo.py` dengan program ini, lalu simpan:
+
+```python
+nama = input("Siapa namamu? ")
+print("Halo,", nama + "!")
+print("Selamat datang di Python.")
+```
+
+<CodeTrace caption="Begini jalannya halo.py kalau kamu mengetik Rina." input={["Rina"]} code={`nama = input("Siapa namamu? ")
+print("Halo,", nama + "!")
+print("Selamat datang di Python.")`} steps={[
+  { line: 1, say: "input() menampilkan pertanyaan, menunggu kamu mengetik, lalu menyimpan jawabannya di nama.", out: "Siapa namamu? Rina", vars: { nama: "'Rina'" } },
+  { line: 2, say: 'nama + "!" menempelkan tanda seru, lalu print() mencetaknya setelah "Halo,".', out: "Halo, Rina!" },
+  { line: 3, say: "Baris terakhir dicetak, lalu programnya selesai.", out: "Selamat datang di Python." },
+]} />
+
+Sekarang jalankan dari terminal. Pertama, pindahkan terminal ke folder `belajar-python` dengan
+`cd` (singkatan dari *change directory*):
+
+<TerminalBlock command="cd belajar-python" />
+
+Kalau foldernya ada di tempat lain, misalnya di Documents, tulis jalurnya:
+`cd Documents/belajar-python`. Lalu jalankan programnya:
+
+<TerminalBlock command="python halo.py" output={`Siapa namamu? Rina
+Halo, Rina!
+Selamat datang di Python.`} />
+
+Di macOS dan Linux, ketik `python3 halo.py`.
+
+Bandingkan dengan menjalankan kode yang sama di playground. Hasilnya sama persis:
+
+<Playground initialCode={`nama = input("Siapa namamu? ")
+print("Halo,", nama + "!")
+print("Selamat datang di Python.")`} />
+
+## Shell interaktif
+
+Kalau kamu mengetik `python` saja (atau `python3`), tanpa nama file, Python membuka **shell
+interaktif**. Tandanya `>>>`. Di sini setiap baris langsung dijalankan, cocok untuk mencoba
+sesuatu dengan cepat:
+
+```text
+>>> 2 + 3
+5
+>>> exit()
+```
+
+Ketik `exit()` lalu Enter untuk keluar dan kembali ke terminal biasa.
+
+## Selanjutnya
+
+Mulai sekarang, kalau sebuah pelajaran punya bagian **"Menjalankan di komputermu"**, inilah
+yang kamu pakai: simpan kodenya di file `.py`, lalu jalankan dengan `python namafile.py`.
+
+<Callout type="tip">
+  Pelajaran di Pyground menulis `python`. Kalau kamu memakai macOS atau Linux, ketik `python3`
+  di tempat itu.
+</Callout>
+
+Nanti di Stage 3 (pelajaran pip dan Virtual Environment) kamu akan belajar meng-install
+library tambahan dengan pip dan memakai venv.
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Saat meng-install Python di Windows, kotak apa yang wajib kamu centang?",
+      options: ["Install for all users", "Add python.exe to PATH", "Disable path length limit"],
+      answer: 1,
+      explanation: 'Tanpa "Add python.exe to PATH", terminal tidak bisa menemukan perintah python.',
+    },
+    {
+      question: "Di macOS, perintah apa yang dipakai untuk menjalankan halo.py?",
+      options: ["python halo.py", "python3 halo.py", "run halo.py"],
+      answer: 1,
+      explanation: "Di macOS perintahnya python3. Perintah python saja bisa jadi tidak ada.",
+    },
+    {
+      question: "Apa arti pesan 'python' is not recognized as an internal or external command?",
+      options: [
+        "Ada error di dalam kode halo.py",
+        "Terminal tidak menemukan perintah python",
+        "Versi Python-mu terlalu baru",
+      ],
+      answer: 1,
+      explanation: "Python belum ter-install atau belum ada di PATH. Install ulang dengan kotak PATH dicentang, atau pakai py, lalu buka terminal baru.",
+    },
+    {
+      question: "Bagaimana cara keluar dari shell interaktif >>>?",
+      options: ["Ketik exit()", "Ketik stop", "Ketik cd .."],
+      answer: 0,
+      explanation: "exit() menutup shell interaktif dan mengembalikanmu ke terminal biasa.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Playground di browser tetap bisa dipakai; Python di komputer dibutuhkan untuk proyek dan pekerjaan nyata.
+- Windows: install dari python.org dan centang **"Add python.exe to PATH"**. `py` adalah cadangan.
+- macOS dan Linux: perintahnya `python3`.
+- Cek dengan `python --version`, lalu jalankan program dengan `python halo.py` setelah `cd` ke foldernya.
+- "Not recognized" atau "command not found" artinya terminal tidak menemukan Python: perbaiki PATH atau pakai `py` / `python3`, lalu buka terminal baru.
+- `python` tanpa nama file membuka shell `>>>`; keluar dengan `exit()`.

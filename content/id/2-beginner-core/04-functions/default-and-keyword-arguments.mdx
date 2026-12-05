@@ -29,6 +29,20 @@ pesan_kopi("kopi hitam", "sedikit")`} />
 `print()` sendiri memakai trik ini. Parameter `sep` dan `end` punya nilai default, makanya kamu
 jarang perlu menyebutnya.
 
+<CodeTrace caption="Perhatikan isi gula di dalam fungsi: dari default atau dari argumen yang dikirim." code={`def pesan_kopi(menu, gula="normal"):
+    print(f"Satu {menu}, gula {gula}")
+
+pesan_kopi("kopi susu")
+pesan_kopi("kopi hitam", "sedikit")`} steps={[
+  { line: 1, say: "def membuat fungsi dan mengingat bahwa gula punya nilai default \"normal\"." },
+  { line: 4, say: "Pemanggilan ini hanya mengirim satu argumen, untuk menu." },
+  { line: 2, say: "Tidak ada argumen untuk gula, jadi Python memakai default-nya.", vars: { menu: "'kopi susu'", gula: "'normal'" }, out: "Satu kopi susu, gula normal" },
+  { line: 4, say: "Fungsi selesai dan Python kembali ke baris pemanggil.", vars: { "gula": null, "menu": null } },
+  { line: 5, say: "Kali ini ada dua argumen, jadi gula ikut diisi." },
+  { line: 2, say: "Argumen kedua menggantikan default, jadi gula berisi \"sedikit\".", vars: { menu: "'kopi hitam'", gula: "'sedikit'" }, out: "Satu kopi hitam, gula sedikit" },
+  { line: 5, say: "Fungsi selesai lagi dan programnya habis.", vars: { "gula": null, "menu": null } },
+]} />
+
 ## Argumen kata kunci
 
 Saat memanggil fungsi, kamu boleh menyebut nama parameternya: `nama_parameter=nilai`. Ini disebut
@@ -92,6 +106,105 @@ punya default `True` (tambah 10%). Lalu panggil fungsinya memakai argumen kata k
 
 print(buat_struk(100000))
 # TODO: panggil buat_struk dengan diskon=20 dan pajak=False`} />
+
+<Exercise
+  type="guided"
+  title="Pesanan kedai kopi"
+  steps={[
+    "Klik Jalankan. Baris pertama sudah benar, tapi baris kedua tercetak `teh tarik ukuran True`.",
+    "Argumen `True` dicocokkan berdasarkan posisi, jadi masuk ke `ukuran`, bukan ke `es`. Pakai argumen kata kunci: `buat_pesanan('teh tarik', es=True)`.",
+    "Baris ketiga tercetak `pakai es`, padahal argumennya `'tidak'`. String yang tidak kosong dianggap `True` oleh `if`. Hapus argumen ketiga itu, karena default `es` sudah `False`.",
+    "Jalankan lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`def buat_pesanan(menu, ukuran="sedang", es=False):
+    teks = f"{menu} ukuran {ukuran}"
+    if es:
+        teks = teks + " pakai es"
+    return teks
+
+print(buat_pesanan("kopi susu"))
+print(buat_pesanan("teh tarik", True))
+print(buat_pesanan("cokelat", "besar", "tidak"))
+`}
+  tests={[
+    { output: "kopi susu ukuran sedang\nteh tarik ukuran sedang pakai es\ncokelat ukuran besar" },
+  ]}
+  hints={[
+    "Argumen tanpa nama diisi ke parameter sesuai urutan: menu, lalu ukuran, lalu es.",
+    "Baris kedua: `buat_pesanan('teh tarik', es=True)`. Baris ketiga: `buat_pesanan('cokelat', 'besar')`.",
+  ]}
+  solution={`def buat_pesanan(menu, ukuran="sedang", es=False):
+    teks = f"{menu} ukuran {ukuran}"
+    if es:
+        teks = teks + " pakai es"
+    return teks
+
+print(buat_pesanan("kopi susu"))
+print(buat_pesanan("teh tarik", es=True))
+print(buat_pesanan("cokelat", "besar"))`}
+  reflect={"Bandingkan `buat_pesanan('teh tarik', 'sedang', True)` dengan `buat_pesanan('teh tarik', es=True)`. Mana yang lebih mudah dipahami teman yang membaca kodemu, dan kenapa?"}
+>
+
+Kedai kopi punya fungsi `buat_pesanan()` dengan dua nilai default: ukuran `sedang` dan tanpa es.
+Program seharusnya mencetak:
+
+```
+kopi susu ukuran sedang
+teh tarik ukuran sedang pakai es
+cokelat ukuran besar
+```
+
+Fungsinya sudah benar. Yang salah adalah cara memanggilnya. Perbaiki pemanggilannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Tarif parkir"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["motor", "3"], output: "Biaya parkir: Rp6,000" },
+    { input: ["mobil", "2"], output: "Biaya parkir: Rp10,000" },
+    { input: ["motor", "8"], output: "Biaya parkir: Rp10,000" },
+    { input: ["mobil", "6"], output: "Biaya parkir: Rp30,000" },
+    { input: ["mobil", "10"], output: "Biaya parkir: Rp30,000" },
+  ]}
+  hints={[
+    "Biaya sebelum dibatasi adalah `jam * tarif_per_jam`. Kalau hasilnya lebih dari `maksimal`, kembalikan `maksimal`.",
+    "Untuk motor cukup `biaya_parkir(jam)`, karena nilai default-nya sudah untuk motor.",
+    "Untuk mobil: `biaya_parkir(jam, tarif_per_jam=5000, maksimal=30000)`.",
+  ]}
+  solution={`def biaya_parkir(jam, tarif_per_jam=2000, maksimal=10000):
+    biaya = jam * tarif_per_jam
+    if biaya > maksimal:
+        return maksimal
+    return biaya
+
+kendaraan = input("Kendaraan (motor/mobil): ")
+jam = int(input("Lama parkir (jam): "))
+
+if kendaraan == "mobil":
+    biaya = biaya_parkir(jam, tarif_per_jam=5000, maksimal=30000)
+else:
+    biaya = biaya_parkir(jam)
+
+print(f"Biaya parkir: Rp{biaya:,}")`}
+  reflect="Pemilik parkiran ingin menambah tarif truk. Apa saja yang perlu kamu ubah? Apakah fungsi `biaya_parkir()` sendiri perlu diubah?"
+>
+
+Parkiran kampus menghitung biaya per jam, tapi ada batas biaya maksimal per hari:
+
+| Kendaraan | Tarif per jam | Maksimal |
+| --- | --- | --- |
+| motor | Rp2,000 | Rp10,000 |
+| mobil | Rp5,000 | Rp30,000 |
+
+Buat fungsi `biaya_parkir(jam, tarif_per_jam=2000, maksimal=10000)`. Nilai default-nya untuk motor;
+untuk mobil, panggil dengan **argumen kata kunci**. Program meminta jenis kendaraan (`motor` atau
+`mobil`) dan lama parkir dalam jam, lalu mencetak `Biaya parkir: Rp6,000`.
+
+</Exercise>
 
 ## Kuis
 

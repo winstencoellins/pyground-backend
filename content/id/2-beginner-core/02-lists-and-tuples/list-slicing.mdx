@@ -58,6 +58,20 @@ print("asli:", asli)
 print("salinan:", salinan)
 print("salinan2:", salinan2)`} />
 
+<CodeTrace caption="Perhatikan a ikut berubah lewat b, tapi salinan tetap." code={`a = [1, 2, 3]
+b = a
+salinan = a.copy()
+b.append(4)
+print("a:", a)
+print("salinan:", salinan)`} steps={[
+  { line: 1, say: "Python membuat satu list dan memberinya nama a.", vars: { a: "[1, 2, 3]" } },
+  { line: 2, say: "b = a tidak membuat list baru, hanya menempelkan label kedua di list yang sama.", vars: { b: "[1, 2, 3]", "a is b": "True" } },
+  { line: 3, say: "copy() membuat list baru dengan isi yang sama, jadi salinan bukan list milik a.", vars: { salinan: "[1, 2, 3]", "salinan is a": "False" } },
+  { line: 4, say: "Lewat b kita mengubah list yang juga bernama a, jadi keduanya terlihat berubah.", vars: { a: "[1, 2, 3, 4]", b: "[1, 2, 3, 4]" } },
+  { line: 5, say: "a ikut berisi 4 walaupun kita tidak pernah menyentuh a langsung.", out: "a: [1, 2, 3, 4]" },
+  { line: 6, say: "salinan adalah list terpisah, jadi tidak ikut berubah.", out: "salinan: [1, 2, 3]" },
+]} />
+
 ## List di dalam list
 
 Isi list boleh berupa list lain. Ini berguna untuk data berbentuk tabel:
@@ -78,18 +92,95 @@ Indeks pertama memilih baris, indeks kedua memilih isi di dalam baris itu.
 
 ## Latihan
 
-Dari daftar suhu harian di bawah, tampilkan suhu 3 hari pertama, suhu 3 hari terakhir, dan
-buat salinan list yang terurut tanpa mengubah list aslinya.
+<Exercise
+  type="guided"
+  title="Suhu seminggu"
+  steps={[
+    "Jalankan dan bandingkan hasilnya dengan list `suhu`. `suhu[1:3]` hanya mengambil 2 isi dan melewatkan hari pertama.",
+    "Tiga hari pertama: kosongkan batas awal, `suhu[:3]`. Tiga hari terakhir: kosongkan batas akhir, `suhu[-3:]`.",
+    "Lihat baris `Asli:`. List aslinya ikut terurut, karena `terurut = suhu` tidak menyalin. Salin dulu dengan `suhu.copy()`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`suhu = [31, 33, 30, 29, 34, 32, 28]
 
-<Playground initialCode={`suhu = [31, 33, 30, 29, 34, 32, 28]
+print("3 hari pertama:", suhu[1:3])
+print("3 hari terakhir:", suhu[-3:-1])
 
-# 3 hari pertama
+terurut = suhu
+terurut.sort()
+print("Terurut:", terurut)
+print("Asli:", suhu)
+`}
+  tests={[
+    { output: "3 hari pertama: [31, 33, 30]\n3 hari terakhir: [34, 32, 28]\nTerurut: [28, 29, 30, 31, 32, 33, 34]\nAsli: [31, 33, 30, 29, 34, 32, 28]" },
+  ]}
+  hints={[
+    "`suhu[-3:-1]` berhenti **sebelum** isi terakhir.",
+    "`terurut = suhu.copy()` lalu `terurut.sort()`. Bisa juga langsung `terurut = sorted(suhu)`.",
+  ]}
+  solution={`suhu = [31, 33, 30, 29, 34, 32, 28]
 
-# 3 hari terakhir
+print("3 hari pertama:", suhu[:3])
+print("3 hari terakhir:", suhu[-3:])
 
-# salinan terurut (list suhu tidak boleh berubah)
+terurut = suhu.copy()
+terurut.sort()
+print("Terurut:", terurut)
+print("Asli:", suhu)`}
+  reflect="Kalau list `suhu` hanya berisi 2 hari, `suhu[:3]` tetap aman, padahal `suhu[2]` akan error. Kenapa?"
+>
 
-print("Asli:", suhu)`} />
+Dari daftar suhu harian ini, program seharusnya mencetak suhu 3 hari pertama, suhu 3 hari
+terakhir, dan salinan yang terurut **tanpa** mengubah list aslinya:
+
+```
+3 hari pertama: [31, 33, 30]
+3 hari terakhir: [34, 32, 28]
+Terurut: [28, 29, 30, 31, 32, 33, 34]
+Asli: [31, 33, 30, 29, 34, 32, 28]
+```
+
+Ada tiga kesalahan. Temukan dan perbaiki.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Tiga besar lomba"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["5", "78", "92", "65", "95", "88"], output: "Tiga teratas: [95, 92, 88]\nUrutan daftar: [78, 92, 65, 95, 88]" },
+    { input: ["2", "70", "80"], output: "Tiga teratas: [80, 70]\nUrutan daftar: [70, 80]" },
+  ]}
+  hints={[
+    "Bangun list nilai dengan `append()` di dalam loop.",
+    "`sorted(nilai, reverse=True)` membuat salinan terurut dari besar ke kecil tanpa mengubah `nilai`.",
+    "Ambil tiga isi pertama dari salinan itu dengan slicing `[:3]`. Slicing tidak error walaupun isinya kurang dari 3.",
+  ]}
+  solution={`jumlah = int(input("Jumlah peserta: "))
+nilai = []
+for i in range(jumlah):
+    nilai.append(int(input("Nilai: ")))
+
+teratas = sorted(nilai, reverse=True)[:3]
+print("Tiga teratas:", teratas)
+print("Urutan daftar:", nilai)`}
+  reflect="Kalau kamu memakai `nilai.sort(reverse=True)`, baris kedua jadi salah. Kenapa?"
+>
+
+Panitia lomba cerdas cermat memasukkan jumlah peserta, lalu nilai setiap peserta sesuai urutan
+daftar hadir. Cetak tiga nilai tertinggi dari besar ke kecil, lalu semua nilai dalam urutan
+aslinya (urutan ini tidak boleh berubah):
+
+```
+Tiga teratas: [95, 92, 88]
+Urutan daftar: [78, 92, 65, 95, 88]
+```
+
+Kalau pesertanya kurang dari 3, tampilkan semua yang ada.
+
+</Exercise>
 
 ## Kuis
 

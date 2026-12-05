@@ -1,0 +1,354 @@
+---
+title: Selektor
+slug: selectors
+stage: 4
+module: Dasar CSS
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Pilih elemen yang tepat dengan selektor elemen, class, id, dan turunan, lalu pahami aturan mana yang menang.
+---
+
+# Selektor
+
+Aturan `p { color: gray; }` mengubah **semua** paragraf. Tapi bagaimana kalau Bu Sari hanya
+ingin harga yang berwarna merah, atau hanya menu andalan yang ditebalkan? Untuk itu kamu perlu
+**selektor** yang lebih tepat.
+
+## Selektor elemen, class, dan id
+
+| Selektor | Contoh | Memilih |
+| --- | --- | --- |
+| Elemen | `p` | Semua `<p>` |
+| Class | `.harga` | Semua elemen dengan `class="harga"` |
+| Id | `#promo` | Satu elemen dengan `id="promo"` |
+
+- **Class** ditulis dengan titik di CSS, tanpa titik di HTML: `class="harga"`. Satu class boleh
+  dipakai banyak elemen, dan satu elemen boleh punya beberapa class: `class="harga murah"`.
+- **Id** ditulis dengan pagar `#`. Id harus **unik**: hanya boleh ada satu di seluruh halaman.
+
+Perhatikan selektor-selektor ini dipakai satu per satu:
+
+<PageTrace
+  caption="Setiap selektor memilih kelompok elemen yang berbeda."
+  steps={[
+    {
+      say: "Daftar menu warung, belum ada gaya. Dua harga punya class=\"harga\", dan satu paragraf punya id=\"promo\".",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Menu Hari Ini</h1>
+    <p>Nasi goreng <span class="harga">Rp15.000</span></p>
+    <p>Es teh <span class="harga">Rp4.000</span></p>
+    <p id="promo">Gratis kerupuk untuk semua pesanan!</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Selektor elemen p memilih ketiga paragraf sekaligus.",
+      css: `p {
+  color: dimgray;
+}`,
+    },
+    {
+      say: "Selektor class .harga hanya memilih elemen dengan class=\"harga\": kedua harga jadi merah.",
+      css: `p {
+  color: dimgray;
+}
+
+.harga {
+  color: crimson;
+}`,
+    },
+    {
+      say: "Selektor id #promo memilih satu elemen saja, paragraf promo.",
+      css: `p {
+  color: dimgray;
+}
+
+.harga {
+  color: crimson;
+}
+
+#promo {
+  background-color: gold;
+}`,
+    },
+  ]}
+/>
+
+## Selektor turunan dan pengelompokan
+
+**Selektor turunan** ditulis dengan spasi: `nav a` artinya "setiap `<a>` yang berada **di
+dalam** `<nav>`". Tautan di luar `<nav>` tidak ikut.
+
+**Pengelompokan** ditulis dengan koma: `h1, h2` artinya "semua `<h1>` **dan** semua `<h2>`".
+Jadi kamu tidak perlu menulis aturan yang sama dua kali.
+
+Ubah-ubah CSS di bawah dan lihat elemen mana yang terpengaruh:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#lokasi">Lokasi</a>
+    </nav>
+    <h1>Warung Bu Sari</h1>
+    <h2 id="menu">Menu</h2>
+    <p>Hubungi kami lewat <a href="#lokasi">halaman lokasi</a>.</p>
+    <h2 id="lokasi">Lokasi</h2>
+  </body>
+</html>`} css={`/* Hanya tautan di dalam nav */
+nav a {
+  color: white;
+  background-color: teal;
+}
+
+/* h1 dan h2 sekaligus */
+h1, h2 {
+  color: teal;
+}`} />
+
+<Callout type="tip">
+  Jangan tertukar: `nav a` (spasi) memilih `<a>` di dalam `<nav>`, sedangkan `nav, a` (koma)
+  memilih semua `<nav>` dan semua `<a>`. Satu karakter, artinya jauh berbeda.
+</Callout>
+
+## Aturan mana yang menang?
+
+Kadang dua aturan mengatur properti yang sama untuk elemen yang sama. Browser memilih
+pemenangnya dengan dua prinsip sederhana:
+
+1. **Yang lebih spesifik menang.** Id lebih kuat dari class, class lebih kuat dari elemen.
+2. **Kalau sama kuat, yang ditulis terakhir menang.** Inilah arti *cascading*: aturan
+   "mengalir" dari atas ke bawah.
+
+```css
+p { color: gray; }        /* elemen: paling lemah */
+.harga { color: red; }    /* class: menang dari p */
+#promo { color: blue; }   /* id: menang dari class */
+```
+
+Coba sendiri: di editor ini, paragrafnya punya class dan id sekaligus. Hapus aturan `#promo`,
+lalu aturan `.penting`, dan perhatikan warnanya.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Promo</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p class="penting" id="promo">Diskon 10% hari Jumat!</p>
+  </body>
+</html>`} css={`#promo {
+  color: blue;
+}
+
+.penting {
+  color: red;
+}
+
+p {
+  color: gray;
+}`} />
+
+<Callout type="info">
+  Walaupun `p` ditulis paling akhir, paragrafnya tetap biru: kekuatan selektor dihitung lebih
+  dulu, urutan baru dipakai kalau kekuatannya sama. Biasakan memakai **class** untuk sebagian
+  besar gaya. Id terlalu kuat dan sulit ditimpa.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Harga yang mencolok"
+  steps={[
+    "Di `index.html`, tambahkan `class=\"harga\"` pada kedua `<span>` yang berisi harga.",
+    "Di `style.css`, tambahkan aturan `.harga` dengan `color: crimson;`.",
+    "Tambahkan aturan `#andalan` dengan `background-color: gold;`. Paragraf nasi goreng sudah punya `id=\"andalan\"`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Menu Hari Ini</h1>
+    <p id="andalan">Nasi goreng <span>Rp15.000</span></p>
+    <p>Es teh <span>Rp4.000</span></p>
+  </body>
+</html>`}
+  files={{ "style.css": `p {
+  color: dimgray;
+}
+` }}
+  checks={[
+    { name: "Ada dua elemen dengan `class=\"harga\"`", selector: "span.harga", count: 2 },
+    { name: "Elemen `.harga` berwarna `crimson`", selector: ".harga", style: { color: "crimson" } },
+    { name: "`#andalan` berlatar `gold`", selector: "#andalan", style: { "background-color": "gold" } },
+    { name: "Paragraf lain tetap `dimgray`", selector: "p:not(#andalan)", style: { color: "dimgray" } },
+  ]}
+  hints={[
+    "Class ditambahkan di tag pembuka: `<span class=\"harga\">Rp15.000</span>`.",
+    "Di CSS, class diawali titik (`.harga`) dan id diawali pagar (`#andalan`).",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Menu Hari Ini</h1>
+    <p id="andalan">Nasi goreng <span class="harga">Rp15.000</span></p>
+    <p>Es teh <span class="harga">Rp4.000</span></p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `p {
+  color: dimgray;
+}
+
+.harga {
+  color: crimson;
+}
+
+#andalan {
+  background-color: gold;
+}` }}
+  reflect="Aturan `p` membuat semua paragraf `dimgray`, tapi harganya tetap merah. Kenapa `.harga` yang menang?"
+>
+
+Bu Sari ingin harga di menunya berwarna merah dan menu andalannya diberi latar kuning emas.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Jadwal piket kos"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Piket Kos</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Piket Kos Melati</h1>
+    <h2>Minggu ini</h2>
+    <ul>
+      <li>Senin: Andi</li>
+      <li>Selasa: Rina</li>
+      <li>Rabu: Budi</li>
+    </ul>
+    <p>Catatan: <a href="#">lihat aturan kos</a></p>
+  </body>
+</html>`}
+  files={{ "style.css": `` }}
+  checks={[
+    { name: "`<h1>` berwarna `navy`", selector: "h1", style: { color: "navy" } },
+    { name: "`<h2>` juga berwarna `navy`", selector: "h2", style: { color: "navy" } },
+    { name: "Ada satu `<li>` dengan `class=\"hari-ini\"`", selector: "li.hari-ini", count: 1 },
+    { name: "`.hari-ini` tebal (`font-weight: bold`)", selector: ".hari-ini", style: { "font-weight": "bold" } },
+    { name: "`<li>` di dalam `<ul>` berwarna `darkslategray`", selector: "ul li", style: { color: "darkslategray" } },
+    { name: "Tautan di dalam `<p>` berwarna `teal`", selector: "p a", style: { color: "teal" } },
+  ]}
+  hints={[
+    "Satu aturan untuk dua selektor: `h1, h2 { ... }`.",
+    "Beri class pada satu `<li>` (misalnya Selasa), lalu tulis aturan `.hari-ini`.",
+    "Untuk daftar dan tautan, pakai selektor turunan: `ul li { ... }` dan `p a { ... }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Piket Kos</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Piket Kos Melati</h1>
+    <h2>Minggu ini</h2>
+    <ul>
+      <li>Senin: Andi</li>
+      <li class="hari-ini">Selasa: Rina</li>
+      <li>Rabu: Budi</li>
+    </ul>
+    <p>Catatan: <a href="#">lihat aturan kos</a></p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `h1, h2 {
+  color: navy;
+}
+
+ul li {
+  color: darkslategray;
+}
+
+.hari-ini {
+  font-weight: bold;
+}
+
+p a {
+  color: teal;
+}` }}
+  reflect="Kalau kamu menulis `p, a` (koma) alih-alih `p a` (spasi), elemen mana saja yang ikut berwarna teal?"
+>
+
+Rapikan jadwal piket kos:
+
+- Kedua judul (`<h1>` dan `<h2>`) berwarna `navy`, ditulis dalam **satu** aturan.
+- Semua `<li>` di dalam `<ul>` berwarna `darkslategray`.
+- Tandai petugas hari ini: beri **satu** `<li>` class `hari-ini` dan buat tebal.
+- Tautan di dalam paragraf berwarna `teal`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Selektor mana yang memilih elemen <span class=\"harga\">?",
+      options: ["harga", ".harga", "#harga"],
+      answer: 1,
+      explanation: "Class dipilih dengan titik. Pagar (#) untuk id, dan tanpa tanda berarti nama elemen.",
+    },
+    {
+      question: "Apa arti selektor nav a?",
+      options: ["Semua <nav> dan semua <a>", "Setiap <a> yang ada di dalam <nav>", "Elemen <nav> yang punya class a"],
+      answer: 1,
+      explanation: "Spasi berarti \"di dalam\". Koma (nav, a) baru berarti keduanya.",
+    },
+    {
+      question: "Sebuah paragraf punya class=\"info\". CSS-nya: .info { color: green; } lalu di bawahnya p { color: gray; }. Apa warnanya?",
+      options: ["green", "gray", "hitam (bawaan)"],
+      answer: 0,
+      explanation: "Class lebih spesifik dari elemen, jadi .info menang walaupun p ditulis belakangan.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `p` memilih elemen, `.nama` memilih class, `#nama` memilih id (unik, satu per halaman).
+- Spasi = di dalam (`nav a`); koma = sekaligus (`h1, h2`).
+- Aturan yang lebih spesifik menang: id > class > elemen.
+- Kalau sama kuat, aturan yang ditulis terakhir menang.
+- Pakai class untuk kebanyakan gaya; id terlalu kuat.

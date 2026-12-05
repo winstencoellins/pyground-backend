@@ -3,7 +3,7 @@ title: Dataclasses
 slug: dataclasses
 stage: 3
 module: OOP Part 2
-order: 3
+order: 5
 isFree: false
 estimatedMinutes: 15
 description: Use @dataclass to build data-holding classes without writing __init__, __repr__, and __eq__ yourself.
@@ -48,6 +48,23 @@ print(noodles == Product("Indomie", 3500, 40))`} />
 
 Just write each field's name and type (`name: str`). `@dataclass` automatically creates
 `__init__`, `__repr__`, and `__eq__` for you.
+
+<CodeTrace caption="Notice you never write __init__, __repr__, or __eq__, yet all three work." code={`from dataclasses import dataclass
+
+@dataclass
+class Product:
+    name: str
+    price: int
+
+noodles = Product("Indomie", 3500)
+print(noodles)
+print(noodles == Product("Indomie", 3500))`} steps={[
+  { line: 1, say: "Import the dataclass decorator from the built-in dataclasses module." },
+  { line: 3, say: "@dataclass reads the fields name and price, then writes __init__, __repr__, and __eq__ for this class." },
+  { line: 8, say: "The __init__ made by @dataclass fills each field in argument order.", vars: { noodles: "Product(name='Indomie', price=3500)", "noodles.price": "3500" } },
+  { line: 9, say: "The __repr__ made by @dataclass shows the class name and its field values.", out: "Product(name='Indomie', price=3500)" },
+  { line: 10, say: "The __eq__ made by @dataclass compares field values, so two separate objects count as equal.", out: "True" },
+]} />
 
 <Callout type="info">
   The `: str` and `: int` parts are called **type hints**. In a dataclass they're required
@@ -175,11 +192,17 @@ next module.
 
 ## Exercise
 
-Create a `MenuItem` dataclass for a warung with `name`, `price`, and `spicy` (default `False`)
-fields. Then create a `Receipt` dataclass with `customer` and `items` (a list of `MenuItem`,
-using `default_factory`) fields, plus a `total()` method.
-
-<Playground initialCode={`from dataclasses import dataclass, field
+<Exercise
+  type="guided"
+  title="A warung receipt with dataclasses"
+  steps={[
+    "Click Run. `MenuItem` only has a `name` field so far.",
+    "Add the fields `price: int` and `spicy: bool = False` to `MenuItem`. Fields with a default must come last.",
+    "Create a dataclass `Receipt` with the fields `customer: str` and `items: list = field(default_factory=list)`.",
+    "Add a method `total(self)` to `Receipt` that adds up the `price` of every item in `self.items`.",
+    "At the bottom, make `soto` cost `15000` and create `geprek` (`Ayam geprek`, `20000`, spicy), print both, then create a `Receipt` for `Budi`, add both items to `items`, and print `receipt.customer` and `receipt.total()`.",
+  ]}
+  starter={`from dataclasses import dataclass, field
 
 @dataclass
 class MenuItem:
@@ -189,7 +212,112 @@ class MenuItem:
 # TODO: create a Receipt dataclass with customer, items, and a total() method
 
 soto = MenuItem("Soto ayam")
-print(soto)`} />
+print(soto)
+# TODO: create geprek, print it, then create a Receipt for Budi
+`}
+  tests={[
+    { output: "MenuItem(name='Soto ayam', price=15000, spicy=False)\nMenuItem(name='Ayam geprek', price=20000, spicy=True)\nBudi 35000" },
+  ]}
+  hints={[
+    "You don't write `__init__` or `__repr__`. `@dataclass` makes them, including the `MenuItem(name=..., price=..., spicy=...)` display.",
+    "`items: list = []` is rejected with a `ValueError`. Use `field(default_factory=list)`.",
+    "`total()` can be `return sum([m.price for m in self.items])` or an ordinary loop.",
+  ]}
+  solution={`from dataclasses import dataclass, field
+
+@dataclass
+class MenuItem:
+    name: str
+    price: int
+    spicy: bool = False
+
+@dataclass
+class Receipt:
+    customer: str
+    items: list = field(default_factory=list)
+
+    def total(self):
+        amount = 0
+        for item in self.items:
+            amount += item.price
+        return amount
+
+soto = MenuItem("Soto ayam", 15000)
+geprek = MenuItem("Ayam geprek", 20000, spicy=True)
+print(soto)
+print(geprek)
+
+receipt = Receipt("Budi")
+receipt.items.append(soto)
+receipt.items.append(geprek)
+print(receipt.customer, receipt.total())`}
+  reflect={"Create a second `Receipt(\"Ani\")` and print its `items`. Why is it empty, even though Budi's list already holds two items?"}
+>
+
+Create a `MenuItem` dataclass for a warung with `name`, `price`, and `spicy` (default `False`)
+fields. Then create a `Receipt` dataclass with `customer` and `items` (a list of `MenuItem`,
+using `default_factory`) fields, plus a `total()` method.
+
+The program prints the item `Soto ayam` (`15000`), the item `Ayam geprek` (`20000`, spicy), then
+the customer `Budi` and the receipt total: `Budi 35000`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Warung stock check"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3", "Gula,15000,10", "Kopi,2000", "Teh,5000,0"], output: "Item(name='Gula', price=15000, stock=10)\nItem(name='Kopi', price=2000, stock=0)\nItem(name='Teh', price=5000, stock=0)\nOut of stock: Kopi, Teh" },
+    { input: ["1", "Beras,12000,5"], output: "Item(name='Beras', price=12000, stock=5)\nOut of stock: -" },
+    { input: ["2", "Telur,2500", "Mi instan,3500"], output: "Item(name='Telur', price=2500, stock=0)\nItem(name='Mi instan', price=3500, stock=0)\nOut of stock: Telur, Mi instan" },
+  ]}
+  hints={[
+    "The `stock` field has a default of `0`, so `Item(\"Kopi\", 2000)` is still allowed.",
+    "`parts = line.split(\",\")` gives 2 or 3 parts. Check `len(parts)` to see whether the stock was written.",
+    "Collect the names of items whose `stock` is `0` in a list, then print them with `\", \".join(...)`, or `-` if the list is empty.",
+  ]}
+  solution={`from dataclasses import dataclass
+
+@dataclass
+class Item:
+    name: str
+    price: int
+    stock: int = 0
+
+n = int(input("Number of items: "))
+items = []
+for _ in range(n):
+    parts = input("Item: ").split(",")
+    if len(parts) == 3:
+        item = Item(parts[0], int(parts[1]), int(parts[2]))
+    else:
+        item = Item(parts[0], int(parts[1]))
+    items.append(item)
+
+for item in items:
+    print(item)
+
+empty = [i.name for i in items if i.stock == 0]
+if empty:
+    print("Out of stock:", ", ".join(empty))
+else:
+    print("Out of stock: -")`}
+  reflect={"An item with no stock written is treated as out of stock. For a warung, is a default of `0` a safe choice, or should the stock be required?"}
+>
+
+Bu Ani keeps a record of her warung's items. Create an `Item` dataclass with the fields `name`
+(`str`), `price` (`int`), and `stock` (`int`, default `0`).
+
+The program asks for the number of items, then each item on one line as `name,price,stock`. If
+she hasn't counted the stock yet, Bu Ani only writes `name,price`.
+
+Print every `Item` with `print()` (the dataclass's built-in display), then a line
+`Out of stock:` with the names of items whose stock is `0`, separated by `, `. If there are
+none, print `Out of stock: -`.
+
+</Exercise>
 
 ## Quiz
 

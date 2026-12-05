@@ -216,6 +216,23 @@ print("Same as the original?", loaded == expenses)`} />
 `Expense(**data)` unpacks the dict into keyword arguments, exactly like the `**kwargs` you've
 already learned.
 
+<CodeTrace caption="Watch row['spent_on'] turn from a date into a string when saving, then back into a date when loading." code={`import json
+from datetime import date
+
+row = {"description": "Nasi padang", "spent_on": date(2026, 11, 2)}
+row["spent_on"] = row["spent_on"].isoformat()
+text = json.dumps(row)
+loaded = json.loads(text)
+loaded["spent_on"] = date.fromisoformat(loaded["spent_on"])
+print(loaded["spent_on"].strftime("%d/%m/%Y"))`} steps={[
+  { line: 4, say: "One expense as a dict; its date is still a date object.", vars: { "row['spent_on']": "datetime.date(2026, 11, 2)" } },
+  { line: 5, say: "JSON doesn't know about dates, so the date is turned into a string with isoformat() first.", vars: { "row['spent_on']": "'2026-11-02'" } },
+  { line: 6, say: "Now everything can be written as JSON text, which is what goes into the file.", vars: { text: "'{\"description\": \"Nasi padang\", \"spent_on\": \"2026-11-02\"}'" } },
+  { line: 7, say: "When loading, JSON only gives back a string, so you can't calculate with the date yet.", vars: { "loaded['spent_on']": "'2026-11-02'" } },
+  { line: 8, say: "date.fromisoformat() reads that string back into a date object.", vars: { "loaded['spent_on']": "datetime.date(2026, 11, 2)" } },
+  { line: 9, say: "Because it's a date again, methods like strftime work.", out: "02/11/2026" },
+]} />
+
 <Callout type="info">
   When loading the file, the JSON data also goes through `__post_init__`. So if someone edits
   the file and writes a negative amount, `InvalidAmountError` will still be raised.

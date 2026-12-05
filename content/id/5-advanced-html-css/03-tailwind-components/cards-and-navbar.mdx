@@ -1,0 +1,395 @@
+---
+title: Kartu dan Navbar
+slug: cards-and-navbar
+stage: 5
+module: Komponen Tailwind
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Susun kartu dengan gambar, isi, dan tombol, lalu buat navbar responsif dengan flex tanpa JavaScript.
+---
+
+# Kartu dan Navbar
+
+Tombol dan badge adalah komponen kecil. Sekarang kita rakit dua komponen yang lebih besar dan
+muncul di hampir setiap situs: **kartu** untuk menampilkan produk atau artikel, dan **navbar**
+di bagian atas halaman.
+
+## Anatomi kartu
+
+Hampir semua kartu tersusun dari bagian yang sama:
+
+| Bagian | Elemen | Class yang umum |
+| --- | --- | --- |
+| Pembungkus | `<article>` | `overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm` |
+| Gambar | `<img>` | `h-48 w-full object-cover` |
+| Isi | `<div>` | `p-5 space-y-2` |
+| Judul | `<h3>` | `text-lg font-semibold` |
+| Info kecil (*meta*) | `<p>` | `text-sm text-gray-500` |
+| Tindakan | `<a>` atau `<button>` | resep tombol dari pelajaran sebelumnya |
+
+Dua hal penting:
+
+- **`overflow-hidden rounded-xl`** di pembungkus. Sudut membulat hanya berlaku untuk kotaknya
+  sendiri. Gambar di dalamnya tetap bersudut tajam dan "menembus" sudut kartu. `overflow-hidden`
+  memotong apa pun yang keluar dari kotak, jadi gambarnya ikut membulat di atas.
+- **Padding yang konsisten.** Gambar menempel ke tepi kartu, tapi semua teks berada di dalam satu
+  `<div>` dengan padding yang sama (`p-5`). Jangan memberi padding berbeda-beda di judul,
+  paragraf, dan tombol.
+
+`object-cover` membuat gambar memenuhi kotaknya tanpa gepeng: bagian yang berlebih dipotong.
+
+<PageTrace
+  caption="Kartu menu dirakit dari pembungkus, gambar, dan isi berpadding sama."
+  steps={[
+    {
+      say: "Isi kartu tanpa gaya: gambar, judul, info, dan tautan bertumpuk polos.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kartu menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs">
+      <img src="https://placehold.co/400x300" alt="Sepiring nasi goreng kampung">
+      <div>
+        <h3>Nasi Goreng Kampung</h3>
+        <p>Pedas sedang, Rp15.000</p>
+        <a href="#">Pesan</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "Pembungkus diberi latar putih, garis tepi, sudut rounded-xl, dan shadow-sm. Lihat sudut atas: gambarnya masih tajam dan menembus sudut kartu.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kartu menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img src="https://placehold.co/400x300" alt="Sepiring nasi goreng kampung">
+      <div>
+        <h3>Nasi Goreng Kampung</h3>
+        <p>Pedas sedang, Rp15.000</p>
+        <a href="#">Pesan</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "overflow-hidden memotong gambar mengikuti sudut kartu. h-48 w-full object-cover membuat gambarnya setinggi 12rem tanpa gepeng.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kartu menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x300" alt="Sepiring nasi goreng kampung">
+      <div>
+        <h3>Nasi Goreng Kampung</h3>
+        <p>Pedas sedang, Rp15.000</p>
+        <a href="#">Pesan</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "Semua teks berada di satu div dengan p-5 dan space-y-2. Satu padding untuk seluruh isi, jadi tepinya sejajar.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kartu menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x300" alt="Sepiring nasi goreng kampung">
+      <div class="p-5 space-y-2">
+        <h3>Nasi Goreng Kampung</h3>
+        <p>Pedas sedang, Rp15.000</p>
+        <a href="#">Pesan</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "Judul text-lg font-semibold, info kecil text-sm abu-abu, dan tautannya memakai resep tombol utama. Kartunya selesai.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kartu menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x300" alt="Sepiring nasi goreng kampung">
+      <div class="p-5 space-y-2">
+        <h3 class="text-lg font-semibold text-gray-900">Nasi Goreng Kampung</h3>
+        <p class="text-sm text-gray-500">Pedas sedang, Rp15.000</p>
+        <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Pesan</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+<Callout type="tip">
+  `<a>` adalah elemen *inline*, jadi padding atas-bawahnya bisa menabrak baris lain. Tambahkan
+  `inline-block` pada tautan yang tampil sebagai tombol supaya paddingnya dihitung dengan benar.
+</Callout>
+
+## Navbar dengan flex
+
+Navbar biasanya berisi tiga hal: **logo** di kiri, **tautan** di tengah atau kanan, dan satu
+**tombol** tindakan. Dengan flex dari modul sebelumnya, susunannya cukup beberapa class:
+
+```html
+<nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200">
+  <a href="#" class="text-xl font-bold">Warung Bu Sari</a>
+  <ul class="flex gap-6">...</ul>
+  <a href="#" class="...tombol...">Pesan</a>
+</nav>
+```
+
+- `flex items-center` menjajarkan semuanya di satu baris, rata tengah secara vertikal.
+- `justify-between` mendorong logo ke kiri, tombol ke kanan, dan tautan di antaranya.
+- `border-b border-gray-200` memberi garis tipis di bawah, pemisah dari isi halaman.
+
+## Navbar responsif tanpa JavaScript
+
+Di layar HP, logo, empat tautan, dan tombol tidak muat dalam satu baris. Cara paling sederhana:
+**sembunyikan tautan di layar kecil**, dan tampilkan lagi mulai `md`:
+
+```html
+<ul class="hidden md:flex gap-6">
+```
+
+`hidden` berarti `display: none`. Mulai lebar `md` (48rem), `md:flex` menggantinya dengan
+`display: flex`. Logo dan tombol tetap terlihat di semua ukuran. Situs sungguhan sering
+menambahkan tombol menu (ikon tiga garis) yang membuka tautan lewat JavaScript, tapi itu di luar
+pelajaran ini. Untuk banyak situs kecil, tombol utama yang selalu terlihat sudah cukup.
+
+Coba ubah lebar panel pratinjau, atau hapus `hidden` dan lihat apa yang terjadi di layar sempit:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-50">
+    <nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200">
+      <a href="#" class="text-xl font-bold text-teal-700">Warung Bu Sari</a>
+      <ul class="hidden md:flex gap-6 text-gray-600">
+        <li><a href="#" class="hover:text-teal-700">Menu</a></li>
+        <li><a href="#" class="hover:text-teal-700">Promo</a></li>
+        <li><a href="#" class="hover:text-teal-700">Lokasi</a></li>
+      </ul>
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Pesan</a>
+    </nav>
+    <main class="p-6 grid gap-6 md:grid-cols-2">
+      <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <img class="h-40 w-full object-cover" src="https://placehold.co/400x300" alt="Sepiring nasi goreng">
+        <div class="p-5 space-y-2">
+          <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">Favorit</span>
+          <h3 class="text-lg font-semibold">Nasi Goreng Kampung</h3>
+          <p class="text-sm text-gray-500">Rp15.000</p>
+        </div>
+      </article>
+      <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <img class="h-40 w-full object-cover" src="https://placehold.co/400x300" alt="Semangkuk soto ayam">
+        <div class="p-5 space-y-2">
+          <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-100 text-amber-800">Baru</span>
+          <h3 class="text-lg font-semibold">Soto Ayam</h3>
+          <p class="text-sm text-gray-500">Rp12.000</p>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Kartu kamar kos"
+  steps={[
+    "Beri `<article>` class `max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm`.",
+    "Beri `<img>` class `h-48 w-full object-cover`.",
+    "Beri `<div>` class `p-5 space-y-2`.",
+    "Beri `<h3>` class `text-lg font-semibold` dan `<p>` class `text-sm text-gray-500`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article>
+      <img src="https://placehold.co/400x250" alt="Kamar kos dengan kasur dan meja belajar">
+      <div>
+        <h3>Kamar Melati 2</h3>
+        <p>5 menit ke kampus, Rp900.000 per bulan</p>
+      </div>
+    </article>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<article>` memotong isinya (`overflow-hidden`) dan bersudut `rounded-xl`", selector: "article", style: { "overflow-x": "hidden", "overflow-y": "hidden", "border-top-left-radius": "var(--radius-xl)" } },
+    { name: "`<article>` bergaris tepi 1px `gray-200`, berlatar putih, dengan `shadow-sm`", selector: "article[class~=\"shadow-sm\"]", style: { "border-top-width": "1px", "border-top-color": "var(--color-gray-200)", "background-color": "white" } },
+    { name: "`<img>` setinggi 12rem (`h-48`) dengan `object-cover`", selector: "img", style: { height: "12rem", "object-fit": "cover" } },
+    { name: "`<div>` isi berpadding 1.25rem (`p-5`)", selector: "article > div", style: { "padding-top": "1.25rem", "padding-left": "1.25rem" } },
+    { name: "`<h3>` berukuran `text-lg` dan semibold", selector: "h3", style: { "font-size": "var(--text-lg)", "font-weight": "600" } },
+    { name: "`<p>` kecil (`text-sm`) berwarna `gray-500`", selector: "p", style: { "font-size": "var(--text-sm)", color: "var(--color-gray-500)" } },
+  ]}
+  hints={[
+    "Kalau sudut atas gambar masih tajam, pembungkusnya belum punya `overflow-hidden`.",
+    "Padding hanya ditulis sekali, di `<div>` yang membungkus judul dan paragraf, bukan di `<article>`. Dengan begitu gambarnya tetap menempel ke tepi.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x250" alt="Kamar kos dengan kasur dan meja belajar">
+      <div class="p-5 space-y-2">
+        <h3 class="text-lg font-semibold">Kamar Melati 2</h3>
+        <p class="text-sm text-gray-500">5 menit ke kampus, Rp900.000 per bulan</p>
+      </div>
+    </article>
+  </body>
+</html>`}
+  reflect="Coba hapus `overflow-hidden` dari jawabanmu dan lihat sudut atas kartunya. Kenapa sudut gambar tidak ikut membulat?"
+>
+
+Kos Melati ingin setiap kamarnya tampil sebagai kartu: gambar di atas menempel ke tepi dan ikut
+membulat di sudut, lalu judul dan info harga di bawahnya dengan padding yang rapi.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Navbar Toko Kue Mawar"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <nav>
+      <a href="#">Toko Kue Mawar</a>
+      <ul>
+        <li><a href="#">Kue basah</a></li>
+        <li><a href="#">Kue kering</a></li>
+        <li><a href="#">Kontak</a></li>
+      </ul>
+      <a href="#">Pesan kue</a>
+    </nav>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<nav>` memakai flex, rata tengah vertikal, dengan `justify-between`", selector: "nav", style: { display: "flex", "align-items": "center", "justify-content": "space-between" } },
+    { name: "`<nav>` berpadding `px-6 py-4` dengan garis bawah 1px `pink-200`", selector: "nav", style: { "padding-left": "1.5rem", "padding-top": "1rem", "border-bottom-width": "1px", "border-bottom-color": "var(--color-pink-200)" } },
+    { name: "Logo `Toko Kue Mawar` berukuran `text-xl` dan tebal", selector: "nav a", text: "Toko Kue Mawar", style: { "font-size": "var(--text-xl)", "font-weight": "700" } },
+    { name: "`<ul>` tersembunyi di layar kecil dan flex mulai `md` (`hidden md:flex`)", selector: "ul[class~=\"hidden\"][class~=\"md:flex\"]" },
+    { name: "Tautan di `<ul>` berjarak `gap-6`", selector: "ul", style: { "column-gap": "1.5rem" } },
+    { name: "`Pesan kue` tombol berlatar `pink-600`, teks putih, bersudut `rounded-lg`", selector: "nav a", text: "Pesan kue", style: { "background-color": "var(--color-pink-600)", color: "white", "border-top-left-radius": "var(--radius-lg)" } },
+  ]}
+  hints={[
+    "Tiga class membuat susunan navbar: `flex items-center justify-between`.",
+    "Garis bawah saja ditulis `border-b`, lalu warnanya `border-pink-200`.",
+    "`hidden md:flex` di `<ul>`: tersembunyi dulu, lalu flex mulai lebar `md`. Tambahkan `gap-6` untuk jaraknya.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-pink-200">
+      <a href="#" class="text-xl font-bold text-pink-700">Toko Kue Mawar</a>
+      <ul class="hidden md:flex gap-6 text-gray-600">
+        <li><a href="#" class="hover:text-pink-700">Kue basah</a></li>
+        <li><a href="#" class="hover:text-pink-700">Kue kering</a></li>
+        <li><a href="#" class="hover:text-pink-700">Kontak</a></li>
+      </ul>
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold bg-pink-600 text-white hover:bg-pink-700">Pesan kue</a>
+    </nav>
+  </body>
+</html>`}
+  reflect="Di HP, tautan `Kue basah` dan `Kue kering` hilang. Kenapa tombol `Pesan kue` justru tetap ditampilkan?"
+>
+
+Buat navbar untuk Toko Kue Mawar:
+
+- `<nav>` memakai flex dengan isi rata tengah vertikal dan `justify-between`, padding `px-6 py-4`,
+  serta garis bawah 1px berwarna `pink-200`.
+- Logo `Toko Kue Mawar` berukuran `text-xl` dan tebal.
+- Daftar tautan `<ul>` tersembunyi di layar kecil dan tampil sebagai flex mulai `md`, dengan
+  jarak `gap-6`.
+- `Pesan kue` tampil sebagai tombol: latar `pink-600`, teks putih, sudut `rounded-lg`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kartumu memakai rounded-xl, tapi sudut atas gambarnya tetap tajam. Class apa yang kurang di pembungkus?",
+      options: ["shadow-sm", "overflow-hidden", "object-cover"],
+      answer: 1,
+      explanation: "overflow-hidden memotong isi yang keluar dari kotak, termasuk sudut gambar, sehingga gambarnya ikut membulat.",
+    },
+    {
+      question: "Apa yang dilakukan hidden md:flex pada daftar tautan?",
+      options: ["Selalu tersembunyi", "Tersembunyi di layar kecil, tampil sebagai flex mulai lebar md", "Tampil di layar kecil, tersembunyi mulai md"],
+      answer: 1,
+      explanation: "Tanpa awalan berlaku di semua ukuran (display: none). Mulai md, md:flex menimpanya dengan display: flex.",
+    },
+    {
+      question: "Di mana sebaiknya padding isi kartu ditulis?",
+      options: ["Di setiap judul, paragraf, dan tombol, masing-masing berbeda", "Sekali, di div yang membungkus semua teks", "Di article, supaya gambarnya juga berjarak"],
+      answer: 1,
+      explanation: "Satu padding untuk seluruh isi membuat tepinya sejajar, dan gambarnya tetap menempel ke tepi kartu.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Kartu: pembungkus, gambar, isi, judul, info kecil, dan tindakan.
+- `overflow-hidden rounded-xl` membuat gambar ikut membulat; `shadow-sm` dan `border` memberi batas lembut.
+- `h-48 w-full object-cover` membuat gambar memenuhi kotaknya tanpa gepeng.
+- Satu padding (`p-5`) di `<div>` isi, bukan padding berbeda di setiap elemen.
+- Navbar: `flex items-center justify-between` dengan logo, tautan, dan tombol.
+- `hidden md:flex` menyembunyikan tautan di layar kecil tanpa JavaScript.

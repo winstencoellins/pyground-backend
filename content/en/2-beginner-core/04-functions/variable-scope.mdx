@@ -53,6 +53,23 @@ print("global price:", price)`} />
 
 The line `price = 99999` creates a new local variable. The global `price` is untouched.
 
+<CodeTrace caption="Watch how price inside the function differs from price outside it." code={`price = 10000
+
+def change_price():
+    price = 99999
+    print("local price:", price)
+
+change_price()
+print("global price:", price)`} steps={[
+  { line: 1, say: "price is created outside every function, so it is a global variable.", vars: { price: "10000" } },
+  { line: 3, say: "def only creates the function; its body doesn't run yet." },
+  { line: 7, say: "The function is called, so Python steps into its body." },
+  { line: 4, say: "An assignment inside a function creates a new local price instead of changing the global one.", vars: { price: "99999" } },
+  { line: 5, say: "Inside the function, the name price means that local variable.", out: "local price: 99999" },
+  { line: 7, say: "The function ends, the local price disappears, and the global one is still intact.", vars: { price: "10000" } },
+  { line: 8, say: "Outside the function, price means the global variable, which was never touched.", out: "global price: 10000" },
+]} />
+
 ## Changing a global from inside a function
 
 Now try adding to a global balance from inside a function:
@@ -106,6 +123,86 @@ def add_points(amount):
 add_points(10)
 add_points(5)
 print("Dodi's points:", points)  # should be 15`} />
+
+<Exercise
+  type="guided"
+  title="Pocket money that never goes down"
+  steps={[
+    "Click Run and type `12000` then `8000`. The leftover inside the function prints `38000` then `42000`, and the pocket money at the end is still `50000`.",
+    "`left` is only a local variable, so it's gone as soon as the function finishes. Change the function to `def buy_snack(pocket_money, price):` that just does `return pocket_money - price`.",
+    "Remove the `print()` inside the function. Printing happens once, on the last line.",
+    "Store the result back: `pocket_money = buy_snack(pocket_money, int(input(...)))` for both snacks. Then click Check answer.",
+  ]}
+  starter={`pocket_money = 50000
+
+def buy_snack(price):
+    left = pocket_money - price
+    print("Left inside the function:", left)
+
+buy_snack(int(input("First snack price: ")))
+buy_snack(int(input("Second snack price: ")))
+print(f"Pocket money left: Rp{pocket_money:,}")
+`}
+  tests={[
+    { input: ["12000", "8000"], output: "Pocket money left: Rp30,000" },
+    { input: ["50000", "0"], output: "Pocket money left: Rp0" },
+  ]}
+  hints={[
+    "The global `pocket_money` is never given a new value, so it stays 50000.",
+    "Data goes in through parameters, the result comes out through `return`, and the caller stores it in `pocket_money`.",
+  ]}
+  solution={`def buy_snack(pocket_money, price):
+    return pocket_money - price
+
+pocket_money = 50000
+pocket_money = buy_snack(pocket_money, int(input("First snack price: ")))
+pocket_money = buy_snack(pocket_money, int(input("Second snack price: ")))
+print(f"Pocket money left: Rp{pocket_money:,}")`}
+  reflect="The second snack is now taken from what was left after the first. Why did the old version always start from 50000, even though the function was called twice?"
+>
+
+Citra's pocket money this week is Rp50,000. The program asks for the prices of two snacks, then
+prints what's left, for example `Pocket money left: Rp30,000`. But it never goes down. Fix the
+program without using `global`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Warung loyalty points"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["25000", "10000", "9000", "done"], output: "Total points: 3" },
+    { input: ["done"], output: "Total points: 0" },
+    { input: ["9999", "30000", "done"], output: "Total points: 3" },
+  ]}
+  hints={[
+    "One point per full Rp10,000 is `purchase // 10000`.",
+    "The function: `def add_points(points, purchase):` that returns the new points.",
+    "Inside the `while`, store the result back: `points = add_points(points, int(text))`.",
+  ]}
+  solution={`def add_points(points, purchase):
+    return points + purchase // 10000
+
+points = 0
+text = input("Purchase (or done): ")
+while text != "done":
+    points = add_points(points, int(text))
+    text = input("Purchase (or done): ")
+
+print(f"Total points: {points}")`}
+  reflect="`add_points()` knows nothing about variables outside it. How would you use it to count points for two customers at once?"
+>
+
+A warung gives **1 point** for every full Rp10,000 in a single purchase. A Rp25,000 purchase earns 2
+points; a Rp9,000 purchase earns 0.
+
+Write a function `add_points(points, purchase)` that returns the new points after one purchase. The
+program keeps asking for purchase amounts until the user types `done`, then prints
+`Total points: 3`. Don't use `global`.
+
+</Exercise>
 
 ## Quiz
 

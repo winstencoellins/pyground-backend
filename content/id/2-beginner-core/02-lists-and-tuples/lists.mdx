@@ -57,6 +57,18 @@ Berbeda dengan string, isi list **bisa diubah**. Cukup tulis indeksnya di sebela
 belanjaan[1] = "tepung"
 print(belanjaan)`} />
 
+<CodeTrace caption="Perhatikan indeks memilih isi list, lalu satu isinya diganti." code={`belanjaan = ["beras", "telur", "minyak", "gula"]
+print(belanjaan[0])
+print(belanjaan[-1])
+belanjaan[1] = "tepung"
+print(belanjaan)`} steps={[
+  { line: 1, say: "Empat barang disimpan berurutan dalam satu variabel, dengan indeks 0 sampai 3.", vars: { belanjaan: "['beras', 'telur', 'minyak', 'gula']" } },
+  { line: 2, say: "Indeks dimulai dari 0, jadi belanjaan[0] adalah barang pertama.", out: "beras" },
+  { line: 3, say: "Indeks negatif dihitung dari belakang, jadi -1 adalah barang terakhir.", out: "gula" },
+  { line: 4, say: "List bisa diubah: isi di indeks 1 diganti tanpa membuat list baru.", vars: { belanjaan: "['beras', 'tepung', 'minyak', 'gula']" } },
+  { line: 5, say: "print menampilkan list yang sudah berubah.", out: "['beras', 'tepung', 'minyak', 'gula']" },
+]} />
+
 ## Isi list boleh campur
 
 Satu list boleh berisi tipe data yang berbeda-beda, walaupun biasanya kita menyimpan data
@@ -78,15 +90,83 @@ penghitung sendiri.
 
 ## Latihan
 
-Hitung rata-rata nilai di bawah ini, lalu tampilkan nilai pertama dan nilai terakhir.
+<Exercise
+  type="guided"
+  title="Rata-rata nilai"
+  steps={[
+    "Hitung rata-rata: jumlahkan semua isi list dengan `sum(nilai)`, lalu bagi dengan banyaknya isi, `len(nilai)`.",
+    "Cetak `Nilai pertama:` dengan indeks pertama. Ingat, indeks dimulai dari 0.",
+    "Cetak `Nilai terakhir:` dengan indeks yang selalu mengambil isi terakhir, berapa pun panjang list-nya.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`nilai = [78, 85, 92, 66, 88]
 
-<Playground initialCode={`nilai = [78, 85, 92, 66, 88]
-
-# Hitung rata-rata (petunjuk: sum() dan len())
 rata_rata = 0
-
 print("Rata-rata:", rata_rata)
-# Tampilkan nilai pertama dan terakhir di sini`} />
+
+# Tampilkan nilai pertama dan nilai terakhir di sini
+`}
+  tests={[
+    { output: "Rata-rata: 81.8\nNilai pertama: 78\nNilai terakhir: 88" },
+  ]}
+  hints={[
+    "`rata_rata = sum(nilai) / len(nilai)`",
+    "Isi pertama `nilai[0]`, isi terakhir `nilai[-1]`.",
+  ]}
+  solution={`nilai = [78, 85, 92, 66, 88]
+
+rata_rata = sum(nilai) / len(nilai)
+print("Rata-rata:", rata_rata)
+
+print("Nilai pertama:", nilai[0])
+print("Nilai terakhir:", nilai[-1])`}
+  reflect="Tambahkan satu nilai lagi ke list, misalnya `100`. Baris mana yang tetap benar tanpa diubah? Kenapa `nilai[-1]` lebih aman daripada `nilai[4]`?"
+>
+
+Lengkapi program ini supaya mencetak rata-rata nilai, nilai pertama, dan nilai terakhir:
+
+```
+Rata-rata: 81.8
+Nilai pertama: 78
+Nilai terakhir: 88
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pesan lewat nomor menu"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3"], output: "Kamu memesan soto" },
+    { input: ["1"], output: "Kamu memesan nasi goreng" },
+    { input: ["4"], output: "Kamu memesan es teh" },
+    { input: ["5"], output: "Nomor menu tidak ada" },
+    { input: ["0"], output: "Nomor menu tidak ada" },
+  ]}
+  hints={[
+    "Nomor menu dimulai dari 1, sedangkan indeks list dimulai dari 0. Jadi indeksnya `nomor - 1`.",
+    "Cek dulu apakah nomornya di antara 1 dan `len(menu)`. Kalau tidak, cetak pesan salah.",
+    "Hati-hati dengan `0`: `menu[0 - 1]` tidak error, tapi mengambil menu terakhir!",
+  ]}
+  solution={`menu = ["nasi goreng", "mie ayam", "soto", "es teh"]
+
+nomor = int(input("Nomor menu: "))
+if nomor < 1 or nomor > len(menu):
+    print("Nomor menu tidak ada")
+else:
+    print("Kamu memesan", menu[nomor - 1])`}
+  reflect="Kenapa memakai `len(menu)` di syarat lebih baik daripada menulis angka `4` langsung?"
+>
+
+Pembeli di warung memesan lewat nomor menu. Simpan menu ini di sebuah list, sesuai urutannya:
+`nasi goreng`, `mie ayam`, `soto`, `es teh` (nomor 1 sampai 4).
+
+Minta nomor menu, lalu cetak misalnya `Kamu memesan soto`. Kalau nomornya tidak ada di daftar,
+cetak `Nomor menu tidak ada`.
+
+</Exercise>
 
 ## Kuis
 

@@ -65,6 +65,16 @@ batas, `KeyError` untuk key yang tidak ada di dict.
 <Playground expectError initialCode={`antrean = ["Ani", "Budi", "Citra"]
 print(antrean[3])`} />
 
+<CodeTrace caption="Perhatikan panjang list dan indeks yang diminta di setiap baris." code={`antrean = ["Ani", "Budi", "Citra"]
+print(antrean[0])
+print(antrean[2])
+print(antrean[3])`} steps={[
+  { line: 1, say: "List berisi 3 nama, jadi indeksnya hanya 0, 1, dan 2.", vars: { antrean: "['Ani', 'Budi', 'Citra']", "len(antrean)": "3" } },
+  { line: 2, say: "Indeks dimulai dari 0, jadi antrean[0] adalah nama pertama.", out: "Ani" },
+  { line: 3, say: "Indeks 2 adalah nama ketiga, yang terakhir di list.", out: "Citra" },
+  { line: 4, say: "Tidak ada isi di indeks 3, jadi Python berhenti dengan IndexError.", error: "IndexError" },
+]} />
+
 <Playground expectError initialCode={`harga_menu = {"nasi goreng": 15000, "es teh": 4000}
 print(harga_menu["mie ayam"])`} />
 
@@ -139,6 +149,105 @@ for barang, harga in belanjaan.items():
 
 print("Total belanja:", total)  # seharusnya 106000
 print("Barang mahal:", mahal)   # seharusnya 2`} />
+
+<Exercise
+  type="guided"
+  title="Kasir kantin yang mudah crash"
+  steps={[
+    "Klik Jalankan dan ketik `bakso` lalu `2`. Hasilnya benar. Sekarang coba ketik ` Mie Ayam` (dengan spasi di depan) lalu `1`: muncul `KeyError`.",
+    "Rapikan menunya dulu: `menu = input('Menu: ').strip().lower()`.",
+    "Coba `soto`: masih `KeyError`, karena memang tidak ada di menu. Sebelum mengambil harga, cek dengan `if menu not in harga_menu:` dan cetak `Menu tidak ada`.",
+    "Coba jumlah `dua`: `int()` memberi `ValueError`. Simpan inputnya sebagai teks dulu, lalu kalau `not jumlah.isdigit()`, cetak `Jumlah harus angka`. Baru setelah itu ubah dengan `int()`.",
+    "Jalankan dengan semua contoh di atas, lalu klik Cek jawaban.",
+  ]}
+  starter={`harga_menu = {"bakso": 12000, "mie ayam": 10000, "es teh": 4000}
+
+menu = input("Menu: ")
+jumlah = int(input("Jumlah: "))
+
+total = harga_menu[menu] * jumlah
+print(f"Total: Rp{total:,}")
+`}
+  tests={[
+    { input: ["bakso", "2"], output: "Total: Rp24,000" },
+    { input: [" Mie Ayam", "1"], output: "Total: Rp10,000" },
+    { input: ["soto", "1"], output: "Menu tidak ada" },
+    { input: ["es teh", "dua"], output: "Jumlah harus angka" },
+  ]}
+  hints={[
+    "`KeyError` berarti key-nya tidak ada di dict, `ValueError` berarti teksnya tidak bisa jadi angka.",
+    "Urutannya: cek menu dengan `not in`, lalu `elif not jumlah.isdigit():`, lalu `else:` untuk menghitung total.",
+  ]}
+  solution={`harga_menu = {"bakso": 12000, "mie ayam": 10000, "es teh": 4000}
+
+menu = input("Menu: ").strip().lower()
+jumlah = input("Jumlah: ")
+
+if menu not in harga_menu:
+    print("Menu tidak ada")
+elif not jumlah.isdigit():
+    print("Jumlah harus angka")
+else:
+    total = harga_menu[menu] * int(jumlah)
+    print(f"Total: Rp{total:,}")`}
+  reflect="Kamu mencegah setiap error dengan `if` sebelum terjadi. Kalau ada sepuluh hal yang bisa salah, apakah cara ini masih nyaman? Modul berikutnya membahas cara lain."
+>
+
+Program kasir kantin menghitung total dari nama menu dan jumlahnya, misalnya `Total: Rp24,000`.
+Untuk input yang rapi programnya jalan, tapi pembeli tidak selalu mengetik dengan rapi:
+
+- nama menu boleh diketik dengan huruf besar atau spasi berlebih;
+- kalau menunya tidak ada, cetak `Menu tidak ada`;
+- kalau jumlahnya bukan angka, cetak `Jumlah harus angka`.
+
+Perbaiki programnya supaya tidak pernah berhenti dengan error.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Jadwal piket kelas"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3"], output: "Petugas piket: Citra" },
+    { input: ["5"], output: "Petugas piket: Eka" },
+    { input: ["1"], output: "Petugas piket: Ani" },
+    { input: ["6"], output: "Masukkan angka 1 sampai 5" },
+    { input: ["0"], output: "Masukkan angka 1 sampai 5" },
+    { input: ["tiga"], output: "Masukkan angka 1 sampai 5" },
+  ]}
+  hints={[
+    "Hari ke-1 ada di indeks 0, jadi hari ke-`n` ada di indeks `n - 1`.",
+    "Hari ke-0 akan mengambil indeks `-1`, yaitu nama terakhir, tanpa error. Bug logika ini harus kamu cegah sendiri.",
+    "Cek dulu `teks.isdigit()`, baru ubah ke angka dan cek `hari >= 1 and hari <= 5`.",
+  ]}
+  solution={`piket = ["Ani", "Budi", "Citra", "Dodi", "Eka"]
+
+teks = input("Hari ke (1-5): ")
+
+if not teks.isdigit():
+    print("Masukkan angka 1 sampai 5")
+else:
+    hari = int(teks)
+    if hari >= 1 and hari <= 5:
+        print(f"Petugas piket: {piket[hari - 1]}")
+    else:
+        print("Masukkan angka 1 sampai 5")`}
+  reflect="Tanpa pengecekan, input `6` memberi `IndexError`, tapi input `0` diam-diam mencetak `Eka`. Mana yang lebih berbahaya, dan kenapa?"
+>
+
+Piket kelas dari Senin sampai Jumat dipegang oleh lima siswa, berurutan:
+
+```python
+piket = ["Ani", "Budi", "Citra", "Dodi", "Eka"]
+```
+
+Program meminta nomor hari (1 untuk Senin sampai 5 untuk Jumat), lalu mencetak
+`Petugas piket: Citra` untuk hari ke-3. Kalau inputnya bukan angka 1 sampai 5, cetak
+`Masukkan angka 1 sampai 5`. Programnya tidak boleh berhenti dengan error.
+
+</Exercise>
 
 ## Kuis
 

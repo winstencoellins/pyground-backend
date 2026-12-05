@@ -1,0 +1,300 @@
+---
+title: Persiapan Produksi
+slug: preparing-for-production
+stage: 6
+module: Deployment
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Matikan debug, ambil SECRET_KEY dari environment, catat dependensi, dan ganti server development dengan gunicorn.
+---
+
+# Persiapan Produksi
+
+Selama ini aplikasimu hanya berjalan di laptopmu sendiri, dan hanya kamu yang memakainya.
+Begitu aplikasi di-**deploy** (dipasang di server supaya bisa dibuka siapa saja lewat
+internet), aturannya berubah. Pengunjungnya bukan cuma kamu, dan tidak semuanya berniat baik.
+
+Lingkungan tempat aplikasi dipakai orang sungguhan disebut **produksi**. Lingkungan di
+laptopmu disebut **development**. Lesson ini membahas apa saja yang harus berubah sebelum
+pindah ke produksi.
+
+| | Development (laptopmu) | Produksi (server) |
+| --- | --- | --- |
+| Debug mode | Nyala, supaya error mudah dibaca | **Mati** |
+| `SECRET_KEY` | Boleh `"dev"` | Acak, panjang, rahasia |
+| Server | `flask run` | `gunicorn` |
+| Database | File SQLite | Biasanya PostgreSQL |
+
+## Matikan debug mode
+
+Debug mode sangat membantu saat belajar: server restart sendiri setiap kode berubah, dan error
+ditampilkan lengkap di browser. Tapi halaman error interaktif itu (debugger dari Werkzeug, library
+yang dipakai Flask di balik layar) bisa menjalankan kode Python langsung dari browser. Di server publik, itu sama saja dengan memberi kunci rumah ke orang asing.
+
+Tanpa debug, pengunjung hanya melihat pesan umum, sedangkan detail error dicatat di log server:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/harga-per-orang/<int:orang>")
+def harga_per_orang(orang):
+    return "Rp" + str(60000 // orang)
+
+client = app.test_client()
+print("debug:", app.debug)
+
+response = client.get("/harga-per-orang/4")
+print(response.status_code, response.get_data(as_text=True))
+
+response = client.get("/harga-per-orang/0")
+print(response.status_code)
+print("Internal Server Error" in response.get_data(as_text=True))`} />
+
+Pembagian dengan nol membuat view error. Pengunjung hanya mendapat status 500 dengan halaman
+"Internal Server Error", tanpa kode dan tanpa traceback. Traceback lengkapnya tetap dicatat
+oleh Flask ke log error. Di Playground, catatan itu tampil sebagai teks merah di bawah output,
+jadi teks merah di sini memang wajar.
+
+Kamu bisa mengganti halaman 500 bawaan dengan halaman yang lebih ramah:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.errorhandler(500)
+def error_server(error):
+    return "Maaf, ada masalah di server kami. Coba lagi nanti.", 500
+
+@app.get("/harga-per-orang/<int:orang>")
+def harga_per_orang(orang):
+    return "Rp" + str(60000 // orang)
+
+client = app.test_client()
+response = client.get("/harga-per-orang/0")
+print(response.status_code, response.get_data(as_text=True))`} />
+
+<Callout type="warning">
+  Jangan pernah menjalankan `flask run --debug` atau `app.run(debug=True)` di server produksi.
+  Debug mode di Flask hanya nyala kalau kamu memintanya (misalnya lewat `--debug` atau
+  `FLASK_DEBUG=1`), jadi cukup pastikan kamu tidak memintanya di server.
+</Callout>
+
+## SECRET_KEY dari environment
+
+`SECRET_KEY` dipakai Flask untuk menandatangani cookie session, termasuk cookie login dari
+Flask-Login. Siapa pun yang tahu kunci ini bisa membuat cookie palsu dan masuk sebagai pengguna
+lain. Jadi kunci produksi harus:
+
+- **acak dan panjang**, bukan `"dev"` atau `"rahasia123"`;
+- **tidak ditulis di kode**, karena kodenya akan kamu push ke GitHub.
+
+Tempat yang tepat adalah **environment variable**: nilai yang diatur di server, di luar kode.
+Python membacanya lewat `os.environ`, yang perilakunya mirip dictionary.
+
+<CodeTrace caption="Konfigurasi dibaca dari environment, dengan nilai cadangan untuk yang tidak diatur." code={`import os
+os.environ["SECRET_KEY"] = "kunci-dari-server"
+def muat_config():
+    secret = os.environ.get("SECRET_KEY", "dev")
+    per_halaman = int(os.environ.get("CATATAN_PER_HALAMAN", "10"))
+    debug = os.environ.get("FLASK_DEBUG") == "1"
+    return {"SECRET_KEY": secret, "PER_HALAMAN": per_halaman, "DEBUG": debug}
+config = muat_config()
+print(config["SECRET_KEY"])
+print(config["PER_HALAMAN"])
+print(config["DEBUG"])`} steps={[
+  { line: 2, say: "Di server, nilai ini diatur lewat pengaturan platform. Di sini kita mengaturnya sendiri untuk simulasi." },
+  { line: 8, say: "Memanggil muat_config() untuk membaca semua pengaturan." },
+  { line: 4, say: "SECRET_KEY ada di environment, jadi nilai cadangan dev tidak dipakai.", vars: { "secret": "'kunci-dari-server'" } },
+  { line: 5, say: "CATATAN_PER_HALAMAN tidak diatur, jadi .get() mengembalikan cadangan '10'. Environment variable selalu berupa teks, jadi kita ubah dengan int().", vars: { "per_halaman": "10" } },
+  { line: 6, say: "FLASK_DEBUG juga tidak ada. None == '1' bernilai False, jadi debug mati kecuali diminta.", vars: { "debug": "False" } },
+  { line: 7, say: "Semua pengaturan dikumpulkan dalam satu dictionary." },
+  { line: 8, say: "Dictionary itu sampai di variabel config, dan variabel lokal fungsi hilang.", vars: { "secret": null, "per_halaman": null, "debug": null, "config['SECRET_KEY']": "'kunci-dari-server'" } },
+  { line: 9, say: "Kunci dari environment yang dipakai.", out: "kunci-dari-server" },
+  { line: 10, say: "Nilai cadangan, sudah berupa angka.", out: "10" },
+  { line: 11, say: "Debug mati secara default. Inilah yang kita mau di produksi.", out: "False" },
+]} />
+
+Pola yang sama dipakai di `create_app()` dari modul Struktur Aplikasi:
+
+<Playground initialCode={`import os
+from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///catatanku.db"),
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/")
+    def beranda():
+        return "Catatanku siap!"
+
+    return app
+
+os.environ["SECRET_KEY"] = "kunci-panjang-dari-server"
+app = create_app()
+print(app.config["SECRET_KEY"])
+print(app.config["SQLALCHEMY_DATABASE_URI"])
+
+test_app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://"})
+print(test_app.config["SQLALCHEMY_DATABASE_URI"])
+print(test_app.test_client().get("/").get_data(as_text=True))`} />
+
+Untuk membuat kunci acak, pakai modul `secrets` bawaan Python:
+
+<TerminalBlock command={`python -c "import secrets; print(secrets.token_hex(32))"`} />
+
+<Playground initialCode={`import secrets
+
+kunci = secrets.token_hex(32)
+print(len(kunci), "karakter")
+print(kunci == secrets.token_hex(32))`} />
+
+Hasilnya 64 karakter heksadesimal yang berbeda setiap kali dijalankan. Salin hasilnya ke
+pengaturan environment variable di server, jangan ke kode.
+
+Nilai cadangan `"dev"` memang praktis di laptop, tapi berbahaya kalau kamu lupa mengatur
+`SECRET_KEY` di server: aplikasimu tetap jalan dengan kunci yang mudah ditebak. Lebih aman kalau
+aplikasi menolak start:
+
+<Playground initialCode={`def ambil_secret_key(env):
+    kunci = env.get("SECRET_KEY")
+    if not kunci:
+        raise RuntimeError("SECRET_KEY belum diatur!")
+    return kunci
+
+# os.environ mirip dictionary, jadi kita uji dengan dictionary biasa
+print(ambil_secret_key({"SECRET_KEY": "kunci-panjang-dari-server"}))
+
+try:
+    ambil_secret_key({})
+except RuntimeError as error:
+    print("Gagal start:", error)`} />
+
+<Callout type="tip">
+  Di laptop, kamu bisa menyimpan environment variable di file `.env`. Kalau paket
+  `python-dotenv` terpasang, perintah `flask` membacanya otomatis. Masukkan `.env` ke
+  `.gitignore` supaya tidak ikut ter-push.
+</Callout>
+
+## requirements.txt
+
+Server tidak tahu paket apa saja yang kamu pasang di virtual environment-mu. Daftarnya ditulis
+di `requirements.txt`, dan server memasang paket dari file itu. Cara paling cepat membuatnya
+(dengan venv aktif):
+
+<TerminalBlock command="pip freeze > requirements.txt" />
+
+Isinya kira-kira seperti ini (versinya bisa berbeda di komputermu):
+
+```
+Flask==3.1.3
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
+gunicorn==23.0.0
+psycopg2-binary==2.9.10
+SQLAlchemy==2.0.48
+...
+```
+
+`pip freeze` mencatat semua paket di venv beserta versinya yang persis. Karena itu, pastikan
+venv-mu hanya berisi paket yang benar-benar dipakai proyek ini. Setiap kali memasang paket
+baru, jalankan lagi perintah di atas.
+
+## gunicorn, server untuk produksi
+
+`flask run` memakai server development. Flask sendiri memperingatkan bahwa server itu tidak
+untuk produksi: ia dibuat untuk satu pengembang, bukan untuk banyak pengunjung sekaligus. Di
+produksi kita pakai server WSGI seperti **gunicorn**. WSGI adalah standar cara server web
+memanggil aplikasi Python seperti Flask, jadi gunicorn bisa menjalankan aplikasi Flask apa pun.
+
+<TerminalBlock command="pip install gunicorn" />
+
+<TerminalBlock command={`gunicorn "app:create_app()"`} />
+
+Artinya: buka modul `app` (file `app.py`), panggil `create_app()`, dan jalankan aplikasi yang
+dikembalikan. Kalau aplikasimu tidak memakai factory dan hanya punya variabel `app`, cukup
+`gunicorn app:app`. Secara default gunicorn mendengarkan di `http://127.0.0.1:8000`.
+
+<Callout type="info">
+  gunicorn hanya berjalan di Linux dan macOS. Kalau laptopmu Windows, kamu tetap bisa
+  memakai `flask run` untuk development, lalu biarkan gunicorn berjalan di server (yang hampir
+  selalu Linux). Alternatif yang berjalan di Windows adalah `waitress`.
+</Callout>
+
+## Database produksi
+
+SQLite menyimpan semua data di satu file. Itu cocok untuk belajar, tapi banyak platform hosting
+memakai disk sementara: file yang dibuat aplikasi bisa hilang saat aplikasi di-deploy ulang atau
+di-restart. Catatan penggunamu ikut hilang!
+
+Karena itu, di produksi biasanya dipakai database server terpisah seperti **PostgreSQL**.
+Untungnya, kodemu hampir tidak berubah: Flask-SQLAlchemy cukup diberi URL yang lain lewat
+`DATABASE_URL`, dan kamu menambahkan driver PostgreSQL ke `requirements.txt`.
+
+<TerminalBlock command="pip install psycopg2-binary" />
+
+```
+DATABASE_URL=postgresql://nama_user:password@host:5432/nama_database
+```
+
+<Callout type="info">
+  Saat struktur tabel berubah (misalnya menambah kolom), `db.create_all()` tidak mengubah tabel
+  yang sudah ada. Untuk itu dipakai migrasi dengan Flask-Migrate, seperti yang disinggung di
+  modul database.
+</Callout>
+
+## Checklist sebelum deploy
+
+- Debug mode tidak dinyalakan di server.
+- `SECRET_KEY` dibaca dari environment, dan nilainya acak.
+- Tidak ada password atau kunci di kode. `.env` ada di `.gitignore`.
+- `requirements.txt` lengkap, termasuk `gunicorn` dan driver database.
+- `gunicorn "app:create_app()"` berjalan di laptopmu (atau di Linux/macOS).
+- Database produksi dibaca dari `DATABASE_URL`.
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kenapa debug mode harus mati di server produksi?",
+      options: ["Supaya aplikasi lebih cepat dibuat", "Debugger-nya bisa menjalankan kode Python dari browser", "Karena gunicorn tidak bisa membaca debug"],
+      answer: 1,
+      explanation: "Debugger Werkzeug memungkinkan eksekusi kode di server. Di produksi itu celah keamanan yang serius.",
+    },
+    {
+      question: "Di mana sebaiknya SECRET_KEY produksi disimpan?",
+      options: ["Ditulis langsung di app.py", "Di environment variable server", "Di README supaya tidak lupa"],
+      answer: 1,
+      explanation: "Kode akan di-push ke GitHub. Environment variable menyimpan rahasia di server, terpisah dari kode.",
+    },
+    {
+      question: 'Apa arti perintah gunicorn "app:create_app()"?',
+      options: ["Jalankan file create_app.py", "Buka modul app, panggil create_app(), lalu jalankan aplikasi hasilnya", "Install Flask lalu jalankan app"],
+      answer: 1,
+      explanation: "Bagian sebelum titik dua adalah modul, bagian sesudahnya adalah variabel atau pemanggilan factory.",
+    },
+    {
+      question: "Kenapa SQLite kurang cocok di banyak platform hosting?",
+      options: ["SQLite tidak bisa dipakai dengan Flask", "Disk server bisa bersifat sementara, sehingga file database bisa hilang", "SQLite tidak mendukung tabel"],
+      answer: 1,
+      explanation: "Di banyak platform, file yang ditulis aplikasi tidak bertahan setelah deploy ulang. Database terpisah seperti PostgreSQL menyimpan data dengan aman.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Produksi adalah lingkungan tempat orang sungguhan memakai aplikasimu, jadi aturannya lebih ketat.
+- Jangan nyalakan debug mode di server. Pengunjung cukup melihat halaman 500 yang ramah.
+- Baca `SECRET_KEY` dan `DATABASE_URL` dari environment dengan `os.environ.get()`.
+- Buat kunci acak dengan `secrets.token_hex(32)` dan jangan pernah menulisnya di kode.
+- `pip freeze > requirements.txt` mencatat paket yang harus dipasang server.
+- Jalankan aplikasi dengan `gunicorn "app:create_app()"`, bukan `flask run`.
+- Pakai database terpisah seperti PostgreSQL supaya data tidak hilang.

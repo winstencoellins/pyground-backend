@@ -1,0 +1,145 @@
+---
+title: Skill Check
+slug: checkpoint-comprehensions
+stage: 3
+module: Comprehensions
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about comprehensions."
+---
+
+# Skill Check: Comprehensions
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Class report card"
+  tests={[
+    { input: ["Budi Ani Citra Dodi", "85 92 70 74"], output: "Budi: Pass\nAni: Pass\nCitra: Remedial\nDodi: Remedial\nAverage of those who passed: 88.5" },
+    { input: ["Eka Fajar", "60 75"], output: "Eka: Remedial\nFajar: Pass\nAverage of those who passed: 75.0" },
+    { input: ["Gita", "50"], output: "Gita: Remedial\nNobody passed" },
+  ]}
+  solution={`names = input("Names: ").split()
+scores = [int(s) for s in input("Scores: ").split()]
+
+report = {n: s for n, s in zip(names, scores)}
+status = {n: "Pass" if s >= 75 else "Remedial" for n, s in report.items()}
+for n, st in status.items():
+    print(f"{n}: {st}")
+
+passing = [s for s in report.values() if s >= 75]
+if passing:
+    print("Average of those who passed:", sum(passing) / len(passing))
+else:
+    print("Nobody passed")`}
+  reflect={"You built several comprehensions from the same data. When would one ordinary `for` loop be clearer?"}
+>
+
+The teacher types the students' names on one line and their scores on the next, in the same
+order. For each student, print `Pass` (a score of 75 or more) or `Remedial`. Then print the average
+score of the students who passed:
+
+```
+Budi: Pass
+Ani: Pass
+Citra: Remedial
+Dodi: Remedial
+Average of those who passed: 88.5
+```
+
+If nobody passed, the last line is `Nobody passed`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Orders per table"
+  tests={[
+    { input: ["es teh, kopi", "Nasi Goreng", "es teh,mie ayam ", "done"], output: "Total portions: 5\nDifferent items: 4\nes teh: 2\nkopi: 1\nmie ayam: 1\nnasi goreng: 1" },
+    { input: ["kopi,kopi,KOPI", "done"], output: "Total portions: 3\nDifferent items: 1\nkopi: 3" },
+    { input: ["done"], output: "Total portions: 0\nDifferent items: 0" },
+  ]}
+  solution={`orders_per_table = []
+while True:
+    text = input("Table order: ")
+    if text == "done":
+        break
+    orders_per_table.append(text.split(","))
+
+everything = [item.strip().lower() for table in orders_per_table for item in table]
+unique = {item for item in everything}
+counts = {item: everything.count(item) for item in sorted(unique)}
+
+print("Total portions:", len(everything))
+print("Different items:", len(unique))
+for item, portions in counts.items():
+    print(f"{item}: {portions}")`}
+  reflect={"`everything.count(item)` reads the whole list once per item. Which built-in module could count them all in one go?"}
+>
+
+A warung waiter types each table's order on one line, with menu items separated by commas, until
+they type `done`. The typing is sometimes messy: capitals and spaces around the commas.
+
+Print the total number of portions, the number of different items, then how many portions of each
+item, in lowercase and alphabetical order:
+
+```
+Total portions: 5
+Different items: 4
+es teh: 2
+kopi: 1
+mie ayam: 1
+nasi goreng: 1
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Wholesale discount"
+  tests={[
+    { input: ["beras:60000, telur:28000, minyak:35000", "10"], output: "beras: Rp54000\ntelur: Rp25200\nminyak: Rp31500\nOver Rp30000: beras, minyak\nTotal: Rp110700" },
+    { input: ["gula:16000,kopi:12000", "0"], output: "gula: Rp16000\nkopi: Rp12000\nOver Rp30000: none\nTotal: Rp28000" },
+    { input: ["beras:60000", "50"], output: "beras: Rp30000\nOver Rp30000: none\nTotal: Rp30000" },
+  ]}
+  solution={`price_list = input("Price list: ").split(",")
+discount = int(input("Discount (percent): "))
+
+prices = {p.split(":")[0].strip(): int(p.split(":")[1]) for p in price_list}
+new_prices = {item: price * (100 - discount) // 100 for item, price in prices.items()}
+for item, price in new_prices.items():
+    print(f"{item}: Rp{price}")
+
+pricey = [item for item, price in new_prices.items() if price > 30000]
+if pricey:
+    print("Over Rp30000:", ", ".join(pricey))
+else:
+    print("Over Rp30000: none")
+print(f"Total: Rp{sum(price for price in new_prices.values())}")`}
+  reflect={"The comprehension that builds `prices` calls `split(\":\")` twice per item. How would you make it easier to read?"}
+>
+
+A wholesale shop gives the same discount on every item. Ask for the price list on one line in the
+format `item:price`, separated by commas (sometimes with a space after the comma), then ask for the
+discount in percent. Work out each new price as a whole number: `price * (100 - discount) // 100`.
+
+Print every item's new price in the order typed, the items whose new price is **over** Rp30000 (or
+`none`), and the total:
+
+```
+beras: Rp54000
+telur: Rp25200
+minyak: Rp31500
+Over Rp30000: beras, minyak
+Total: Rp110700
+```
+
+</Exercise>

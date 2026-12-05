@@ -1,0 +1,302 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-databases
+stage: 6
+module: Database dengan Flask-SQLAlchemy
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Database dengan Flask-SQLAlchemy.
+---
+
+# Uji Kemampuan: Database dengan Flask-SQLAlchemy
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Stok koperasi sekolah"
+  tests={[
+    { input: ["2", "3"], output: `200
+Buku tulis tersisa 2
+Buku tulis (2), Penggaris (0), Pulpen (20)` },
+    { input: ["1", "20"], output: `200
+Pulpen tersisa 0
+Buku tulis (5), Penggaris (0), Pulpen (0)` },
+    { input: ["1", "25"], output: `400
+Stok tidak cukup
+Buku tulis (5), Penggaris (0), Pulpen (20)` },
+    { input: ["3", "1"], output: `400
+Stok tidak cukup
+Buku tulis (5), Penggaris (0), Pulpen (20)` },
+    { input: ["9", "1"], output: `404
+Buku tulis (5), Penggaris (0), Pulpen (20)` },
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Barang(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(50), unique=True, nullable=False)
+    stok = db.Column(db.Integer, default=0)
+
+@app.get("/barang")
+def daftar_barang():
+    semua = db.session.execute(db.select(Barang).order_by(Barang.nama)).scalars().all()
+    return ", ".join([f"{b.nama} ({b.stok})" for b in semua])
+
+@app.post("/barang/<int:id>/jual")
+def jual(id):
+    barang = db.get_or_404(Barang, id)
+    jumlah = int(request.form["jumlah"])
+    if jumlah > barang.stok:
+        return "Stok tidak cukup", 400
+    barang.stok -= jumlah
+    db.session.commit()
+    return f"{barang.nama} tersisa {barang.stok}"
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([
+        Barang(nama="Pulpen", stok=20),
+        Barang(nama="Buku tulis", stok=5),
+        Barang(nama="Penggaris"),
+    ])
+    db.session.commit()
+
+client = app.test_client()
+id_barang = input("id barang: ")
+jumlah = input("Jumlah: ")
+r = client.post(f"/barang/{id_barang}/jual", data={"jumlah": jumlah})
+print(r.status_code)
+if r.status_code != 404:
+    print(r.get_data(as_text=True))
+print(client.get("/barang").get_data(as_text=True))`}
+  reflect="Penggaris tidak pernah diberi stok, tapi tercetak (0). Dari mana angka itu datang, dan apa yang terjadi pada jual() kalau stoknya None?"
+>
+
+Koperasi sekolah mencatat stok barang di database SQLite di memori.
+
+- Model `Barang` punya kolom `id`, `nama` (wajib diisi, tidak boleh kembar), dan `stok` (angka,
+  default `0`).
+- Saat program mulai, buat tabelnya dan simpan tiga barang, berurutan: `Pulpen` (stok 20),
+  `Buku tulis` (stok 5), dan `Penggaris` (tanpa stok). Jadi id-nya 1, 2, 3.
+- `GET /barang` membalas semua barang **urut nama**, masing-masing `nama (stok)`, dipisah `, `.
+- `POST /barang/<id>/jual` membaca isian `jumlah`. Barang yang tidak ada dibalas 404. Kalau
+  jumlahnya lebih dari stok, balas `Stok tidak cukup` dengan status 400. Kalau cukup, kurangi
+  stoknya, simpan, lalu balas `<nama> tersisa <stok>`.
+
+Di bagian bawah, baca id barang dengan `input("id barang: ")` dan jumlah dengan
+`input("Jumlah: ")`, lalu kirim `POST` penjualan lewat test client. Cetak status code-nya, lalu
+isi response-nya kalau status-nya bukan 404. Terakhir, cetak isi halaman `/barang`. Untuk input
+`2` dan `3`, output-nya:
+
+```
+200
+Buku tulis tersisa 2
+Buku tulis (2), Penggaris (0), Pulpen (20)
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Siswa per kelas"
+  tests={[
+    { input: ["1", "Rina"], output: `201 Rina masuk 10A
+200 10A (3 siswa): Sari, Budi, Rina` },
+    { input: ["2", "Dewi"], output: `201 Dewi masuk 10B
+200 10B (1 siswa): Dewi` },
+    { input: ["1", "   "], output: `400 Nama wajib diisi
+200 10A (2 siswa): Sari, Budi` },
+    { input: ["5", "Andi"], output: `404 Kelas tidak ditemukan
+404 Kelas tidak ditemukan` },
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Kelas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(20), nullable=False)
+    siswa = db.relationship("Siswa", back_populates="kelas")
+
+class Siswa(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100), nullable=False)
+    kelas_id = db.Column(db.Integer, db.ForeignKey("kelas.id"), nullable=False)
+    kelas = db.relationship("Kelas", back_populates="siswa")
+
+@app.get("/kelas/<int:id>")
+def detail_kelas(id):
+    kelas = db.session.get(Kelas, id)
+    if kelas is None:
+        return "Kelas tidak ditemukan", 404
+    nama = [s.nama for s in kelas.siswa]
+    return f"{kelas.nama} ({len(nama)} siswa): " + ", ".join(nama)
+
+@app.post("/kelas/<int:id>/siswa")
+def tambah_siswa(id):
+    kelas = db.session.get(Kelas, id)
+    if kelas is None:
+        return "Kelas tidak ditemukan", 404
+    nama = request.form.get("nama", "").strip()
+    if not nama:
+        return "Nama wajib diisi", 400
+    db.session.add(Siswa(nama=nama, kelas=kelas))
+    db.session.commit()
+    return f"{nama} masuk {kelas.nama}", 201
+
+with app.app_context():
+    db.create_all()
+    a = Kelas(nama="10A")
+    b = Kelas(nama="10B")
+    db.session.add_all([a, b, Siswa(nama="Sari", kelas=a), Siswa(nama="Budi", kelas=a)])
+    db.session.commit()
+
+client = app.test_client()
+id_kelas = input("id kelas: ")
+nama = input("Nama siswa: ")
+r = client.post(f"/kelas/{id_kelas}/siswa", data={"nama": nama})
+print(r.status_code, r.get_data(as_text=True))
+r = client.get(f"/kelas/{id_kelas}")
+print(r.status_code, r.get_data(as_text=True))`}
+  reflect="Siswa baru disimpan dengan kelas=kelas, bukan kelas_id=id. Apa bedanya, dan kenapa keduanya sama-sama berhasil?"
+>
+
+Tata usaha sekolah mencatat siswa per kelas. Tulis dari nol dua model yang berelasi
+one-to-many: satu `Kelas` (kolom `id`, `nama`) punya banyak `Siswa` (kolom `id`, `nama`, dan
+foreign key `kelas_id` yang wajib diisi). Hubungkan dengan `back_populates`: `Kelas.siswa` dan
+`Siswa.kelas`.
+
+- Saat program mulai, simpan kelas `10A` (id 1) dan `10B` (id 2), lalu siswa `Sari` dan `Budi`
+  di kelas `10A`, berurutan.
+- `GET /kelas/<id>` membalas misalnya `10A (2 siswa): Sari, Budi`.
+- `POST /kelas/<id>/siswa` membaca isian `nama` (dibersihkan dengan `.strip()`). Kalau kosong,
+  balas `Nama wajib diisi` dengan status 400. Kalau terisi, simpan siswanya di kelas itu dan
+  balas `<nama> masuk <kelas>` dengan status 201.
+- Di kedua route, kelas yang tidak ada dibalas `Kelas tidak ditemukan` dengan status 404.
+
+Di bagian bawah, baca id kelas dengan `input("id kelas: ")` dan nama dengan
+`input("Nama siswa: ")`. Kirim `POST` untuk menambah siswa, lalu `GET` kelas yang sama. Untuk
+setiap response, cetak `print(r.status_code, r.get_data(as_text=True))`. Untuk input `1` dan
+`Rina`, output-nya:
+
+```
+201 Rina masuk 10A
+200 10A (3 siswa): Sari, Budi, Rina
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Cari buku per penulis"
+  tests={[
+    { input: ["Hujan", "Tere Liye"], output: `201 Buku ditambahkan
+200 Karya Tere Liye: Bumi, Hujan, Pulang` },
+    { input: ["Hujan", "Andrea Hirata"], output: `201 Buku ditambahkan
+200 Karya Andrea Hirata: Laskar Pelangi, Sang Pemimpi` },
+    { input: ["  ", "Tere Liye"], output: `400 Judul wajib diisi
+200 Karya Tere Liye: Bumi, Pulang` },
+    { input: ["Hujan", "Dee Lestari"], output: `201 Buku ditambahkan
+404 Belum ada buku karya Dee Lestari` },
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Penulis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(100), nullable=False)
+    buku = db.relationship("Buku", back_populates="penulis")
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis_id = db.Column(db.Integer, db.ForeignKey("penulis.id"), nullable=False)
+    penulis = db.relationship("Penulis", back_populates="buku")
+
+@app.post("/buku")
+def tambah_buku():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        return "Judul wajib diisi", 400
+    penulis = db.get_or_404(Penulis, int(request.form["penulis_id"]))
+    db.session.add(Buku(judul=judul, penulis=penulis))
+    db.session.commit()
+    return "Buku ditambahkan", 201
+
+@app.get("/cari")
+def cari():
+    nama = request.args.get("penulis", "")
+    query = db.select(Buku).join(Buku.penulis).where(Penulis.nama == nama).order_by(Buku.judul)
+    hasil = db.session.execute(query).scalars().all()
+    if not hasil:
+        return f"Belum ada buku karya {nama}", 404
+    return f"Karya {nama}: " + ", ".join([b.judul for b in hasil])
+
+with app.app_context():
+    db.create_all()
+    tere = Penulis(nama="Tere Liye")
+    andrea = Penulis(nama="Andrea Hirata")
+    db.session.add_all([
+        Buku(judul="Pulang", penulis=tere),
+        Buku(judul="Sang Pemimpi", penulis=andrea),
+        Buku(judul="Bumi", penulis=tere),
+        Buku(judul="Laskar Pelangi", penulis=andrea),
+    ])
+    db.session.commit()
+
+client = app.test_client()
+judul = input("Judul baru: ")
+nama = input("Cari penulis: ")
+r = client.post("/buku", data={"judul": judul, "penulis_id": "1"})
+print(r.status_code, r.get_data(as_text=True))
+r = client.get("/cari", query_string={"penulis": nama})
+print(r.status_code, r.get_data(as_text=True))`}
+  reflect="Pencarian memakai join karena yang diketik pengunjung adalah nama penulis, bukan id-nya. Bagaimana kamu menulis pencarian yang sama kalau yang diketahui id penulisnya?"
+>
+
+Perpustakaan sekolah ingin menambah buku dan mencari buku berdasarkan nama penulis. Tulis dari
+nol dua model yang berelasi one-to-many: `Penulis` (kolom `id`, `nama`) dan `Buku` (kolom `id`,
+`judul`, dan foreign key `penulis_id`), dihubungkan dengan `Penulis.buku` dan `Buku.penulis`.
+
+- Saat program mulai, simpan penulis `Tere Liye` (id 1) dan `Andrea Hirata` (id 2), dengan buku
+  `Pulang` dan `Bumi` karya Tere Liye, serta `Sang Pemimpi` dan `Laskar Pelangi` karya Andrea
+  Hirata.
+- `POST /buku` membaca isian `judul` (dibersihkan dengan `.strip()`) dan `penulis_id`. Judul
+  kosong dibalas `Judul wajib diisi` dengan status 400. Kalau benar, simpan bukunya dan balas
+  `Buku ditambahkan` dengan status 201.
+- `GET /cari` membaca nama penulis dari query string `penulis`, lalu mencari bukunya dengan
+  `join`, urut judul. Balas `Karya <nama>: <judul dipisah ", ">`, atau
+  `Belum ada buku karya <nama>` dengan status 404 kalau tidak ada.
+
+Di bagian bawah, baca judul baru dengan `input("Judul baru: ")` dan nama penulis yang dicari
+dengan `input("Cari penulis: ")`. Kirim `POST /buku` dengan judul itu dan `penulis_id` `"1"`, lalu
+kirim pencarian dengan `query_string`. Untuk setiap response, cetak
+`print(r.status_code, r.get_data(as_text=True))`. Untuk input `Hujan` dan `Tere Liye`,
+output-nya:
+
+```
+201 Buku ditambahkan
+200 Karya Tere Liye: Bumi, Hujan, Pulang
+```
+
+</Exercise>

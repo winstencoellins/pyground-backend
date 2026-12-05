@@ -3,7 +3,7 @@ title: Dataclass
 slug: dataclasses
 stage: 3
 module: OOP Bagian 2
-order: 3
+order: 5
 isFree: false
 estimatedMinutes: 15
 description: Pakai @dataclass untuk membuat class penyimpan data tanpa menulis __init__, __repr__, dan __eq__ sendiri.
@@ -48,6 +48,23 @@ print(mie == Produk("Indomie", 3500, 40))`} />
 
 Cukup tulis nama field dan tipenya (`nama: str`). `@dataclass` otomatis membuat `__init__`,
 `__repr__`, dan `__eq__` untukmu.
+
+<CodeTrace caption="Perhatikan kamu tidak menulis __init__, __repr__, atau __eq__, tapi ketiganya bekerja." code={`from dataclasses import dataclass
+
+@dataclass
+class Produk:
+    nama: str
+    harga: int
+
+mie = Produk("Indomie", 3500)
+print(mie)
+print(mie == Produk("Indomie", 3500))`} steps={[
+  { line: 1, say: "Ambil dekorator dataclass dari modul bawaan dataclasses." },
+  { line: 3, say: "@dataclass membaca field nama dan harga, lalu menulis __init__, __repr__, dan __eq__ untuk class ini." },
+  { line: 8, say: "__init__ buatan @dataclass mengisi setiap field sesuai urutan argumen.", vars: { mie: "Produk(nama='Indomie', harga=3500)", "mie.harga": "3500" } },
+  { line: 9, say: "__repr__ buatan @dataclass menampilkan nama class beserta isi field-nya.", out: "Produk(nama='Indomie', harga=3500)" },
+  { line: 10, say: "__eq__ buatan @dataclass membandingkan isi field, jadi dua object terpisah dianggap sama.", out: "True" },
+]} />
 
 <Callout type="info">
   Tulisan `: str` dan `: int` disebut **type hint**. Di dataclass, type hint wajib ada karena
@@ -175,11 +192,17 @@ dalam di modul berikutnya.
 
 ## Latihan
 
-Buat dataclass `Menu` untuk warung dengan field `nama`, `harga`, dan `pedas` (default `False`).
-Lalu buat dataclass `Struk` dengan field `pelanggan` dan `daftar` (list `Menu`, pakai
-`default_factory`), serta method `total()`.
-
-<Playground initialCode={`from dataclasses import dataclass, field
+<Exercise
+  type="guided"
+  title="Struk warung dengan dataclass"
+  steps={[
+    "Klik Jalankan. `Menu` baru punya field `nama`.",
+    "Tambahkan field `harga: int` dan `pedas: bool = False` di `Menu`. Field dengan default harus ditulis paling bawah.",
+    "Buat dataclass `Struk` dengan field `pelanggan: str` dan `daftar: list = field(default_factory=list)`.",
+    "Tambahkan method `total(self)` di `Struk` yang menjumlahkan `harga` semua menu di `self.daftar`.",
+    "Di bagian bawah, buat `soto` seharga `15000` dan `geprek` (`Ayam geprek`, `20000`, pedas), cetak keduanya, lalu buat `Struk` untuk `Budi`, tambahkan kedua menu ke `daftar`, dan cetak `struk.pelanggan` dan `struk.total()`.",
+  ]}
+  starter={`from dataclasses import dataclass, field
 
 @dataclass
 class Menu:
@@ -189,7 +212,111 @@ class Menu:
 # TODO: buat dataclass Struk dengan pelanggan, daftar, dan method total()
 
 soto = Menu("Soto ayam")
-print(soto)`} />
+print(soto)
+# TODO: buat geprek, cetak, lalu buat Struk untuk Budi
+`}
+  tests={[
+    { output: "Menu(nama='Soto ayam', harga=15000, pedas=False)\nMenu(nama='Ayam geprek', harga=20000, pedas=True)\nBudi 35000" },
+  ]}
+  hints={[
+    "Kamu tidak perlu menulis `__init__` atau `__repr__`. `@dataclass` yang membuatnya, termasuk tampilan `Menu(nama=..., harga=..., pedas=...)`.",
+    "`daftar: list = []` akan ditolak dengan `ValueError`. Pakai `field(default_factory=list)`.",
+    "`total()` bisa ditulis `return sum(m.harga for m in self.daftar)` atau dengan loop biasa.",
+  ]}
+  solution={`from dataclasses import dataclass, field
+
+@dataclass
+class Menu:
+    nama: str
+    harga: int
+    pedas: bool = False
+
+@dataclass
+class Struk:
+    pelanggan: str
+    daftar: list = field(default_factory=list)
+
+    def total(self):
+        jumlah = 0
+        for menu in self.daftar:
+            jumlah += menu.harga
+        return jumlah
+
+soto = Menu("Soto ayam", 15000)
+geprek = Menu("Ayam geprek", 20000, pedas=True)
+print(soto)
+print(geprek)
+
+struk = Struk("Budi")
+struk.daftar.append(soto)
+struk.daftar.append(geprek)
+print(struk.pelanggan, struk.total())`}
+  reflect={"Coba buat `Struk(\"Ani\")` kedua lalu cetak `daftar`-nya. Kenapa isinya kosong, padahal daftar milik Budi sudah berisi dua menu?"}
+>
+
+Buat dataclass `Menu` untuk warung dengan field `nama`, `harga`, dan `pedas` (default `False`).
+Lalu buat dataclass `Struk` dengan field `pelanggan` dan `daftar` (list `Menu`, pakai
+`default_factory`), serta method `total()`.
+
+Program mencetak menu `Soto ayam` (`15000`), menu `Ayam geprek` (`20000`, pedas), lalu nama
+pelanggan `Budi` dan total struknya: `Budi 35000`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Cek stok warung"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3", "Gula,15000,10", "Kopi,2000", "Teh,5000,0"], output: "Barang(nama='Gula', harga=15000, stok=10)\nBarang(nama='Kopi', harga=2000, stok=0)\nBarang(nama='Teh', harga=5000, stok=0)\nHabis: Kopi, Teh" },
+    { input: ["1", "Beras,12000,5"], output: "Barang(nama='Beras', harga=12000, stok=5)\nHabis: -" },
+    { input: ["2", "Telur,2500", "Mi instan,3500"], output: "Barang(nama='Telur', harga=2500, stok=0)\nBarang(nama='Mi instan', harga=3500, stok=0)\nHabis: Telur, Mi instan" },
+  ]}
+  hints={[
+    "Field `stok` diberi default `0`, jadi `Barang(\"Kopi\", 2000)` tetap boleh.",
+    "`bagian = baris.split(\",\")` memberi 2 atau 3 bagian. Cek `len(bagian)` untuk tahu apakah stoknya ditulis.",
+    "Kumpulkan nama barang yang `stok`-nya `0` di list, lalu cetak dengan `\", \".join(...)`, atau `-` kalau list-nya kosong.",
+  ]}
+  solution={`from dataclasses import dataclass
+
+@dataclass
+class Barang:
+    nama: str
+    harga: int
+    stok: int = 0
+
+n = int(input("Jumlah barang: "))
+daftar = []
+for _ in range(n):
+    bagian = input("Barang: ").split(",")
+    if len(bagian) == 3:
+        barang = Barang(bagian[0], int(bagian[1]), int(bagian[2]))
+    else:
+        barang = Barang(bagian[0], int(bagian[1]))
+    daftar.append(barang)
+
+for barang in daftar:
+    print(barang)
+
+habis = [b.nama for b in daftar if b.stok == 0]
+if habis:
+    print("Habis:", ", ".join(habis))
+else:
+    print("Habis: -")`}
+  reflect={"Barang yang stoknya tidak ditulis otomatis dianggap habis. Untuk warung, apakah default `0` itu pilihan yang aman, atau lebih baik stoknya wajib diisi?"}
+>
+
+Bu Ani mencatat barang warungnya. Buat dataclass `Barang` dengan field `nama` (`str`), `harga`
+(`int`), dan `stok` (`int`, default `0`).
+
+Program meminta jumlah barang, lalu setiap barang dalam satu baris `nama,harga,stok`. Kalau stok
+belum dihitung, Bu Ani hanya menulis `nama,harga`.
+
+Cetak setiap `Barang` dengan `print()` (tampilan bawaan dataclass), lalu baris `Habis:` berisi
+nama barang yang stoknya `0`, dipisah `, `. Kalau tidak ada, cetak `Habis: -`.
+
+</Exercise>
 
 ## Kuis
 

@@ -1,0 +1,421 @@
+---
+title: Menerima Data Formulir
+slug: handling-forms
+stage: 6
+module: Formulir
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Buat formulir HTML dengan method POST dan baca isinya di Flask lewat request.form.
+---
+
+# Menerima Data Formulir
+
+Sejauh ini aplikasimu hanya *mengirim* halaman ke browser. Data dari pengguna paling jauh
+datang lewat query string (`request.args`). Padahal hampir semua aplikasi web butuh menerima
+data: formulir pesanan warung, buku tamu, pendaftaran ekskul, atau daftar tugas kuliah.
+
+Di lesson ini kamu belajar membuat formulir HTML dan membaca isinya di Flask.
+
+## Formulir dan route-nya
+
+Halaman pesanan warung memakai kerangka `base.html` seperti di modul Jinja2, dan formulirnya
+ada di `pesan.html`. Tampilkan halamannya lewat route `GET`:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/pesan")
+def form_pesan():
+    return render_template("pesan.html")
+
+client = app.test_client()
+response = client.get("/pesan")
+print(response.status_code)
+print(response.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Warung Bu Ani{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/pesan.html": `{% extends "base.html" %}
+
+{% block judul %}Pesan Makanan{% endblock %}
+
+{% block isi %}
+  <h1>Pesan Makanan</h1>
+  <form method="post" action="/pesan">
+    <label>Nama <input name="nama"></label>
+    <label>Menu <input name="menu"></label>
+    <button>Pesan</button>
+  </form>
+{% endblock %}`, "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 2rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}` }} />
+
+Yang penting dari formulir ini, dilihat dari sisi Flask:
+
+- `method="post"` dan `action="/pesan"` harus cocok dengan route yang menerimanya. Di sini
+  route itu nanti adalah `POST /pesan`. Kalau `action` tidak ditulis, data dikirim ke URL
+  halaman itu sendiri.
+- Dengan `method="post"`, isian dikirim di **body** request, bukan di query string, jadi
+  Flask menaruhnya di `request.form`, bukan `request.args`.
+- `name="..."` setiap isian menjadi kunci yang kamu pakai di Flask. Isian tanpa `name` tidak
+  ikut terkirim.
+
+Saat tombol ditekan, browser mengirim request `POST /pesan` dengan body seperti
+`nama=Dodi&menu=Nasi+goreng`.
+
+## Membaca isian dengan `request.form`
+
+Di sisi Flask, isi formulir tersedia di `request.form`. Bentuknya mirip dictionary: kuncinya
+adalah `name` setiap isian.
+
+Di playground tidak ada tombol untuk ditekan. Sebagai gantinya, test client bisa mengirim
+POST dengan `data={...}`. Ia mengirim data persis seperti browser mengirim formulir.
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/pesan")
+def terima_pesanan():
+    print("Isi formulir:", request.form.to_dict())
+    nama = request.form["nama"]
+    menu = request.form["menu"]
+    return f"Pesanan diterima: {menu} untuk {nama}"
+
+client = app.test_client()
+response = client.post("/pesan", data={"nama": "Dodi", "menu": "Nasi goreng"})
+print(response.status_code)
+print(response.get_data(as_text=True))`} />
+
+`request.form.to_dict()` mengubah isi formulir menjadi dictionary biasa, supaya mudah dicetak.
+`print` di dalam view muncul juga, karena view function tetap fungsi Python biasa. Di
+komputermu, output itu muncul di terminal tempat `flask run` berjalan.
+
+Ikuti perjalanan satu request POST dari test client sampai kembali sebagai response:
+
+<CodeTrace caption="Isian yang tidak dikirim mendapat nilai default dari .get()." code={`from flask import Flask, request
+app = Flask(__name__)
+@app.post("/pesan")
+def pesan():
+    nama = request.form.get("nama", "Tamu")
+    menu = request.form["menu"]
+    return f"{nama} memesan {menu}"
+client = app.test_client()
+response = client.post("/pesan", data={"menu": "Soto ayam"})
+print(response.status_code)
+print(response.get_data(as_text=True))`} steps={[
+  { line: 3, say: "@app.post berarti route /pesan hanya menerima method POST." },
+  { line: 8, say: "Test client berperan sebagai browser." },
+  { line: 9, say: "Kirim POST ke /pesan dengan satu isian saja: menu. Isian nama tidak dikirim." },
+  { line: 5, say: "Flask memanggil view. nama tidak ada di formulir, jadi .get() memberi nilai default 'Tamu'.", vars: { "nama": "'Tamu'" } },
+  { line: 6, say: "menu ada di formulir, jadi request.form['menu'] aman dipakai.", vars: { "menu": "'Soto ayam'" } },
+  { line: 7, say: "String yang dikembalikan view menjadi body response." },
+  { line: 10, say: "Kembali di program utama: variabel lokal view sudah hilang, response berstatus 200.", vars: { "nama": null, "menu": null }, out: "200" },
+  { line: 11, say: "Body response berisi teks dari view.", out: "Tamu memesan Soto ayam" },
+]} />
+
+## Isian yang hilang: `[]` atau `.get()`?
+
+`request.form["menu"]` mirip dictionary: kalau kuncinya tidak ada, terjadi error. Bedanya,
+aplikasimu tidak berhenti. Flask membalas **400 Bad Request** ke pengguna. (Saat berjalan
+dengan `--debug` di komputermu, Flask sengaja menampilkan halaman error `BadRequestKeyError`
+yang menyebut nama isian yang hilang, supaya kamu mudah menemukan bug-nya.)
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/pesan")
+def terima_pesanan():
+    menu = request.form["menu"]
+    return f"Menu: {menu}"
+
+client = app.test_client()
+response = client.post("/pesan", data={"nama": "Dodi"})
+print(response.status_code)`} />
+
+Kalau sebuah isian boleh kosong, pakai `.get(nama, default)`. `.get()` juga punya parameter
+`type`: nilainya diubah ke tipe itu, dan kalau gagal, default yang dipakai.
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/pesan")
+def terima_pesanan():
+    nama = request.form.get("nama", "Tamu")
+    menu = request.form.get("menu", "Es teh")
+    jumlah = request.form.get("jumlah", 1, type=int)
+    return f"{nama}: {jumlah} x {menu}"
+
+client = app.test_client()
+r1 = client.post("/pesan", data={"nama": "Sari", "menu": "Mie ayam", "jumlah": "2"})
+print(r1.get_data(as_text=True))
+r2 = client.post("/pesan", data={"menu": "Bakso"})
+print(r2.get_data(as_text=True))
+r3 = client.post("/pesan", data={"jumlah": "dua"})
+print(r3.get_data(as_text=True))`} />
+
+Perhatikan: semua isian formulir datang sebagai **string**, termasuk `"2"`. Tanpa
+`type=int`, kamu harus mengubahnya sendiri dengan `int()`.
+
+<Callout type="info">
+  `request.args` dan `request.form` bentuknya sama, tapi sumbernya beda. `request.args` dibaca
+  dari query string di URL (formulir `method="get"`, misalnya kotak pencarian). `request.form`
+  dibaca dari body request POST. Data rahasia atau data yang mengubah sesuatu (password,
+  pesanan) selalu dikirim dengan POST.
+</Callout>
+
+## Satu route untuk GET dan POST
+
+Pola yang paling sering kamu lihat: satu URL menampilkan formulir (GET) sekaligus menerimanya
+(POST). Seperti di modul Route, tulis `methods=["GET", "POST"]` dan cek `request.method` untuk
+membedakannya. Bedanya, sekarang kamu benar-benar membaca isi formulirnya.
+
+<Playground initialCode={`from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/tamu", methods=["GET", "POST"])
+def buku_tamu():
+    nama = None
+    if request.method == "POST":
+        nama = request.form.get("nama", "")
+    return render_template("tamu.html", nama=nama)
+
+client = app.test_client()
+halaman_get = client.get("/tamu").get_data(as_text=True)
+print("Ada ucapan terima kasih di GET?", "Terima kasih" in halaman_get)
+print(client.post("/tamu", data={"nama": "Budi"}).get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Warung Bu Ani{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/tamu.html": `{% extends "base.html" %}
+
+{% block judul %}Buku Tamu{% endblock %}
+
+{% block isi %}
+  <h1>Buku Tamu</h1>
+  {% if nama %}
+    <p>Terima kasih, {{ nama }}!</p>
+  {% endif %}
+  <form method="post">
+    <label>Nama <input name="nama"></label>
+    <button>Kirim</button>
+  </form>
+{% endblock %}` }} />
+
+Saat GET, `nama` bernilai `None`, jadi blok `{% if %}` tidak menampilkan apa-apa. Halaman yang
+dicetak adalah hasil POST: perhatikan `<p>Terima kasih, Budi!</p>` di dalam `<main>`. Baris
+kosong di output berasal dari baris `{% if %}` dan `{% block %}`, seperti di modul Jinja2.
+Formulir di sini tidak punya `action`, jadi data dikirim kembali ke `/tamu`.
+
+## Checkbox: satu nama, banyak nilai
+
+Beberapa checkbox bisa memakai `name` yang sama, misalnya topping martabak. `request.form.get()`
+hanya mengambil nilai pertama. Untuk semuanya, pakai `getlist()`:
+
+```html
+<input type="checkbox" name="topping" value="keju">
+<input type="checkbox" name="topping" value="cokelat">
+<input type="checkbox" name="topping" value="kacang">
+```
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/martabak")
+def pesan_martabak():
+    topping = request.form.getlist("topping")
+    if not topping:
+        return "Martabak polos"
+    return "Topping: " + ", ".join(topping)
+
+client = app.test_client()
+r1 = client.post("/martabak", data={"topping": ["keju", "cokelat"]})
+print(r1.get_data(as_text=True))
+r2 = client.post("/martabak", data={})
+print(r2.get_data(as_text=True))`} />
+
+Di test client, beberapa nilai untuk satu nama ditulis sebagai list.
+
+## Di komputermu
+
+Di komputermu, susunannya sama seperti tab di playground: HTML di folder
+`templates/`, CSS di `static/`, kode Python di `app.py`. Di folder proyek Flask-mu (dengan virtual environment
+aktif), buat file-file ini:
+
+<FileTree>
+{`warung-flask/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    └── pesan.html`}
+</FileTree>
+
+Isi `templates/base.html`, `templates/pesan.html`, dan `static/style.css` sama persis dengan
+tab-tab di playground pertama lesson ini.
+
+Isi `app.py` (seluruh file):
+
+```python
+from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/pesan", methods=["GET", "POST"])
+def pesan():
+    if request.method == "POST":
+        nama = request.form.get("nama", "Tamu")
+        menu = request.form.get("menu", "Es teh")
+        return f"Pesanan diterima: {menu} untuk {nama}"
+    return render_template("pesan.html")
+```
+
+Lalu jalankan servernya:
+
+<TerminalBlock command="flask --app app run --debug" output={` * Running on http://127.0.0.1:5000`} />
+
+Buka `http://127.0.0.1:5000/pesan`, isi formulir, lalu tekan tombolnya. Di tab **Network**
+DevTools kamu bisa melihat request POST beserta isian yang dikirim.
+
+<Callout type="warning">
+  Jangan pernah percaya isi formulir begitu saja. Pengguna bisa mengosongkan isian, mengetik
+  huruf di kolom angka, atau mengirim request tanpa lewat formulirmu sama sekali. Di lesson
+  berikutnya kamu belajar memvalidasi data ini.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Formulir daftar tugas"
+  steps={[
+    "Import `Flask` dan `request` dari `flask`, lalu buat `app = Flask(__name__)`.",
+    "Buat route `POST /tugas` dengan `@app.post(\"/tugas\")` dan view function bernama `tambah_tugas`.",
+    "Di dalam view, baca isian `judul` dengan `request.form.get(\"judul\", \"\")` dan isian `prioritas` dengan `request.form.get(\"prioritas\", \"biasa\")`.",
+    "Masih di dalam view, kembalikan f-string `Tugas ditambahkan: {judul} (prioritas {prioritas})`.",
+    "Di bawah view, buat `client = app.test_client()` dan baca judul dari pengguna: `judul = input(\"Judul tugas: \")`.",
+    "Kirim POST pertama hanya dengan judul: `client.post(\"/tugas\", data={\"judul\": judul})`, lalu cetak isi response-nya dengan `get_data(as_text=True)`.",
+    "Kirim POST kedua dengan judul yang sama dan `\"prioritas\": \"tinggi\"`, lalu cetak isi response-nya juga. Jalankan, lalu klik Cek jawaban.",
+  ]}
+  tests={[
+    { input: ["Laporan praktikum"], output: `Tugas ditambahkan: Laporan praktikum (prioritas biasa)
+Tugas ditambahkan: Laporan praktikum (prioritas tinggi)` },
+    { input: ["Baca bab 3"], output: `Tugas ditambahkan: Baca bab 3 (prioritas biasa)
+Tugas ditambahkan: Baca bab 3 (prioritas tinggi)` },
+  ]}
+  hints={[
+    "Bentuk view POST: `@app.post(\"/tugas\")` di atas `def tambah_tugas():`.",
+    "Isian yang boleh tidak dikirim dibaca dengan `request.form.get(nama, default)`. Request pertama tidak mengirim `prioritas`, jadi nilainya jatuh ke `\"biasa\"`.",
+    "Mengirim formulir dari test client: `r1 = client.post(\"/tugas\", data={\"judul\": judul})`, lalu `print(r1.get_data(as_text=True))`.",
+  ]}
+  solution={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/tugas")
+def tambah_tugas():
+    judul = request.form.get("judul", "")
+    prioritas = request.form.get("prioritas", "biasa")
+    return f"Tugas ditambahkan: {judul} (prioritas {prioritas})"
+
+client = app.test_client()
+judul = input("Judul tugas: ")
+r1 = client.post("/tugas", data={"judul": judul})
+print(r1.get_data(as_text=True))
+r2 = client.post("/tugas", data={"judul": judul, "prioritas": "tinggi"})
+print(r2.get_data(as_text=True))`}
+  reflect="Kenapa prioritas cocok dibaca dengan .get() dan default, sedangkan judul sebenarnya wajib ada? Apa yang sebaiknya terjadi kalau judul kosong?"
+>
+
+Buat dari nol aplikasi daftar tugas kuliah yang punya satu route: `POST /tugas`. Route ini
+menerima isian `judul` dan isian opsional `prioritas` (kalau tidak dikirim, pakai `biasa`), lalu
+membalas dengan teks `Tugas ditambahkan: <judul> (prioritas <prioritas>)`.
+
+Program-mu lalu membaca satu judul dengan `input("Judul tugas: ")` dan mengirim dua POST
+lewat test client: pertama hanya dengan judul, kedua dengan judul dan prioritas `tinggi`.
+Cetak isi kedua response. Kalau judulnya `Laporan praktikum`, output-nya persis:
+
+```
+Tugas ditambahkan: Laporan praktikum (prioritas biasa)
+Tugas ditambahkan: Laporan praktikum (prioritas tinggi)
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Isian formulir mana yang ikut terkirim ke server?",
+      options: ["Semua isian di dalam <form>", "Hanya isian yang punya atribut name", "Hanya isian yang punya placeholder"],
+      answer: 1,
+      explanation: "Browser hanya mengirim isian yang punya name. Nama itu menjadi kunci di request.form.",
+    },
+    {
+      question: "Apa yang terjadi kalau view membaca request.form[\"menu\"] tetapi isian menu tidak dikirim?",
+      options: ["Nilainya None", "Flask membalas 400 Bad Request", "Nilainya string kosong"],
+      answer: 1,
+      explanation: "Kunci yang tidak ada di request.form membuat Flask membalas 400. Pakai .get() untuk isian opsional.",
+    },
+    {
+      question: "Apa yang dicetak program ini?",
+      code: `@app.post("/beli")
+def beli():
+    jumlah = request.form.get("jumlah", 1, type=int)
+    return str(jumlah * 2)
+
+r = app.test_client().post("/beli", data={"jumlah": "tiga"})
+print(r.get_data(as_text=True))`,
+      options: ["tigatiga", "2", "400"],
+      answer: 1,
+      explanation: "\"tiga\" gagal diubah ke int, jadi .get() memakai default 1. 1 * 2 = 2.",
+    },
+    {
+      question: "Beberapa checkbox memakai name=\"topping\". Bagaimana membaca semua nilai yang dicentang?",
+      options: ["request.form[\"topping\"]", "request.form.get(\"topping\")", "request.form.getlist(\"topping\")"],
+      answer: 2,
+      explanation: "getlist() mengembalikan list semua nilai. [] dan .get() hanya memberi nilai pertama.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Formulir `<form method="post">` mengirim isiannya di body request; setiap isian butuh `name`.
+- Di Flask, isi formulir dibaca dari `request.form`, dan semua nilainya berupa string.
+- `request.form["x"]` membalas 400 kalau isian tidak ada; `request.form.get("x", default)`
+  lebih aman untuk isian opsional, dan `type=int` sekalian mengubah tipenya.
+- Satu route bisa menangani GET (tampilkan formulir) dan POST (terima data) dengan
+  `methods=["GET", "POST"]` dan `request.method`.
+- `getlist()` mengambil semua nilai untuk satu nama, misalnya checkbox.
+- Di playground, `client.post(url, data={...})` menggantikan browser yang mengirim formulir.

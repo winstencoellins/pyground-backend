@@ -1,0 +1,1367 @@
+---
+title: "Capstone: A Notes App"
+slug: capstone-notes-app
+stage: 6
+module: Capstone Project
+order: 1
+isFree: false
+estimatedMinutes: 90
+description: Build a complete notes app yourself, step by step, with routes, templates, forms, a database, login, and a JSON API.
+---
+
+# Capstone: A Notes App
+
+Congratulations, you've reached the end of Stage 6! Now it's time to build one complete app
+yourself, from scratch: **MyNotes**, a personal app for your study notes.
+
+Every user logs in first, then can write notes and see a list of their own notes. The same app
+also has a JSON API, so another app (a phone app, for example) could use it later.
+
+| Feature | Learned in module |
+| --- | --- |
+| Related `User` and `Note` tables | Databases with Flask-SQLAlchemy |
+| Pages with `base.html` and `{% extends %}` | Jinja2 Templates |
+| Add-note form, validation, flash | Forms |
+| Hashed passwords, login, protected pages | Authentication with Flask-Login |
+| `GET /api/notes` returning JSON | REST APIs |
+
+## How this project works
+
+The project has five steps, and every step is an exercise with an empty editor. In step 1 you
+write the program from its first line. In each following step, copy your program from the step
+before into the new editor, then add one feature. The tests in each step run your whole program,
+so the earlier features have to keep working.
+
+The Python code lives in one file, `main.py`, and from step 2 on, the templates go in the
+`templates/...` tabs next to it (and the CSS in the `static/style.css` tab). The bottom of the program always uses the test client to try the
+app, just like in the earlier lessons. When you copy your work to the next step, copy the content
+of every template tab too.
+
+<Callout type="tip">
+  Also keep a copy of your program on your computer after each step: `main.py` as `app.py`, and
+  each template in a `templates/` folder. At the end of the lesson, you'll run this app on your own computer.
+</Callout>
+
+## Step 1: the User and Note models
+
+Start with the data. One user has many notes, so we use a one-to-many relationship as in the
+Relationships Between Tables lesson: a `db.ForeignKey` in `Note`, and a `db.relationship` with
+`back_populates` in both models. The password is never stored as is; we only store its hash.
+
+To save typing, a `Note` only has a title. You can add a body to your notes yourself later.
+
+<Exercise
+  type="guided"
+  title="Step 1: models and starting data"
+  steps={[
+    "Import `Flask`, `SQLAlchemy` (from `flask_sqlalchemy`), and `generate_password_hash` and `check_password_hash` (from `werkzeug.security`). Create `app = Flask(__name__)`.",
+    "Set `app.config[\"SECRET_KEY\"] = \"change-in-production\"` and `app.config[\"SQLALCHEMY_DATABASE_URI\"] = \"sqlite://\"`, then create `db = SQLAlchemy(app)`.",
+    "Create a `User` model with the columns `id` (primary key), `username` (`String(50)`, unique, required), and `password_hash` (`String(200)`, required), plus `notes = db.relationship(\"Note\", back_populates=\"user\")`.",
+    "Create a `Note` model with the columns `id`, `title` (`String(100)`, required), and `user_id` (`db.ForeignKey(\"user.id\")`, required), plus `user = db.relationship(\"User\", back_populates=\"notes\")`.",
+    "Inside `with app.app_context():`, call `db.create_all()`. Create `rina` with the username `rina` and the password `secret123`, hashed, then add two notes that belong to her: `Learn Flask` and `Buy a notebook` (in that order). Save with `db.session.commit()`.",
+    "Still inside the `with` block, print `\"Rina's notes:\"` followed by the list of her note titles, then `\"Correct password:\"` followed by the result of `check_password_hash` for `secret123`.",
+  ]}
+  tests={[
+    { output: `Rina's notes: ['Learn Flask', 'Buy a notebook']
+Correct password: True` },
+  ]}
+  hints={[
+    "A required column looks like `db.Column(db.String(100), nullable=False)`. A unique column also gets `unique=True`.",
+    "The table name of the `User` model is `user` (lowercase), so the foreign key is `db.ForeignKey(\"user.id\")`.",
+    "When you create a note with `Note(title=\"Learn Flask\", user=rina)`, it automatically shows up in `rina.notes`.",
+    "You can build the list of titles with `[note.title for note in rina.notes]`.",
+  ]}
+  solution={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("secret123"))
+    db.session.add(rina)
+    db.session.add(Note(title="Learn Flask", user=rina))
+    db.session.add(Note(title="Buy a notebook", user=rina))
+    db.session.commit()
+    print("Rina's notes:", [note.title for note in rina.notes])
+    print("Correct password:", check_password_hash(rina.password_hash, "secret123"))`}
+>
+
+Start from an empty editor. Build a Flask app with an in-memory SQLite database, two models
+(`User` and `Note`, where one user has many notes), and starting data: the user `rina` with two
+notes. The output must match the test below exactly.
+
+</Exercise>
+
+## Step 2: pages with templates
+
+As in the Jinja2 module, templates are HTML files in the `templates/` folder, right next to your
+app file. `render_template("notes.html", ...)` looks for them in that folder.
+
+<FileTree>
+{`mynotes/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    ├── notes.html
+    └── login.html`}
+</FileTree>
+
+In Playgrounds and exercises, the `main.py` file plays the role of `app.py`, and the
+`templates/...` and `static/style.css` tabs next to it are the files in those two folders.
+
+As in the Template Inheritance lesson, `base.html` is the only complete HTML page: it holds the
+`<head>`, the link to `style.css` through `url_for('static', ...)`, the `<nav>`, and the `<main>`.
+The other pages only fill in its blocks. Design the page first with fake data, without a
+database:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/")
+def index():
+    dodi = {"username": "dodi", "notes": [{"title": "Practice questions"}, {"title": "Buy a <b>pen</b>"}]}
+    return render_template("notes.html", user=dodi)
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`} files={{
+  "templates/base.html": `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+`,
+  "templates/notes.html": `
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.username }}'s notes</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.title }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}
+`,
+  "static/style.css": `
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}
+`,
+}} />
+
+The output is a complete page; the part that changes from page to page is inside `<main>`. The
+output also has blank lines and spaces at the start of lines. A line holding a `{% ... %}` tag
+produces no text, but its line break still ends up in the HTML. Browsers ignore whitespace like
+that, so the page looks the same. In this project's exercises, indentation and blank lines also
+don't count when your output is checked.
+
+Notice two more things. First, `{{ user.username }}` can read a dictionary too, so this fake data
+can be swapped for a real `User` object without changing the template. Second, autoescaping turns
+`<b>` into `&lt;b&gt;`, so a note can't inject HTML into the page.
+
+The three files above (`base.html`, `notes.html`, and `style.css`) are exactly the ones you write in this step.
+
+<Exercise
+  type="guided"
+  title="Step 2: the notes page"
+  htmlOutput={true}
+  steps={[
+    "Copy your program from step 1 into `main.py`. Add `render_template` to the import from `flask`.",
+    "In the `templates/base.html` tab, write a complete HTML page. In `<head>`: `<meta charset=\"utf-8\">`, `<title>{% block title %}MyNotes{% endblock %}</title>`, and a `<link rel=\"stylesheet\">` with `href=\"{{ url_for('static', filename='style.css') }}\"`. In `<body>`: `<nav>MyNotes</nav>`, then a `<main>` holding `{% block content %}{% endblock %}`.",
+    "In the `static/style.css` tab, write any CSS you like, or copy it from the Playground above. The CSS isn't checked.",
+    "In the `templates/notes.html` tab, start with `{% extends \"base.html\" %}`, then fill the `content` block with `<h1>{{ user.username }}'s notes</h1>` and a `<ul>` holding one `<li>` for each title in `user.notes`.",
+    "Remove the two `print` calls from the `with` block. That block now only creates the tables and the starting data.",
+    "Below the `with` block, create a `GET /` route with the function `index`. Look up the user `rina` with `db.session.execute(db.select(User).filter_by(username=\"rina\")).scalar()`, then return `render_template(\"notes.html\", user=rina)`.",
+    "At the very bottom, create `client = app.test_client()` and print the `/` page with `get_data(as_text=True)`.",
+  ]}
+  tests={[
+    { output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyNotes</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>MyNotes</nav>
+<main>
+<h1>rina's notes</h1>
+<ul>
+<li>Learn Flask</li>
+<li>Buy a notebook</li>
+</ul>
+</main>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "A child template starts with `{% extends \"base.html\" %}` and only fills in `{% block content %}...{% endblock %}`. `<!DOCTYPE html>`, `<head>`, and `<body>` are written once, in `base.html`.",
+    "`url_for('static', filename='style.css')` builds `/static/style.css`.",
+    "Inside the template, `user.notes` is the list of that user's notes. Loop over it with `{% for note in user.notes %}`.",
+  ]}
+  files={{ "templates/base.html": "", "templates/notes.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("secret123"))
+    db.session.add(rina)
+    db.session.add(Note(title="Learn Flask", user=rina))
+    db.session.add(Note(title="Buy a notebook", user=rina))
+    db.session.commit()
+
+@app.get("/")
+def index():
+    rina = db.session.execute(db.select(User).filter_by(username="rina")).scalar()
+    return render_template("notes.html", user=rina)
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/notes.html": `{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.username }}'s notes</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.title }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Continue from your program in step 1. Add a main page `/` that shows Rina's notes. Write three
+files: `templates/base.html` (a complete HTML page with a `<nav>` and a `<main>`),
+`templates/notes.html` (the page heading and the list of notes), and `static/style.css` (anything
+you like; it isn't checked). The program prints the HTML of that page, exactly as in the test
+below.
+Indentation and blank lines in the printed HTML don't count in the check, but each element should be on its own line, as in the test.
+
+</Exercise>
+
+## Step 3: the add-note form
+
+The form on the main page will send a `POST` to `/notes`. The view validates the title, saves the
+note, adds a flash message, then redirects back to `/` (the Post/Redirect/Get pattern from the
+Forms module). Follow one request through a view like this. The version below uses a plain list
+instead of the database, so the steps are easy to see:
+
+<CodeTrace caption="A POST request comes in through the test client, the title is cleaned up, and the view answers with a redirect." code={`from flask import Flask, request, redirect
+app = Flask(__name__)
+notes = []
+@app.post("/notes")
+def add():
+    title = request.form.get("title", "").strip()
+    if title:
+        notes.append(title)
+    return redirect("/")
+client = app.test_client()
+r = client.post("/notes", data={"title": " Buy a notebook "})
+print(r.status_code, r.headers["Location"])
+print(notes)`} steps={[
+  { line: 3, say: "The list of notes is still empty. In the real app, this is the Note table.", vars: { "notes": "[]" } },
+  { line: 4, say: "The decorator registers add for POST requests to /notes. The function doesn't run yet." },
+  { line: 10, say: "The test client plays the browser. On line 11 it sends a form whose title has extra spaces, and Flask matches the path and calls add()." },
+  { line: 6, say: "request.form holds the form data. .strip() removes the spaces at the start and end.", vars: { "title": "'Buy a notebook'" } },
+  { line: 7, say: "The title isn't empty, so it passes validation." },
+  { line: 8, say: "The note is saved.", vars: { "notes": "['Buy a notebook']" } },
+  { line: 9, say: "The view doesn't return HTML but a redirect to /. The browser then opens the main page." },
+  { line: 12, say: "The response is back in the test client, stored in r. The title variable is gone because the view has finished. 302 means redirect, and the Location header holds the destination.", vars: { "title": null }, out: "302 /" },
+  { line: 13, say: "The note was saved without the extra spaces.", out: "['Buy a notebook']" },
+]} />
+
+A flash message waits in the session until a later page calls `get_flashed_messages()`. That's
+why the best place to show them is `base.html`: every page that uses `base.html` then shows the
+messages too.
+
+<Playground initialCode={`from flask import Flask, render_template, redirect, url_for, flash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+
+@app.get("/")
+def index():
+    return render_template("page.html")
+
+@app.post("/save")
+def save():
+    flash("Saved!")
+    return redirect(url_for("index"))
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))
+print(client.post("/save", follow_redirects=True).get_data(as_text=True))`} files={{
+  "templates/base.html": `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+`,
+  "templates/page.html": `
+{% extends "base.html" %}
+{% block content %}
+<h1>Home</h1>
+{% endblock %}
+`,
+}} />
+
+`page.html` doesn't mention flash at all, but the message still shows up because `base.html`
+handles it.
+
+<Callout type="warning">
+  Forms in a real app also need CSRF protection, for example with Flask-WTF, as covered in the
+  Forms module. We skip it here because Flask-WTF isn't available in the browser.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="Step 3: the add-note form"
+  htmlOutput={true}
+  steps={[
+    "Copy `main.py`, both templates, and `static/style.css` from step 2 into the same tabs here. Add `request`, `redirect`, `url_for`, and `flash` to the import from `flask`.",
+    "In `templates/base.html`, inside `<main>` and before `{% block content %}`, loop over `get_flashed_messages()` and show each message as `<p class=\"flash\">{{ message }}</p>`.",
+    "In `templates/notes.html`, after `</ul>`, add a form with `method=\"post\"` and `action=\"{{ url_for('add_note') }}\"`, holding `<label>Title <input name=\"title\"></label>` and `<button>Save</button>`.",
+    "Create a `POST /notes` route with the function `add_note`. Read `title` from the form with `request.form.get(\"title\", \"\").strip()`.",
+    "If the title is empty, `flash(\"Please enter a title.\")`. Otherwise look up `rina`, add `Note(title=title, user=rina)`, commit, then `flash(\"Note saved!\")`.",
+    "In both cases, finish with `return redirect(url_for(\"index\"))`.",
+    "Replace the test-client part: send `POST /notes` with the title `Calculus homework`, then with the title `\"   \"` (only spaces). Use `follow_redirects=True` and print the HTML of both results.",
+  ]}
+  tests={[
+    { output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyNotes</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>MyNotes</nav>
+<main>
+<p class="flash">Note saved!</p>
+<h1>rina's notes</h1>
+<ul>
+<li>Learn Flask</li>
+<li>Buy a notebook</li>
+<li>Calculus homework</li>
+</ul>
+<form method="post" action="/notes">
+<label>Title <input name="title"></label>
+<button>Save</button>
+</form>
+</main>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyNotes</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>MyNotes</nav>
+<main>
+<p class="flash">Please enter a title.</p>
+<h1>rina's notes</h1>
+<ul>
+<li>Learn Flask</li>
+<li>Buy a notebook</li>
+<li>Calculus homework</li>
+</ul>
+<form method="post" action="/notes">
+<label>Title <input name="title"></label>
+<button>Save</button>
+</form>
+</main>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "The input's `name=\"title\"` is what makes its value show up in `request.form[\"title\"]`.",
+    "`url_for('add_note')` in the template builds `/notes`, so the `action` matches your POST route.",
+    "`client.post(\"/notes\", data={\"title\": \"Calculus homework\"}, follow_redirects=True)` sends the form and then opens the page it redirects to.",
+    "`.strip()` turns `\"   \"` into `\"\"`, and `not \"\"` is `True`.",
+  ]}
+  files={{ "templates/base.html": "", "templates/notes.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("secret123"))
+    db.session.add(rina)
+    db.session.add(Note(title="Learn Flask", user=rina))
+    db.session.add(Note(title="Buy a notebook", user=rina))
+    db.session.commit()
+
+@app.get("/")
+def index():
+    rina = db.session.execute(db.select(User).filter_by(username="rina")).scalar()
+    return render_template("notes.html", user=rina)
+
+@app.post("/notes")
+def add_note():
+    title = request.form.get("title", "").strip()
+    if not title:
+        flash("Please enter a title.")
+    else:
+        rina = db.session.execute(db.select(User).filter_by(username="rina")).scalar()
+        db.session.add(Note(title=title, user=rina))
+        db.session.commit()
+        flash("Note saved!")
+    return redirect(url_for("index"))
+
+client = app.test_client()
+response = client.post("/notes", data={"title": "Calculus homework"}, follow_redirects=True)
+print(response.get_data(as_text=True))
+response = client.post("/notes", data={"title": "   "}, follow_redirects=True)
+print(response.get_data(as_text=True))`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/notes.html": `{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.username }}'s notes</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.title }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('add_note') }}">
+  <label>Title <input name="title"></label>
+  <button>Save</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Continue from your program and files in step 2. Add `POST /notes`, which validates the title,
+saves a new note for Rina, adds a flash message, then redirects to `/`. In
+`templates/base.html`, show the flash messages. In `templates/notes.html`, add a form for the
+note's title. The program prints two pages: after a note is saved, and after an empty title is
+rejected.
+Indentation and blank lines in the printed HTML don't count in the check, but each element should be on its own line, as in the test.
+
+</Exercise>
+
+## Step 4: login
+
+Now every note needs a clear owner: the user who is logged in. Set up Flask-Login as in the
+Login, Logout and Protected Pages lesson. There's one new thing: `login_message`.
+
+When a visitor who isn't logged in opens a page with `@login_required`, Flask-Login redirects to
+`login_view` and calls `flash` with a default message ("Please log in to access this page.").
+With `login_manager.login_message` you can change it:
+
+<Playground initialCode={`from flask import Flask, render_template
+from flask_login import LoginManager, login_required
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Please log in first."
+
+@login_manager.user_loader
+def load_user(user_id):
+    return None  # no users in this example yet
+
+@app.get("/login")
+def login():
+    return render_template("login.html")
+
+@app.get("/")
+@login_required
+def index():
+    return "Secret notes"
+
+client = app.test_client()
+response = client.get("/")
+print(response.status_code, response.headers["Location"])
+print(client.get("/login").get_data(as_text=True))`} files={{
+  "templates/base.html": `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+`,
+  "templates/login.html": `
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<h1>Login</h1>
+{% endblock %}
+`,
+}} />
+
+In this step, `index` no longer looks up Rina itself. It uses `current_user`, the user who is
+logged in. The same goes for new notes: their owner is `current_user`.
+
+<Exercise
+  type="guided"
+  title="Step 4: login"
+  htmlOutput={true}
+  steps={[
+    "Copy `main.py`, both templates, and `static/style.css` from step 3. Add `from flask_login import LoginManager, UserMixin, login_user, login_required, current_user`.",
+    "Below `db = SQLAlchemy(app)`, create `login_manager = LoginManager(app)`, and set `login_view` to `\"login\"` and `login_message` to `\"Please log in first.\"`.",
+    "In the new `templates/login.html` tab, write `{% extends \"base.html\" %}`, set the `title` block to `Login`, and fill the `content` block with `<h1>Login</h1>` and a form with `method=\"post\"` holding `<label>Username <input name=\"username\"></label>`, `<label>Password <input name=\"password\" type=\"password\"></label>`, and `<button>Log in</button>`. Change `class User(db.Model)` to `class User(UserMixin, db.Model)`.",
+    "Add a `load_user` function with `@login_manager.user_loader` that returns `db.session.get(User, int(user_id))`.",
+    "Create a `/login` route for GET and POST. GET shows `login.html`. POST looks up the user from the form; if there is none or the password is wrong, return `\"Wrong username or password\", 401`. If it's right, `login_user(user)` and redirect to `index`.",
+    "Add `@login_required` to `index` and `add_note`. `index` now passes `user=current_user`, and new notes are created with `user=current_user`.",
+    "Replace the test-client part: print the `/` page (with `follow_redirects=True`), print the status and text of a login with the password `wrong`, log in with `secret123`, then add the note `Calculus homework` and print its page.",
+  ]}
+  tests={[
+    { output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Login</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>MyNotes</nav>
+<main>
+<p class="flash">Please log in first.</p>
+<h1>Login</h1>
+<form method="post">
+<label>Username <input name="username"></label>
+<label>Password <input name="password" type="password"></label>
+<button>Log in</button>
+</form>
+</main>
+</body>
+</html>
+401 Wrong username or password
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyNotes</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>MyNotes</nav>
+<main>
+<p class="flash">Note saved!</p>
+<h1>rina's notes</h1>
+<ul>
+<li>Learn Flask</li>
+<li>Buy a notebook</li>
+<li>Calculus homework</li>
+</ul>
+<form method="post" action="/notes">
+<label>Title <input name="title"></label>
+<button>Save</button>
+</form>
+</main>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "`@login_required` goes below `@app.get(\"/\")`, right above `def index():`.",
+    "A visitor who isn't logged in is redirected to `/login`, and Flask-Login stores `login_message` as a flash message. Because `login.html` uses `base.html`, the message shows up there.",
+    "Print the failed login with `print(response.status_code, response.get_data(as_text=True))`.",
+  ]}
+  files={{ "templates/base.html": "", "templates/notes.html": "", "templates/login.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Please log in first."
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("secret123"))
+    db.session.add(rina)
+    db.session.add(Note(title="Learn Flask", user=rina))
+    db.session.add(Note(title="Buy a notebook", user=rina))
+    db.session.commit()
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalar()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Wrong username or password", 401
+    login_user(user)
+    return redirect(url_for("index"))
+
+@app.get("/")
+@login_required
+def index():
+    return render_template("notes.html", user=current_user)
+
+@app.post("/notes")
+@login_required
+def add_note():
+    title = request.form.get("title", "").strip()
+    if not title:
+        flash("Please enter a title.")
+    else:
+        db.session.add(Note(title=title, user=current_user))
+        db.session.commit()
+        flash("Note saved!")
+    return redirect(url_for("index"))
+
+client = app.test_client()
+print(client.get("/", follow_redirects=True).get_data(as_text=True))
+response = client.post("/login", data={"username": "rina", "password": "wrong"})
+print(response.status_code, response.get_data(as_text=True))
+client.post("/login", data={"username": "rina", "password": "secret123"})
+response = client.post("/notes", data={"title": "Calculus homework"}, follow_redirects=True)
+print(response.get_data(as_text=True))`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/notes.html": `{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.username }}'s notes</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.title }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('add_note') }}">
+  <label>Title <input name="title"></label>
+  <button>Save</button>
+</form>
+{% endblock %}`,
+    "templates/login.html": `{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<h1>Login</h1>
+<form method="post">
+  <label>Username <input name="username"></label>
+  <label>Password <input name="password" type="password"></label>
+  <button>Log in</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Continue from your program and files in step 3, then add a third template,
+`templates/login.html`: a login page with a username and password form, inside the `base.html`
+layout. Protect the main page and the note form with a login: visitors who aren't logged in are
+sent to `/login`, the password is checked with `check_password_hash`, and the notes shown or
+added belong to the logged-in user.
+Indentation and blank lines in the printed HTML don't count in the check, but each element should be on its own line, as in the test.
+
+</Exercise>
+
+## Step 5: the JSON API
+
+Finally, the `/api/notes` endpoint returns the logged-in user's notes as JSON. It holds the same
+data as the main page; only the format is different: the page uses `render_template`, and the
+API uses `jsonify` as in the REST APIs module.
+
+<Callout type="info">
+  Because `login_view` is set, an API visitor who isn't logged in also gets a `302` redirect to
+  the login page. For an API, status `401` would really be a better fit, because another app
+  can't fill in a login page. We'll leave it as it is in this project, but remember the
+  difference.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="Step 5: the JSON API"
+  steps={[
+    "Copy `main.py`, the three templates, and `static/style.css` from step 4 (those files don't change in this step). Add `jsonify` to the import from `flask`.",
+    "Create a `GET /api/notes` route with `@login_required` and the function `api_notes`.",
+    "Return `jsonify` of a list of dictionaries `{\"id\": note.id, \"title\": note.title}`, one for each note in `current_user.notes`.",
+    "Replace the test-client part: print the status of `GET /api/notes` before logging in, log in as Rina, add the note `Calculus homework`, then print `client.get(\"/api/notes\").get_json()`.",
+  ]}
+  tests={[
+    { output: `302
+[{'id': 1, 'title': 'Learn Flask'}, {'id': 2, 'title': 'Buy a notebook'}, {'id': 3, 'title': 'Calculus homework'}]` },
+  ]}
+  hints={[
+    "You can build the list of dictionaries with `[{\"id\": note.id, \"title\": note.title} for note in current_user.notes]`.",
+    "`response.get_json()` turns the JSON body back into a Python list, so `print` shows it with single quotes.",
+  ]}
+  files={{ "templates/base.html": "", "templates/notes.html": "", "templates/login.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Please log in first."
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("secret123"))
+    db.session.add(rina)
+    db.session.add(Note(title="Learn Flask", user=rina))
+    db.session.add(Note(title="Buy a notebook", user=rina))
+    db.session.commit()
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalar()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Wrong username or password", 401
+    login_user(user)
+    return redirect(url_for("index"))
+
+@app.get("/")
+@login_required
+def index():
+    return render_template("notes.html", user=current_user)
+
+@app.post("/notes")
+@login_required
+def add_note():
+    title = request.form.get("title", "").strip()
+    if not title:
+        flash("Please enter a title.")
+    else:
+        db.session.add(Note(title=title, user=current_user))
+        db.session.commit()
+        flash("Note saved!")
+    return redirect(url_for("index"))
+
+@app.get("/api/notes")
+@login_required
+def api_notes():
+    return jsonify([{"id": note.id, "title": note.title} for note in current_user.notes])
+
+client = app.test_client()
+print(client.get("/api/notes").status_code)
+client.post("/login", data={"username": "rina", "password": "secret123"})
+client.post("/notes", data={"title": "Calculus homework"})
+print(client.get("/api/notes").get_json())`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/notes.html": `{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.username }}'s notes</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.title }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('add_note') }}">
+  <label>Title <input name="title"></label>
+  <button>Save</button>
+</form>
+{% endblock %}`,
+    "templates/login.html": `{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<h1>Login</h1>
+<form method="post">
+  <label>Username <input name="username"></label>
+  <label>Password <input name="password" type="password"></label>
+  <button>Log in</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Continue from your program and all the files in step 4. Add `GET /api/notes`, which returns the logged-in user's
+notes as JSON.
+
+</Exercise>
+
+## Challenge: search your notes
+
+Rina has lots of notes and wants to search them through the API. The search keyword is sent in
+the query string, for example `/api/notes?q=flask`. Remember how to read it from the Routes and
+Views module:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.get("/search")
+def search():
+    q = request.args.get("q", "")
+    return "Keyword: [" + q + "]"
+
+client = app.test_client()
+print(client.get("/search", query_string={"q": "Flask"}).get_data(as_text=True))
+print(client.get("/search").get_data(as_text=True))`} />
+
+If `q` isn't sent, `.get("q", "")` returns an empty string instead of an error.
+
+<Exercise
+  type="challenge"
+  title="Challenge: search notes through the API"
+  tests={[
+    { input: ["flask"], output: `Found: 2
+- Learn Flask
+- Flask homework: blueprints` },
+    { input: ["NOTEBOOK"], output: `Found: 1
+- Buy a notebook` },
+    { input: [""], output: `Found: 3
+- Learn Flask
+- Buy a notebook
+- Flask homework: blueprints` },
+    { input: ["recipe"], output: `Found: 0` },
+  ]}
+  hints={[
+    "Read the keyword with `request.args.get(\"q\", \"\")`, as in the Playground above.",
+    "To ignore upper and lower case, compare `q.lower()` with `note.title.lower()`.",
+    "If `q` is empty, every note matches: `\"\" in \"anything\"` is `True`.",
+    "Filter first with a list comprehension, for example `[note for note in current_user.notes if ...]`, then turn the result into dictionaries.",
+  ]}
+  files={{ "templates/base.html": "", "templates/notes.html": "", "templates/login.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-in-production"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Please log in first."
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("secret123"))
+    db.session.add(rina)
+    db.session.add(Note(title="Learn Flask", user=rina))
+    db.session.add(Note(title="Buy a notebook", user=rina))
+    db.session.commit()
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalar()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Wrong username or password", 401
+    login_user(user)
+    return redirect(url_for("index"))
+
+@app.get("/")
+@login_required
+def index():
+    return render_template("notes.html", user=current_user)
+
+@app.post("/notes")
+@login_required
+def add_note():
+    title = request.form.get("title", "").strip()
+    if not title:
+        flash("Please enter a title.")
+    else:
+        db.session.add(Note(title=title, user=current_user))
+        db.session.commit()
+        flash("Note saved!")
+    return redirect(url_for("index"))
+
+@app.get("/api/notes")
+@login_required
+def api_notes():
+    q = request.args.get("q", "").strip().lower()
+    matches = [note for note in current_user.notes if q in note.title.lower()]
+    return jsonify([{"id": note.id, "title": note.title} for note in matches])
+
+client = app.test_client()
+client.post("/login", data={"username": "rina", "password": "secret123"})
+client.post("/notes", data={"title": "Flask homework: blueprints"})
+q = input("Search: ")
+results = client.get("/api/notes", query_string={"q": q}).get_json()
+print("Found:", len(results))
+for note in results:
+    print("-", note["title"])`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MyNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>MyNotes</nav>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/notes.html": `{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.username }}'s notes</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.title }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('add_note') }}">
+  <label>Title <input name="title"></label>
+  <button>Save</button>
+</form>
+{% endblock %}`,
+    "templates/login.html": `{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<h1>Login</h1>
+<form method="post">
+  <label>Username <input name="username"></label>
+  <label>Password <input name="password" type="password"></label>
+  <button>Log in</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+  reflect="Your search runs in Python after every note has been loaded from the database. When would that start to get slow if there were thousands of notes?"
+>
+
+Continue from your program and all the files in step 5 (the templates and CSS don't change). Change `GET /api/notes` so it accepts a keyword through
+the query string, for example `/api/notes?q=flask`, and returns only the notes whose title
+contains that word.
+
+- Upper and lower case don't matter: `flask` matches `Learn Flask`.
+- If `q` is empty or missing, return every note.
+
+Replace the test-client part: log in as Rina, add the note `Flask homework: blueprints`, read the
+keyword with `q = input("Search: ")`, call `/api/notes` with `query_string={"q": q}`, then print
+`Found:` followed by the number of notes, and each title starting with `- `. For the keyword
+`flask`, the output is:
+
+```
+Found: 2
+- Learn Flask
+- Flask homework: blueprints
+```
+
+</Exercise>
+
+## Running it on your computer
+
+Your app is complete. Now run it on your own computer.
+
+Create a `mynotes` folder, then create and activate a virtual environment inside it as in the
+Your First Flask App lesson. Install the three packages:
+
+<TerminalBlock command="pip install flask flask-sqlalchemy flask-login" />
+
+Save your program from the challenge (or from step 5) as `app.py` in that folder. Delete the
+test-client part at the bottom, starting at `client = app.test_client()`: now the browser sends
+the requests.
+
+Move the content of each tab into a file with the same name: the templates into a `templates/`
+folder, and `style.css` into a `static/` folder, next to `app.py`:
+
+<FileTree>
+{`mynotes/
+├── .venv/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    ├── notes.html
+    └── login.html`}
+</FileTree>
+
+Your templates already have the login form and the note form, so the app works in the browser
+right away.
+
+Start the server, open `http://127.0.0.1:5000`, and log in as `rina` with the password
+`secret123`. Stop the server with Ctrl+C.
+
+<TerminalBlock command="flask --app app run --debug" output={` * Running on http://127.0.0.1:5000`} />
+
+<Callout type="info">
+  The `sqlite://` database lives in memory, so every note disappears whenever the server
+  restarts, including when debug mode restarts it because your code changed. Rina's starting
+  data is created again on every start. If you switch to a file such as `sqlite:///mynotes.db`,
+  the starting data must only be created once: on the second start, the `db.session.commit()` in
+  the starting-data part fails because usernames must be unique. Wrap that part in a check for
+  whether `rina` already exists.
+</Callout>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "A visitor who isn't logged in opens the / page, which has @login_required. What happens in your app?",
+      options: ["The page shows anyway", "They are redirected (302) to /login, and login_message appears as a flash message", "Server error 500"],
+      answer: 1,
+      explanation: "Flask-Login redirects to login_view and calls flash with login_message. Because login.html uses base.html, the message shows up there.",
+    },
+    {
+      question: "Why does the add_note view end with a redirect instead of render_template?",
+      options: ["So refreshing the page doesn't submit the form twice (Post/Redirect/Get)", "Because render_template can't be used after a POST", "To make it faster"],
+      answer: 0,
+      explanation: "After the redirect, the browser opens the page with GET. A refresh only repeats that GET, not the POST that saved the note.",
+    },
+    {
+      question: "How does your app make sure Dodi can't see Rina's notes through /api/notes?",
+      options: ["By hiding the /api/notes URL", "The API only reads current_user.notes, the notes of the user who is logged in", "With password hashing"],
+      answer: 1,
+      explanation: "Logging in proves who the user is, and current_user.notes limits which data they can see.",
+    },
+    {
+      question: "A user writes a note titled <script>alert(1)</script>. What happens when the page is shown?",
+      options: ["The browser runs the script", "Jinja2 escapes it, so it shows as plain text", "Flask refuses to save it"],
+      answer: 1,
+      explanation: "Autoescaping turns < and > into &lt; and &gt;, so the browser shows it as text.",
+    },
+  ]}
+/>
+
+## Next steps
+
+Your app works. Some ideas for taking it further:
+
+- **A note body**: add a `body` column to `Note`, to the form, and to the API.
+- **A sign-up page** (`/register`) so people can create their own accounts, with a check for
+  usernames that are already taken.
+- **Logging out**: a `/logout` route with `logout_user()`, as in the Flask-Login module.
+- **Editing and deleting notes**, with `PUT` and `DELETE` in the API too. Make sure users can
+  only change their own notes, and return 404 if it isn't theirs.
+- **Tidy up the structure** with `create_app()` and `auth`, `notes`, and `api` blueprints, as in
+  the Structuring Your App module.
+- **Put it online** by following the Deployment module, then share the link with your friends.
+
+## Summary
+
+- You've built a complete web app from an empty editor: models, templates, a form, login, and an API.
+- Build in stages: data first, then pages, the form, login, and finally the API. Test each step
+  before moving on.
+- `@login_required` guards the door; `current_user` guards each user's data.
+- HTML pages and a JSON API can share the same models; only how they present the data is
+  different.
+- You've finished Stage 6. Now go build your own app!

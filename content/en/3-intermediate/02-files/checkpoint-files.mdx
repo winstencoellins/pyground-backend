@@ -1,0 +1,200 @@
+---
+title: Skill Check
+slug: checkpoint-files
+stage: 3
+module: Files
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about files."
+---
+
+# Skill Check: Files
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="A kos student's cash book"
+  files={{ "cash.txt": `pocket money +500000
+kos rent -350000` }}
+  solutionFiles={{ "cash.txt": `pocket money +500000
+kos rent -350000` }}
+  tests={[
+    { input: ["lunch -15000", "sold old book +40000", "done"], output: "Transactions: 4\nBalance: Rp175000" },
+    { input: ["done"], output: "Transactions: 2\nBalance: Rp150000" },
+    { input: ["water gallon -20000", "phone credit -25000", "laundry -30000", "done"], output: "Transactions: 5\nBalance: Rp75000" },
+  ]}
+  solution={`entries = []
+with open("cash.txt", encoding="utf-8") as f:
+    for line in f:
+        entries.append(line.strip())
+
+while True:
+    text = input("Transaction: ")
+    if text == "done":
+        break
+    entries.append(text)
+
+with open("cash.txt", "w", encoding="utf-8") as f:
+    for line in entries:
+        print(line, file=f)
+
+balance = 0
+with open("cash.txt", encoding="utf-8") as f:
+    for line in f:
+        balance += int(line.split()[-1])
+
+print("Transactions:", len(entries))
+print(f"Balance: Rp{balance}")`}
+  reflect={"Your program rewrites the whole file with `\"w\"` mode. When would `\"a\"` mode fit better, and what do you have to watch out for so a new entry doesn't stick to the last line?"}
+>
+
+Budi records money coming in and going out in `cash.txt` (see its tab). Each line has a
+description, then the amount with a `+` or `-` in front, for example `kos rent -350000`.
+
+First read all the old entries. Then ask for new transactions one at a time, in the same format,
+until Budi types `done`. Save every entry, old ones then new ones, back to `cash.txt`, one entry
+per line. After that, read the file again and print:
+
+```
+Transactions: 4
+Balance: Rp175000
+```
+
+A description can be more than one word.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Passing students to JSON"
+  files={{ "scores.csv": `name,subject,score
+Budi,maths,80
+Ani,maths,92
+Budi,physics,70
+Ani,physics,85
+Citra,maths,75
+Citra,physics,75` }}
+  solutionFiles={{ "scores.csv": `name,subject,score
+Budi,maths,80
+Ani,maths,92
+Budi,physics,70
+Ani,physics,85
+Citra,maths,75
+Citra,physics,75` }}
+  tests={[
+    { input: ["80"], output: "{\n  \"Ani\": 88.5\n}" },
+    { input: ["75"], output: "{\n  \"Budi\": 75.0,\n  \"Ani\": 88.5,\n  \"Citra\": 75.0\n}" },
+    { input: ["95"], output: "{}" },
+  ]}
+  solution={`import csv
+import json
+
+pass_mark = int(input("Pass mark: "))
+
+student_scores = {}
+with open("scores.csv", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        name = row["name"]
+        if name not in student_scores:
+            student_scores[name] = []
+        student_scores[name].append(int(row["score"]))
+
+passed = {}
+for name, scores in student_scores.items():
+    average = sum(scores) / len(scores)
+    if average >= pass_mark:
+        passed[name] = average
+
+with open("passed.json", "w", encoding="utf-8") as f:
+    json.dump(passed, f, indent=2)
+
+with open("passed.json", encoding="utf-8") as f:
+    print(f.read())`}
+  reflect={"`scores.csv` suits a flat table, while `passed.json` stores a dict. If you also wanted to store every student's list of scores, which format would be easier, and why?"}
+>
+
+`scores.csv` (see its tab) holds every student's score in several subjects. Ask for the pass mark,
+then work out each student's average score. Students whose average is **at least** the pass mark
+are saved to `passed.json` as a dict of name → average, with `indent=2`, in the order the names
+first appear in the CSV.
+
+Finally, read `passed.json` and print its contents as they are. For a pass mark of `80`:
+
+```
+{
+  "Ani": 88.5
+}
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Warung stock from JSON to CSV"
+  files={{ "stock.json": `{"beras": 10, "telur": 30, "minyak": 5}` }}
+  solutionFiles={{ "stock.json": `{"beras": 10, "telur": 30, "minyak": 5}` }}
+  tests={[
+    { input: ["telur 12", "minyak 8", "kopi 1", "done"], output: "Not enough minyak in stock\nNo item called kopi\nitem,stock\nberas,10\ntelur,18\nminyak,5" },
+    { input: ["done"], output: "item,stock\nberas,10\ntelur,30\nminyak,5" },
+    { input: ["beras 10", "minyak 5", "telur 1", "done"], output: "item,stock\nberas,0\ntelur,29\nminyak,0" },
+  ]}
+  solution={`import csv
+import json
+
+with open("stock.json", encoding="utf-8") as f:
+    stock = json.load(f)
+
+while True:
+    text = input("Sold: ")
+    if text == "done":
+        break
+    item, quantity = text.split()
+    quantity = int(quantity)
+    if item not in stock:
+        print("No item called", item)
+    elif quantity > stock[item]:
+        print("Not enough", item, "in stock")
+    else:
+        stock[item] -= quantity
+
+with open("stock.json", "w", encoding="utf-8") as f:
+    json.dump(stock, f, indent=2)
+
+with open("stock.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["item", "stock"])
+    for item, quantity in stock.items():
+        writer.writerow([item, quantity])
+
+with open("stock.csv", encoding="utf-8") as f:
+    print(f.read())`}
+  reflect={"This program saves the stock as JSON and as CSV. Who will read each file, and why are the formats different?"}
+>
+
+The warung's stock is kept in `stock.json` (see its tab). Ask for sales one at a time in the format
+`item quantity` (for example `telur 12`) until the user types `done`, then subtract them from the
+stock.
+
+- If the item isn't in the stock, print `No item called kopi`.
+- If the quantity is more than the stock, print `Not enough minyak in stock` and leave the stock
+  unchanged.
+
+When you're done, save the new stock to `stock.json`, then export it to `stock.csv` with the `csv`
+module: a header row `item,stock`, then one row per item. Finally, read `stock.csv` and print it:
+
+```
+item,stock
+beras,10
+telur,18
+minyak,5
+```
+
+</Exercise>

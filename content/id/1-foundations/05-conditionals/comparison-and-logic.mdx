@@ -76,6 +76,22 @@ hari = "minggu"
 akhir_pekan = hari == "sabtu" or hari == "minggu"
 print("Akhir pekan?", akhir_pekan)`} />
 
+<CodeTrace caption="Perhatikan panel variabel: setiap perbandingan menjadi True atau False dulu, baru and/or menggabungkannya." code={`tinggi = 125
+umur = 6
+boleh_naik = tinggi >= 120 and umur >= 7
+print("Boleh naik wahana?", boleh_naik)
+hari = "minggu"
+akhir_pekan = hari == "sabtu" or hari == "minggu"
+print("Akhir pekan?", akhir_pekan)`} steps={[
+  { line: 1, say: "Python menyimpan tinggi 125.", vars: { tinggi: "125" } },
+  { line: 2, say: "Python menyimpan umur 6.", vars: { umur: "6" } },
+  { line: 3, say: "125 >= 120 itu True, tapi 6 >= 7 itu False. and butuh keduanya True, jadi hasilnya False.", vars: { "tinggi >= 120": "True", "umur >= 7": "False", boleh_naik: "False" } },
+  { line: 4, say: "print menampilkan isi boleh_naik, yaitu False.", out: "Boleh naik wahana? False" },
+  { line: 5, say: "Python menyimpan teks 'minggu' di hari.", vars: { hari: "'minggu'" } },
+  { line: 6, say: "'minggu' bukan 'sabtu', jadi bagian kiri False. Tapi bagian kanan True, dan or cukup satu yang True.", vars: { "hari == 'sabtu'": "False", "hari == 'minggu'": "True", akhir_pekan: "True" } },
+  { line: 7, say: "print menampilkan isi akhir_pekan, yaitu True.", out: "Akhir pekan? True" },
+]} />
+
 ## Rentang nilai
 
 Python mengizinkan perbandingan berantai, persis seperti di matematika:

@@ -1,0 +1,336 @@
+---
+title: Kolom Baru dan Mengurutkan
+slug: new-columns-and-sorting
+stage: 7
+module: Mengolah Data
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Hitung kolom baru dari kolom yang ada, lalu urutkan tabel untuk menemukan yang terbesar.
+---
+
+# Kolom Baru dan Mengurutkan
+
+Data Bu Sari sudah bersih. Sekarang saatnya **mengolahnya**. Catatan penjualan punya porsi dan
+harga, tapi pertanyaan Bu Sari biasanya soal **uang**: transaksi mana yang paling besar? Kolom
+itu belum ada. Kamu akan membuatnya sendiri, lalu mengurutkan tabel supaya jawabannya ada di atas.
+
+## Kolom baru dari hitungan
+
+Mengalikan dua kolom bekerja untuk setiap baris sekaligus, sama seperti di modul sebelumnya.
+Bedanya, kali ini hasilnya **disimpan** sebagai kolom baru dengan `df["nama_baru"] = ...`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+df["diskon"] = df["pendapatan"] * 10 // 100
+df["kota"] = "Bandung"
+print(df[["menu", "pendapatan", "diskon", "kota"]].head(4))`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Kolom baru selalu ditaruh di paling kanan (tambahkan `print(list(df.columns))` untuk melihatnya). Kalau kamu memberi satu nilai saja, seperti `"Bandung"`,
+nilai itu diisi ke semua baris. Kalau namanya sudah ada, kolom lama ditimpa.
+
+## Menerjemahkan nilai: map() dan apply()
+
+Kadang kolom baru bukan hasil hitungan, tapi **terjemahan**. Untuk menandai setiap menu sebagai
+makanan atau minuman, siapkan dictionary lalu pakai `.map()`. Untuk aturan yang butuh `if`, tulis
+fungsi biasa lalu pakai `.apply()`: pandas memanggil fungsimu sekali untuk setiap nilai.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+
+jenis = {
+    "Nasi Goreng": "Makanan",
+    "Mie Ayam": "Makanan",
+    "Soto Ayam": "Makanan",
+    "Es Teh": "Minuman",
+}
+df["jenis"] = df["menu"].map(jenis)
+
+def ukuran(porsi):
+    if porsi >= 4:
+        return "besar"
+    return "kecil"
+
+df["ukuran"] = df["porsi"].apply(ukuran)
+print(df[["menu", "jenis", "porsi", "ukuran"]])`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="tip">
+  Kalau bisa ditulis sebagai hitungan biasa (`*`, `+`, `/`), pakai hitungan. Itu lebih cepat dan
+  lebih mudah dibaca. Simpan `.apply()` untuk aturan yang memang butuh `if`.
+</Callout>
+
+## Mengurutkan dengan sort_values()
+
+`df.sort_values("kolom")` mengurutkan baris dari kecil ke besar. Tambahkan `ascending=False` untuk
+urutan dari besar ke kecil. Hasilnya tabel **baru**; `df` sendiri tidak berubah.
+
+<CodeTrace caption="Kolom baru dihitung, tabel diurutkan, lalu tiga baris teratas dicetak." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+urut = df.sort_values("pendapatan", ascending=False)
+for i in urut.head(3).index:
+    print(urut.loc[i, "menu"], urut.loc[i, "pendapatan"])`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "Catatan dibaca: 10 transaksi, 4 kolom.", vars: { "len(df)": "10", "list(df.columns)": "['tanggal', 'menu', 'porsi', 'harga']" } },
+  { line: 4, say: "porsi kali harga dihitung untuk setiap baris dan disimpan sebagai kolom kelima.", vars: { "list(df.columns)": "['tanggal', 'menu', 'porsi', 'harga', 'pendapatan']", "list(df[\"pendapatan\"])": "[45000, 20000, 26000, 60000, 24000, 28000, 39000, 16000, 75000, 14000]" } },
+  { line: 5, say: "Baris diurutkan dari pendapatan terbesar. Index ikut pindah bersama barisnya.", vars: { "list(urut.index)": "[8, 3, 0, 6, 5, 2, 4, 1, 7, 9]" } },
+  { line: 6, say: "head(3) mengambil tiga baris teratas. Loop berjalan di atas index-nya: 8, 3, 0.", vars: { "i": "8" } },
+  { line: 7, say: "loc mengambil menu dan pendapatan baris ber-index 8.", out: "Nasi Goreng 75000" },
+  { line: 6, say: "Index berikutnya: 3.", vars: { "i": "3" } },
+  { line: 7, say: "Lagi-lagi Nasi Goreng.", out: "Nasi Goreng 60000" },
+  { line: 6, say: "Index terakhir dari tiga teratas: 0.", vars: { "i": "0" } },
+  { line: 7, say: "Tiga transaksi terbesar semuanya Nasi Goreng. Menu termahal memang cepat menumpuk uang.", out: "Nasi Goreng 45000" },
+]} />
+
+Pola `for i in tabel.index:` lalu `tabel.loc[i, "kolom"]` berguna setiap kali kamu ingin mencetak
+beberapa kolom dari setiap baris dengan rapi.
+
+## Urut berdasarkan beberapa kolom
+
+Berikan list kolom ke `sort_values`. Kolom pertama menentukan urutan utama; kolom kedua hanya
+dipakai kalau nilai di kolom pertama sama. `ascending` juga boleh berupa list, satu untuk setiap
+kolom.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+
+# menu A-Z, lalu di dalam menu yang sama: porsi terbanyak dulu
+print(df.sort_values(["menu", "porsi"], ascending=[True, False]))
+print()
+# jalan pintas untuk "3 terbesar"
+print(df.nlargest(3, "pendapatan"))`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`df.nlargest(3, "pendapatan")` sama dengan `df.sort_values("pendapatan", ascending=False).head(3)`,
+hanya lebih pendek. Kebalikannya adalah `nsmallest`.
+
+<Callout type="info">
+  Kalau dua baris punya nilai yang sama persis, urutannya bisa tidak sesuai harapanmu. Tambahkan
+  kolom kedua (misalnya nama) sebagai penentu, supaya hasilnya selalu sama setiap kali dijalankan.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Transaksi terbesar"
+  steps={[
+    "Jalankan programnya dulu. Baris pertama mencetak `Ellipsis`.",
+    "Di bawah `read_csv`, buat kolom `pendapatan` dari porsi kali harga.",
+    "Ganti `...` dengan total kolom `pendapatan`.",
+    "Buat `teratas`: urutkan `df` berdasarkan pendapatan dari besar ke kecil, lalu ambil `head(3)`.",
+    "Di dalam loop, cetak tanggal, menu, dan pendapatan baris `i` dengan `teratas.loc[...]`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+
+print("Total pendapatan:", ...)
+print("3 transaksi terbesar:")
+teratas = df.head(3)
+for i in teratas.index:
+    print(i)
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Total pendapatan: 347000\n3 transaksi terbesar:\n2026-01-09 Nasi Goreng 75000\n2026-01-06 Nasi Goreng 60000\n2026-01-05 Nasi Goreng 45000" },
+  ]}
+  hints={[
+    "Kolom baru: `df[\"pendapatan\"] = df[\"porsi\"] * df[\"harga\"]`. Buat kolomnya sebelum kamu menjumlahkan atau mengurutkannya.",
+    "`df.sort_values(\"pendapatan\", ascending=False).head(3)` memberi tiga baris dengan pendapatan terbesar.",
+    "`print()` dengan tiga nilai dipisah koma otomatis memberi satu spasi di antaranya.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+print("Total pendapatan:", df["pendapatan"].sum())
+print("3 transaksi terbesar:")
+teratas = df.sort_values("pendapatan", ascending=False).head(3)
+for i in teratas.index:
+    print(teratas.loc[i, "tanggal"], teratas.loc[i, "menu"], teratas.loc[i, "pendapatan"])`}
+  reflect="Ketiga transaksi terbesar adalah Nasi Goreng. Apakah itu berarti Nasi Goreng juga menu yang porsinya paling banyak terjual? Kolom apa yang perlu kamu urutkan untuk mengeceknya?"
+>
+
+Bu Sari ingin tahu berapa total uang yang masuk, dan transaksi mana yang paling besar. Buat
+kolom `pendapatan`, lalu cetak totalnya dan tiga transaksi terbesar:
+
+```
+Total pendapatan: 347000
+3 transaksi terbesar:
+2026-01-09 Nasi Goreng 75000
+2026-01-06 Nasi Goreng 60000
+2026-01-05 Nasi Goreng 45000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Peringkat kelas"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "nilai.csv": `nama,matematika,ipa
+Hana,84,79
+Irfan,70,88
+Joko,91,85
+Kirana,77,72
+Lina,68,74
+Made,82,90
+Nadia,80,83
+Oscar,88,81` }}
+  solutionFiles={{ "nilai.csv": `nama,matematika,ipa
+Hana,84,79
+Irfan,70,88
+Joko,91,85
+Kirana,77,72
+Lina,68,74
+Made,82,90
+Nadia,80,83
+Oscar,88,81` }}
+  tests={[
+    { output: "Joko 88.0\nMade 86.0\nOscar 84.5\nHana 81.5\nNadia 81.5\nPerlu bimbingan: 2" },
+  ]}
+  hints={[
+    "Rata-rata dua nilai: `(df[\"matematika\"] + df[\"ipa\"]) / 2`. Simpan sebagai kolom baru.",
+    "Hana dan Nadia sama-sama 81.5. Urutkan dengan dua kolom: `sort_values([\"rata\", \"nama\"], ascending=[False, True])`.",
+    "Saring tabel yang sudah urut dengan `>= 80`, lalu loop di atas index-nya seperti di pelajaran.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("nilai.csv")
+df["rata"] = (df["matematika"] + df["ipa"]) / 2
+urut = df.sort_values(["rata", "nama"], ascending=[False, True])
+bagus = urut[urut["rata"] >= 80]
+for i in bagus.index:
+    print(bagus.loc[i, "nama"], bagus.loc[i, "rata"])
+print("Perlu bimbingan:", len(df[df["rata"] < 75]))`}
+  reflect="Kamu menyaring tabel yang sudah diurutkan, dan urutannya tetap terjaga. Apakah hasilnya sama kalau kamu menyaring dulu baru mengurutkan?"
+>
+
+Bu Wati ingin membuat peringkat kelas dari `nilai.csv`. Hitung rata-rata matematika dan IPA
+setiap siswa. Cetak siswa dengan rata-rata **minimal 80**, dari yang tertinggi. Kalau rata-ratanya
+sama, urutkan berdasarkan nama (A ke Z). Terakhir, cetak berapa siswa yang rata-ratanya **di bawah
+75**:
+
+```
+Joko 88.0
+Made 86.0
+Oscar 84.5
+Hana 81.5
+Nadia 81.5
+Perlu bimbingan: 2
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+print(df.columns[-1])`,
+      question: "Kolom di penjualan.csv adalah tanggal, menu, porsi, harga. Apa yang dicetak?",
+      options: ["harga", "pendapatan", "tanggal", "Error, kolom pendapatan belum ada"],
+      answer: 1,
+      explanation: "Kolom baru selalu ditambahkan di paling kanan, jadi kolom terakhir sekarang pendapatan.",
+    },
+    {
+      question: "Setelah `urut = df.sort_values(\"porsi\")`, apa yang terjadi pada df?",
+      options: ["df ikut terurut", "df tidak berubah; urut adalah tabel baru", "df menjadi kosong"],
+      answer: 1,
+      explanation: "sort_values mengembalikan tabel baru. Simpan ke variabel kalau kamu ingin memakainya.",
+    },
+    {
+      question: "Mana cara mengambil 3 transaksi dengan porsi paling sedikit?",
+      options: [
+        "df.nlargest(3, \"porsi\")",
+        "df.sort_values(\"porsi\").head(3)",
+        "df.sort_values(\"porsi\", ascending=False).head(3)",
+      ],
+      answer: 1,
+      explanation: "Tanpa ascending=False, urutannya dari kecil ke besar, jadi head(3) memberi tiga yang paling sedikit. Cara lainnya: df.nsmallest(3, \"porsi\").",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `df["baru"] = df["a"] * df["b"]` membuat kolom baru, dihitung untuk setiap baris sekaligus.
+- `.map(dictionary)` menerjemahkan nilai; `.apply(fungsi)` menjalankan fungsimu untuk setiap nilai.
+- `df.sort_values("kolom", ascending=False)` mengurutkan dari besar ke kecil dan mengembalikan tabel baru.
+- Beberapa kolom: `sort_values(["a", "b"], ascending=[False, True])`; kolom kedua menentukan urutan saat nilainya sama.
+- `df.nlargest(n, "kolom")` dan `nsmallest` adalah jalan pintas untuk "n terbesar/terkecil".
+- `for i in tabel.index:` dengan `tabel.loc[i, "kolom"]` mencetak beberapa kolom per baris.

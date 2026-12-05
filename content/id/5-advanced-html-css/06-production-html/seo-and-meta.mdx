@@ -1,0 +1,444 @@
+---
+title: SEO dan Meta Tag
+slug: seo-and-meta
+stage: 5
+module: HTML Siap Produksi
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Lengkapi head halamanmu dengan title, meta description, canonical, dan Open Graph supaya rapi di hasil pencarian dan di pratinjau link WhatsApp.
+---
+
+# SEO dan Meta Tag
+
+Halaman Warung Bu Sari sudah cantik. Tapi coba bagikan link-nya di grup WhatsApp RT: yang muncul
+hanya alamat polos, tanpa judul, tanpa gambar. Di Google pun judulnya cuma `Document`. Masalahnya
+bukan di `<body>`, tapi di `<head>`: bagian yang tidak terlihat di halaman, tapi **dibaca** oleh
+mesin pencari dan aplikasi chat.
+
+**SEO** (*search engine optimization*) adalah usaha supaya halamanmu mudah ditemukan dan dipahami
+mesin pencari. Di pelajaran ini kamu belajar bagian HTML-nya.
+
+## `<title>`: satu judul unik per halaman
+
+`<title>` tampil di tab browser, di bookmark, dan biasanya menjadi judul biru di hasil pencarian.
+Aturannya sederhana:
+
+- **Unik di setiap halaman.** Halaman menu dan halaman kontak jangan sama-sama `Warung Bu Sari`.
+- **Isi halaman dulu, lalu nama merek.** Misalnya `Menu Hari Ini | Warung Bu Sari`. Bagian
+  terpenting di depan, karena judul yang panjang akan dipotong.
+- **Jujur.** Tulis apa yang benar-benar ada di halaman, bukan tumpukan kata kunci.
+
+```html
+<title>Menu Hari Ini | Warung Bu Sari</title>
+```
+
+<Callout type="info">
+  Google kadang menulis ulang judul yang menurutnya tidak cocok dengan isi halaman, misalnya
+  memakai `<h1>`-mu. Judul yang jelas dan jujur membuat itu jarang terjadi.
+</Callout>
+
+## `meta name="description"`
+
+Deskripsi adalah satu atau dua kalimat yang merangkum halaman:
+
+```html
+<meta name="description" content="Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari pukul 07.00-15.00 di Jalan Melati.">
+```
+
+Google sering memakainya sebagai teks abu-abu di bawah judul (*snippet*), tapi boleh juga memilih
+potongan teks dari halamanmu sendiri. Deskripsi tidak membuat peringkatmu naik. Gunanya membujuk
+orang untuk mengklik, jadi tulis seperti kalimat untuk manusia.
+
+## `meta name="viewport"`: ingat lagi
+
+Kamu sudah kenal baris ini dari Tahap 4:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+Tanpanya, ponsel menampilkan halamanmu seperti layar laptop yang diperkecil. Mesin pencari juga
+menilai halaman dari versi ponselnya, jadi halaman yang tidak nyaman di ponsel merugikanmu dua kali:
+pengunjung kesal, dan mesin pencari tahu.
+
+## `link rel="canonical"`
+
+Satu halaman sering bisa dibuka dari beberapa alamat: dengan dan tanpa `www`, atau dengan tambahan
+`?ref=whatsapp` di belakangnya. Bagi mesin pencari itu bisa terlihat seperti beberapa halaman
+kembar. `canonical` memberi tahu alamat mana yang "asli":
+
+```html
+<link rel="canonical" href="https://warungbusari.example/menu">
+```
+
+Tulis alamat lengkapnya, termasuk `https://`. Mesin pencari menganggapnya petunjuk kuat, bukan
+perintah mutlak.
+
+<Callout type="tip">
+  Domain `.example` di pelajaran ini memang khusus untuk contoh dan tidak bisa dibeli siapa pun.
+  Di halamanmu sendiri, ganti dengan domain aslimu.
+</Callout>
+
+## Open Graph: pratinjau link di WhatsApp
+
+Saat kamu menempel link di WhatsApp, Facebook, Telegram, atau LinkedIn, aplikasinya membuka halaman
+itu dan mencari meta tag **Open Graph** (awalan `og:`). Dari situ ia menyusun kartu pratinjau:
+
+```html
+<meta property="og:title" content="Menu Hari Ini | Warung Bu Sari">
+<meta property="og:description" content="Nasi goreng, soto ayam, dan es teh. Buka setiap hari.">
+<meta property="og:image" content="https://warungbusari.example/img/menu.jpg">
+<meta property="og:url" content="https://warungbusari.example/menu">
+<meta property="og:type" content="website">
+```
+
+| Tag | Isinya |
+| --- | --- |
+| `og:title` | Judul di kartu. Boleh sama dengan `<title>`. |
+| `og:description` | Satu kalimat di bawah judul. |
+| `og:image` | Alamat **lengkap** gambar pratinjau. Facebook menyarankan ukuran 1200 x 630 piksel. |
+| `og:url` | Alamat asli halaman, biasanya sama dengan `canonical`. |
+| `og:type` | `website` untuk halaman biasa, `article` untuk tulisan atau berita. |
+
+Perhatikan: Open Graph memakai atribut `property`, bukan `name`. Dan aplikasi chat membaca HTML
+mentah dari server, jadi tag ini harus ada di file HTML-nya, bukan ditambahkan JavaScript belakangan.
+
+Perhatikan bagaimana setiap baris di `<head>` mengubah tampilan halaman di luar sana. Kotak di kanan
+adalah **tiruan** hasil Google dan kartu WhatsApp, supaya kamu bisa melihat efeknya:
+
+<PageTrace
+  caption="Setiap baris di head mengubah cara halaman tampil di hasil pencarian dan di pratinjau WhatsApp."
+  steps={[
+    {
+      say: "Head seadanya: title masih Document. Hasil pencarian tidak menjelaskan apa-apa, dan WhatsApp hanya menampilkan alamat polos.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Hasil Google (tiruan)</p>
+      <p class="text-blue-700 text-base">Document</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Kartu WhatsApp (tiruan)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Title yang unik: isi halaman dulu, lalu nama warung. Judul di hasil pencarian langsung jelas.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Hari Ini | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Hasil Google (tiruan)</p>
+      <p class="text-blue-700 text-base">Menu Hari Ini | Warung Bu Sari</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Kartu WhatsApp (tiruan)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "meta description memberi kalimat yang bisa dipakai sebagai snippet di bawah judul.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Hari Ini | Warung Bu Sari</title>
+    <meta name="description" content="Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Hasil Google (tiruan)</p>
+      <p class="text-blue-700 text-base">Menu Hari Ini | Warung Bu Sari</p>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari.</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Kartu WhatsApp (tiruan)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "canonical menunjuk alamat asli. Link dengan ?ref=wa tetap dihitung sebagai halaman yang sama.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Hari Ini | Warung Bu Sari</title>
+    <meta name="description" content="Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari.">
+    <link rel="canonical" href="https://warungbusari.example/menu">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Hasil Google (tiruan)</p>
+      <p class="text-green-700">warungbusari.example/menu</p>
+      <p class="text-blue-700 text-base">Menu Hari Ini | Warung Bu Sari</p>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari.</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Kartu WhatsApp (tiruan)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Tag Open Graph mengisi kartu WhatsApp: gambar, judul, dan deskripsi. Link-nya kini mengundang diklik.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Hari Ini | Warung Bu Sari</title>
+    <meta name="description" content="Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari.">
+    <link rel="canonical" href="https://warungbusari.example/menu">
+    <meta property="og:title" content="Menu Hari Ini | Warung Bu Sari">
+    <meta property="og:description" content="Nasi goreng, soto ayam, dan es teh. Buka setiap hari.">
+    <meta property="og:image" content="https://warungbusari.example/img/menu.jpg">
+    <meta property="og:url" content="https://warungbusari.example/menu">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Hasil Google (tiruan)</p>
+      <p class="text-green-700">warungbusari.example/menu</p>
+      <p class="text-blue-700 text-base">Menu Hari Ini | Warung Bu Sari</p>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari.</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Kartu WhatsApp (tiruan)</p>
+      <div class="flex gap-2 bg-green-50 rounded-lg p-2 mt-1">
+        <div class="size-14 shrink-0 bg-amber-300 rounded flex items-center justify-center text-amber-900">foto</div>
+        <div>
+          <p class="font-bold">Menu Hari Ini | Warung Bu Sari</p>
+          <p class="text-gray-600">Nasi goreng, soto ayam, dan es teh. Buka setiap hari.</p>
+          <p class="text-gray-400">warungbusari.example</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Yang lebih penting dari meta tag
+
+Meta tag membantu mesin pencari **membaca** halamanmu, tapi yang membuat halaman layak ditemukan
+adalah isinya:
+
+- **Satu `<h1>` yang jelas** dan subjudul `<h2>`, `<h3>` yang berurutan. Mesin pencari memakainya
+  untuk memahami susunan halaman.
+- **Teks sungguhan**, bukan tulisan di dalam gambar. Harga menu di dalam foto tidak bisa dibaca
+  mesin pencari, tidak bisa disalin, dan tidak bisa dibaca *screen reader*.
+- **Menulis untuk manusia.** Mengulang `warung murah enak` sepuluh kali tidak membantu. Google
+  bahkan sudah lama mengabaikan `meta name="keywords"`, jadi tidak perlu menulisnya.
+
+Tiruan di bawah ini memotong teks yang terlalu panjang, seperti hasil pencarian dan kartu
+pratinjau di layar ponsel. Ganti judul dan deskripsinya dengan kalimat yang panjang sekali, lalu
+lihat bagian mana yang masih terbaca:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tiruan hasil pencarian</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-4">
+    <div class="bg-white p-4 rounded-lg max-w-xs text-sm">
+      <p class="text-green-700 truncate">warungbusari.example/menu</p>
+      <p class="text-blue-700 text-lg truncate">Menu Hari Ini | Warung Bu Sari</p>
+      <p class="text-gray-700 line-clamp-2">Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari pukul 07.00-15.00 di Jalan Melati.</p>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  Tiruan ini hanya gambaran. Hasil pencarian dan WhatsApp memotong teks menurut lebar layar,
+  bukan jumlah huruf tertentu. Pelajarannya tetap sama: taruh yang terpenting di depan.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Head halaman menu"
+  steps={[
+    "Ganti isi `<title>` menjadi `Menu Hari Ini | Warung Bu Sari`.",
+    "Tambahkan `<meta name=\"description\" content=\"...\">` dengan satu kalimat tentang menu.",
+    "Tambahkan `<link rel=\"canonical\" href=\"https://warungbusari.example/menu\">`.",
+    "Tambahkan tiga tag Open Graph: `og:title`, `og:description`, dan `og:image` (alamat lengkap yang diawali `https://`). Ingat, atributnya `property`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Menu Hari Ini</h1>
+    <p>Nasi goreng, soto ayam, dan es teh manis.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<title>` berisi `Menu Hari Ini | Warung Bu Sari`", selector: "head title", count: 1, text: "Menu Hari Ini | Warung Bu Sari" },
+    { name: "Ada satu `meta name=\"description\"` yang berisi kalimat", selector: "meta[name=\"description\"]:not([content=\"\"])", count: 1 },
+    { name: "Ada `link rel=\"canonical\"` ke `https://warungbusari.example/menu`", selector: "link[rel=\"canonical\"]", attr: { href: "https://warungbusari.example/menu" } },
+    { name: "Ada `og:title` dan `og:description`", selector: "head:has(meta[property=\"og:title\"][content]) meta[property=\"og:description\"][content]" },
+    { name: "`og:image` berisi alamat lengkap (`https://...`)", selector: "meta[property=\"og:image\"][content^=\"https://\"]" },
+    { name: "Meta viewport tetap ada", selector: "meta[name=\"viewport\"][content*=\"width=device-width\"]" },
+  ]}
+  hints={[
+    "Semua baris baru ditulis di dalam `<head>`, di bawah `<title>` misalnya.",
+    "Description memakai `name`, Open Graph memakai `property`: `<meta property=\"og:title\" content=\"...\">`.",
+    "`og:image` harus alamat lengkap, misalnya `https://warungbusari.example/img/menu.jpg`. Alamat pendek seperti `menu.jpg` tidak dimengerti aplikasi chat.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Hari Ini | Warung Bu Sari</title>
+    <meta name="description" content="Nasi goreng, soto ayam, dan es teh buatan Bu Sari. Buka setiap hari.">
+    <link rel="canonical" href="https://warungbusari.example/menu">
+    <meta property="og:title" content="Menu Hari Ini | Warung Bu Sari">
+    <meta property="og:description" content="Nasi goreng, soto ayam, dan es teh. Buka setiap hari.">
+    <meta property="og:image" content="https://warungbusari.example/img/menu.jpg">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Menu Hari Ini</h1>
+    <p>Nasi goreng, soto ayam, dan es teh manis.</p>
+  </body>
+</html>`}
+  reflect="Tampilan halamanmu di kanan tidak berubah sedikit pun. Lalu siapa yang membaca semua baris yang baru kamu tulis?"
+>
+
+Halaman menu Bu Sari masih berjudul `Document` dan tidak punya pratinjau link. Lengkapi
+`<head>`-nya supaya rapi di hasil pencarian dan di WhatsApp.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Iklan Kos Melati siap dibagikan"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Kamar 3, Kos Melati</h1>
+    <p>Kamar mandi dalam, dekat kampus, Rp850.000 per bulan.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<title>` berisi `Kamar 3 | Kos Melati`", selector: "head title", count: 1, text: "Kamar 3 | Kos Melati" },
+    { name: "Ada meta viewport `width=device-width, initial-scale=1`", selector: "meta[name=\"viewport\"]", attr: { content: "width=device-width, initial-scale=1" } },
+    { name: "Ada satu `meta name=\"description\"` yang berisi kalimat", selector: "meta[name=\"description\"]:not([content=\"\"])", count: 1 },
+    { name: "Ada `link rel=\"canonical\"` ke `https://kosmelati.example/kamar-3`", selector: "link[rel=\"canonical\"]", attr: { href: "https://kosmelati.example/kamar-3" } },
+    { name: "`og:url` sama dengan alamat canonical", selector: "meta[property=\"og:url\"]", attr: { content: "https://kosmelati.example/kamar-3" } },
+    { name: "`og:type` bernilai `website`", selector: "meta[property=\"og:type\"]", attr: { content: "website" } },
+    { name: "Ada `og:title`, `og:description`, dan `og:image` berawalan `https://`", selector: "head:has(meta[property=\"og:title\"][content]):has(meta[property=\"og:description\"][content]) meta[property=\"og:image\"][content^=\"https://\"]" },
+    { name: "Tag Open Graph memakai `property`, bukan `name`", selector: "meta[name^=\"og:\"]", count: 0 },
+  ]}
+  hints={[
+    "Mulai dari judul: isi halaman dulu, lalu merek. Teks persisnya ada di daftar cek.",
+    "`og:url` biasanya persis sama dengan `href` canonical.",
+    "Lima tag Open Graph: `og:title`, `og:description`, `og:image`, `og:url`, `og:type`. Semuanya `<meta property=\"...\" content=\"...\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kamar 3 | Kos Melati</title>
+    <meta name="description" content="Kamar kos dengan kamar mandi dalam, dekat kampus. Rp850.000 per bulan, sudah termasuk listrik.">
+    <link rel="canonical" href="https://kosmelati.example/kamar-3">
+    <meta property="og:title" content="Kamar 3 | Kos Melati">
+    <meta property="og:description" content="Kamar mandi dalam, dekat kampus, Rp850.000 per bulan.">
+    <meta property="og:image" content="https://kosmelati.example/img/kamar-3.jpg">
+    <meta property="og:url" content="https://kosmelati.example/kamar-3">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Kamar 3, Kos Melati</h1>
+    <p>Kamar mandi dalam, dekat kampus, Rp850.000 per bulan.</p>
+  </body>
+</html>`}
+  reflect="Pemilik kos menyebar link `kosmelati.example/kamar-3?ref=wa` di WhatsApp dan `kosmelati.example/kamar-3?ref=ig` di Instagram. Baris mana di head-mu yang membuat mesin pencari tetap menganggapnya satu halaman?"
+>
+
+Pemilik Kos Melati akan menyebar iklan kamar 3 di grup WhatsApp. Lengkapi `<head>`-nya:
+
+- Judul `Kamar 3 | Kos Melati`, meta viewport, dan deskripsi satu kalimat.
+- Alamat asli halaman ini `https://kosmelati.example/kamar-3`: tulis sebagai canonical dan `og:url`.
+- Open Graph lengkap: `og:title`, `og:description`, `og:image` (alamat lengkap), dan `og:type` `website`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Mana title yang paling baik untuk halaman kontak Warung Bu Sari?",
+      options: ["Warung Bu Sari", "Kontak | Warung Bu Sari", "warung murah enak warung murah enak"],
+      answer: 1,
+      explanation: "Unik per halaman, isi halaman di depan, merek di belakang. Judul yang sama di semua halaman tidak membantu siapa pun.",
+    },
+    {
+      question: "Kamu membagikan link di WhatsApp, tapi kartunya tanpa gambar. Tag apa yang paling mungkin kurang?",
+      options: ["meta name=\"description\"", "meta property=\"og:image\"", "link rel=\"canonical\""],
+      answer: 1,
+      explanation: "Gambar di kartu pratinjau diambil dari og:image, dan isinya harus alamat lengkap.",
+    },
+    {
+      question: "Apa gunanya link rel=\"canonical\"?",
+      options: ["Mempercepat halaman", "Memberi tahu mesin pencari alamat asli halaman kalau ada beberapa alamat untuk isi yang sama", "Menampilkan ikon di tab"],
+      answer: 1,
+      explanation: "Dengan canonical, alamat seperti ?ref=wa dan alamat aslinya dihitung sebagai satu halaman.",
+    },
+    {
+      question: "Mana yang paling membantu halamanmu ditemukan?",
+      options: ["meta name=\"keywords\" berisi 50 kata", "Judul h1 yang jelas dan teks sungguhan tentang isinya", "Harga menu ditulis di dalam gambar"],
+      answer: 1,
+      explanation: "Mesin pencari membaca teks dan susunan judul. Google mengabaikan meta keywords, dan teks di dalam gambar tidak terbaca.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `<title>` unik per halaman: isi halaman dulu, lalu merek (`Menu Hari Ini | Warung Bu Sari`).
+- `meta name="description"` adalah satu-dua kalimat untuk manusia; sering dipakai sebagai snippet.
+- `meta name="viewport"` wajib di setiap halaman, karena halaman dinilai dari versi ponselnya.
+- `link rel="canonical"` menunjuk alamat asli halaman, lengkap dengan `https://`.
+- Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`) memakai `property` dan
+  mengisi kartu pratinjau di WhatsApp, Facebook, dan aplikasi lain. `og:image` harus alamat lengkap.
+- Satu `<h1>` yang jelas dan teks sungguhan lebih penting daripada kata kunci apa pun.

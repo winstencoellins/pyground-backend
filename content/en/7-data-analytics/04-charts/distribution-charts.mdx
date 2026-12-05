@@ -1,0 +1,358 @@
+---
+title: Spread and Relationships
+slug: distribution-charts
+stage: 7
+module: Data Visualization
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Histograms to see how values are spread, and scatter plots to see how two columns relate.
+---
+
+# Spread and Relationships
+
+Bar and line charts answer "how much per group" and "how does it change over time". Bu Sari has
+two other questions:
+
+- *How much does a customer usually spend per order?* This is about **spread**: where the values
+  cluster, and how far apart they are.
+- *Does iced tea sell better when it's hot?* This is about the **relationship** between two
+  columns.
+
+For spread, use a **histogram**. For relationships, use a **scatter plot**.
+
+## Histograms: counting per range
+
+Bu Sari logs the total of every order in `orders.csv`. Fifteen numbers in a row are hard to read.
+A histogram splits them into a few **ranges** (called *bins*) and counts how many orders fall
+into each one.
+
+Before drawing, see what a histogram actually counts. You can do it yourself with filters you
+already know:
+
+<CodeTrace caption="A histogram is just a count of rows per range. Each pass through the loop is one bar." code={`import pandas as pd
+
+df = pd.read_csv("orders.csv")
+for start in range(0, 60000, 20000):
+    end = start + 20000
+    count = len(df[(df["total"] >= start) & (df["total"] < end)])
+    print(f"{start}-{end}: {count} orders")`} files={{ "orders.csv": `hour,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }} steps={[
+  { line: 3, say: "There are 15 orders.", vars: { "len(df)": "15" } },
+  { line: 4, say: "The first range starts at 0.", vars: { start: "0" } },
+  { line: 5, say: "Each range is 20000 wide, so this one ends at 20000.", vars: { end: "20000" } },
+  { line: 6, say: "Orders with a total of at least 0 and less than 20000: 19000, 15000, 17000, 19000, 15000.", vars: { count: "5" } },
+  { line: 7, say: "The count for the first range is printed.", out: "0-20000: 5 orders" },
+  { line: 4, say: "The second range.", vars: { start: "20000" } },
+  { line: 5, say: "It ends at 40000.", vars: { end: "40000" } },
+  { line: 6, say: "Seven orders fall into this range.", vars: { count: "7" } },
+  { line: 7, say: "Printed.", out: "20000-40000: 7 orders" },
+  { line: 4, say: "The last range. range() stops before 60000, so this is the third pass.", vars: { start: "40000" } },
+  { line: 5, say: "It ends at 60000.", vars: { end: "60000" } },
+  { line: 6, say: "The three big orders that remain: 45000, 52000, 41000.", vars: { count: "3" } },
+  { line: 7, say: "Printed. 5 + 7 + 3 = 15, every order is counted.", out: "40000-60000: 3 orders" },
+]} />
+
+Now let matplotlib do the counting and the drawing. `bins` is the list of range edges:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("orders.csv")
+
+plt.figure(figsize=(6, 3.5))
+plt.hist(df["total"], bins=[0, 20000, 40000, 60000], edgecolor="white")
+plt.title("Total spent per order")
+plt.xlabel("Total spent (Rp)")
+plt.ylabel("Number of orders")
+plt.tight_layout()
+plt.show()`} files={{ "orders.csv": `hour,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }} />
+
+The bars are 5, 7 and 3 tall, the same as the loop. `edgecolor="white"` draws a white line between
+the bars so the ranges stand out. The pandas version:
+`df["total"].plot(kind="hist", bins=[0, 20000, 40000, 60000])`.
+
+Now change `bins` to `range(10000, 70000, 10000)` (ranges 10000 wide) and run it again. The shape
+changes: small orders are the most common, and the bigger the total, the rarer it gets. The bins
+you pick change the story you see, so try a few before drawing conclusions.
+
+<Callout type="tip">
+  A histogram looks like a bar chart, but it's different. In a bar chart, the bottom axis holds
+  groups (items). In a histogram, the bottom axis holds **numbers** split into ranges, and the bars
+  touch because the ranges are continuous.
+</Callout>
+
+## Scatter plots: two columns at once
+
+Bu Sari suspects iced tea sells better when it's hot. For ten days she logged the midday
+temperature and the iced tea portions sold in `daily.csv`. A scatter plot puts one dot for each
+day: its horizontal position is the temperature, its vertical position the iced tea portions.
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("daily.csv")
+print("Correlation:", round(df["temp"].corr(df["iced_tea"]), 2))
+
+plt.figure(figsize=(6, 3.5))
+plt.scatter(df["temp"], df["iced_tea"])
+plt.title("Temperature and iced tea sales")
+plt.xlabel("Midday temperature (°C)")
+plt.ylabel("Iced tea sold (portions)")
+plt.tight_layout()
+plt.show()`} files={{ "daily.csv": `date,temp,iced_tea
+2026-03-02,29,8
+2026-03-03,31,12
+2026-03-04,33,15
+2026-03-05,28,7
+2026-03-06,34,18
+2026-03-07,32,14
+2026-03-08,30,9
+2026-03-09,35,19
+2026-03-10,27,6
+2026-03-11,31,11` }} />
+
+The dots form a line that rises to the right: the hotter it is, the more iced tea sells. The pandas
+version: `df.plot(kind="scatter", x="temp", y="iced_tea")`.
+
+`.corr()` sums up that relationship in a single number between -1 and 1:
+
+- close to **1**: both go up together (like here, 0.99);
+- close to **0**: no clear pattern;
+- close to **-1**: one goes up while the other goes down.
+
+Still look at the chart. One number can hide a pattern that the picture shows right away.
+
+<Callout type="warning">
+  A relationship doesn't mean a cause. Here it makes sense that heat makes people thirsty. But if
+  iced tea sales also rise together with electric fan sales, iced tea isn't what makes people buy
+  fans. Both are caused by the hot weather.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A histogram with 10000-wide ranges"
+  steps={[
+    "Run the program first. Every line prints `Ellipsis` because `count` isn't calculated yet.",
+    "Replace `...` with `len(df[(df[\"total\"] >= start) & (df[\"total\"] < end)])`, as in the CodeTrace.",
+    "Change `bins` in `plt.hist()` to `range(10000, 70000, 10000)` so the bars match the numbers you print.",
+    "Run it, match the height of each bar against its number, then click Check answer.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("orders.csv")
+for start in range(10000, 60000, 10000):
+    end = start + 10000
+    count = ...
+    print(f"{start}-{end}: {count}")
+
+plt.hist(df["total"], bins=3, edgecolor="white")
+plt.xlabel("Total spent (Rp)")
+plt.ylabel("Number of orders")
+plt.show()
+`}
+  files={{ "orders.csv": `hour,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }}
+  solutionFiles={{ "orders.csv": `hour,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }}
+  tests={[
+    { output: "10000-20000: 5\n20000-30000: 4\n30000-40000: 3\n40000-50000: 2\n50000-60000: 1" },
+  ]}
+  hints={[
+    "Combine two conditions with `&`, and wrap each condition in parentheses.",
+    "`bins=3` lets matplotlib pick three ranges on its own. A list of edges like `range(10000, 70000, 10000)` makes the ranges match your loop.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("orders.csv")
+for start in range(10000, 60000, 10000):
+    end = start + 10000
+    count = len(df[(df["total"] >= start) & (df["total"] < end)])
+    print(f"{start}-{end}: {count}")
+
+plt.hist(df["total"], bins=range(10000, 70000, 10000), edgecolor="white")
+plt.xlabel("Total spent (Rp)")
+plt.ylabel("Number of orders")
+plt.show()`}
+  reflect="With 20000-wide ranges, the middle range is the tallest. With 10000-wide ranges, the first one is. Which describes Bu Sari's customers more honestly?"
+>
+
+Draw a histogram of order totals with ranges 10000 wide, starting at 10000. Also print the number
+of orders in each range:
+
+```
+10000-20000: 5
+20000-30000: 4
+30000-40000: 3
+40000-50000: 2
+50000-60000: 1
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Iced tea on hot days"
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+# Write your program here
+`}
+  files={{ "daily.csv": `date,temp,iced_tea
+2026-03-02,29,8
+2026-03-03,31,12
+2026-03-04,33,15
+2026-03-05,28,7
+2026-03-06,34,18
+2026-03-07,32,14
+2026-03-08,30,9
+2026-03-09,35,19
+2026-03-10,27,6
+2026-03-11,31,11` }}
+  solutionFiles={{ "daily.csv": `date,temp,iced_tea
+2026-03-02,29,8
+2026-03-03,31,12
+2026-03-04,33,15
+2026-03-05,28,7
+2026-03-06,34,18
+2026-03-07,32,14
+2026-03-08,30,9
+2026-03-09,35,19
+2026-03-10,27,6
+2026-03-11,31,11` }}
+  tests={[
+    { output: "Correlation: 0.99\n32 and above: 16.5 portions\nBelow 32: 8.8 portions" },
+  ]}
+  hints={[
+    "`df[\"temp\"].corr(df[\"iced_tea\"])` gives the correlation. Round it with `round(..., 2)`.",
+    "Separate the hot days with the filter `df[\"temp\"] >= 32`, then take the `.mean()` of their `iced_tea` column.",
+    "The averages are rounded to one decimal place: `round(..., 1)`.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("daily.csv")
+hot = df[df["temp"] >= 32]
+cool = df[df["temp"] < 32]
+print("Correlation:", round(df["temp"].corr(df["iced_tea"]), 2))
+print("32 and above:", round(hot["iced_tea"].mean(), 1), "portions")
+print("Below 32:", round(cool["iced_tea"].mean(), 1), "portions")
+
+plt.scatter(df["temp"], df["iced_tea"])
+plt.title("Temperature and iced tea sales")
+plt.xlabel("Midday temperature (°C)")
+plt.ylabel("Iced tea sold (portions)")
+plt.show()`}
+  reflect="If tomorrow's forecast is 34 degrees, how many portions of iced tea should Bu Sari prepare? Which part of the chart helps you answer?"
+>
+
+Draw a scatter plot of temperature (horizontal axis) and iced tea portions (vertical axis) from
+`daily.csv`. Print the correlation (2 decimal places), then the average iced tea portions on days
+at **32 degrees and above** and on days **below 32** (1 decimal place):
+
+```
+Correlation: 0.99
+32 and above: 16.5 portions
+Below 32: 8.8 portions
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "You have the exam scores of 40 students and want to know what score most students got. Which chart fits?",
+      options: ["A line chart", "A histogram", "A scatter plot"],
+      answer: 1,
+      explanation: "A histogram splits the scores into ranges and counts the students in each one, so you can see where the scores cluster.",
+    },
+    {
+      question: "A scatter plot of study hours and exam scores shows dots rising to the right. Roughly what is the correlation?",
+      options: ["Close to -1", "Close to 0", "Close to 1"],
+      answer: 2,
+      explanation: "Dots rising to the right mean both go up together, so the correlation is positive and close to 1.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.DataFrame({"total": [8000, 12000, 15000, 22000, 9000]})
+start, end = 10000, 20000
+print(len(df[(df["total"] >= start) & (df["total"] < end)]))`,
+      question: "What gets printed?",
+      options: ["1", "2", "3"],
+      answer: 1,
+      explanation: "Only 12000 and 15000 are at least 10000 and less than 20000. That's the height of the 10000-20000 bar in a histogram.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A **histogram** shows the spread of one numeric column: how many rows fall in each range (*bin*).
+- `plt.hist(df["column"], bins=[...])` or `df["column"].plot(kind="hist", bins=...)`. Try a few `bins`.
+- A **scatter plot** shows the relationship between two numeric columns: one dot per row.
+- `plt.scatter(x, y)` or `df.plot(kind="scatter", x="a", y="b")`.
+- `.corr()` sums up a relationship as a number from -1 to 1. A relationship doesn't mean a cause.

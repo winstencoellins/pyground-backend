@@ -3,10 +3,10 @@ title: Loop Patterns
 slug: loop-patterns
 stage: 2
 module: Loops
-order: 4
+order: 5
 isFree: false
 estimatedMinutes: 15
-description: Master the most common loop patterns, summing, counting, finding the largest value, and nested loops.
+description: Master the most common loop patterns, summing, counting, finding the largest value, and building text.
 ---
 
 # Loop Patterns
@@ -22,6 +22,19 @@ Create a variable set to `0` **before** the loop, then add to it every round:
 for number in range(1, 101):
     total += number
 print("1 + 2 + ... + 100 =", total)`} />
+
+<CodeTrace caption="Watch total grow every round, because its old value is always reused." code={`total = 0
+for number in range(1, 5):
+    total += number
+print("1 + 2 + 3 + 4 =", total)`} steps={[
+  { line: 1, say: "total is set to 0 before the loop, so there's a place to add things up.", vars: { total: "0" } },
+  { line: 2, say: "First round: number holds 1.", vars: { number: "1" } },
+  { line: 3, say: "total = 0 + 1, so total is now 1.", vars: { total: "1" } },
+  { line: 3, say: "Round 2: number 2 is added to the old total, 1 + 2 = 3.", vars: { number: "2", total: "3" } },
+  { line: 3, say: "Round 3: 3 + 3 = 6.", vars: { number: "3", total: "6" } },
+  { line: 3, say: "Round 4: 6 + 4 = 10. range(1, 5) stops before 5, so this is the last round.", vars: { number: "4", total: "10" } },
+  { line: 4, say: "Once the loop is done, total holds the sum of everything.", out: "1 + 2 + 3 + 4 = 10" },
+]} />
 
 ## Pattern 2: counting what matches
 
@@ -61,37 +74,101 @@ for letter in word:
     reversed_word = letter + reversed_word
 print(reversed_word)`} />
 
-## Pattern 5: nested loops
+## Pattern 5: loops inside loops
 
-A loop can sit inside another loop. The inner loop runs **completely** for every round of the
-outer loop:
-
-<Playground initialCode={`for row in range(1, 4):
-    for col in range(1, 4):
-        print(f"{row} x {col} = {row * col}")
-    print("---")`} />
-
-A visual example: a triangle of stars.
-
-<Playground initialCode={`height = 5
-for row in range(1, height + 1):
-    print("*" * row)`} />
-
-<Callout type="tip">
-  In the triangle example, `"*" * row` replaces an inner loop. When there's a shorter way that's
-  still clear, use it.
-</Callout>
+Every pattern above also works inside nested loops, which you learned in the **Nested Loops**
+lesson. For example, a text accumulator inside the outer loop builds one row of a table.
 
 ## Practice
 
-Build a neatly aligned multiplication table from 1 to 5, with 5 results on each row.
+<Exercise
+  type="guided"
+  title="A tidy times table"
+  steps={[
+    "The outer loop makes rows, the inner loop makes columns. Delete `pass`.",
+    "In the inner loop, add `row * col` to `row_text` with an f-string and the `:>4` format.",
+    "Notice `row_text` is emptied inside the outer loop. Why there, and not before the outer loop?",
+    "Run it with `3`, then click Check answer.",
+  ]}
+  starter={`size = int(input("Table size: "))
 
-<Playground initialCode={`for row in range(1, 6):
+for row in range(1, size + 1):
     row_text = ""
-    for col in range(1, 6):
-        # Add row * col to row_text (use an f-string with :>4)
+    for col in range(1, size + 1):
+        # Add row * col to row_text (use an f-string and :>4)
         pass
-    print(row_text)`} />
+    print(row_text)
+`}
+  tests={[
+    { input: ["3"], output: "   1   2   3\n   2   4   6\n   3   6   9" },
+    { input: ["5"], output: "   1   2   3   4   5\n   2   4   6   8  10\n   3   6   9  12  15\n   4   8  12  16  20\n   5  10  15  20  25" },
+  ]}
+  hints={[
+    "`f'{6:>4}'` gives three spaces then `6`, so it's always 4 characters wide.",
+    "The inner loop body: `row_text = row_text + f'{row * col:>4}'`.",
+  ]}
+  solution={`size = int(input("Table size: "))
+
+for row in range(1, size + 1):
+    row_text = ""
+    for col in range(1, size + 1):
+        row_text = row_text + f"{row * col:>4}"
+    print(row_text)`}
+  reflect="With size 3, how many times does the inner loop body run in total? What about size 10?"
+>
+
+Finish this times table program. It asks for a table size, then prints a times table that big.
+Each result is right-aligned in 4 characters. For size `3`:
+
+```
+   1   2   3
+   2   4   6
+   3   6   9
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Test score summary"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["5", "78", "92", "65", "88", "70"], output: "Highest score: 92\nPassed: 3" },
+    { input: ["3", "60", "45", "74"], output: "Highest score: 74\nPassed: 0" },
+    { input: ["1", "75"], output: "Highest score: 75\nPassed: 1" },
+  ]}
+  hints={[
+    "Two patterns at once: finding the largest value and counting what matches. Both fit in one loop.",
+    "The current champion can start at `0`, because scores are never negative.",
+    "The `passed` counter goes up by 1 only when `score >= 75`.",
+  ]}
+  solution={`count = int(input("Number of students: "))
+highest = 0
+passed = 0
+
+for i in range(count):
+    score = int(input("Score: "))
+    if score > highest:
+        highest = score
+    if score >= 75:
+        passed += 1
+
+print("Highest score:", highest)
+print("Passed:", passed)`}
+  reflect="If `highest` started at `100`, which test would fail? Why does the champion's starting value matter?"
+>
+
+A homeroom teacher wants a quick summary of a test. The program asks for the **number of
+students**, then each student's score (0 to 100) one at a time. Print the highest score and how
+many students passed (75 and up):
+
+```
+Highest score: 92
+Passed: 3
+```
+
+</Exercise>
 
 ## Quiz
 

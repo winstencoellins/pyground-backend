@@ -1,0 +1,331 @@
+---
+title: Data with Holes
+slug: missing-values
+stage: 7
+module: Cleaning Data
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Find the empty cells, understand what they do to your numbers, then decide whether to drop or fill them.
+---
+
+# Data with Holes
+
+Real records are rarely tidy. Bu Sari sometimes forgets to write down the portions, and sometimes a
+price gets skipped because the stall is busy. In a CSV, a slip like that shows up as an **empty
+cell**: two commas side by side, or a comma at the end of a line.
+
+Run the program, then open the `sales.csv` tab and look for the empty cells.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df)
+print()
+print(df.dtypes)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Two things changed compared with a tidy log:
+
+- Empty cells show up as `NaN` (*Not a Number*), pandas' way of saying "there's no value here".
+- The `portions` and `price` columns are now `float64`, so `3` shows as `3.0`. `NaN` is a decimal
+  value, so a single empty cell turns a whole column of numbers into decimals.
+
+## Counting the empty cells
+
+`df.isna()` checks every cell: `True` if it's empty, `False` if it's filled. Since `True` counts as 1,
+a `.sum()` after it gives the number of empty cells **per column**. This is the first check to run
+on new data, right after `df.dtypes`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.isna().sum())
+print()
+# which rows have no portions?
+print(df[df["portions"].isna()])`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`df["portions"].isna()` is also a Series of `True`/`False`, so you can filter with it directly, just
+like the condition `df["portions"] >= 4` in the previous module. Its opposite is `.notna()`.
+
+## NaN gets skipped quietly
+
+Here's the part to watch out for: `.sum()`, `.mean()` and `.count()` **skip** `NaN` without any
+warning. Your program still runs, but the numbers come from less data than you think.
+
+<CodeTrace caption="An empty cell doesn't cause an error. It just quietly drops out of the count." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+missing = df.isna().sum()
+print("Empty cells:", missing.sum())
+print("Portions recorded:", df["portions"].count())
+print("Average portions:", df["portions"].mean())
+complete = df.dropna()
+print("Complete rows:", len(complete))`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "The CSV is read: 10 rows. Because some cells are empty, the portions column becomes float64.", vars: { "len(df)": "10", "str(df[\"portions\"].dtype)": "'float64'" } },
+  { line: 4, say: "isna() gives True for every empty cell, then sum() counts them per column: date, item, portions, price.", vars: { "list(missing)": "[0, 1, 2, 1]" } },
+  { line: 5, say: "Sum once more for the total number of empty cells in the whole table: 0 + 1 + 2 + 1.", out: "Empty cells: 4" },
+  { line: 6, say: "count() only counts filled cells. Of 10 sales, 8 have their portions recorded.", out: "Portions recorded: 8" },
+  { line: 7, say: "mean() = 25 divided by 8, not by 10. The two sales with no portions are left out.", out: "Average portions: 3.125" },
+  { line: 8, say: "dropna() drops every row that has at least one empty cell. df itself doesn't change.", vars: { "len(complete)": "6", "list(complete.index)": "[0, 2, 5, 6, 7, 9]" } },
+  { line: 9, say: "6 rows remain. Four sales were thrown away because of a single empty cell each.", out: "Complete rows: 6" },
+]} />
+
+Look at that last number: only 4 cells are empty, but `dropna()` throws away **4 rows out of 10**,
+nearly half the log. Row 3 (no item name) still has portions and a price that are useful for
+working out revenue. Dropping data has a cost too.
+
+## Drop or fill?
+
+There are three tools, and each one gives you a **new** table. Store the result back, for example
+`df = df.dropna()`, if you want `df` itself to change.
+
+| Code | What it does | Right when |
+| --- | --- | --- |
+| `df.dropna()` | drops rows with an empty cell in any column | the rows really can't be used, and there are only a few |
+| `df.dropna(subset=["portions"])` | drops rows that are empty in certain columns only | you only need that column for your question |
+| `df["price"].fillna(4000)` | fills empty cells with a value | you **know** the right value, or empty really means 0 |
+
+For Bu Sari's log:
+
+- The **empty price** is on an Es Teh row, and Es Teh always costs 4000. The value is certain, so
+  fill it with 4000.
+- The **empty portions** can't be guessed. Filling them with 0 is the same as saying "nothing was
+  sold", but something was. It's more honest to drop those rows **when calculating revenue**.
+- The **empty item** doesn't affect revenue, so leave it. If you need a name, fill it with an honest
+  label such as `"Unknown"`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["price"] = df["price"].fillna(4000)
+df = df.fillna({"item": "Unknown"})
+print(df)
+print()
+with_portions = df.dropna(subset=["portions"])
+print("Before:", len(df), "rows")
+print("Used for revenue:", len(with_portions), "rows")`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`df.fillna({...})` takes a dictionary of `{column: fill value}`, handy for filling several columns
+at once with different values.
+
+<Callout type="warning">
+  Don't delete data quietly. Every time you drop rows, print how many went (`len(df)` before and
+  after), and mention it in your report. "Revenue Rp252,000, based on 8 of 10 sales" is far more
+  honest than just "revenue Rp252,000". Even better: ask Bu Sari, she might still remember the
+  portions.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Revenue from a log with holes"
+  steps={[
+    "Run the program first. All three lines print `Ellipsis`.",
+    "Replace the first `...` with the number of empty portions: `df[\"portions\"].isna().sum()`.",
+    "Below the first print, fill the empty prices with 4000 and store the result back: `df[\"price\"] = df[\"price\"].fillna(4000)`.",
+    "Make a new table without the rows that have no portions: `with_portions = df.dropna(subset=[\"portions\"])`.",
+    "Replace the second `...` with `len(with_portions)`, and the third with the total of portions times price from `with_portions`, wrapped in `int()`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Empty portions:", ...)
+print("Sales counted:", ...)
+print("Revenue:", ...)
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Empty portions: 2\nSales counted: 8\nRevenue: 252000" },
+  ]}
+  hints={[
+    "`fillna()` doesn't change the original column. Without `df[\"price\"] = ...` in front of it, the price stays empty.",
+    "Revenue = `(with_portions[\"portions\"] * with_portions[\"price\"]).sum()`. The result is a decimal (`252000.0`), so wrap it in `int()`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Empty portions:", df["portions"].isna().sum())
+df["price"] = df["price"].fillna(4000)
+with_portions = df.dropna(subset=["portions"])
+print("Sales counted:", len(with_portions))
+print("Revenue:", int((with_portions["portions"] * with_portions["price"]).sum()))`}
+  reflect="You dropped the rows with no portions but kept the row with no item name. Why does that decision make sense for a revenue question?"
+>
+
+Bu Sari wants to know this week's revenue from her patchy log. Fill the empty prices with 4000
+(the price of Es Teh), then work out revenue only from the sales whose portions were recorded.
+Also print how many portions are empty and how many sales were counted:
+
+```
+Empty portions: 2
+Sales counted: 8
+Revenue: 252000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Unpaid arisan contributions"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "contributions.csv": `name,month,amount
+Bu Ani,January,100000
+Bu Rina,January,
+Bu Sari,January,100000
+Bu Tuti,January,100000
+Bu Ani,February,100000
+Bu Rina,February,50000
+Bu Sari,February,
+Bu Tuti,February,100000` }}
+  solutionFiles={{ "contributions.csv": `name,month,amount
+Bu Ani,January,100000
+Bu Rina,January,
+Bu Sari,January,100000
+Bu Tuti,January,100000
+Bu Ani,February,100000
+Bu Rina,February,50000
+Bu Sari,February,
+Bu Tuti,February,100000` }}
+  tests={[
+    { output: "Not paid: 2\nBu Rina\nBu Sari\nTotal collected: 550000\nAverage contribution: 68750" },
+  ]}
+  hints={[
+    "Find who hasn't paid **before** filling the empty cells, with `df[df[\"amount\"].isna()]`, then loop over its `name` column.",
+    "In an arisan, an empty amount means the money really hasn't come in, so `fillna(0)` is the right value.",
+    "If your average is `91666`, the empty cells are still being skipped: mean() only divides by 6, not 8.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("contributions.csv")
+unpaid = df[df["amount"].isna()]
+print("Not paid:", len(unpaid))
+for name in unpaid["name"]:
+    print(name)
+
+df["amount"] = df["amount"].fillna(0)
+print("Total collected:", int(df["amount"].sum()))
+print("Average contribution:", int(df["amount"].mean()))`}
+  reflect="In Bu Sari's log, empty portions must not be filled with 0. In the arisan, empty amounts must be filled with 0. What makes the two cases different?"
+>
+
+In `contributions.csv`, an empty amount means that member **hasn't paid** that month yet. Print how
+many contributions are missing and the members' names (in file order), then the total collected and
+the average contribution per record, counting empty amounts as 0. Print the numbers as whole numbers:
+
+```
+Not paid: 2
+Bu Rina
+Bu Sari
+Total collected: 550000
+Average contribution: 68750
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.DataFrame({"portions": [3, None, 5]})
+print(df["portions"].mean())`,
+      question: "What gets printed?",
+      options: ["2.6666666666666665", "4.0", "8.0", "An error, because a value is missing"],
+      answer: 1,
+      explanation: "mean() skips NaN, so only (3 + 5) / 2 = 4.0 is calculated.",
+    },
+    {
+      question: "A table has 10 rows. There are 3 empty cells, each in a different row. How many rows are left after df.dropna()?",
+      options: ["10", "9", "7", "3"],
+      answer: 2,
+      explanation: "dropna() drops every row with at least one empty cell. Three different rows go, leaving 7.",
+    },
+    {
+      question: "The portions column in the sales log has empty cells. What's the most honest way to total the portions?",
+      options: [
+        "fillna(0), because empty means nothing was sold",
+        "Total the rows that have portions, and say how many rows were left out",
+        "Delete the portions column",
+      ],
+      answer: 1,
+      explanation: "The sales happened; only the portions weren't written down. Filling with 0 gives a wrong number. It's more honest to use the data you have and report what's missing.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Empty cells in a CSV become `NaN`. A single `NaN` turns a number column into `float64`.
+- `df.isna().sum()` counts empty cells per column. `df[df["column"].isna()]` shows those rows.
+- `.sum()`, `.mean()` and `.count()` skip `NaN` quietly, so always check first.
+- `dropna()` drops rows; `dropna(subset=[...])` only looks at certain columns.
+- `fillna(value)` fills empty cells, but only when you know the right value.
+- The result is a new table: store it back in a variable. Always report how many rows you dropped.

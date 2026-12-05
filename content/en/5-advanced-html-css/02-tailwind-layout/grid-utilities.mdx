@@ -1,0 +1,339 @@
+---
+title: Grid Utilities
+slug: grid-utilities
+stage: 5
+module: Tailwind Layout
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Build a product display with Tailwind's grid classes, widen cards with col-span, and know when to pick grid or flex.
+---
+
+# Grid Utilities
+
+Flex arranges elements in **one direction**: one row or one column. For a product display
+that's neat in rows **and** columns at once, you use CSS Grid from Stage 4. Just like flex,
+Tailwind gives each line of grid CSS a class.
+
+## From CSS to classes
+
+| Class | The CSS you know | Goes on |
+| --- | --- | --- |
+| `grid` | `display: grid` | Wrapper |
+| `grid-cols-3` | `grid-template-columns: repeat(3, minmax(0, 1fr))` | Wrapper |
+| `gap-4` | `gap: 1rem` | Wrapper |
+| `place-items-center` | `place-items: center` (cell content centered) | Wrapper |
+| `grid-cols-[200px_1fr]` | `grid-template-columns: 200px 1fr` | Wrapper |
+| `col-span-2` | `grid-column: span 2 / span 2` (2 columns wide) | Child |
+| `row-span-2` | `grid-row: span 2 / span 2` (2 rows tall) | Child |
+
+`grid-cols-3` makes three equal `1fr` columns, just like `repeat(3, 1fr)` in Stage 4.
+(`minmax(0, 1fr)` only keeps the columns equal even when their content is long.) There's
+`grid-cols-1` all the way to `grid-cols-12`.
+
+## Bu Ani's cake shop display
+
+Bu Ani's cake shop wants to show six cakes in three columns, with her signature cake wider than
+the rest. Watch the steps:
+
+<PageTrace
+  caption="grid, grid-cols-3, gap, and col-span arrange the cards into a tidy display."
+  steps={[
+    {
+      say: "Six cake cards still stack in one column, like plain blocks.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div>
+      <div class="bg-pink-200 p-4 rounded-lg">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "grid grid-cols-3 on the wrapper splits the space into three equal columns. Cards fill the cells left to right.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-3">
+      <div class="bg-pink-200 p-4 rounded-lg">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "gap-4 puts 1rem between rows and columns at once.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-3 gap-4">
+      <div class="bg-pink-200 p-4 rounded-lg">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "col-span-2 on the pandan sponge card makes it two columns wide. The other cards shift into the next cells.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-3 gap-4">
+      <div class="bg-pink-200 p-4 rounded-lg col-span-2">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Columns of different widths
+
+Sometimes the columns aren't equal, for example a 120px side menu and page content that fills
+the rest. Write the column list as an arbitrary value: `grid-cols-[120px_1fr]`. The
+**underscore** inside the brackets means a space, because a class can't contain spaces.
+
+`place-items-center` puts the content of every cell dead center, handy for icons or short
+labels. Try changing `100px` to `60px`, swapping `row-span-2` for `row-span-1`, and removing
+`place-items-center`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-3 text-sm">
+    <div class="grid grid-cols-[100px_1fr] gap-3">
+      <nav class="bg-pink-200 p-2 rounded-lg">Soft cakes, cookies, sponges</nav>
+      <div class="grid grid-cols-2 gap-2 place-items-center">
+        <div class="row-span-2 bg-pink-300 p-2 rounded-lg h-full w-full grid place-items-center">Promo!</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Klepon</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Nastar</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Putu ayu</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Kue lumpur</div>
+      </div>
+    </div>
+  </body>
+</html>`} />
+
+## Grid or flex?
+
+Often either works, but here's a simple rule of thumb:
+
+- **Flex** for **one row** whose content decides the sizes: navbars, rows of buttons, labels,
+  a photo next to some text.
+- **Grid** for a **two-way layout** where you decide the columns first: product displays, photo
+  galleries, a page layout with a side menu.
+
+Ask yourself: "Do the cards in the second row need to line up with the cards in the first?" If
+yes, use grid. Flex with `flex-wrap` arranges each row on its own, so the columns may not line
+up.
+
+<Callout type="info">
+  Grid and flex can nest. The display uses grid, and the inside of each card (a photo next to a
+  price) uses flex. Most real pages use both.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Three-column display"
+  steps={[
+    "Give the wrapper `<div>` the classes `grid grid-cols-3` so the cakes are arranged in three columns.",
+    "Add `gap-4` to the wrapper for 1rem of spacing.",
+    "Give the pandan sponge card (the first card) the class `col-span-2` so it's two columns wide.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="etalase">
+      <div class="bg-pink-200 p-4 rounded-lg">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "The wrapper uses `grid`", selector: ".etalase", style: { display: "grid" } },
+    { name: "The wrapper has three equal columns (`grid-cols-3`)", selector: ".etalase[class~=\"grid-cols-3\"]" },
+    { name: "There's 1rem between the cards (`gap-4`)", selector: ".etalase", style: { "column-gap": "1rem", "row-gap": "1rem" } },
+    { name: "The first card is two columns wide (`col-span-2`)", selector: ".etalase > div:first-child", style: { "grid-column-start": "span 2" } },
+  ]}
+  hints={[
+    "The wrapper already has the class `etalase` (Indonesian for display case). Add Tailwind classes next to it: `class=\"etalase grid ...\"`.",
+    "`col-span-2` goes on the card itself, not on the wrapper.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="etalase grid grid-cols-3 gap-4">
+      <div class="bg-pink-200 p-4 rounded-lg col-span-2">Pandan sponge</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  reflect="Change `col-span-2` to `col-span-3`. Where do the other cards move, and why?"
+>
+
+Arrange Bu Ani's cakes in a three-column display, with her signature cake two columns wide.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Shop page with a side menu"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <main>
+      <nav class="bg-pink-200 p-4 rounded-lg">Soft cakes, cookies, sponges</nav>
+      <section>
+        <div class="bg-pink-300 rounded-lg">Eid promo</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Kastengel</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Putri salju</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Lidah kucing</div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<main>` uses a grid with a 120px column and a `1fr` column", selector: "main", style: { display: "grid", "grid-template-columns": "120px 1fr" } },
+    { name: "`<main>` has 1rem between its columns", selector: "main", style: { "column-gap": "1rem" } },
+    { name: "`<section>` uses a grid with two equal columns", selector: "main > section[class~=\"grid-cols-2\"]", style: { display: "grid" } },
+    { name: "`<section>` has 0.75rem between the cards", selector: "main > section", style: { "column-gap": "0.75rem", "row-gap": "0.75rem" } },
+    { name: "The promo card is two rows tall (`row-span-2`)", selector: "section > div:first-child", style: { "grid-row-start": "span 2" } },
+    { name: "The promo card centers its text (`grid place-items-center`)", selector: "section > div:first-child", style: { display: "grid", "align-items": "center", "justify-items": "center" } },
+  ]}
+  hints={[
+    "Columns of different widths go in square brackets, with an underscore for the space: `grid-cols-[120px_1fr]`.",
+    "The promo card needs three classes: `row-span-2`, then `grid` and `place-items-center` to center its text.",
+    "`<main>` and `<section>` both need the `grid` class.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Ani's Cakes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <main class="grid grid-cols-[120px_1fr] gap-4">
+      <nav class="bg-pink-200 p-4 rounded-lg">Soft cakes, cookies, sponges</nav>
+      <section class="grid grid-cols-2 gap-3">
+        <div class="bg-pink-300 rounded-lg row-span-2 grid place-items-center">Eid promo</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Kastengel</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Putri salju</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Lidah kucing</div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect="The navbar used flex, this page uses grid. In your own words, why is grid the better fit for `<main>` here?"
+>
+
+Lay out the cake shop page with grid:
+
+- `<main>` has two columns: a side menu exactly 120px wide and content that fills the rest, 1rem apart.
+- `<section>` holds a display of two equal columns with 0.75rem between the cards.
+- The promo card (the first card) is two rows tall, and its text sits dead center in the card.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What CSS does grid-cols-4 produce?",
+      options: ["Four equal columns", "Columns 4rem wide", "A grid with four rows"],
+      answer: 0,
+      explanation: "grid-cols-4 = grid-template-columns: repeat(4, minmax(0, 1fr)), four columns that share the space equally.",
+    },
+    {
+      question: "You want the first column to be 250px and the second to fill the rest. Which class is right?",
+      options: ["grid-cols-[250px 1fr]", "grid-cols-[250px_1fr]", "grid-cols-250-1fr"],
+      answer: 1,
+      explanation: "A class can't contain spaces, so a space inside an arbitrary value is written as an underscore.",
+    },
+    {
+      question: "Which one is the best fit for grid rather than flex?",
+      options: ["A row of three buttons under a form", "A gallery of 12 photos in 4 straight columns", "A logo on the left and links on the right of a navbar"],
+      answer: 1,
+      explanation: "A gallery needs rows and columns lined up at once. A row of buttons and a navbar go in one direction, so flex is enough.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `grid` and `grid-cols-N` on the wrapper make N equal columns.
+- `gap-` spaces rows and columns, with the same spacing scale.
+- `col-span-N` and `row-span-N` on a child make it N columns wide or N rows tall.
+- `grid-cols-[120px_1fr]` writes custom columns; the underscore means a space.
+- `place-items-center` centers the content of every cell.
+- Flex for one row, grid for two-way layouts. They're often used together.

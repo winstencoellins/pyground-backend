@@ -41,6 +41,22 @@ print(kota)
 kota = kota.upper()
 print(kota)`} />
 
+<CodeTrace caption="Perhatikan kota baru berubah saat hasil method disimpan kembali." code={`kota = "jakarta"
+kota.upper()
+print(kota)
+kota = kota.upper()
+print(kota)
+print(kota.title())
+print(kota)`} steps={[
+  { line: 1, say: "Python menyimpan teks jakarta di kota.", vars: { kota: "'jakarta'" } },
+  { line: 2, say: "upper() membuat string baru 'JAKARTA', tapi tidak disimpan ke mana pun, jadi kota tetap sama.", vars: { "kota.upper()": "'JAKARTA'", kota: "'jakarta'" } },
+  { line: 3, say: "Buktinya, kota masih huruf kecil.", out: "jakarta" },
+  { line: 4, say: "Kali ini hasil upper() disimpan kembali ke kota, jadi isinya berganti.", vars: { kota: "'JAKARTA'" } },
+  { line: 5, say: "kota sekarang berisi versi huruf besar.", out: "JAKARTA" },
+  { line: 6, say: "title() menghasilkan string baru untuk ditampilkan saja.", out: "Jakarta" },
+  { line: 7, say: "Karena hasil title() tidak disimpan, kota tetap huruf besar.", out: "JAKARTA" },
+]} />
+
 ## Merapikan input: strip()
 
 Pengguna sering tidak sengaja mengetik spasi di awal atau akhir. `strip()` membuangnya:

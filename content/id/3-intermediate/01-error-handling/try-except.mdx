@@ -83,6 +83,98 @@ except ValueError as e:
 <TerminalBlock command="python main.py" output={`Masukkan angka: abc
 Masukkan angka yang valid!`} />
 
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Jatah uang saku harian"
+  steps={[
+    "Klik Jalankan dan ketik `70000`. Hasilnya benar. Sekarang coba ketik `tujuh puluh ribu`: program berhenti dengan `ValueError`.",
+    "Bungkus baris `int(input(...))` dengan `try:`, lalu tambahkan `except ValueError:` yang mencetak `Uang saku harus angka`.",
+    "Pindahkan perhitungan dan `print()` jatah harian ke blok `else:`, supaya hanya jalan kalau `try` berhasil.",
+    "Tambahkan `finally:` yang mencetak `Perhitungan selesai`. Jalankan dengan kedua input, lalu klik Cek jawaban.",
+  ]}
+  starter={`uang_saku = int(input("Uang saku minggu ini: "))
+per_hari = uang_saku // 7
+print(f"Jatah per hari: Rp{per_hari:,}")
+`}
+  tests={[
+    { input: ["70000"], output: "Jatah per hari: Rp10,000\nPerhitungan selesai" },
+    { input: ["tujuh puluh ribu"], output: "Uang saku harus angka\nPerhitungan selesai" },
+    { input: ["50000"], output: "Jatah per hari: Rp7,142\nPerhitungan selesai" },
+  ]}
+  hints={[
+    "Isi `try` cukup satu baris: baris yang mungkin gagal, yaitu `int(input(...))`.",
+    "Urutannya: `try`, `except ValueError`, `else`, `finally`, semuanya sejajar.",
+  ]}
+  solution={`try:
+    uang_saku = int(input("Uang saku minggu ini: "))
+except ValueError:
+    print("Uang saku harus angka")
+else:
+    per_hari = uang_saku // 7
+    print(f"Jatah per hari: Rp{per_hari:,}")
+finally:
+    print("Perhitungan selesai")`}
+  reflect="Di modul Debugging kamu mencegah error ini dengan `isdigit()`. Coba input `-7000`: mana yang menanganinya dengan benar, `isdigit()` atau `try`/`except`?"
+>
+
+Program ini membagi uang saku seminggu menjadi jatah per hari (dibulatkan ke bawah). Kalau
+inputnya bukan angka, program tidak boleh berhenti, tapi mencetak `Uang saku harus angka`. Apa pun
+yang terjadi, baris terakhir selalu `Perhitungan selesai`:
+
+```
+Jatah per hari: Rp10,000
+Perhitungan selesai
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kasir fotokopi"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["fotokopi", "40"], output: "Total: Rp20,000" },
+    { input: ["laminating", "1"], output: "Layanan tidak ada" },
+    { input: ["jilid", "dua"], output: "Jumlah harus angka" },
+    { input: ["print warna", "3"], output: "Total: Rp6,000" },
+  ]}
+  hints={[
+    "Dua hal bisa gagal: `int()` memberi `ValueError`, dan `harga[layanan]` memberi `KeyError`.",
+    "Satu `try` boleh punya beberapa `except`: `except ValueError:` lalu `except KeyError:`.",
+    "Taruh perhitungan total di `try` juga, atau di `else` kalau kamu memisahkannya.",
+  ]}
+  solution={`harga = {"fotokopi": 500, "print warna": 2000, "jilid": 5000}
+
+layanan = input("Layanan: ")
+try:
+    jumlah = int(input("Jumlah: "))
+    total = harga[layanan] * jumlah
+except ValueError:
+    print("Jumlah harus angka")
+except KeyError:
+    print("Layanan tidak ada")
+else:
+    print(f"Total: Rp{total:,}")`}
+  reflect="Kalau layanannya salah **dan** jumlahnya bukan angka, pesan mana yang muncul di programmu? Apa yang menentukannya?"
+>
+
+Buat kasir untuk tempat fotokopi dekat kampus. Harganya:
+
+```python
+harga = {"fotokopi": 500, "print warna": 2000, "jilid": 5000}
+```
+
+Program meminta nama layanan, lalu jumlahnya, dan mencetak `Total: Rp20,000`. Tangani error dengan
+`try`/`except`:
+
+- kalau jumlahnya bukan angka, cetak `Jumlah harus angka`;
+- kalau layanannya tidak ada di daftar, cetak `Layanan tidak ada`.
+
+</Exercise>
+
 ## Kuis
 
 <Quiz

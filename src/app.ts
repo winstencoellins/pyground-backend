@@ -5,6 +5,7 @@ import { prisma } from "./lib/prisma";
 import { limit } from "./lib/rate-limit";
 import { adminRoutes } from "./modules/admin/routes";
 import { lessonRoutes } from "./modules/lessons/routes";
+import { marketerRoutes, referralRoutes } from "./modules/marketer/routes";
 import { meRoutes } from "./modules/me/routes";
 import { paymentRoutes } from "./modules/payments/routes";
 import { progressRoutes } from "./modules/progress/routes";
@@ -30,6 +31,8 @@ const routes = new Elysia()
   .use(progressRoutes)
   .use(paymentRoutes)
   .use(adminRoutes)
+  .use(marketerRoutes)
+  .use(referralRoutes)
   .get("/health", async ({ set }) => {
     try {
       await prisma.$queryRaw`SELECT 1`;

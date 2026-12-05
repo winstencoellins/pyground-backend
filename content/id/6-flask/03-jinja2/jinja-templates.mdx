@@ -1,0 +1,443 @@
+---
+title: Template Jinja2
+slug: jinja-templates
+stage: 6
+module: Template Jinja2
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Pisahkan HTML dari kode Python dengan file template Jinja2 di folder templates/, lengkap dengan variabel, if, for, filter, dan autoescaping.
+---
+
+# Template Jinja2
+
+Di modul sebelumnya, view function kita menyusun HTML di dalam f-string. Untuk satu baris
+masih oke. Tapi halaman sungguhan punya puluhan baris HTML, dan mencampurnya dengan kode
+Python membuat keduanya sulit dibaca.
+
+Flask datang bersama **Jinja2**, sebuah bahasa **template**: file HTML dengan "lubang" yang
+diisi data dari Python. Kode Python mengurus data, file template mengurus tampilan.
+
+## Folder `templates/`
+
+Template disimpan sebagai file `.html` di folder bernama `templates/`, tepat di sebelah
+`app.py`:
+
+<FileTree>
+{`warung-flask/
+├── .venv/
+├── app.py
+└── templates/
+    └── beranda.html`}
+</FileTree>
+
+Di view function, `render_template("beranda.html", ...)` mencari file itu di folder
+`templates/`, mengisi lubang-lubangnya, lalu mengembalikan HTML yang sudah jadi. Namanya harus
+persis `templates` (huruf kecil, pakai `s`), karena di situlah Flask mencarinya.
+
+Playground di lesson ini punya beberapa **tab**: `main.py` adalah programmu (di komputermu,
+itu `app.py`), dan tab seperti `templates/beranda.html` adalah file template. Sebelum program
+berjalan, file-file itu disimpan di folder yang sama dengan `main.py`, persis seperti susunan
+di atas.
+
+## Variabel: `{{ ... }}`
+
+Semua yang ada di antara `{{` dan `}}` diganti dengan nilai variabel yang kamu kirim lewat
+`render_template`. Buka tab `templates/beranda.html` untuk melihat template-nya:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/")
+def beranda():
+    return render_template("beranda.html", nama_warung="Warung Bu Ani", jam_buka="07.00")
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`} files={{ "templates/beranda.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ nama_warung }}</title>
+  </head>
+  <body>
+    <h1>{{ nama_warung }}</h1>
+    <p>Buka jam {{ jam_buka }}</p>
+  </body>
+</html>` }} />
+
+Template ini adalah halaman HTML lengkap, seperti file HTML biasa. Argumen
+`nama_warung="Warung Bu Ani"` membuat variabel `nama_warung` tersedia di dalam template, dan
+variabel yang sama boleh dipakai berkali-kali (di sini di `<title>` dan `<h1>`). Di dalam `{{ }}` kamu juga bisa mengakses isi dictionary dan atribut objek, misalnya
+`{{ menu.nama }}` atau `{{ menu["harga"] }}`.
+
+Di komputermu, buat folder `templates` di dalam `warung-flask`, buat file `beranda.html` di
+dalamnya dengan isi yang sama, dan salin route-nya ke `app.py` (tanpa bagian test client).
+Jalankan `flask --app app run --debug` dan buka `http://127.0.0.1:5000`. Dengan `--debug`,
+perubahan di file template langsung terlihat setelah browser di-refresh.
+
+<Callout type="info">
+  Flask juga punya `render_template_string`, yang menerima template sebagai string di dalam
+  kode Python. Di proyek sungguhan, template hampir selalu disimpan sebagai file di
+  `templates/`, dan cara itulah yang kita pakai.
+</Callout>
+
+<CodeTrace caption="View function mengirim data ke templates/halo.html; Jinja2 mengisi lubangnya dan hasilnya menjadi response." code={`from flask import Flask, render_template
+app = Flask(__name__)
+@app.get("/halo/<nama>")
+def halo(nama):
+    tamu = nama.title()
+    return render_template("halo.html", tamu=tamu)
+client = app.test_client()
+response = client.get("/halo/sari")
+print(response.get_data(as_text=True))`} files={{ "templates/halo.html": `<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Halo</title></head>
+<body><p>Halo, {{ tamu }}!</p></body>
+</html>` }} steps={[
+  { line: 3, say: "Route dinamis /halo/<nama> didaftarkan." },
+  { line: 7, say: "Membuat test client." },
+  { line: 8, say: "Request ke /halo/sari. Flask memanggil halo dengan nama = 'sari'." },
+  { line: 5, say: "Python menyiapkan data: huruf pertamanya dibuat besar.", vars: { "nama": "'sari'", "tamu": "'Sari'" } },
+  { line: 6, say: "render_template membuka templates/halo.html, mengganti {{ tamu }} dengan Sari, dan HTML-nya di-return." },
+  { line: 9, say: "Response berisi HTML yang sudah terisi.", vars: { "nama": null, "tamu": null }, out: "<!DOCTYPE html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Halo</title></head>\n<body><p>Halo, Sari!</p></body>\n</html>" },
+]} />
+
+## Percabangan: `{% if %}`
+
+Perintah Jinja2 ditulis di antara `{%` dan `%}`. Bentuk `if` mirip Python, tapi wajib
+ditutup dengan `{% endif %}`, karena template tidak memakai indentasi untuk menandai blok:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/stok/<nama>/<int:stok>")
+def cek_stok(nama, stok):
+    return render_template("stok.html", nama=nama, stok=stok)
+
+client = app.test_client()
+print(client.get("/stok/bakwan/12").get_data(as_text=True))
+print(client.get("/stok/risol/0").get_data(as_text=True))`} files={{ "templates/stok.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Stok {{ nama }}</title>
+  </head>
+  <body>
+    {% if stok > 0 %}
+    <p>Stok {{ nama }}: tersedia ({{ stok }})</p>
+    {% else %}
+    <p>Stok {{ nama }}: habis</p>
+    {% endif %}
+  </body>
+</html>` }} />
+
+Perhatikan baris kosong di `<body>`: baris tempat `{% if %}`, `{% else %}`, dan `{% endif %}`
+ditulis tetap meninggalkan baris baru di output. Itu normal dan tidak berpengaruh, karena
+browser mengabaikan baris kosong di HTML.
+
+## Perulangan: `{% for %}`
+
+`{% for %}` mengulang sebagian template untuk setiap item, dan ditutup dengan
+`{% endfor %}`. Sangat cocok untuk membuat daftar:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/menu")
+def menu():
+    data = [
+        {"nama": "Nasi goreng", "harga": 15000},
+        {"nama": "Mie ayam", "harga": 12000},
+        {"nama": "Es teh", "harga": 4000},
+    ]
+    return render_template("menu.html", menu=data)
+
+client = app.test_client()
+print(client.get("/menu").get_data(as_text=True))`} files={{ "templates/menu.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+  </head>
+  <body>
+    <h1>Menu hari ini</h1>
+    <ul>
+      {% for m in menu %}
+      <li>{{ m.nama }}: Rp{{ m.harga }}</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>` }} />
+
+Seperti di contoh `if`, baris tempat `{% for %}` dan `{% endfor %}` ditulis meninggalkan baris
+kosong di output.
+
+## Filter: mengubah nilai dengan `|`
+
+**Filter** mengubah nilai sebelum ditampilkan. Tulis setelah tanda `|`, dan filter bisa
+dirangkai:
+
+| Filter | Fungsi | Contoh hasil |
+| --- | --- | --- |
+| `upper` | huruf besar semua | `{{ "es teh"\|upper }}` jadi `ES TEH` |
+| `title` | huruf besar di awal kata | `{{ "mie ayam"\|title }}` jadi `Mie Ayam` |
+| `length` | jumlah item atau huruf | `{{ menu\|length }}` jadi `3` |
+| `default` | nilai cadangan kalau variabelnya tidak dikirim | `{{ catatan\|default("-") }}` |
+| `join` | menggabungkan list | `{{ menu\|join(", ") }}` |
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/tugas")
+def daftar_tugas():
+    return render_template(
+        "tugas.html",
+        judul="Tugas minggu ini",
+        tugas=["Laporan praktikum", "Kuis kalkulus", "Presentasi"],
+    )
+
+client = app.test_client()
+print(client.get("/tugas").get_data(as_text=True))`} files={{ "templates/tugas.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ judul }}</title>
+  </head>
+  <body>
+    <h1>{{ judul|upper }}</h1>
+    <p>{{ tugas|length }} tugas: {{ tugas|join(", ") }}</p>
+    <p>Catatan: {{ catatan|default("tidak ada") }}</p>
+  </body>
+</html>` }} />
+
+Kita tidak mengirim variabel `catatan`, jadi filter `default` memakai nilai cadangannya.
+
+## Autoescaping: kenapa `<script>` tidak dijalankan
+
+Bayangkan halaman komentar di website warung, dan seorang pengunjung iseng menulis komentar
+berisi kode JavaScript. Kalau komentar itu ditampilkan apa adanya, browser **semua** pengunjung
+akan menjalankan kode itu. Serangan seperti ini disebut **XSS** (Cross-Site Scripting).
+
+Template `.html` di Flask melindungimu secara otomatis. Karakter khusus HTML di dalam `{{ }}`
+diubah menjadi versi aman (`<` menjadi `&lt;`, `>` menjadi `&gt;`), sehingga browser
+menampilkannya sebagai teks biasa, bukan menjalankannya. Ini disebut **autoescaping**:
+
+<Playground initialCode={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+@app.get("/komentar")
+def komentar():
+    isi = request.args.get("isi", "")
+    return render_template("komentar.html", isi=isi)
+
+client = app.test_client()
+print(client.get("/komentar", query_string={"isi": "<script>alert('hai')</script>"}).get_data(as_text=True))`} files={{ "templates/komentar.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Komentar</title>
+  </head>
+  <body>
+    <h1>Komentar</h1>
+    <p class="komentar">{{ isi }}</p>
+  </body>
+</html>` }} />
+
+`query_string={...}` adalah cara test client mengirim query string tanpa menyusun `?isi=...`
+sendiri. Lihat baris `<p class="komentar">` di output: `<` dan `>` sudah diubah, dan tanda kutip
+satu `'` ikut diubah menjadi `&#39;`.
+Browser tetap menampilkannya sebagai `'` biasa, jadi pengunjung melihat komentar itu sebagai
+teks, persis seperti yang diketik.
+
+Bandingkan dengan f-string di modul sebelumnya, misalnya `return f"Halo, {nama}!"`. F-string
+**tidak** melakukan escaping, jadi isi URL yang aneh-aneh akan dikirim apa adanya. Itu alasan
+lain untuk menampilkan data pengunjung lewat template.
+
+<Callout type="warning">
+  Ada filter `|safe` yang mematikan autoescaping untuk satu nilai. Jangan pernah memakainya
+  untuk data yang berasal dari pengunjung (komentar, nama, isi formulir). Pakai hanya untuk
+  HTML yang kamu tulis sendiri.
+</Callout>
+
+Kamu mungkin sadar bahwa setiap template di lesson ini mengulang kerangka yang sama:
+`<!DOCTYPE html>`, `<head>`, `<title>`, dan `<body>`. Di lesson berikutnya, **pewarisan
+template** menghapus pengulangan itu.
+
+## Latihan
+
+<Exercise
+  type="challenge"
+  title="Daftar tugas kuliah"
+  files={{ "templates/tugas.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["kalkulus,fisika,kimia"], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tugas</title>
+</head>
+<body>
+<h1>Tugasmu (3)</h1>
+<ul>
+<li>KALKULUS</li>
+<li>FISIKA</li>
+<li>KIMIA</li>
+</ul>
+</body>
+</html>` },
+    { input: ["biologi"], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tugas</title>
+</head>
+<body>
+<h1>Tugasmu (1)</h1>
+<ul>
+<li>BIOLOGI</li>
+</ul>
+</body>
+</html>` },
+    { input: [""], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tugas</title>
+</head>
+<body>
+<p>Hore, tidak ada tugas!</p>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "Kerangka `main.py`: impor `Flask`, `render_template`, dan `request`; buat `app`; satu route `/tugas`; lalu test client, `client.get(\"/tugas\", query_string={\"daftar\": input()})`, dan `print(response.get_data(as_text=True))`.",
+    "Di view function: `teks = request.args.get(\"daftar\", \"\")`, lalu `tugas = [t for t in teks.split(\",\") if t]`. Bagian `if t` membuang string kosong, karena `\"\".split(\",\")` menghasilkan `['']`. Lalu `return render_template(\"tugas.html\", tugas=tugas)`.",
+    "Mulai `templates/tugas.html` dari kerangka halaman lengkap seperti contoh di lesson ini (`<!DOCTYPE html>`, `<html lang=\"id\">`, `<head>` dengan `<meta charset=\"utf-8\">` dan `<title>Tugas</title>`, lalu `<body>`).",
+    "Di dalam `<body>`: `{% if tugas %}` ... `{% else %}` ... `{% endif %}`, masing-masing di barisnya sendiri. List kosong dianggap salah, sama seperti di Python.",
+    "Jumlah tugas: `{{ tugas|length }}`. Setiap `<li>`: `{% for t in tugas %}`, lalu `<li>{{ t|upper }}</li>`, lalu `{% endfor %}`.",
+  ]}
+  solution={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+@app.get("/tugas")
+def daftar_tugas():
+    teks = request.args.get("daftar", "")
+    tugas = [t for t in teks.split(",") if t]
+    return render_template("tugas.html", tugas=tugas)
+
+client = app.test_client()
+response = client.get("/tugas", query_string={"daftar": input()})
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/tugas.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tugas</title>
+  </head>
+  <body>
+    {% if tugas %}
+    <h1>Tugasmu ({{ tugas|length }})</h1>
+    <ul>
+      {% for t in tugas %}
+      <li>{{ t|upper }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Hore, tidak ada tugas!</p>
+    {% endif %}
+  </body>
+</html>` }}
+  reflect="Semua aturan tampilan (jumlah, huruf besar, pesan kosong) ada di file template, bukan di Python. Apa untungnya memisahkan kode data dan kode tampilan seperti ini?"
+>
+
+Tulis dari awal aplikasi catatan kuliah dengan satu halaman, `/tugas`. Ada dua file:
+
+- **`main.py`**: buat `app` dan route `/tugas`. Daftar tugas dikirim lewat query string bernama
+  `daftar`, dipisah koma, misalnya `?daftar=kalkulus,fisika,kimia`. View function membacanya
+  dengan `request.args`, memecahnya menjadi list (abaikan bagian yang kosong), lalu
+  me-render `tugas.html`. Di bagian bawah, baca isi `daftar` dengan `input()`, kirim dengan
+  `client.get("/tugas", query_string={"daftar": ...})`, lalu cetak isi halamannya.
+- **`templates/tugas.html`**: halaman HTML lengkap berjudul (`<title>`) `Tugas`. Kalau ada
+  tugas, isi `<body>` dengan judul `<h1>` berisi jumlahnya, lalu
+  `<ul>` dengan satu `<li>` per tugas dalam huruf besar. Kalau kosong, tampilkan
+  `<p>Hore, tidak ada tugas!</p>`. Semua aturan tampilan ini ada di template, bukan di Python.
+
+Untuk input `kalkulus,fisika,kimia`, output-nya:
+
+```
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tugas</title>
+</head>
+<body>
+<h1>Tugasmu (3)</h1>
+<ul>
+<li>KALKULUS</li>
+<li>FISIKA</li>
+<li>KIMIA</li>
+</ul>
+</body>
+</html>
+```
+
+Indentasi dan baris kosong di HTML yang tercetak tidak dihitung saat pengecekan, tapi setiap
+elemen harus berada di barisnya sendiri seperti contoh di atas.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Di templates/menu.html, isi <body>-nya adalah <p>{{ menu|length }} menu, {{ menu[0]|upper }}</p>. Apa isi <p> itu di output program ini?",
+      code: `from flask import Flask, render_template
+app = Flask(__name__)
+
+@app.get("/")
+def beranda():
+    return render_template("menu.html", menu=["soto", "rawon"])
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`,
+      options: ["2 menu, SOTO", "2 menu, soto", "9 menu, SOTO"],
+      answer: 0,
+      explanation: "length menghitung item list (2), dan upper mengubah 'soto' menjadi 'SOTO'.",
+    },
+    {
+      question: "Kenapa {{ komentar }} yang berisi <script> tidak dijalankan browser?",
+      options: [
+        "Karena Flask menghapus semua komentar",
+        "Karena autoescaping mengubah < dan > menjadi &lt; dan &gt;",
+        "Karena browser tidak bisa menjalankan JavaScript",
+      ],
+      answer: 1,
+      explanation: "Autoescaping membuat karakter HTML tampil sebagai teks biasa, sehingga mencegah serangan XSS.",
+    },
+    {
+      question: "Di mana Flask mencari file untuk render_template(\"menu.html\")?",
+      options: ["Di folder static/", "Di folder templates/ di sebelah app.py", "Di folder mana saja"],
+      answer: 1,
+      explanation: "Flask mencari template di folder templates/ di sebelah file aplikasinya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Template adalah file `.html` di folder `templates/` (di sebelah `app.py`), dan
+  `render_template("nama.html", variabel=nilai)` mengisinya lalu mengembalikan HTML.
+- `{{ variabel }}` menampilkan nilai; `{% if %}`/`{% endif %}` dan `{% for %}`/`{% endfor %}`
+  mengatur logika.
+- Filter seperti `upper`, `title`, `length`, `default`, dan `join` mengubah nilai dengan `|`.
+- Autoescaping mengubah `<` dan `>` menjadi teks aman sehingga mencegah XSS. Hindari `|safe`
+  untuk data pengunjung.

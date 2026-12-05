@@ -1,0 +1,305 @@
+---
+title: Skill Check
+slug: checkpoint-rest-apis
+stage: 6
+module: REST APIs
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Solve 3 problems without help to test what you know about REST APIs.
+---
+
+# Skill Check: REST APIs
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Canteen menu API"
+  tests={[
+    { input: ["14000", "2"], output: `200 ['Es teh', 'Mie ayam']
+200 {'id': 2, 'name': 'Es teh', 'price': 5000}` },
+    { input: ["", "3"], output: `200 ['Nasi goreng', 'Es teh', 'Mie ayam']
+200 {'id': 3, 'name': 'Mie ayam', 'price': 13000}` },
+    { input: ["3000", "7"], output: `200 []
+404 {'error': 'Not found'}` },
+    { input: ["15000", "abc"], output: `200 ['Nasi goreng', 'Es teh', 'Mie ayam']
+404 {'error': 'Not found'}` },
+  ]}
+  solution={`from flask import Flask, request, jsonify, abort
+
+app = Flask(__name__)
+
+menu = [
+    {"id": 1, "name": "Nasi goreng", "price": 15000},
+    {"id": 2, "name": "Es teh", "price": 5000},
+    {"id": 3, "name": "Mie ayam", "price": 13000},
+]
+
+@app.errorhandler(404)
+def not_found(error):
+    return {"error": "Not found"}, 404
+
+@app.get("/api/menu")
+def menu_list():
+    max_price = request.args.get("max")
+    found = menu
+    if max_price:
+        found = [m for m in menu if m["price"] <= int(max_price)]
+    return jsonify(found)
+
+@app.get("/api/menu/<int:id>")
+def menu_detail(id):
+    for m in menu:
+        if m["id"] == id:
+            return m
+    abort(404)
+
+client = app.test_client()
+max_price = input("Max price: ")
+menu_id = input("Menu id: ")
+r = client.get("/api/menu", query_string={"max": max_price})
+print(r.status_code, [m["name"] for m in r.get_json()])
+r = client.get(f"/api/menu/{menu_id}")
+print(r.status_code, r.get_json())`}
+  reflect="The path /api/menu/abc never reaches menu_detail(), yet the answer is still JSON. Who made that answer?"
+>
+
+The canteen app on students' phones needs a menu API. The menu is stored in a list:
+
+```
+menu = [
+    {"id": 1, "name": "Nasi goreng", "price": 15000},
+    {"id": 2, "name": "Es teh", "price": 5000},
+    {"id": 3, "name": "Mie ayam", "price": 13000},
+]
+```
+
+- `GET /api/menu` returns the list of items as JSON. If the `max` query string is filled in, only
+  items whose price is at most `max` are returned.
+- `GET /api/menu/<id>` (the id is a number) returns one item.
+- Every 404, including an id that isn't a number, is answered with the JSON
+  `{"error": "Not found"}` through an error handler.
+
+At the bottom, read the maximum price with `input("Max price: ")` (may be empty) and the item id
+with `input("Menu id: ")`. Send `GET /api/menu` with `query_string={"max": ...}`, then print the
+status code and the list of item names. After that, send `GET /api/menu/<id>` and print the
+status code and its JSON. For the input `14000` and `2`, the output is:
+
+```
+200 ['Es teh', 'Mie ayam']
+200 {'id': 2, 'name': 'Es teh', 'price': 5000}
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Change a menu price"
+  tests={[
+    { input: ["1", "17000"], output: `200 {'id': 1, 'name': 'Nasi goreng', 'price': 17000}
+400 {'error': 'Send the data as JSON'}
+{'id': 1, 'name': 'Nasi goreng', 'price': 17000}` },
+    { input: ["2", "0"], output: `400 {'error': 'price must be more than 0'}
+400 {'error': 'Send the data as JSON'}
+{'id': 2, 'name': 'Es teh', 'price': 5000}` },
+    { input: ["2", "-500"], output: `400 {'error': 'price must be more than 0'}
+400 {'error': 'Send the data as JSON'}
+{'id': 2, 'name': 'Es teh', 'price': 5000}` },
+    { input: ["9", "17000"], output: `404 {'error': 'Menu item not found'}
+404 {'error': 'Menu item not found'}
+{'error': 'Menu item not found'}` },
+  ]}
+  solution={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+menu = {
+    1: {"id": 1, "name": "Nasi goreng", "price": 15000},
+    2: {"id": 2, "name": "Es teh", "price": 5000},
+}
+
+@app.errorhandler(400)
+def bad_request(error):
+    return {"error": error.description}, 400
+
+@app.errorhandler(404)
+def not_found(error):
+    return {"error": "Menu item not found"}, 404
+
+@app.get("/api/menu/<int:id>")
+def menu_detail(id):
+    if id not in menu:
+        abort(404)
+    return menu[id]
+
+@app.patch("/api/menu/<int:id>")
+def change_price(id):
+    if id not in menu:
+        abort(404)
+    data = request.get_json(silent=True)
+    if data is None:
+        abort(400, description="Send the data as JSON")
+    price = data.get("price", 0)
+    if price <= 0:
+        abort(400, description="price must be more than 0")
+    menu[id]["price"] = price
+    return menu[id]
+
+client = app.test_client()
+menu_id = input("Menu id: ")
+price = int(input("New price: "))
+r = client.patch(f"/api/menu/{menu_id}", json={"price": price})
+print(r.status_code, r.get_json())
+r = client.patch(f"/api/menu/{menu_id}", data="price=1000")
+print(r.status_code, r.get_json())
+print(client.get(f"/api/menu/{menu_id}").get_json())`}
+  reflect="Both 400 messages come from the same error handler. How does a calling program benefit when every error has the shape {'error': ...}?"
+>
+
+The canteen owner wants to change prices through the API. The menu is stored in a dict (key =
+id):
+
+```
+menu = {
+    1: {"id": 1, "name": "Nasi goreng", "price": 15000},
+    2: {"id": 2, "name": "Es teh", "price": 5000},
+}
+```
+
+- `GET /api/menu/<id>` returns one item.
+- `PATCH /api/menu/<id>` accepts the JSON `{"price": ...}`, changes only the price, then returns
+  that item. In this order:
+  - an item that doesn't exist gets a 404;
+  - a request without JSON gets a 400 with the message `Send the data as JSON`;
+  - a missing, zero or negative price gets a 400 with the message `price must be more than 0`.
+- Use `abort` and error handlers: a 400 is answered with `{"error": <message>}`, and a 404 with
+  `{"error": "Menu item not found"}`.
+
+At the bottom, read the item id with `input("Menu id: ")` and the new price with
+`int(input("New price: "))`. With the test client:
+
+1. Send a `PATCH` with `json={"price": ...}`, then print the status code and its JSON.
+2. Send a `PATCH` to the same item with `data="price=1000"` (not JSON), then print the status
+   code and its JSON.
+3. Print the JSON from a `GET` of the same item.
+
+For the input `1` and `17000`, the output is:
+
+```
+200 {'id': 1, 'name': 'Nasi goreng', 'price': 17000}
+400 {'error': 'Send the data as JSON'}
+{'id': 1, 'name': 'Nasi goreng', 'price': 17000}
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Lecture notes API"
+  tests={[
+    { input: ["SQL joins", "Databases", "1"], output: `201 {'course': 'Databases', 'id': 3, 'title': 'SQL joins'}
+204
+['Limits', 'SQL joins']` },
+    { input: ["Derivatives", "Calculus", "3"], output: `201 {'course': 'Calculus', 'id': 3, 'title': 'Derivatives'}
+204
+['Normalisation', 'Limits']` },
+    { input: ["  ", "Databases", "2"], output: `400 {'error': 'title and course are required'}
+204
+['Normalisation']` },
+    { input: ["Derivatives", "", "9"], output: `400 {'error': 'title and course are required'}
+404
+['Normalisation', 'Limits']` },
+  ]}
+  solution={`from flask import Flask, request, jsonify
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    course = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "title": self.title, "course": self.course}
+
+@app.get("/api/notes")
+def note_list():
+    notes = db.session.execute(db.select(Note).order_by(Note.id)).scalars()
+    return jsonify([n.to_dict() for n in notes])
+
+@app.post("/api/notes")
+def add_note():
+    data = request.get_json()
+    title = data.get("title", "").strip()
+    course = data.get("course", "").strip()
+    if not title or not course:
+        return {"error": "title and course are required"}, 400
+    note = Note(title=title, course=course)
+    db.session.add(note)
+    db.session.commit()
+    return note.to_dict(), 201
+
+@app.delete("/api/notes/<int:id>")
+def delete_note(id):
+    db.session.delete(db.get_or_404(Note, id))
+    db.session.commit()
+    return "", 204
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([
+        Note(title="Normalisation", course="Databases"),
+        Note(title="Limits", course="Calculus"),
+    ])
+    db.session.commit()
+
+client = app.test_client()
+title = input("Title: ")
+course = input("Course: ")
+delete_id = input("Id to delete: ")
+r = client.post("/api/notes", json={"title": title, "course": course})
+print(r.status_code, r.get_json())
+print(client.delete(f"/api/notes/{delete_id}").status_code)
+print([n["title"] for n in client.get("/api/notes").get_json()])`}
+  reflect="A successful DELETE sends no content at all, only the status 204. How does the calling program know the delete worked, and how does it know the note really didn't exist?"
+>
+
+Write, from scratch, a lecture notes API that keeps its data in an in-memory SQLite database.
+
+- The `Note` model has the columns `id`, `title` and `course` (both required), plus a
+  `to_dict()` method returning `{"id": ..., "title": ..., "course": ...}`.
+- When the program starts, save two notes, in this order: `Normalisation` (course `Databases`)
+  and `Limits` (course `Calculus`).
+- `GET /api/notes` returns a list of every note ordered by id, as dicts.
+- `POST /api/notes` accepts the JSON `{"title": ..., "course": ...}`. If either is empty or only
+  spaces, reply with `{"error": "title and course are required"}` and status 400. Otherwise save
+  it (after `.strip()`) and return the new note with status 201.
+- `DELETE /api/notes/<id>` deletes a note and replies with empty content and status 204, or 404
+  if the note doesn't exist.
+
+At the bottom, read the title, the course and the id to delete with three `input()` calls. With
+the test client:
+
+1. Send a `POST` with that title and course, then print the status code and its JSON.
+2. Send a `DELETE` for that id, then print its status code.
+3. Print the list of titles from `GET /api/notes`.
+
+For the input `SQL joins`, `Databases` and `1`, the output is:
+
+```
+201 {'course': 'Databases', 'id': 3, 'title': 'SQL joins'}
+204
+['Limits', 'SQL joins']
+```
+
+</Exercise>

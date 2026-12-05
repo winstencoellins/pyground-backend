@@ -1,0 +1,302 @@
+---
+title: JSON APIs
+slug: json-apis
+stage: 6
+module: REST APIs
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Build endpoints that return and accept JSON, so other programs can use your app.
+---
+
+# JSON APIs
+
+In Stage 3 you used the `requests` library to fetch data from other people's APIs and read it
+with `.json()`. Now it's your turn to **build** an API. The difference from a normal web page is
+just one thing: what you send isn't HTML for people to look at, but **JSON** for other programs
+to read, such as an Android app, a website built with JavaScript, or a friend's Python script.
+
+## Returning a dict
+
+In Flask, if a view returns a `dict`, Flask turns it into JSON automatically:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/api/stall")
+def stall_info():
+    return {"name": "Bu Ani's Food Stall", "open": True, "opens_at": 7}
+
+client = app.test_client()
+response = client.get("/api/stall")
+print(response.status_code)
+print(response.content_type)
+print(response.get_data(as_text=True))
+
+data = response.get_json()
+print(data["name"], data["open"])`} />
+
+Three things to notice:
+
+- `content_type` becomes `application/json`, which tells other programs the body is JSON.
+- The raw text is real JSON: `true` (not `True`), and the keys are sorted alphabetically.
+- `response.get_json()` turns the JSON back into a Python dict, just like the
+  `requests.get(...).json()` you used before.
+
+<CodeTrace caption="The dict a view returns reaches the test client as JSON, then is read back into a dict." code={`from flask import Flask
+app = Flask(__name__)
+menu = [{"name": "Iced tea", "price": 5000}, {"name": "Fried rice", "price": 15000}]
+@app.get("/api/menu")
+def menu_list():
+    return {"count": len(menu), "menu": menu}
+client = app.test_client()
+response = client.get("/api/menu")
+print(response.status_code)
+print(response.content_type)
+data = response.get_json()
+print(data["count"], data["menu"][0]["name"])`} steps={[
+  { line: 3, say: "The menu is stored as a list of dicts. Later the data can come from a database.", vars: { "len(menu)": "2" } },
+  { line: 4, say: "The /api/menu route is registered. The /api/ prefix is just a habit that keeps it apart from HTML pages." },
+  { line: 8, say: "The test client sends GET /api/menu, and Flask calls menu_list." },
+  { line: 6, say: "The view returns a plain dict. Flask turns it into JSON text." },
+  { line: 9, say: "Status 200, because nothing went wrong.", out: "200" },
+  { line: 10, say: "The response is marked as JSON.", out: "application/json" },
+  { line: 11, say: "get_json reads the JSON text back into a Python dict.", vars: { "data['count']": "2" } },
+  { line: 12, say: "Its contents work like ordinary dicts and lists.", out: "2 Iced tea" },
+]} />
+
+## Lists and query strings
+
+To return a list, use `jsonify`. (Newer Flask versions also accept a list directly, but
+`jsonify` works in every version and you'll see it in many examples online.) Filters usually
+come from the query string through `request.args`:
+
+<Playground initialCode={`from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+menu = [
+    {"id": 1, "name": "Fried rice", "category": "food", "price": 15000},
+    {"id": 2, "name": "Iced tea", "category": "drink", "price": 5000},
+    {"id": 3, "name": "Chicken noodles", "category": "food", "price": 13000},
+    {"id": 4, "name": "Iced orange", "category": "drink", "price": 6000},
+]
+
+@app.get("/api/menu")
+def menu_list():
+    category = request.args.get("category")
+    result = menu
+    if category:
+        result = [m for m in menu if m["category"] == category]
+    return jsonify(result)
+
+client = app.test_client()
+print(len(client.get("/api/menu").get_json()))
+for item in client.get("/api/menu?category=drink").get_json():
+    print(item["name"], item["price"])`} />
+
+## One item, or 404
+
+A good API returns the right **status code**, not just text. If the requested menu item doesn't
+exist, return a dict with an error message together with status `404`:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+menu = {
+    1: {"id": 1, "name": "Fried rice", "price": 15000},
+    2: {"id": 2, "name": "Iced tea", "price": 5000},
+}
+
+@app.get("/api/menu/<int:id>")
+def menu_detail(id):
+    if id not in menu:
+        return {"error": "Menu item not found"}, 404
+    return menu[id]
+
+client = app.test_client()
+r = client.get("/api/menu/2")
+print(r.status_code, r.get_json())
+r = client.get("/api/menu/99")
+print(r.status_code, r.get_json())`} />
+
+The error message is a dict too, so the calling program always receives JSON.
+
+## Accepting JSON
+
+To send data, other programs make a `POST` with a JSON body. In the view, read it with
+`request.get_json()` (not `request.form`, which is only for HTML forms). In the test client,
+send JSON with the `json=` argument:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+orders = []
+
+@app.post("/api/orders")
+def create_order():
+    data = request.get_json()
+    new = {"id": len(orders) + 1, "item": data["item"], "quantity": data.get("quantity", 1)}
+    orders.append(new)
+    return new, 201
+
+client = app.test_client()
+r = client.post("/api/orders", json={"item": "Chicken noodles", "quantity": 2})
+print(r.status_code, r.get_json())
+r = client.post("/api/orders", json={"item": "Iced tea"})
+print(r.status_code, r.get_json())
+print(len(orders))`} />
+
+Status `201 Created` means "new data was created". Returning the new data (including its `id`)
+makes life easier for the calling program.
+
+<Callout type="info">
+  If a request doesn't carry JSON (its `Content-Type` header isn't `application/json`),
+  `request.get_json()` stops the request with a `415` error right away. The `json=` argument in
+  the test client and in the `requests` library sets that header for you.
+</Callout>
+
+## Data from the database
+
+SQLAlchemy model objects can't be turned into JSON directly. A common habit: add a `to_dict()`
+method to the model.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "title": self.title, "author": self.author}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Book(title="Laskar Pelangi", author="Andrea Hirata"))
+    db.session.add(Book(title="Bumi Manusia", author="Pramoedya Ananta Toer"))
+    db.session.commit()
+
+@app.get("/api/books")
+def book_list():
+    books = db.session.execute(db.select(Book).order_by(Book.id)).scalars()
+    return {"books": [b.to_dict() for b in books]}
+
+client = app.test_client()
+for book in client.get("/api/books").get_json()["books"]:
+    print(book)`} />
+
+## Trying the API on your computer
+
+Copy the code of one of the Playgrounds above into `app.py`, without the test-client lines at
+the bottom, then run `flask --app app run --debug`. While that server runs, open
+`http://127.0.0.1:5000/api/menu` in the browser (for the menu Playground) and you'll see the
+JSON. For a `POST` to the orders app, open a second terminal and use `curl` (this command is for
+macOS/Linux; on Windows it's easier to use the `requests` library from a Python script):
+
+<TerminalBlock command={`curl -X POST -H "Content-Type: application/json" -d '{"item": "Iced tea"}' http://127.0.0.1:5000/api/orders`} />
+
+<Exercise
+  type="guided"
+  title="A task list API"
+  steps={[
+    'Import `Flask` and `request`, create `app`, then create a list `tasks` holding one dict: `{"id": 1, "title": "Write the report", "done": False}`.',
+    'Create the route `@app.get("/api/tasks")` that returns the dict `{"count": len(tasks), "tasks": tasks}`.',
+    'Create the route `@app.post("/api/tasks")` with a different function name. Read the data with `request.get_json()`.',
+    "In the POST view, build a new dict: `id` = `len(tasks) + 1`, `title` from the JSON, `done` = `False`. Append it to `tasks`, then return that dict with status `201`.",
+    'Create a test client. Send `client.post("/api/tasks", json={"title": "Learn Flask"})` and print `r.status_code, r.get_json()`.',
+    'Fetch `GET /api/tasks`, print `r.status_code, r.get_json()["count"]`, then print the list of titles: `[t["title"] for t in r.get_json()["tasks"]]`.',
+  ]}
+  tests={[
+    { output: `201 {'done': False, 'id': 2, 'title': 'Learn Flask'}
+200 2
+['Write the report', 'Learn Flask']` },
+  ]}
+  hints={[
+    "The POST function needs a different name from the GET function, for example `task_list` and `add_task`.",
+    "Returning two values, `return new, 201`, makes Flask use status 201.",
+    "The keys of the dict from `get_json()` print in alphabetical order (`done`, `id`, `title`), because Flask sorts JSON keys.",
+  ]}
+  solution={`from flask import Flask, request
+
+app = Flask(__name__)
+tasks = [{"id": 1, "title": "Write the report", "done": False}]
+
+@app.get("/api/tasks")
+def task_list():
+    return {"count": len(tasks), "tasks": tasks}
+
+@app.post("/api/tasks")
+def add_task():
+    data = request.get_json()
+    new = {"id": len(tasks) + 1, "title": data["title"], "done": False}
+    tasks.append(new)
+    return new, 201
+
+client = app.test_client()
+r = client.post("/api/tasks", json={"title": "Learn Flask"})
+print(r.status_code, r.get_json())
+r = client.get("/api/tasks")
+print(r.status_code, r.get_json()["count"])
+print([t["title"] for t in r.get_json()["tasks"]])`}
+  reflect="What happens if someone sends a POST without a title key? In the next lesson you'll handle cases like that with status 400."
+>
+
+Write from scratch a small API for your class tasks. The data lives in a list `tasks` that
+starts with one task: `{"id": 1, "title": "Write the report", "done": False}`.
+
+- `GET /api/tasks` returns JSON with `count` and `tasks` (the list of all tasks).
+- `POST /api/tasks` accepts JSON `{"title": "..."}`, adds a new task with the next `id` and `done`
+  set to `False`, then returns that new task with status `201`.
+
+With the test client, add the task `Learn Flask` and print its status and JSON. Then fetch the
+task list, print the status and `count`, then print the list of titles. The output must be:
+
+```
+201 {'done': False, 'id': 2, 'title': 'Learn Flask'}
+200 2
+['Write the report', 'Learn Flask']
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: 'A Flask view returns {"name": "Iced tea"}. What does the calling program receive?',
+      options: ["HTML containing the word name", "JSON with Content-Type application/json", "An error, because views must return strings"],
+      answer: 1,
+      explanation: "A dict returned by a view is turned into a JSON response automatically.",
+    },
+    {
+      question: "How do you read JSON data sent to a view?",
+      options: ["request.form", "request.args", "request.get_json()"],
+      answer: 2,
+      explanation: "request.form is for HTML forms, request.args for the query string, request.get_json() for a JSON body.",
+    },
+    {
+      question: "Which status code fits best after a POST successfully creates new data?",
+      options: ["200", "201", "404"],
+      answer: 1,
+      explanation: "201 Created means new data was created successfully.",
+    },
+  ]}
+/>
+
+## Summary
+
+- An API sends JSON for other programs to read, not HTML for people to look at.
+- Return a `dict` (or `jsonify(...)` for a list), and Flask builds a JSON response.
+- Use the right status code: `return {"error": "..."}, 404` or `return new, 201`.
+- Read incoming JSON with `request.get_json()`; in the test client, send it with `json=...` and
+  read the result with `response.get_json()`.
+- Add a `to_dict()` method to models so database data is easy to turn into JSON.

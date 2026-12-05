@@ -1,4 +1,8 @@
-import { commissionPercent, discountPercent } from "../modules/marketing/settings";
+import { dataKey } from "./sealed";
+import { payoutMinimum, payoutTaxPercent } from "../modules/marketing/payouts";
+import { tierThresholds } from "../modules/marketing/tiers";
+import { bonusAmounts, holdDays, renewalPercent } from "../modules/marketing/commissions";
+import { commissionPercent, discountPercent, passPrice } from "../modules/marketing/settings";
 
 /**
  * Production startup check: refuse to boot with config that would be unsafe or silently broken.
@@ -34,7 +38,18 @@ export function checkProductionConfig(env: Record<string, string | undefined> = 
   if (!Number.isInteger(hops) || hops < 1 || hops > 5)
     errors.push("TRUSTED_PROXY_HOPS must be an integer from 1 to 5");
 
-  for (const rate of [discountPercent, commissionPercent]) {
+  const renewals = (["STARTER", "SILVER", "GOLD"] as const).map(
+    (tier) => (e: typeof env) => renewalPercent(tier, e),
+  );
+  const checks = [passPrice, discountPercent, commissionPercent, holdDays, ...renewals];
+  checks.push(
+    (e) => Object.keys(bonusAmounts(e)).length,
+    (e) => tierThresholds(e).GOLD,
+    payoutMinimum,
+    payoutTaxPercent,
+    (e) => dataKey({ ...e, NODE_ENV: "production" }).length,
+  );
+  for (const rate of checks) {
     try {
       rate(env);
     } catch (e) {

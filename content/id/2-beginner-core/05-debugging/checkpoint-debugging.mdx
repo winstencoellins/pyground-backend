@@ -1,0 +1,191 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-debugging
+stage: 2
+module: Debugging
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Debugging."
+---
+
+# Uji Kemampuan: Debugging
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Rata-rata rapor"
+  tests={[
+    { input: ["80", "90", "70"], output: "Rata-rata: 80.0 (tuntas)" },
+    { input: ["75", "75", "75"], output: "Rata-rata: 75.0 (tuntas)" },
+    { input: ["60", "70", "80"], output: "Rata-rata: 70.0 (remedial)" },
+    { input: ["74", "75", "75"], output: "Rata-rata: 74.7 (remedial)" },
+  ]}
+  solution={`def rata_rata(daftar):
+    return sum(daftar) / len(daftar)
+
+nilai = []
+for i in range(3):
+    nilai.append(int(input("Nilai: ")))
+
+hasil = rata_rata(nilai)
+if hasil >= 75:
+    print(f"Rata-rata: {hasil:.1f} (tuntas)")
+else:
+    print(f"Rata-rata: {hasil:.1f} (remedial)")`}
+  reflect={"Ada bug yang memunculkan error, dan ada yang diam-diam memberi hasil salah. Mana yang kamu temukan lebih dulu, dan tes mana yang membantumu menemukan sisanya?"}
+>
+
+Temanmu menulis program rata-rata tiga nilai rapor, dengan KKM 75 (rata-rata 75 ke atas berarti
+tuntas). Programnya penuh bug:
+
+```python
+def rata_rata(daftar):
+    return sum(daftar) / 2
+
+nilai = []
+for i in range(3):
+    nilai.append(input("Nilai: "))
+
+hasil = rata_rata(nilai)
+if hasil > 75:
+    print("Rata-rata: " + hasil + " (tuntas)")
+else:
+    print("Rata-rata: " + hasil + " (remedial)")
+```
+
+Tulis versi yang benar. Program meminta tiga nilai (bilangan bulat), lalu mencetak rata-ratanya
+dengan satu angka di belakang koma, misalnya `Rata-rata: 80.0 (tuntas)` atau
+`Rata-rata: 70.0 (remedial)`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Antrean fotokopi"
+  tests={[
+    { input: ["Ani", "Budi", "Citra", "selesai"], output: "1. Ani\n2. Budi\n3. Citra\nTotal antrean: 3" },
+    { input: ["Dodi", "selesai"], output: "1. Dodi\nTotal antrean: 1" },
+    { input: ["selesai"], output: "Antrean kosong" },
+  ]}
+  solution={`antrean = []
+nama = input("Nama: ")
+while nama != "selesai":
+    antrean.append(nama)
+    nama = input("Nama: ")
+
+if len(antrean) == 0:
+    print("Antrean kosong")
+else:
+    for i in range(len(antrean)):
+        print(f"{i + 1}. {antrean[i]}")
+    print("Total antrean:", len(antrean))`}
+  reflect={"Bug penomoran dan bug jumlah tidak memunculkan error. Kenapa tes dengan satu nama dan tanpa nama sama sekali sangat membantu untuk bug seperti ini?"}
+>
+
+Tempat fotokopi mencatat antrean. Pengguna mengetik nama satu per satu sampai `selesai`, lalu
+program mencetak daftar bernomor mulai dari 1 dan jumlahnya:
+
+```
+1. Ani
+2. Budi
+3. Citra
+Total antrean: 3
+```
+
+Kalau tidak ada yang mengantre, cetak `Antrean kosong`. Ini program yang sudah ada, dan isinya
+masih salah:
+
+```python
+antrean = []
+nama = input("Nama: ")
+while nama != "selesai":
+    antrean.append(nama)
+    nama = input("Nama: ")
+
+for i in range(len(antrean) + 1):
+    print(f"{i}. {antrean[i]}")
+print("Total antrean:", len(antrean) - 1)
+```
+
+Tulis versi yang benar.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Bagi hasil jualan"
+  tests={[
+    { input: ["100000", "3"], output: "Tiap anggota dapat Rp33,333\nSisa kas: Rp1" },
+    { input: ["90000", "4"], output: "Tiap anggota dapat Rp22,500\nSisa kas: Rp0" },
+    { input: ["100000", "0"], output: "Belum ada anggota" },
+    { input: ["seratus ribu", "3"], output: "Input harus angka bulat" },
+    { input: ["100000", "tiga"], output: "Input harus angka bulat" },
+  ]}
+  solution={`def bagi_hasil(untung, anggota):
+    return untung // anggota, untung % anggota
+
+def laporan(untung, anggota):
+    bagian, sisa = bagi_hasil(untung, anggota)
+    print(f"Tiap anggota dapat Rp{bagian:,}")
+    print(f"Sisa kas: Rp{sisa:,}")
+
+untung = input("Untung: ")
+anggota = input("Jumlah anggota: ")
+
+if not untung.isdigit() or not anggota.isdigit():
+    print("Input harus angka bulat")
+elif int(anggota) == 0:
+    print("Belum ada anggota")
+else:
+    laporan(int(untung), int(anggota))`}
+  reflect={"Traceback menunjuk baris pembagian di dalam `bagi_hasil()`, tapi kamu memperbaikinya di kode utama. Kenapa tempat itu lebih tepat?"}
+>
+
+Kelompok jualan kue di sekolah membagi untung sama rata ke semua anggota (dibulatkan ke bawah),
+dan sisanya masuk kas. Program temanmu:
+
+```python
+def bagi_hasil(untung, anggota):
+    return untung // anggota
+
+def laporan(untung, anggota):
+    bagian = bagi_hasil(untung, anggota)
+    print(f"Tiap anggota dapat Rp{bagian:,}")
+
+untung = int(input("Untung: "))
+anggota = int(input("Jumlah anggota: "))
+laporan(untung, anggota)
+```
+
+Saat jumlah anggotanya `0`, dia mendapat traceback ini:
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 10, in <module>
+    laporan(untung, anggota)
+  File "main.py", line 5, in laporan
+    bagian = bagi_hasil(untung, anggota)
+  File "main.py", line 2, in bagi_hasil
+    return untung // anggota
+ZeroDivisionError: integer division or modulo by zero
+```
+
+Tulis versi yang tidak pernah berhenti dengan error, dan juga mencetak sisa kas:
+
+```
+Tiap anggota dapat Rp33,333
+Sisa kas: Rp1
+```
+
+Kalau salah satu input bukan angka bulat, cetak `Input harus angka bulat`. Kalau jumlah anggotanya
+`0`, cetak `Belum ada anggota`.
+
+</Exercise>

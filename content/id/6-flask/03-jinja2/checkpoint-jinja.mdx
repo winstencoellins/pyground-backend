@@ -1,0 +1,444 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-jinja
+stage: 6
+module: Template Jinja2
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Template Jinja2.
+---
+
+# Uji Kemampuan: Template Jinja2
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Menu sesuai uang saku"
+  files={{ "templates/base.html": "", "templates/menu.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["10000"], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Menu | Kantin Sekolah</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Uang saku: Rp10000</h1>
+<ul>
+<li>Es Teh: Rp4000</li>
+<li>Gorengan: Rp2000</li>
+</ul>
+</main>
+</body>
+</html>` },
+    { input: ["20000"], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Menu | Kantin Sekolah</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Uang saku: Rp20000</h1>
+<ul>
+<li>Nasi Goreng: Rp15000</li>
+<li>Mie Ayam: Rp12000</li>
+<li>Es Teh: Rp4000</li>
+<li>Gorengan: Rp2000</li>
+</ul>
+</main>
+</body>
+</html>` },
+    { input: ["1500"], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Menu | Kantin Sekolah</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Uang saku: Rp1500</h1>
+<p>Uang sakumu belum cukup.</p>
+</main>
+</body>
+</html>` },
+  ]}
+  solution={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+menu = [
+    {"nama": "nasi goreng", "harga": 15000},
+    {"nama": "mie ayam", "harga": 12000},
+    {"nama": "es teh", "harga": 4000},
+    {"nama": "gorengan", "harga": 2000},
+]
+
+@app.get("/menu")
+def daftar_menu():
+    uang = int(request.args.get("uang", "0"))
+    terjangkau = [m for m in menu if m["harga"] <= uang]
+    return render_template("menu.html", uang=uang, menu=terjangkau)
+
+client = app.test_client()
+uang = input("Uang saku: ")
+response = client.get(f"/menu?uang={uang}")
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}Kantin Sekolah{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block isi %}{% endblock %}
+    </main>
+  </body>
+</html>`, "templates/menu.html": `{% extends "base.html" %}
+
+{% block judul %}Menu | {{ super() }}{% endblock %}
+
+{% block isi %}
+  <h1>Uang saku: Rp{{ uang }}</h1>
+  {% if menu %}
+  <ul>
+    {% for m in menu %}
+    <li>{{ m.nama|title }}: Rp{{ m.harga }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Uang sakumu belum cukup.</p>
+  {% endif %}
+{% endblock %}` }}
+  reflect="Menu disaring di Python, tapi huruf besar di awal kata dibuat di template. Bagaimana kamu memutuskan sebuah aturan masuk ke view function atau ke template?"
+>
+
+Kantin sekolah ingin halaman `/menu` yang hanya menampilkan menu yang terjangkau uang saku
+siswa. Menu disimpan di `main.py` sebagai list berisi dict, urut seperti ini:
+`nasi goreng` (15000), `mie ayam` (12000), `es teh` (4000), `gorengan` (2000).
+
+- **`main.py`**: route `/menu` membaca uang saku dari query string `uang` (angka), menyaring
+  menu yang harganya paling banyak sebesar uang saku itu, lalu me-render `menu.html`. Di bagian
+  bawah, baca uang saku dengan `input("Uang saku: ")`, kirim `GET /menu?uang=...` lewat test
+  client, lalu cetak isi halamannya.
+- **`templates/base.html`** adalah template induk, persis seperti ini:
+
+```
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}Kantin Sekolah{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block isi %}{% endblock %}
+    </main>
+  </body>
+</html>
+```
+
+- **`templates/menu.html`** mewarisi `base.html`. Block `judul` berisi `Menu | ` diikuti isi
+  block `judul` dari induknya. Block `isi` berisi `<h1>` dengan uang sakunya, lalu `<ul>` dengan
+  satu `<li>` per menu: nama dengan huruf besar di setiap awal kata, titik dua, dan harganya.
+  Kalau tidak ada menu yang terjangkau, ganti `<ul>` dengan `<p>Uang sakumu belum cukup.</p>`.
+
+Indentasi dan baris kosong di HTML yang tercetak tidak dihitung saat pengecekan, tapi setiap
+elemen harus berada di barisnya sendiri. Untuk input `10000`, output-nya:
+
+```
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Menu | Kantin Sekolah</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Uang saku: Rp10000</h1>
+<ul>
+<li>Es Teh: Rp4000</li>
+<li>Gorengan: Rp2000</li>
+</ul>
+</main>
+</body>
+</html>
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Papan pengumuman kelas"
+  files={{ "templates/base.html": "", "templates/papan.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["Besok upacara"], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengumuman Kelas 10A</title>
+</head>
+<body>
+<h1>Pengumuman (3)</h1>
+<p>Ujian dimulai Senin (Bu Rina)</p>
+<p>Bawa baju olahraga (Wali kelas)</p>
+<p>Besok upacara (Wali kelas)</p>
+</body>
+</html>` },
+    { input: ["<b>Libur!</b>"], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengumuman Kelas 10A</title>
+</head>
+<body>
+<h1>Pengumuman (3)</h1>
+<p>Ujian dimulai Senin (Bu Rina)</p>
+<p>Bawa baju olahraga (Wali kelas)</p>
+<p>&lt;b&gt;Libur!&lt;/b&gt; (Wali kelas)</p>
+</body>
+</html>` },
+    { input: ["   "], output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengumuman Kelas 10A</title>
+</head>
+<body>
+<h1>Pengumuman (2)</h1>
+<p>Ujian dimulai Senin (Bu Rina)</p>
+<p>Bawa baju olahraga (Wali kelas)</p>
+</body>
+</html>` },
+  ]}
+  solution={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+pengumuman = [
+    {"isi": "Ujian dimulai Senin", "oleh": "Bu Rina"},
+    {"isi": "Bawa baju olahraga"},
+]
+
+@app.get("/pengumuman")
+def papan():
+    daftar = pengumuman
+    baru = request.args.get("baru", "").strip()
+    if baru:
+        daftar = pengumuman + [{"isi": baru}]
+    return render_template("papan.html", daftar=daftar)
+
+client = app.test_client()
+baru = input("Pengumuman baru: ")
+response = client.get("/pengumuman", query_string={"baru": baru})
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}SMA 3{% endblock %}</title>
+  </head>
+  <body>
+    {% block isi %}{% endblock %}
+  </body>
+</html>`, "templates/papan.html": `{% extends "base.html" %}
+
+{% block judul %}Pengumuman Kelas 10A{% endblock %}
+
+{% block isi %}
+  <h1>Pengumuman ({{ daftar|length }})</h1>
+  {% for p in daftar %}
+  <p>{{ p.isi }} ({{ p.oleh|default("Wali kelas") }})</p>
+  {% endfor %}
+{% endblock %}` }}
+  reflect="Siswa yang iseng mengetik tag HTML tidak bisa mengubah tampilan papan. Bagian mana dari programmu yang melindunginya, padahal kamu tidak menulis kode khusus untuk itu?"
+>
+
+Kelas 10A punya papan pengumuman online. Di `main.py` sudah ada dua pengumuman, berurutan:
+
+- `{"isi": "Ujian dimulai Senin", "oleh": "Bu Rina"}`
+- `{"isi": "Bawa baju olahraga"}` (tanpa `oleh`)
+
+Tulis tiga file:
+
+- **`main.py`**: route `/pengumuman` membaca pengumuman baru dari query string `baru`
+  (dibersihkan dengan `.strip()`). Kalau tidak kosong, pengumuman itu (tanpa `oleh`) ikut
+  tampil di urutan terakhir. Lalu render `papan.html`. Di bagian bawah, baca pengumuman baru
+  dengan `input("Pengumuman baru: ")`, kirim dengan
+  `client.get("/pengumuman", query_string={"baru": ...})`, lalu cetak isi halamannya.
+- **`templates/base.html`**: halaman HTML lengkap (`lang="id"`, `<meta charset="utf-8">`) dengan
+  block `judul` (default `SMA 3`) di dalam `<title>`, dan block `isi` sebagai satu-satunya isi
+  `<body>`.
+- **`templates/papan.html`** mewarisi `base.html`, dengan judul `Pengumuman Kelas 10A`. Isinya
+  `<h1>` dengan jumlah pengumuman, lalu satu `<p>` per pengumuman: isinya, lalu nama
+  pembuatnya dalam kurung. Kalau `oleh` tidak ada, tulis `Wali kelas` (pakai filter, bukan
+  `if`).
+
+Untuk input `Besok upacara`, output-nya:
+
+```
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengumuman Kelas 10A</title>
+</head>
+<body>
+<h1>Pengumuman (3)</h1>
+<p>Ujian dimulai Senin (Bu Rina)</p>
+<p>Bawa baju olahraga (Wali kelas)</p>
+<p>Besok upacara (Wali kelas)</p>
+</body>
+</html>
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Rekap remedial"
+  files={{ "templates/base.html": "", "templates/rekap.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["75"], output: `200
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rekap KKM 75</title>
+</head>
+<body>
+<h1>Nilai Matematika</h1>
+<ul>
+<li>Sari: 88</li>
+<li>Budi: 70 (remedial)</li>
+<li>Rina: 92</li>
+<li>Dewi: 74 (remedial)</li>
+</ul>
+<p>Remedial: Budi, Dewi</p>
+</body>
+</html>` },
+    { input: ["60"], output: `200
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rekap KKM 60</title>
+</head>
+<body>
+<h1>Nilai Matematika</h1>
+<ul>
+<li>Sari: 88</li>
+<li>Budi: 70</li>
+<li>Rina: 92</li>
+<li>Dewi: 74</li>
+</ul>
+<p>Semua tuntas!</p>
+</body>
+</html>` },
+    { input: ["tujuh"], output: `404` },
+  ]}
+  solution={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+nilai = {"Sari": 88, "Budi": 70, "Rina": 92, "Dewi": 74}
+
+@app.get("/rekap/<int:kkm>")
+def rekap(kkm):
+    remedial = [nama for nama in nilai if nilai[nama] < kkm]
+    return render_template("rekap.html", nilai=nilai, kkm=kkm, remedial=remedial)
+
+client = app.test_client()
+kkm = input("KKM: ")
+response = client.get(f"/rekap/{kkm}")
+print(response.status_code)
+if response.status_code == 200:
+    print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}SMA 3{% endblock %}</title>
+  </head>
+  <body>
+    {% block isi %}{% endblock %}
+  </body>
+</html>`, "templates/rekap.html": `{% extends "base.html" %}
+
+{% block judul %}Rekap KKM {{ kkm }}{% endblock %}
+
+{% block isi %}
+  <h1>Nilai Matematika</h1>
+  <ul>
+    {% for nama, n in nilai.items() %}
+    <li>{{ nama }}: {{ n }}{% if n < kkm %} (remedial){% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if remedial %}
+  <p>Remedial: {{ remedial|join(", ") }}</p>
+  {% else %}
+  <p>Semua tuntas!</p>
+  {% endif %}
+{% endblock %}` }}
+  reflect="Tanda (remedial) dibuat dengan if di dalam template, sedangkan daftar nama remedial dihitung di Python. Bisakah keduanya dibuat di tempat yang sama? Mana yang menurutmu lebih rapi?"
+>
+
+Wali kelas ingin rekap nilai Matematika yang bisa dilihat dengan KKM (nilai minimal tuntas)
+berbeda-beda. Nilai disimpan di `main.py`: `{"Sari": 88, "Budi": 70, "Rina": 92, "Dewi": 74}`.
+
+- **`main.py`**: route `/rekap/<kkm>` (KKM berupa angka bulat) menghitung list nama siswa yang
+  nilainya di bawah KKM, lalu me-render `rekap.html`. Di bagian bawah, baca KKM dengan
+  `input("KKM: ")`, kirim `GET /rekap/...` lewat test client, lalu cetak status code-nya. Kalau
+  status-nya 200, cetak juga isi halamannya.
+- **`templates/base.html`**: sama seperti soal sebelumnya, halaman lengkap dengan block `judul`
+  (default `SMA 3`) dan block `isi`.
+- **`templates/rekap.html`** mewarisi `base.html`, dengan judul `Rekap KKM <kkm>`. Isinya
+  `<h1>Nilai Matematika</h1>`, lalu `<ul>` dengan satu `<li>` per siswa (`Budi: 70`), ditambah
+  ` (remedial)` kalau nilainya di bawah KKM. Di bawahnya, `<p>Remedial: ...</p>` berisi nama
+  yang remedial dipisah `, `, atau `<p>Semua tuntas!</p>` kalau tidak ada.
+
+Untuk input `75`, output-nya:
+
+```
+200
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rekap KKM 75</title>
+</head>
+<body>
+<h1>Nilai Matematika</h1>
+<ul>
+<li>Sari: 88</li>
+<li>Budi: 70 (remedial)</li>
+<li>Rina: 92</li>
+<li>Dewi: 74 (remedial)</li>
+</ul>
+<p>Remedial: Budi, Dewi</p>
+</body>
+</html>
+```
+
+KKM yang bukan angka bulat mendapat `404`, dan output-nya hanya satu baris itu.
+
+</Exercise>

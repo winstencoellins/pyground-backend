@@ -1,0 +1,178 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-testing
+stage: 3
+module: "Type Hint dan pytest"
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Type Hint dan pytest."
+---
+
+# Uji Kemampuan: Type Hint dan pytest
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+Tes di soal-soal ini ditulis dengan `assert` biasa, karena pytest tidak tersedia di browser. Di komputermu, tes yang sama bisa kamu jalankan dengan `pytest`.
+
+<Exercise
+  type="apply"
+  title="Uji fungsi ongkir"
+  tests={[
+    { input: ["4", "0.5,10000", "5,25000", "7,50000", "0,ValueError"], output: "Kasus 1: LULUS\nKasus 2: LULUS\nKasus 3: LULUS\nKasus 4: LULUS\n4 dari 4 lulus" },
+    { input: ["3", "1,25000", "-2,ValueError", "3,ValueError"], output: "Kasus 1: GAGAL, dapat 10000\nKasus 2: LULUS\nKasus 3: GAGAL, tidak ada ValueError\n1 dari 3 lulus" },
+    { input: ["2", "5.5,50000", "-1,10000"], output: "Kasus 1: LULUS\nKasus 2: GAGAL, ada ValueError\n1 dari 2 lulus" },
+  ]}
+  solution={`def ongkir(berat: float) -> int:
+    if berat <= 0:
+        raise ValueError("Berat harus lebih dari 0")
+    if berat <= 1:
+        return 10000
+    if berat <= 5:
+        return 25000
+    return 50000
+
+n = int(input("Jumlah kasus: "))
+lulus = 0
+for i in range(1, n + 1):
+    berat, harapan = input("Kasus: ").split(",")
+    try:
+        hasil = ongkir(float(berat))
+    except ValueError:
+        if harapan == "ValueError":
+            print(f"Kasus {i}: LULUS")
+            lulus += 1
+        else:
+            print(f"Kasus {i}: GAGAL, ada ValueError")
+        continue
+    if harapan == "ValueError":
+        print(f"Kasus {i}: GAGAL, tidak ada ValueError")
+        continue
+    try:
+        assert hasil == int(harapan)
+        print(f"Kasus {i}: LULUS")
+        lulus += 1
+    except AssertionError:
+        print(f"Kasus {i}: GAGAL, dapat {hasil}")
+
+print(f"{lulus} dari {n} lulus")`}
+  reflect={"Penguji buatanmu harus membedakan tiga keadaan: hasilnya benar, hasilnya salah, dan exception yang muncul atau tidak muncul. Di pytest, bagian mana yang diurus `pytest.raises` untukmu?"}
+>
+
+Buat fungsi `ongkir(berat: float) -> int` dengan type hint seperti itu:
+
+| Berat | Ongkir |
+| --- | --- |
+| sampai 1 kg | `10000` |
+| sampai 5 kg | `25000` |
+| lebih dari 5 kg | `50000` |
+| 0 atau kurang | `raise ValueError` |
+
+Lalu buat penguji. Program meminta jumlah kasus, lalu setiap kasus dalam satu baris `berat,harapan`. Harapan berupa angka ongkir, atau tulisan `ValueError` kalau fungsinya seharusnya melempar `ValueError`. Untuk setiap kasus, cetak salah satu:
+
+- `Kasus 1: LULUS`
+- `Kasus 1: GAGAL, dapat 10000` (hasilnya angka, tapi tidak sama)
+- `Kasus 1: GAGAL, tidak ada ValueError` (seharusnya error, tapi tidak)
+- `Kasus 1: GAGAL, ada ValueError` (seharusnya angka, tapi error)
+
+Baris terakhir: `4 dari 4 lulus`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Buku telepon kelas"
+  tests={[
+    { input: ["3", "Budi=0812-1111", "Citra=0813-2222", "Ani=0857-3333", "Citra"], output: "Citra: 0813-2222\n{'nama': <class 'str'>, 'kontak': dict[str, str], 'return': str | None}" },
+    { input: ["2", "Budi=0812-1111", "Ani=0857-3333", "Dodi"], output: "Dodi tidak ada di kontak\n{'nama': <class 'str'>, 'kontak': dict[str, str], 'return': str | None}" },
+    { input: ["2", "Budi=0812-1111", "Budi=0899-9999", "  Budi "], output: "Budi: 0899-9999\n{'nama': <class 'str'>, 'kontak': dict[str, str], 'return': str | None}" },
+  ]}
+  solution={`def cari_nomor(nama: str, kontak: dict[str, str]) -> str | None:
+    return kontak.get(nama)
+
+n = int(input("Jumlah kontak: "))
+kontak: dict[str, str] = {}
+for _ in range(n):
+    nama, nomor = input("Kontak: ").split("=")
+    kontak[nama] = nomor
+
+dicari = input("Cari: ").strip()
+nomor = cari_nomor(dicari, kontak)
+if nomor is None:
+    print(f"{dicari} tidak ada di kontak")
+else:
+    print(f"{dicari}: {nomor}")
+print(cari_nomor.__annotations__)`}
+  reflect={"Hint `str | None` mengingatkan pemanggil untuk mengecek `None`. Apa yang tercetak kalau kamu lupa mengecek dan langsung mencetak `nomor`?"}
+>
+
+Ketua kelas menyimpan nomor telepon teman-temannya. Buat fungsi `cari_nomor` dengan header persis:
+
+```python
+def cari_nomor(nama: str, kontak: dict[str, str]) -> str | None:
+```
+
+Fungsi itu mengembalikan nomornya, atau `None` kalau namanya tidak ada.
+
+Program meminta jumlah kontak, lalu setiap kontak dalam satu baris `nama=nomor` (kalau nama yang sama muncul lagi, nomor terbaru yang dipakai), lalu nama yang dicari (rapikan spasinya dengan `strip()`). Cetak `Citra: 0813-2222` atau `Dodi tidak ada di kontak`, lalu di baris terakhir `cari_nomor.__annotations__`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Tes regresi diskon"
+  tests={[
+    { input: ["150000 50000 100000"], output: "150000: LULUS\n50000: LULUS\n100000: GAGAL, lama 90000, baru 100000\n2 dari 3 lulus" },
+    { input: ["100005 200000"], output: "100005: GAGAL, lama 90004, baru 90005\n200000: LULUS\n1 dari 2 lulus" },
+    { input: ["99999"], output: "99999: LULUS\n1 dari 1 lulus" },
+  ]}
+  solution={`def diskon_lama(harga: int) -> int:
+    if harga >= 100000:
+        return harga * 90 // 100
+    return harga
+
+def diskon_baru(harga: int) -> int:
+    if harga > 100000:
+        return harga - harga // 10
+    return harga
+
+daftar_harga = [int(h) for h in input("Harga: ").split()]
+lulus = 0
+for harga in daftar_harga:
+    lama = diskon_lama(harga)
+    baru = diskon_baru(harga)
+    try:
+        assert baru == lama
+        print(f"{harga}: LULUS")
+        lulus += 1
+    except AssertionError:
+        print(f"{harga}: GAGAL, lama {lama}, baru {baru}")
+print(f"{lulus} dari {len(daftar_harga)} lulus")`}
+  reflect={"Kasus 100005 memperlihatkan dua rumus yang kelihatannya sama tapi beda pembulatan. Angka seperti apa yang biasanya paling berguna untuk dites?"}
+>
+
+Kasir warung memberi diskon 10% untuk belanja `Rp100,000` ke atas. Temanmu menulis ulang fungsinya. Kamu ingin memastikan versi baru memberi hasil yang **sama** dengan versi lama, yang sudah terbukti benar. Ini disebut tes regresi.
+
+Salin kedua fungsi ini ke programmu, lalu tambahkan type hint `int` pada parameter dan nilai kembaliannya:
+
+```python
+def diskon_lama(harga):
+    if harga >= 100000:
+        return harga * 90 // 100
+    return harga
+
+def diskon_baru(harga):
+    if harga > 100000:
+        return harga - harga // 10
+    return harga
+```
+
+Program meminta beberapa harga dalam satu baris (dipisah spasi). Untuk setiap harga, pakai `assert` untuk membandingkan kedua fungsi, lalu cetak `150000: LULUS` atau `100000: GAGAL, lama 90000, baru 100000`. Baris terakhir: `2 dari 3 lulus`.
+
+</Exercise>

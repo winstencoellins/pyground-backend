@@ -1,0 +1,366 @@
+---
+title: CSS Grid
+slug: css-grid
+stage: 4
+module: Tata Letak
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Susun kartu dalam baris dan kolom sekaligus dengan display grid, grid-template-columns, dan gap.
+---
+
+# CSS Grid
+
+Flexbox hebat untuk **satu arah**: satu baris tautan, satu deret tombol. Tapi daftar menu
+warung biasanya berbentuk **kotak-kotak**: tiga kartu per baris, lalu baris berikutnya, semua
+kolomnya lurus. Untuk susunan dua arah seperti itu, CSS punya **grid**.
+
+Coba ganti `repeat(3, 1fr)` menjadi `repeat(2, 1fr)` di tab style.css.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Soto ayam</div>
+      <div class="kartu">Es teh</div>
+      <div class="kartu">Es jeruk</div>
+      <div class="kartu">Kerupuk</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`} />
+
+## Kolom dulu, baris menyusul
+
+Sama seperti flexbox, grid ditulis di **pembungkus**, dan anak-anak langsungnya menjadi isi
+grid. Bedanya, di grid kamu menentukan **kolom**-nya. Barisnya dibuat otomatis: kalau kolom
+sudah penuh, item berikutnya turun ke baris baru.
+
+<PageTrace
+  caption="Grid: tentukan kolomnya di pembungkus, lalu item mengisi sel satu per satu dari kiri ke kanan."
+  steps={[
+    {
+      say: "Enam <div> biasa bertumpuk ke bawah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Soto ayam</div>
+      <div class="kartu">Es teh</div>
+      <div class="kartu">Es jeruk</div>
+      <div class="kartu">Kerupuk</div>
+    </div>
+  </body>
+</html>`,
+      css: `.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "display: grid saja belum mengubah tampilan: grid bawaan punya satu kolom.",
+      css: `.menu {
+  display: grid;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "grid-template-columns: 1fr 1fr 1fr membuat tiga kolom sama lebar. Kartu keempat turun ke baris kedua.",
+      css: `.menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "repeat(3, 1fr) adalah singkatan dari 1fr 1fr 1fr. Tampilannya sama persis.",
+      css: `.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "gap memberi jarak antar kolom dan antar baris sekaligus.",
+      css: `.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+  ]}
+/>
+
+## Satuan `fr`
+
+`fr` artinya **fraction**, satu bagian dari ruang yang tersisa. `1fr 1fr 1fr` membagi lebar
+menjadi tiga bagian sama. Kamu juga bisa membuat kolom yang tidak sama:
+
+| Nilai `grid-template-columns` | Hasilnya |
+| --- | --- |
+| `1fr 1fr` | Dua kolom sama lebar |
+| `repeat(4, 1fr)` | Empat kolom sama lebar |
+| `2fr 1fr` | Kolom kiri dua kali lebih lebar dari kanan |
+| `200px 1fr` | Kolom kiri tetap 200px, kanan mengisi sisanya |
+
+`gap` adalah singkatan dari dua properti: `row-gap` (jarak antar baris) dan `column-gap`
+(jarak antar kolom). Kalau ingin jaraknya berbeda, tulis keduanya:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Soto ayam</div>
+      <div class="kartu">Es teh</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  column-gap: 24px;
+  row-gap: 8px;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`} />
+
+<Callout type="tip">
+  Flexbox atau grid? Kalau kamu hanya peduli **satu arah** (sebaris tautan navbar), pakai
+  flexbox. Kalau kolomnya harus **lurus di setiap baris** (galeri, daftar kartu), pakai grid.
+  Keduanya sering dipakai bersama dalam satu halaman.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Daftar menu tiga kolom"
+  steps={[
+    "Buka tab style.css. Di aturan `.menu`, tambahkan `display: grid;`.",
+    "Masih di `.menu`, tambahkan `grid-template-columns: repeat(3, 1fr);` untuk tiga kolom sama lebar.",
+    "Tambahkan `gap: 16px;` supaya kartu tidak saling menempel.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Menu Warung Bu Sari</h1>
+    <div class="menu">
+      <div class="kartu">Nasi goreng<br>Rp15.000</div>
+      <div class="kartu">Mie ayam<br>Rp12.000</div>
+      <div class="kartu">Soto ayam<br>Rp13.000</div>
+      <div class="kartu">Es teh<br>Rp4.000</div>
+      <div class="kartu">Es jeruk<br>Rp5.000</div>
+      <div class="kartu">Kerupuk<br>Rp2.000</div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.menu {
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}` }}
+  checks={[
+    { name: "`.menu` memakai `display: grid`", selector: ".menu", style: { display: "grid" } },
+    { name: "Jarak antar kolom `16px`", selector: ".menu", style: { "column-gap": "16px" } },
+    { name: "Jarak antar baris `16px`", selector: ".menu", style: { "row-gap": "16px" } },
+    { name: "Keenam `.kartu` tetap ada", selector: ".menu > .kartu", count: 6 },
+  ]}
+  hints={[
+    "Semua properti grid ditulis di pembungkus, yaitu `.menu`.",
+    "`gap: 16px;` sekaligus mengatur `column-gap` dan `row-gap`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Menu Warung Bu Sari</h1>
+    <div class="menu">
+      <div class="kartu">Nasi goreng<br>Rp15.000</div>
+      <div class="kartu">Mie ayam<br>Rp12.000</div>
+      <div class="kartu">Soto ayam<br>Rp13.000</div>
+      <div class="kartu">Es teh<br>Rp4.000</div>
+      <div class="kartu">Es jeruk<br>Rp5.000</div>
+      <div class="kartu">Kerupuk<br>Rp2.000</div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}` }}
+  reflect="Bu Sari menambah menu ketujuh. Di mana kartu itu akan muncul, dan apakah kamu perlu mengubah CSS-nya?"
+>
+
+Bu Sari punya enam menu. Susun kartunya menjadi tiga kolom sama lebar dengan jarak `16px`.
+Lihat pratinjaunya: tiga kolom berarti enam kartu mengisi dua baris.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kamar kos yang tersedia"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kamar tersedia</h1>
+    <div class="daftar-kamar">
+      <div class="kamar">Kamar 1, Rp800.000/bulan</div>
+      <div class="kamar">Kamar 2, Rp850.000/bulan</div>
+      <div class="kamar">Kamar 5, Rp900.000/bulan</div>
+      <div class="kamar">Kamar 7, Rp1.000.000/bulan</div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.kamar {
+  border: 1px solid #94a3b8;
+  padding: 12px;
+}` }}
+  checks={[
+    { name: "`.daftar-kamar` memakai `display: grid`", selector: ".daftar-kamar", style: { display: "grid" } },
+    { name: "Jarak antar kolom `24px`", selector: ".daftar-kamar", style: { "column-gap": "24px" } },
+    { name: "Jarak antar baris `12px`", selector: ".daftar-kamar", style: { "row-gap": "12px" } },
+    { name: "Keempat `.kamar` tetap ada", selector: ".daftar-kamar > .kamar", count: 4 },
+  ]}
+  hints={[
+    "Tulis aturan baru untuk `.daftar-kamar` di style.css.",
+    "Dua kolom sama lebar: `grid-template-columns: 1fr 1fr;` atau `repeat(2, 1fr)`.",
+    "Jaraknya berbeda, jadi jangan pakai `gap`: tulis `column-gap` dan `row-gap` sendiri-sendiri.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kamar tersedia</h1>
+    <div class="daftar-kamar">
+      <div class="kamar">Kamar 1, Rp800.000/bulan</div>
+      <div class="kamar">Kamar 2, Rp850.000/bulan</div>
+      <div class="kamar">Kamar 5, Rp900.000/bulan</div>
+      <div class="kamar">Kamar 7, Rp1.000.000/bulan</div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.daftar-kamar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 24px;
+  row-gap: 12px;
+}
+
+.kamar {
+  border: 1px solid #94a3b8;
+  padding: 12px;
+}` }}
+  reflect="Coba ubah kolomnya menjadi `2fr 1fr`. Kamar mana yang jadi lebih lebar, dan kenapa?"
+>
+
+Pemilik Kos Melati ingin daftar kamarnya tampil dalam **dua kolom sama lebar**. Jarak antar
+kolom `24px`, jarak antar baris `12px`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa hasil grid-template-columns: repeat(4, 1fr)?",
+      options: ["Empat baris sama tinggi", "Empat kolom sama lebar", "Satu kolom selebar 4fr"],
+      answer: 1,
+      explanation: "repeat(4, 1fr) sama dengan 1fr 1fr 1fr 1fr: empat kolom yang masing-masing mendapat satu bagian.",
+    },
+    {
+      question: "Grid punya 3 kolom dan berisi 7 item. Berapa baris yang terbentuk?",
+      options: ["2", "3", "7"],
+      answer: 1,
+      explanation: "Baris dibuat otomatis: 3 item, 3 item, lalu 1 item di baris ketiga.",
+    },
+    {
+      question: "Kamu ingin jarak antar kolom 24px tapi jarak antar baris 8px. Apa yang ditulis?",
+      options: ["gap: 24px;", "column-gap: 24px; row-gap: 8px;", "grid-template-columns: 24px 8px;"],
+      answer: 1,
+      explanation: "gap mengatur keduanya sama. Untuk jarak berbeda, tulis column-gap dan row-gap.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `display: grid` di pembungkus, lalu `grid-template-columns` menentukan kolomnya.
+- `fr` = satu bagian dari ruang tersisa; `repeat(3, 1fr)` = `1fr 1fr 1fr`.
+- Baris dibuat otomatis saat kolom sudah penuh.
+- `gap` mengatur jarak antar baris dan kolom; `row-gap` dan `column-gap` mengaturnya terpisah.

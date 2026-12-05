@@ -71,6 +71,18 @@ print("Final price:", final_price)`} />
 The message after the comma shows up in the traceback, so write one that explains your assumption.
 The bug here: `percent` should be divided by 100.
 
+<CodeTrace caption="Watch the value that comes back from the function, then how assert catches it." code={`def discount(price, percent):
+    return price * percent
+
+final_price = 50000 - discount(50000, 10)
+assert final_price >= 0, "final price must not be negative"
+print("Final price:", final_price)`} steps={[
+  { line: 4, say: "To work out the right side, Python calls discount first." },
+  { line: 2, say: "percent holds 10, not 0.1, so the discount becomes 500000.", vars: { price: "50000", percent: "10" } },
+  { line: 4, say: "500000 comes back, and 50000 - 500000 goes negative without any error.", vars: { "percent": null, "price": null, final_price: "-450000" } },
+  { line: 5, say: "Your assumption is wrong, so assert stops the program right here.", error: "AssertionError" },
+]} />
+
 ## Shrinking the problem
 
 If your program is long and you don't know which part is wrong, **shrink** it. Copy the suspicious
@@ -129,6 +141,110 @@ change = calculate_change(50000, [12000, 15000, 8000])
 # TODO: show the value with a debug f-string, for example print(f"{change=}")
 # TODO: add assert change == 15000 once the function is fixed
 print("Change:", change)`} />
+
+<Exercise
+  type="guided"
+  title="Track down the grade bug"
+  steps={[
+    "Click Run and type `90`: the result is `A`, which is right. Now try `85` and `70`. According to the table, they should be `A` and `B`.",
+    "Write your assumption as code. Above the `input()` line, add `assert letter_grade(85) == \"A\"` and `assert letter_grade(70) == \"B\"`, then run it. Which assert fails?",
+    "To see what really comes back, temporarily add `print(f\"{letter_grade(85)=}\")` above the asserts.",
+    "Fix the two wrong conditions, at the limits 85 and 70. Run it until every assert passes.",
+    "Remove the debug `print()`, but keep the asserts. Then click Check answer.",
+  ]}
+  starter={`def letter_grade(score):
+    if score > 85:
+        return "A"
+    elif score > 70:
+        return "B"
+    elif score >= 55:
+        return "C"
+    else:
+        return "D"
+
+score = int(input("Score: "))
+print(f"Grade: {letter_grade(score)}")
+`}
+  tests={[
+    { input: ["90"], output: "Grade: A" },
+    { input: ["85"], output: "Grade: A" },
+    { input: ["70"], output: "Grade: B" },
+    { input: ["54"], output: "Grade: D" },
+  ]}
+  hints={[
+    "If `letter_grade(85)` returns `B`, the condition for `A` isn't met when the score is exactly 85.",
+    "Change `>` to `>=` in the first two conditions.",
+  ]}
+  solution={`def letter_grade(score):
+    if score >= 85:
+        return "A"
+    elif score >= 70:
+        return "B"
+    elif score >= 55:
+        return "C"
+    else:
+        return "D"
+
+assert letter_grade(85) == "A"
+assert letter_grade(70) == "B"
+assert letter_grade(54) == "D"
+
+score = int(input("Score: "))
+print(f"Grade: {letter_grade(score)}")`}
+  reflect="A score of `90` worked from the start, so if you only try one number, this bug stays hidden. Why are limit values like 85 and 70 the best ones to turn into asserts?"
+>
+
+A teacher uses this rule for letter grades:
+
+| Score | Grade |
+| --- | --- |
+| 85 and up | A |
+| 70 to 84 | B |
+| 55 to 69 | C |
+| below 55 | D |
+
+The program asks for a score, then prints, for example, `Grade: A`. It doesn't crash, but a student
+complains that their grade is wrong. Use `assert` and `f"{x=}"` to find the bug.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Bookshop discount"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["50000", "10"], output: "Final price: Rp45,000" },
+    { input: ["85000", "0"], output: "Final price: Rp85,000" },
+    { input: ["85000", "100"], output: "Final price: Rp0" },
+    { input: ["33000", "15"], output: "Final price: Rp28,050" },
+  ]}
+  hints={[
+    "Remember the bug in this lesson: the percentage has to be divided by 100. The cut is `price * percent // 100`.",
+    "An example assert: `assert final_price(50000, 100) == 0`. If one fails, check it with `print(f\"{final_price(50000, 100)=}\")`.",
+    "Put all the asserts after the function and before `input()`.",
+  ]}
+  solution={`def final_price(price, percent):
+    return price - price * percent // 100
+
+assert final_price(50000, 10) == 45000
+assert final_price(50000, 0) == 50000
+assert final_price(50000, 100) == 0
+
+price = int(input("Book price: "))
+percent = int(input("Discount (%): "))
+print(f"Final price: Rp{final_price(price, percent):,}")`}
+  reflect="Your three asserts test a 10, 0 and 100 percent discount. If someone changes the function tomorrow and breaks it, when will you find out?"
+>
+
+A bookshop gives discounts as a percentage (0 to 100). Write a function `final_price(price, percent)`
+that returns the price after the discount. The cut is rounded down with `//`.
+
+Before asking for input, write **at least three `assert`s** for your function: a normal discount, a
+`0` discount and a `100` discount. Then the program asks for the price and the discount percentage,
+and prints `Final price: Rp45,000`.
+
+</Exercise>
 
 ## Quiz
 

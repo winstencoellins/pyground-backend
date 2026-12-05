@@ -136,6 +136,24 @@ print("Seminggu lalu:", seminggu_lalu)`} />
 Hasil pengurangan dua tanggal adalah `timedelta`, dan atribut `.days` memberi jumlah harinya
 sebagai angka biasa. Python juga mengurus pergantian bulan dan tahun kabisat untukmu.
 
+<CodeTrace caption="Perhatikan tipe nilainya: tanggal plus timedelta menjadi tanggal, tanggal minus tanggal menjadi timedelta." code={`from datetime import date, timedelta
+
+tanggal_pinjam = date(2026, 9, 1)
+jatuh_tempo = tanggal_pinjam + timedelta(days=14)
+print("Buku harus kembali:", jatuh_tempo)
+hari_ini = date(2026, 9, 10)
+deadline_tugas = date(2026, 9, 25)
+sisa = deadline_tugas - hari_ini
+print("Sisa hari:", sisa.days)`} steps={[
+  { line: 3, say: "date() membuat objek tanggal sungguhan, bukan string, jadi bisa dihitung.", vars: { tanggal_pinjam: "datetime.date(2026, 9, 1)" } },
+  { line: 4, say: "Tanggal ditambah selisih 14 hari menghasilkan tanggal baru.", vars: { jatuh_tempo: "datetime.date(2026, 9, 15)" } },
+  { line: 5, say: "print menampilkan tanggal dalam bentuk tahun-bulan-hari.", out: "Buku harus kembali: 2026-09-15" },
+  { line: 6, say: "Tanggal tetap dipakai sebagai hari ini supaya hasilnya selalu sama.", vars: { hari_ini: "datetime.date(2026, 9, 10)" } },
+  { line: 7, say: "Satu tanggal lagi untuk deadline.", vars: { deadline_tugas: "datetime.date(2026, 9, 25)" } },
+  { line: 8, say: "Dua tanggal dikurangi hasilnya bukan tanggal, melainkan timedelta, yaitu selisih waktunya.", vars: { sisa: "datetime.timedelta(days=15)" } },
+  { line: 9, say: ".days mengambil jumlah harinya sebagai angka biasa.", out: "Sisa hari: 15" },
+]} />
+
 ## Zona waktu dengan `zoneinfo`
 
 `datetime` biasa tidak tahu zona waktu. Untuk waktu yang terikat lokasi, seperti WIB, pakai
@@ -160,11 +178,16 @@ print(rapat.astimezone(ZoneInfo("Asia/Makassar")))  # 2026-08-17 10:00:00+08:00 
 
 ## Latihan
 
-Budi membayar kos setiap 30 hari. Pembayaran terakhirnya tanggal 20 Oktober 2026. Hitung
-tanggal bayar berikutnya, tampilkan dengan nama hari dan bulan Indonesia, lalu hitung berapa
-hari lagi dari tanggal 1 November 2026.
-
-<Playground initialCode={`from datetime import date, timedelta
+<Exercise
+  type="guided"
+  title="Jadwal bayar kos"
+  steps={[
+    "Klik Jalankan. Tanggal bayar berikutnya masih sama dengan bayar terakhir, dan sisa harinya `0`.",
+    "Hitung `bayar_berikutnya = bayar_terakhir + timedelta(days=30)`.",
+    "Buat teks seperti `Kamis, 19 November 2026` dengan `HARI[bayar_berikutnya.weekday()]` dan `BULAN[bayar_berikutnya.month - 1]`, lalu cetak teks itu setelah `Bayar berikutnya:`.",
+    "Hitung `sisa_hari = (bayar_berikutnya - hari_ini).days`. Jalankan, lalu klik Cek jawaban.",
+  ]}
+  starter={`from datetime import date, timedelta
 
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -181,7 +204,94 @@ print("Bayar berikutnya:", bayar_berikutnya)
 
 # TODO: hitung sisa hari dengan .days
 sisa_hari = 0
-print("Sisa hari:", sisa_hari)`} />
+print("Sisa hari:", sisa_hari)
+`}
+  tests={[
+    { output: "Bayar berikutnya: Kamis, 19 November 2026\nSisa hari: 18" },
+  ]}
+  hints={[
+    "Tanggal ditambah `timedelta` menghasilkan tanggal baru. Python yang mengurus pergantian bulannya.",
+    "`month` dimulai dari 1, tapi indeks list dimulai dari 0. Karena itu `BULAN[... .month - 1]`.",
+    "Tanggal dikurangi tanggal menghasilkan `timedelta`. Ambil angkanya dengan `.days`.",
+  ]}
+  solution={`from datetime import date, timedelta
+
+HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+         "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+bayar_terakhir = date(2026, 10, 20)
+hari_ini = date(2026, 11, 1)
+
+bayar_berikutnya = bayar_terakhir + timedelta(days=30)
+hari = HARI[bayar_berikutnya.weekday()]
+bulan = BULAN[bayar_berikutnya.month - 1]
+teks = f"{hari}, {bayar_berikutnya.day} {bulan} {bayar_berikutnya.year}"
+print("Bayar berikutnya:", teks)
+
+sisa_hari = (bayar_berikutnya - hari_ini).days
+print("Sisa hari:", sisa_hari)`}
+  reflect={"Bagaimana kalau Budi lupa membayar dan `hari_ini` sudah lewat dari tanggal bayar? Berapa nilai `sisa_hari`, dan bagaimana kamu menampilkannya dengan lebih ramah?"}
+>
+
+Budi membayar kos setiap 30 hari. Pembayaran terakhirnya tanggal 20 Oktober 2026. Hitung
+tanggal bayar berikutnya, tampilkan dengan nama hari dan bulan Indonesia, lalu hitung berapa
+hari lagi dari tanggal 1 November 2026:
+
+```
+Bayar berikutnya: Kamis, 19 November 2026
+Sisa hari: 18
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Deadline tugas kuliah"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["10/09/2026", "25/09/2026"], output: "Deadline: Jumat, 25/09/2026\nSisa 15 hari" },
+    { input: ["25/09/2026", "25/09/2026"], output: "Deadline: Jumat, 25/09/2026\nDeadline hari ini!" },
+    { input: ["28/09/2026", "25/09/2026"], output: "Deadline: Jumat, 25/09/2026\nTerlambat 3 hari" },
+    { input: ["20/12/2026", "05/01/2027"], output: "Deadline: Selasa, 05/01/2027\nSisa 16 hari" },
+  ]}
+  hints={[
+    "`datetime.strptime(teks, \"%d/%m/%Y\")` mengubah `25/09/2026` menjadi tanggal.",
+    "Nama hari Indonesia: siapkan list `HARI` dari Senin sampai Minggu, lalu ambil `HARI[deadline.weekday()]`. Tanggalnya ditulis lagi dengan `strftime(\"%d/%m/%Y\")`.",
+    "`(deadline - hari_ini).days` bisa positif, nol, atau negatif. Untuk terlambat, cetak angkanya tanpa tanda minus.",
+  ]}
+  solution={`from datetime import datetime
+
+HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+hari_ini = datetime.strptime(input("Hari ini: "), "%d/%m/%Y")
+deadline = datetime.strptime(input("Deadline: "), "%d/%m/%Y")
+
+print(f"Deadline: {HARI[deadline.weekday()]}, {deadline.strftime('%d/%m/%Y')}")
+
+sisa = (deadline - hari_ini).days
+if sisa > 0:
+    print(f"Sisa {sisa} hari")
+elif sisa == 0:
+    print("Deadline hari ini!")
+else:
+    print(f"Terlambat {-sisa} hari")`}
+  reflect={"Tes terakhir melewati pergantian tahun. Berapa banyak kode yang harus kamu tulis sendiri untuk mengurus itu? Bayangkan kalau tanggal disimpan sebagai string biasa."}
+>
+
+Program meminta tanggal hari ini dan tanggal deadline tugas kuliah, keduanya dengan format
+`hari/bulan/tahun` seperti `25/09/2026`. Cetak dua baris:
+
+```
+Deadline: Jumat, 25/09/2026
+Sisa 15 hari
+```
+
+Nama hari ditulis dalam bahasa Indonesia. Baris kedua menjadi `Deadline hari ini!` kalau
+tanggalnya sama, atau `Terlambat 3 hari` kalau deadline sudah lewat.
+
+</Exercise>
 
 ## Kuis
 

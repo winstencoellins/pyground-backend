@@ -1,0 +1,148 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-decorators
+stage: 3
+module: "Decorator"
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Decorator."
+---
+
+# Uji Kemampuan: Decorator
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Batas transfer"
+  tests={[
+    { input: ["3", "250000 Ani", "1500000 Budi", "1000000 Citra"], output: "Transfer Rp250,000 ke Ani berhasil\nDitolak: melebihi batas Rp1,000,000\nTransfer Rp1,000,000 ke Citra berhasil" },
+    { input: ["2", "0 Dodi", "-5000 Eka"], output: "Ditolak: jumlah tidak valid\nDitolak: jumlah tidak valid" },
+    { input: ["1", "1000001 Fajar"], output: "Ditolak: melebihi batas Rp1,000,000" },
+  ]}
+  solution={`import functools
+
+def batas(maks):
+    def decorator(fungsi):
+        @functools.wraps(fungsi)
+        def pembungkus(jumlah, *args, **kwargs):
+            if jumlah <= 0:
+                print("Ditolak: jumlah tidak valid")
+                return None
+            if jumlah > maks:
+                print(f"Ditolak: melebihi batas Rp{maks:,}")
+                return None
+            return fungsi(jumlah, *args, **kwargs)
+        return pembungkus
+    return decorator
+
+@batas(1000000)
+def transfer(jumlah, ke):
+    print(f"Transfer Rp{jumlah:,} ke {ke} berhasil")
+
+n = int(input("Jumlah transfer: "))
+for _ in range(n):
+    jumlah, ke = input("Transfer: ").split()
+    transfer(int(jumlah), ke)`}
+  reflect={"Batasnya ditulis sekali di `@batas(1000000)`. Kalau aplikasi juga punya fungsi `tarik_tunai` dengan batas berbeda, apa yang perlu kamu tulis?"}
+>
+
+Aplikasi dompet digital membatasi transfer. Buat decorator dengan argumen, `batas(maks)`, yang mengecek argumen pertama fungsi (jumlah uang):
+
+- kalau jumlahnya `0` atau negatif, cetak `Ditolak: jumlah tidak valid`,
+- kalau lebih dari `maks`, cetak `Ditolak: melebihi batas Rp1,000,000` (dengan angka `maks`),
+- selain itu, jalankan fungsinya.
+
+Pasang `@batas(1000000)` pada fungsi `transfer(jumlah, ke)` yang mencetak `Transfer Rp250,000 ke Ani berhasil`. Program meminta jumlah transfer, lalu setiap transfer dalam satu baris `jumlah nama`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Ongkir dengan cache"
+  tests={[
+    { input: ["3", "Bandung", "Jakarta", "bandung"], output: "Menghitung ongkir ke bandung...\nOngkir bandung: Rp15,000\nMenghitung ongkir ke jakarta...\nOngkir jakarta: Rp10,000\nAmbil dari cache: bandung\nOngkir bandung: Rp15,000" },
+    { input: ["2", "Medan", " MEDAN "], output: "Menghitung ongkir ke medan...\nOngkir medan: Rp30,000\nAmbil dari cache: medan\nOngkir medan: Rp30,000" },
+    { input: ["1", "Surabaya"], output: "Menghitung ongkir ke surabaya...\nOngkir surabaya: Rp25,000" },
+  ]}
+  solution={`import functools
+
+TARIF = {"bandung": 15000, "jakarta": 10000, "surabaya": 25000}
+
+def simpan_hasil(fungsi):
+    cache = {}
+    @functools.wraps(fungsi)
+    def pembungkus(kota):
+        if kota in cache:
+            print("Ambil dari cache:", kota)
+        else:
+            cache[kota] = fungsi(kota)
+        return cache[kota]
+    return pembungkus
+
+@simpan_hasil
+def cek_ongkir(kota):
+    print(f"Menghitung ongkir ke {kota}...")
+    return TARIF.get(kota, 30000)
+
+n = int(input("Jumlah pencarian: "))
+for _ in range(n):
+    kota = input("Kota: ").strip().lower()
+    print(f"Ongkir {kota}: Rp{cek_ongkir(kota):,}")`}
+  reflect={"Dict `cache` dibuat di dalam decorator, tapi tetap ada di antara pemanggilan. Konsep apa dari pelajaran sebelumnya yang membuat ini bisa terjadi?"}
+>
+
+Menghitung ongkir ke sebuah kota itu lambat, jadi hasilnya ingin disimpan. Buat decorator `simpan_hasil` yang menyimpan hasil fungsi di sebuah dict untuk setiap kota. Kalau kota yang sama ditanya lagi, cetak `Ambil dari cache: bandung` dan kembalikan hasil yang tersimpan **tanpa** menjalankan fungsi aslinya.
+
+Pasang decorator itu pada fungsi `cek_ongkir(kota)` yang mencetak `Menghitung ongkir ke bandung...` lalu mengembalikan tarif dari dict `{"bandung": 15000, "jakarta": 10000, "surabaya": 25000}`, atau `30000` untuk kota lain.
+
+Program meminta jumlah pencarian, lalu nama kota satu per satu. Rapikan nama kota dengan `strip()` dan `lower()`, lalu cetak `Ongkir bandung: Rp15,000` setelah setiap pencarian.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Urutkan daftar siswa"
+  tests={[
+    { input: ["4", "Budi 78", "Ani 92", "Citra 92", "Dodi 66", "nilai"], output: "1. Ani 92\n2. Citra 92\n3. Budi 78\n4. Dodi 66" },
+    { input: ["3", "Dodi 66", "Ani 92", "Budi 78", "nama"], output: "1. Ani 92\n2. Budi 78\n3. Dodi 66" },
+    { input: ["1", "Eka 80", "umur"], output: "Urutan tidak dikenal" },
+  ]}
+  solution={`urutan = {
+    "nilai": lambda s: (-s[1], s[0]),
+    "nama": lambda s: s[0],
+}
+
+n = int(input("Jumlah siswa: "))
+siswa = []
+for _ in range(n):
+    nama, nilai = input("Siswa: ").split()
+    siswa.append((nama, int(nilai)))
+
+cara = input("Urut berdasarkan: ")
+kunci = urutan.get(cara)
+if kunci is None:
+    print("Urutan tidak dikenal")
+else:
+    nomor = 1
+    for nama, nilai in sorted(siswa, key=kunci):
+        print(f"{nomor}. {nama} {nilai}")
+        nomor += 1`}
+  reflect={"Kunci `(-s[1], s[0])` mengurutkan nilai dari besar ke kecil, lalu nama dari A ke Z kalau nilainya sama. Bagaimana caramu menangani nilai yang sama?"}
+>
+
+Wali kelas ingin melihat daftar siswa dengan urutan berbeda-beda. Program meminta jumlah siswa, lalu setiap siswa dalam satu baris `nama nilai`, lalu cara mengurutkan:
+
+- `nilai`: dari nilai tertinggi. Kalau nilainya sama, urutkan namanya dari A ke Z.
+- `nama`: dari A ke Z.
+
+Simpan cara mengurutkan di **dict yang nilainya fungsi** (dipakai sebagai `key` di `sorted`). Cetak `1. Ani 92` dan seterusnya. Kalau caranya tidak ada di dict, cetak `Urutan tidak dikenal`.
+
+</Exercise>

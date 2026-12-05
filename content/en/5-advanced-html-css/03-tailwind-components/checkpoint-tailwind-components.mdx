@@ -1,0 +1,169 @@
+---
+title: Skill Check
+slug: checkpoint-tailwind-components
+stage: 5
+module: Tailwind Components
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems on your own to test what you learned in Tailwind Components."
+---
+
+# Skill Check: Tailwind Components
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, plan first, then write your own page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden checks: every requirement is in the problem and in the checklist.
+- Write the full page in `index.html`, including Tailwind's CDN line in `<head>`. All styling is done with Tailwind classes (plus a `<style type="text/tailwindcss">` block when the problem asks for one), no `style.css`.
+- The checker views your page about 900px wide, with no pointer. Classes like `hover:` and `md:` are checked for being present in the HTML.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real programmers do it too.
+
+<Exercise
+  type="apply"
+  title="Order status buttons"
+  checks={[
+    { name: "The `Confirm` button has an `indigo-600` background, white text and `px-4 py-2` padding", selector: "button", text: "Confirm", style: { "background-color": "var(--color-indigo-600)", color: "white", "padding-left": "1rem", "padding-top": "0.5rem" } },
+    { name: "The `Confirm` button has `rounded-lg` corners and is semibold", selector: "button", text: "Confirm", style: { "border-top-left-radius": "var(--radius-lg)", "font-weight": "600" } },
+    { name: "The `Confirm` button has `hover:bg-indigo-700` and `focus-visible:outline-2`", selector: "button[class~=\"hover:bg-indigo-700\"][class~=\"focus-visible:outline-2\"]", text: "Confirm" },
+    { name: "The `Edit` button has a 1px `indigo-600` border with `indigo-700` text", selector: "button", text: "Edit", style: { "border-top-width": "1px", "border-top-color": "var(--color-indigo-600)", color: "var(--color-indigo-700)" } },
+    { name: "The `Delete` button is disabled, has a `red-600` background and is faded (`opacity-50`)", selector: "button[disabled]", text: "Delete", style: { "background-color": "var(--color-red-600)", opacity: "0.5" } },
+    { name: "The `Pending` badge is a pill, `text-xs`, with an `indigo-100` background and `indigo-800` text", selector: "span[class~=\"rounded-full\"]", text: "Pending", style: { "font-size": "var(--text-xs)", "background-color": "var(--color-indigo-100)", color: "var(--color-indigo-800)" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order #128</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-2xl font-bold">Order #128</h1>
+    <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-indigo-100 text-indigo-800">Pending</span>
+    <div class="flex gap-3">
+      <button class="px-4 py-2 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Confirm</button>
+      <button class="px-4 py-2 rounded-lg font-semibold border border-indigo-600 text-indigo-700 hover:bg-indigo-50">Edit</button>
+      <button disabled class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white disabled:opacity-50 disabled:cursor-not-allowed">Delete</button>
+    </div>
+  </body>
+</html>`}
+  reflect="All three buttons share `px-4 py-2 rounded-lg font-semibold`. If this page got 10 more buttons, how would you keep them all consistent?"
+>
+
+Build an order status page with one badge and three `<button>`s:
+
+- The `Pending` badge is a pill (`rounded-full`), `text-xs`, with an `indigo-100` background and
+  `indigo-800` text.
+- All three buttons use `px-4 py-2` padding, `rounded-lg` corners and semibold text.
+- `Confirm` is the primary button: `indigo-600` background, white text, `hover:bg-indigo-700`,
+  and a `focus-visible:outline-2` focus ring.
+- `Edit` is the secondary button: a 1px `indigo-600` border with `indigo-700` text.
+- `Delete` is a danger button with a `red-600` background that is currently disabled (the
+  `disabled` attribute) and faded with `opacity-50` only while disabled.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Navbar and card for Kedai Kopi Senja"
+  checks={[
+    { name: "`<nav>` uses flex, vertically centered, with `justify-between`", selector: "nav", style: { display: "flex", "align-items": "center", "justify-content": "space-between" } },
+    { name: "The `<ul>` inside `<nav>` uses `hidden md:flex`", selector: "nav ul[class~=\"hidden\"][class~=\"md:flex\"]" },
+    { name: "`<article>` clips its content (`overflow-hidden`), has `rounded-xl` corners and `shadow-sm`", selector: "article[class~=\"shadow-sm\"]", style: { "overflow-x": "hidden", "overflow-y": "hidden", "border-top-left-radius": "var(--radius-xl)" } },
+    { name: "The `<img>` inside `<article>` is 12rem tall with `object-cover`", selector: "article img", style: { height: "12rem", "object-fit": "cover" } },
+    { name: "The card's body `<div>` has 1.25rem padding", selector: "article > div", style: { "padding-top": "1.25rem", "padding-left": "1.25rem" } },
+    { name: "The `<h3>` inside the card is `text-lg` and semibold", selector: "article h3", style: { "font-size": "var(--text-lg)", "font-weight": "600" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kedai Kopi Senja</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-50">
+    <nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200">
+      <a href="#" class="text-xl font-bold">Kopi Senja</a>
+      <ul class="hidden md:flex gap-6">
+        <li><a href="#">Menu</a></li>
+        <li><a href="#">Location</a></li>
+      </ul>
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold bg-amber-700 text-white">Order</a>
+    </nav>
+    <main class="p-6">
+      <article class="max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <img class="h-48 w-full object-cover" src="https://placehold.co/400x300" alt="A glass of iced coffee with palm sugar">
+        <div class="p-5 space-y-2">
+          <h3 class="text-lg font-semibold">Palm Sugar Iced Coffee</h3>
+          <p class="text-sm text-gray-500">Rp18,000</p>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>`}
+  reflect="On a phone, the `Menu` and `Location` links disappear. What can visitors still do from that navbar?"
+>
+
+Build a page for Kedai Kopi Senja with a navbar and one menu card.
+
+- `<nav>` holds a logo, a `<ul>` of links and one button. `<nav>` uses flex, vertically
+  centered, with `justify-between`.
+- The `<ul>` of links is hidden on small screens and shows as flex from `md` up.
+- The `<article>` card clips its content with `overflow-hidden`, has `rounded-xl` corners and a
+  `shadow-sm` shadow.
+- Inside the card: an `<img>` 12rem tall with `object-cover` (any image address, for example
+  `https://placehold.co/400x300`), then a body `<div>` with 1.25rem padding holding an `<h3>`
+  that is `text-lg` and semibold.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kopi Senja brand tokens"
+  checks={[
+    { name: "`<body>` uses the class `bg-kopi-50` (`#fffbeb`)", selector: "body[class~=\"bg-kopi-50\"]", style: { "background-color": "#fffbeb" } },
+    { name: "`<h1>` uses the class `font-display` (Georgia)", selector: "h1[class~=\"font-display\"]", style: { "font-family": "Georgia, serif" } },
+    { name: "The `.btn` link has a `kopi-600` background (`#92400e`) with white text", selector: "a.btn[class~=\"bg-kopi-600\"]", style: { "background-color": "#92400e", color: "white" } },
+    { name: "`.btn` gets `px-4 py-2` padding from `@apply` (no `px-4` in the HTML)", selector: "a.btn:not([class~=\"px-4\"])", style: { "padding-left": "1rem", "padding-top": "0.5rem" } },
+    { name: "`.btn` has `rounded-lg` corners and is semibold", selector: "a.btn", style: { "border-top-left-radius": "var(--radius-lg)", "font-weight": "600" } },
+    { name: "A pill badge (`rounded-full`) with `kopi-600` text (`#92400e`)", selector: "span[class~=\"rounded-full\"][class~=\"text-kopi-600\"]", style: { color: "#92400e" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kopi Senja</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-kopi-50: #fffbeb;
+        --color-kopi-600: #92400e;
+        --font-display: Georgia, serif;
+      }
+      .btn {
+        @apply inline-block px-4 py-2 rounded-lg font-semibold;
+      }
+    </style>
+  </head>
+  <body class="p-8 space-y-4 bg-kopi-50">
+    <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-white text-kopi-600">Open late</span>
+    <h1 class="text-4xl font-bold font-display">Kopi Senja</h1>
+    <p class="text-gray-700">Local coffee, brewed slowly.</p>
+    <a href="#" class="btn bg-kopi-600 text-white">See menu</a>
+  </body>
+</html>`}
+  reflect="If Kopi Senja changed its brand color, which lines would you have to change?"
+>
+
+Kopi Senja has its own brand color and font. Register them as tokens, then use them on the page.
+
+- In `@theme`, register `--color-kopi-50: #fffbeb;`, `--color-kopi-600: #92400e;` and
+  `--font-display: Georgia, serif;`.
+- Make a `.btn` class with `@apply` holding `inline-block px-4 py-2 rounded-lg font-semibold`.
+- `<body>` has a `bg-kopi-50` background, and `<h1>` uses `font-display`.
+- One `<a>` link uses the classes `btn bg-kopi-600 text-white`.
+- One `<span>` badge is a pill (`rounded-full`) with `text-kopi-600` text.
+
+</Exercise>

@@ -1,0 +1,266 @@
+---
+title: Route Dinamis
+slug: dynamic-routes
+stage: 6
+module: Route dan View
+order: 2
+isFree: false
+estimatedMinutes: 15
+description: Tangkap bagian URL sebagai variabel dengan route dinamis, dan pakai converter seperti int untuk memeriksa tipenya.
+---
+
+# Route Dinamis
+
+Toko buku "Pojok Baca" punya ratusan buku. Kalau setiap buku butuh satu route
+(`/buku/1`, `/buku/2`, `/buku/3`, ...), kodenya akan sepanjang daftar bukunya. Untungnya,
+Flask bisa membuat **satu route** yang menangkap bagian URL yang berubah-ubah.
+
+## Variabel di dalam URL
+
+Tulis bagian yang berubah di dalam tanda `< >`. Flask mengirim isinya ke view function
+sebagai argumen dengan nama yang sama:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/halo/<nama>")
+def halo(nama):
+    return f"Halo, {nama}! Selamat datang di Pojok Baca."
+
+client = app.test_client()
+print(client.get("/halo/Sari").get_data(as_text=True))
+print(client.get("/halo/Budi").get_data(as_text=True))`} />
+
+Satu route `/halo/<nama>` melayani `/halo/Sari`, `/halo/Budi`, dan nama apa pun lainnya.
+Nama di dalam `< >` harus **sama persis** dengan nama parameter fungsi.
+
+## Converter: menentukan tipe
+
+Isi variabel URL selalu berupa string. Tapi nomor buku seharusnya angka. Tambahkan
+**converter** di depan nama variabel, misalnya `<int:id_buku>`:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+buku = {
+    1: "Laskar Pelangi",
+    2: "Bumi Manusia",
+    3: "Ronggeng Dukuh Paruk",
+}
+
+@app.route("/buku/<int:id_buku>")
+def detail_buku(id_buku):
+    print("id_buku =", id_buku, type(id_buku))
+    return buku.get(id_buku, "Buku tidak ditemukan")
+
+client = app.test_client()
+print(client.get("/buku/2").get_data(as_text=True))
+print(client.get("/buku/9").get_data(as_text=True))`} />
+
+Karena `id_buku` sudah berupa `int`, kita bisa langsung memakainya sebagai kunci dictionary
+`buku`. Tanpa `int:`, isinya string `"2"`, dan `buku.get("2")` tidak akan menemukan apa-apa.
+
+Converter yang sering dipakai:
+
+| Converter | Menerima | Contoh |
+| --- | --- | --- |
+| `string` (default) | teks apa pun tanpa `/` | `/halo/<nama>` |
+| `int` | bilangan bulat 0 ke atas, tanpa tanda minus | `/buku/<int:id_buku>` |
+| `float` | bilangan desimal | `/harga/<float:harga>` |
+| `path` | teks, boleh berisi `/` | `/file/<path:lokasi>` |
+
+## Tipe salah? Otomatis 404
+
+Converter juga berfungsi sebagai **penjaga**. Kalau bagian URL tidak cocok dengan tipenya,
+Flask menganggap route itu tidak cocok, dan view function **tidak dijalankan sama sekali**:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/buku/<int:id_buku>")
+def detail_buku(id_buku):
+    print("View dijalankan untuk buku", id_buku)
+    return "Buku nomor " + str(id_buku)
+
+client = app.test_client()
+for path in ["/buku/3", "/buku/tiga", "/buku/-1", "/buku/2.5"]:
+    response = client.get(path)
+    print(path, "->", response.status_code)`} />
+
+Hanya `/buku/3` yang sampai ke view function. Sisanya mendapat `404` dari Flask: `tiga` bukan
+angka, `int` tidak menerima tanda minus, dan `2.5` bukan bilangan bulat. Ini artinya
+kamu tidak perlu menulis `if` untuk mengecek apakah id-nya angka.
+
+<CodeTrace caption="Converter int mengubah '2' menjadi angka 2 sebelum view function dipanggil; 'abc' ditolak dengan 404." code={`from flask import Flask
+app = Flask(__name__)
+buku = {1: "Laskar Pelangi", 2: "Bumi Manusia"}
+@app.route("/buku/<int:id_buku>")
+def detail_buku(id_buku):
+    return buku[id_buku]
+client = app.test_client()
+response = client.get("/buku/2")
+print(response.get_data(as_text=True))
+response = client.get("/buku/abc")
+print(response.status_code)`} steps={[
+  { line: 3, say: "Data buku disimpan di dictionary dengan kunci angka." },
+  { line: 4, say: "Route dinamis: bagian setelah /buku/ ditangkap sebagai id_buku, dan harus berupa int." },
+  { line: 7, say: "Membuat test client." },
+  { line: 8, say: "Request ke /buku/2. Flask melihat '2' cocok dengan int, lalu mengubahnya menjadi angka 2." },
+  { line: 6, say: "detail_buku dipanggil dengan id_buku = 2 (angka, bukan string), jadi buku[2] berhasil.", vars: { "id_buku": "2" } },
+  { line: 9, say: "Isi response adalah judul buku nomor 2.", vars: { "id_buku": null }, out: "Bumi Manusia" },
+  { line: 10, say: "Request ke /buku/abc. 'abc' bukan int, jadi route ini tidak cocok. detail_buku tidak dipanggil sama sekali." },
+  { line: 11, say: "Flask membalas sendiri dengan 404 Not Found.", vars: { "response.status_code": "404" }, out: "404" },
+]} />
+
+## Lebih dari satu variabel
+
+Satu route boleh punya beberapa variabel. Misalnya halaman nilai siswa per kelas:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/kelas/<kelas>/absen/<int:nomor>")
+def siswa(kelas, nomor):
+    return f"Kelas {kelas.upper()}, nomor absen {nomor}"
+
+client = app.test_client()
+print(client.get("/kelas/10a/absen/7").get_data(as_text=True))
+print(client.get("/kelas/11ipa/absen/23").get_data(as_text=True))`} />
+
+<Callout type="tip">
+  Route statis dan dinamis boleh hidup berdampingan. Kalau kamu punya `/buku/terbaru` dan
+  `/buku/<int:id_buku>`, request ke `/buku/terbaru` masuk ke route statis, karena Flask
+  mendahulukan route yang lebih spesifik.
+</Callout>
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/buku/terbaru")
+def buku_terbaru():
+    return "Buku terbaru: Laut Bercerita"
+
+@app.route("/buku/<int:id_buku>")
+def detail_buku(id_buku):
+    return f"Detail buku nomor {id_buku}"
+
+client = app.test_client()
+print(client.get("/buku/terbaru").get_data(as_text=True))
+print(client.get("/buku/5").get_data(as_text=True))`} />
+
+## Latihan
+
+<Exercise
+  type="challenge"
+  title="Cek kelulusan"
+  tests={[
+    { input: ["/nilai/Sari/85"], output: `200
+Sari: 85, lulus` },
+    { input: ["/nilai/Budi/74"], output: `200
+Budi: 74, belum lulus` },
+    { input: ["/nilai/Budi/delapan"], output: `404` },
+  ]}
+  hints={[
+    "Kerangkanya: impor Flask, `app = Flask(__name__)`, satu route, lalu `client = app.test_client()`, `path = input()`, `response = client.get(path)`, dan dua `print`.",
+    "Skor harus dibandingkan sebagai angka, jadi pakai converter `int` di route-nya: `<int:skor>`.",
+    "Batas lulus 75: `if skor >= 75:` berarti `lulus`, selain itu `belum lulus`.",
+    "Kalau converter-nya `int`, path seperti `/nilai/Budi/delapan` otomatis mendapat 404. Kamu tidak perlu menulis kode tambahan.",
+  ]}
+  solution={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/nilai/<nama>/<int:skor>")
+def nilai(nama, skor):
+    if skor >= 75:
+        return f"{nama}: {skor}, lulus"
+    return f"{nama}: {skor}, belum lulus"
+
+client = app.test_client()
+path = input()
+response = client.get(path)
+print(response.status_code)
+if response.status_code == 200:
+    print(response.get_data(as_text=True))`}
+  reflect="Kalau kamu memakai <skor> tanpa int lalu menulis int(skor) di dalam view function, apa yang terjadi saat skornya 'delapan'? Kenapa converter lebih aman daripada mengubah string dengan int() di dalam view function?"
+>
+
+Bu guru ingin aplikasi Flask dengan halaman `/nilai/<nama>/<skor>` untuk mengecek kelulusan.
+Nilai minimal lulus adalah **75**. Tulis programnya dari awal:
+
+- buat `app` dan satu route dinamis untuk `/nilai/...`;
+- baca path yang dibuka dengan `input()` (anggap saja itu URL yang diketik siswa), lalu kirim
+  dengan test client;
+- cetak status code-nya, dan kalau status-nya 200, cetak juga isi halamannya di baris
+  berikutnya.
+
+Hasil yang diharapkan:
+
+- `/nilai/Sari/85` menampilkan `Sari: 85, lulus`
+- `/nilai/Budi/74` menampilkan `Budi: 74, belum lulus`
+- skor yang bukan angka bulat, misalnya `/nilai/Budi/delapan`, mendapat status `404`
+
+Jadi untuk input `/nilai/Sari/85`, output-nya:
+
+```
+200
+Sari: 85, lulus
+```
+
+Untuk input `/nilai/Budi/delapan`, output-nya hanya satu baris: `404`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa yang dicetak program ini?",
+      code: `from flask import Flask
+app = Flask(__name__)
+
+@app.route("/pesanan/<int:no>")
+def pesanan(no):
+    return f"Pesanan {no + 1}"
+
+client = app.test_client()
+print(client.get("/pesanan/4").get_data(as_text=True))`,
+      options: ["Pesanan 41", "Pesanan 5", "Error, karena no adalah string"],
+      answer: 1,
+      explanation: "Converter int mengubah '4' menjadi angka 4, jadi no + 1 adalah 5.",
+    },
+    {
+      question: "Route /buku/<int:id_buku> menerima request ke /buku/abc. Apa yang terjadi?",
+      options: [
+        "View function dipanggil dengan id_buku = 'abc'",
+        "View function dipanggil lalu error 500",
+        "View function tidak dipanggil; Flask membalas 404",
+      ],
+      answer: 2,
+      explanation: "'abc' tidak cocok dengan converter int, jadi route dianggap tidak cocok dan Flask membalas 404.",
+    },
+    {
+      question: "Route ditulis @app.route(\"/kota/<nama_kota>\"). Bagaimana seharusnya baris def-nya?",
+      options: ["def kota(nama):", "def kota(nama_kota):", "def kota():"],
+      answer: 1,
+      explanation: "Nama variabel di dalam < > harus sama dengan nama parameter view function.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Bagian URL di dalam `< >` ditangkap dan dikirim ke view function sebagai argumen dengan
+  nama yang sama.
+- Converter seperti `int`, `float`, dan `path` menentukan tipe: `<int:id_buku>` memberi
+  angka, bukan string.
+- Kalau bagian URL tidak cocok dengan converter-nya, view function tidak dipanggil dan Flask
+  membalas `404`.
+- Satu route boleh punya beberapa variabel, dan route statis didahulukan daripada route
+  dinamis yang mirip.

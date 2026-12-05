@@ -47,6 +47,18 @@ print(jam, "jam", menit, "menit")`} />
 
 `%` juga berguna untuk mengecek bilangan genap: kalau `angka % 2` hasilnya `0`, angkanya genap.
 
+<CodeTrace caption="Perhatikan bagaimana // dan % memecah 135 menit menjadi jam dan sisa menit." code={`total_menit = 135
+jam = total_menit // 60
+menit = total_menit % 60
+print(jam, "jam", menit, "menit")
+print(total_menit / 60)`} steps={[
+  { line: 1, say: "Python menyimpan 135 di total_menit.", vars: { total_menit: "135" } },
+  { line: 2, say: "// menghitung berapa kali 60 muat di 135, yaitu 2 kali, dan membuang sisanya.", vars: { jam: "2" } },
+  { line: 3, say: "% mengambil sisa yang dibuang tadi: 135 - 2 x 60 = 15.", vars: { menit: "15" } },
+  { line: 4, say: "print menampilkan kedua hasil, dipisah spasi.", out: "2 jam 15 menit" },
+  { line: 5, say: "Sebagai pembanding, / tidak membuang sisa, jadi hasilnya float 2.25.", out: "2.25" },
+]} />
+
 ## Urutan pengerjaan
 
 Seperti di matematika, Python mengerjakan `**` dulu, lalu `*`, `/`, `//`, `%`, baru `+` dan `-`.

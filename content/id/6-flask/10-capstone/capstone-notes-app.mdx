@@ -1,0 +1,1364 @@
+---
+title: "Proyek Akhir: Aplikasi Catatan"
+slug: capstone-notes-app
+stage: 6
+module: Proyek Akhir
+order: 1
+isFree: false
+estimatedMinutes: 90
+description: Bangun sendiri aplikasi catatan yang utuh, langkah demi langkah, dengan route, template, formulir, database, login, dan API JSON.
+---
+
+# Proyek Akhir: Aplikasi Catatan
+
+Selamat, kamu sudah sampai di akhir Stage 6! Sekarang saatnya membangun sendiri satu aplikasi
+utuh dari nol: **Catatanku**, aplikasi catatan kuliah pribadi.
+
+Setiap pengguna login dulu, lalu bisa menulis catatan dan melihat daftar catatannya sendiri.
+Aplikasi yang sama juga punya API JSON, supaya nanti bisa dipakai aplikasi lain (misalnya
+aplikasi HP).
+
+| Fitur | Dipelajari di modul |
+| --- | --- |
+| Tabel `User` dan `Note` yang berelasi | Database dengan Flask-SQLAlchemy |
+| Halaman dengan `base.html` dan `{% extends %}` | Template Jinja2 |
+| Form tambah catatan, validasi, flash | Formulir |
+| Password di-hash, login, halaman terlindungi | Autentikasi dengan Flask-Login |
+| `GET /api/notes` mengembalikan JSON | REST API |
+
+## Cara mengerjakan proyek ini
+
+Proyek ini terdiri dari lima langkah, dan setiap langkah adalah latihan dengan editor kosong.
+Di langkah 1 kamu menulis program dari baris pertama. Di langkah berikutnya, salin programmu dari
+langkah sebelumnya ke editor yang baru, lalu tambahkan satu fitur. Tes di setiap langkah
+menjalankan seluruh programmu, jadi fitur lama harus tetap bekerja.
+
+Kode Python ada di satu file, `main.py`, dan mulai langkah 2 template ditulis di tab
+`templates/...` di sebelahnya (CSS di tab `static/style.css`). Bagian paling bawah program selalu memakai test client untuk
+mencoba aplikasinya, persis seperti di lesson-lesson sebelumnya. Saat menyalin ke langkah
+berikutnya, salin juga isi setiap tab template.
+
+<Callout type="tip">
+  Simpan juga salinan programmu di komputer setiap selesai satu langkah: `main.py` sebagai
+  `app.py`, dan setiap template di folder `templates/`. Di akhir lesson, kamu akan menjalankan aplikasi ini di komputermu sendiri.
+</Callout>
+
+## Langkah 1: model User dan Note
+
+Mulai dari data. Satu pengguna punya banyak catatan, jadi kita pakai relasi satu-ke-banyak
+seperti di lesson Relasi Antar Tabel: `db.ForeignKey` di `Note`, dan `db.relationship` dengan
+`back_populates` di kedua model. Password tidak pernah disimpan apa adanya, yang disimpan hanya
+hash-nya.
+
+Supaya hemat ketikan, `Note` cukup punya judul. Isi catatan bisa kamu tambahkan sendiri nanti.
+
+<Exercise
+  type="guided"
+  title="Langkah 1: model dan data awal"
+  steps={[
+    "Import `Flask`, `SQLAlchemy` (dari `flask_sqlalchemy`), serta `generate_password_hash` dan `check_password_hash` (dari `werkzeug.security`). Buat `app = Flask(__name__)`.",
+    "Atur `app.config[\"SECRET_KEY\"] = \"ganti-di-produksi\"` dan `app.config[\"SQLALCHEMY_DATABASE_URI\"] = \"sqlite://\"`, lalu buat `db = SQLAlchemy(app)`.",
+    "Buat model `User` dengan kolom `id` (primary key), `username` (`String(50)`, unik, wajib), dan `password_hash` (`String(200)`, wajib), plus `notes = db.relationship(\"Note\", back_populates=\"user\")`.",
+    "Buat model `Note` dengan kolom `id`, `judul` (`String(100)`, wajib), dan `user_id` (`db.ForeignKey(\"user.id\")`, wajib), plus `user = db.relationship(\"User\", back_populates=\"notes\")`.",
+    "Di dalam `with app.app_context():`, panggil `db.create_all()`. Buat `rina` dengan username `rina` dan password `rahasia123` yang di-hash, lalu tambahkan dua catatan miliknya: `Belajar Flask` dan `Beli buku tulis` (urutan ini). Simpan dengan `db.session.commit()`.",
+    "Masih di dalam blok `with`, cetak `\"Catatan rina:\"` diikuti list judul catatannya, lalu `\"Password benar:\"` diikuti hasil `check_password_hash` untuk `rahasia123`.",
+  ]}
+  tests={[
+    { output: `Catatan rina: ['Belajar Flask', 'Beli buku tulis']
+Password benar: True` },
+  ]}
+  hints={[
+    "Kolom wajib ditulis seperti `db.Column(db.String(100), nullable=False)`. Kolom unik ditambah `unique=True`.",
+    "Nama tabel model `User` adalah `user` (huruf kecil), jadi foreign key-nya `db.ForeignKey(\"user.id\")`.",
+    "Kalau catatan dibuat dengan `Note(judul=\"Belajar Flask\", user=rina)`, ia otomatis masuk ke `rina.notes`.",
+    "List judulnya bisa dibuat dengan `[note.judul for note in rina.notes]`.",
+  ]}
+  solution={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("rahasia123"))
+    db.session.add(rina)
+    db.session.add(Note(judul="Belajar Flask", user=rina))
+    db.session.add(Note(judul="Beli buku tulis", user=rina))
+    db.session.commit()
+    print("Catatan rina:", [note.judul for note in rina.notes])
+    print("Password benar:", check_password_hash(rina.password_hash, "rahasia123"))`}
+>
+
+Mulai dari editor kosong. Buat aplikasi Flask dengan database SQLite di memori, dua model
+(`User` dan `Note`, satu pengguna punya banyak catatan), dan data awal: pengguna `rina` dengan
+dua catatan. Outputnya harus persis seperti test di bawah.
+
+</Exercise>
+
+## Langkah 2: halaman dengan template
+
+Seperti di modul Jinja2, template adalah file HTML di folder `templates/`, tepat di sebelah file
+aplikasimu. `render_template("catatan.html", ...)` mencarinya di folder itu.
+
+<FileTree>
+{`catatanku/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    ├── catatan.html
+    └── login.html`}
+</FileTree>
+
+Di Playground dan latihan, file `main.py` berperan sebagai `app.py`, dan tab `templates/...` serta
+`static/style.css` di sebelahnya adalah file-file di kedua folder itu.
+
+Seperti di lesson Pewarisan Template, `base.html` adalah satu-satunya halaman HTML lengkap: ia
+berisi `<head>`, link ke `style.css` lewat `url_for('static', ...)`, `<nav>`, dan `<main>`.
+Halaman lain hanya mengisi block-nya. Rancang dulu tampilannya dengan data pura-pura, tanpa
+database:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/")
+def beranda():
+    dodi = {"username": "dodi", "notes": [{"judul": "Latihan soal"}, {"judul": "Beli <b>pulpen</b>"}]}
+    return render_template("catatan.html", user=dodi)
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`} files={{
+  "templates/base.html": `
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>
+`,
+  "templates/catatan.html": `
+{% extends "base.html" %}
+{% block isi %}
+<h1>Catatan {{ user.username }}</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.judul }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}
+`,
+  "static/style.css": `
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}
+`,
+}} />
+
+Output-nya adalah halaman lengkap; bagian yang berubah dari halaman ke halaman ada di dalam
+`<main>`. Di output juga ada baris kosong dan spasi di awal baris. Baris yang berisi tag `{% ... %}` tidak
+menghasilkan teks, tapi baris barunya tetap ikut ke HTML. Browser mengabaikan spasi seperti itu,
+jadi tampilannya tidak berubah. Di latihan proyek ini, indentasi dan baris kosong juga tidak
+dihitung saat output dicek.
+
+Perhatikan juga dua hal lain. Pertama, `{{ user.username }}` juga bisa membaca dictionary, jadi data
+pura-pura ini bisa diganti objek `User` sungguhan tanpa mengubah template. Kedua, autoescaping
+mengubah `<b>` menjadi `&lt;b&gt;`, jadi isi catatan tidak bisa menyisipkan HTML ke halaman.
+
+Ketiga file di atas (`base.html`, `catatan.html`, dan `style.css`) persis yang kamu tulis di langkah ini.
+
+<Exercise
+  type="guided"
+  title="Langkah 2: halaman catatan"
+  htmlOutput={true}
+  steps={[
+    "Salin programmu dari langkah 1 ke `main.py`. Tambahkan `render_template` ke import dari `flask`.",
+    "Di tab `templates/base.html`, tulis halaman HTML lengkap. Di `<head>`: `<meta charset=\"utf-8\">`, `<title>{% block judul %}Catatanku{% endblock %}</title>`, dan `<link rel=\"stylesheet\">` dengan `href=\"{{ url_for('static', filename='style.css') }}\"`. Di `<body>`: `<nav>Catatanku</nav>`, lalu `<main>` yang berisi `{% block isi %}{% endblock %}`.",
+    "Di tab `static/style.css`, tulis CSS sesukamu, atau salin dari Playground di atas. CSS tidak ikut dicek.",
+    "Di tab `templates/catatan.html`, mulai dengan `{% extends \"base.html\" %}`, lalu isi block `isi` dengan `<h1>Catatan {{ user.username }}</h1>` dan `<ul>` yang berisi satu `<li>` untuk setiap judul di `user.notes`.",
+    "Hapus dua `print` dari blok `with`. Blok itu sekarang hanya membuat tabel dan data awal.",
+    "Di bawah blok `with`, buat route `GET /` dengan fungsi `beranda`. Cari pengguna `rina` dengan `db.session.execute(db.select(User).filter_by(username=\"rina\")).scalar()`, lalu kembalikan `render_template(\"catatan.html\", user=rina)`.",
+    "Di paling bawah, buat `client = app.test_client()` dan cetak isi halaman `/` dengan `get_data(as_text=True)`.",
+  ]}
+  tests={[
+    { output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catatanku</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>Catatanku</nav>
+<main>
+<h1>Catatan rina</h1>
+<ul>
+<li>Belajar Flask</li>
+<li>Beli buku tulis</li>
+</ul>
+</main>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "Template anak dimulai dengan `{% extends \"base.html\" %}` dan hanya mengisi `{% block isi %}...{% endblock %}`. `<!DOCTYPE html>`, `<head>`, dan `<body>` cukup ditulis sekali di `base.html`.",
+    "`url_for('static', filename='style.css')` menghasilkan `/static/style.css`.",
+    "Di dalam template, `user.notes` adalah list catatan milik pengguna itu. Ulangi dengan `{% for note in user.notes %}`.",
+  ]}
+  files={{ "templates/base.html": "", "templates/catatan.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("rahasia123"))
+    db.session.add(rina)
+    db.session.add(Note(judul="Belajar Flask", user=rina))
+    db.session.add(Note(judul="Beli buku tulis", user=rina))
+    db.session.commit()
+
+@app.get("/")
+def beranda():
+    rina = db.session.execute(db.select(User).filter_by(username="rina")).scalar()
+    return render_template("catatan.html", user=rina)
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/catatan.html": `{% extends "base.html" %}
+{% block isi %}
+<h1>Catatan {{ user.username }}</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.judul }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Lanjutkan dari programmu di langkah 1. Tambahkan halaman utama `/` yang menampilkan catatan milik
+Rina. Tulis tiga file: `templates/base.html` (halaman HTML lengkap dengan `<nav>` dan `<main>`),
+`templates/catatan.html` (judul halaman dan daftar catatan), dan `static/style.css` (bebas, tidak
+dicek). Program mencetak HTML halaman itu, persis seperti test di bawah.
+Indentasi dan baris kosong di HTML yang dicetak tidak dihitung saat dicek, tapi setiap elemen harus ada di barisnya sendiri seperti di test.
+
+</Exercise>
+
+## Langkah 3: form tambah catatan
+
+Form di halaman utama akan mengirim `POST` ke `/catatan`. View-nya memvalidasi judul, menyimpan
+catatan, memberi pesan flash, lalu redirect kembali ke `/` (pola Post/Redirect/Get dari modul
+Formulir). Ikuti satu request ke view seperti ini. Versi di bawah memakai list biasa sebagai
+pengganti database supaya langkahnya mudah dilihat:
+
+<CodeTrace caption="Request POST masuk lewat test client, judul dibersihkan, lalu view menjawab dengan redirect." code={`from flask import Flask, request, redirect
+app = Flask(__name__)
+notes = []
+@app.post("/catatan")
+def tambah():
+    judul = request.form.get("judul", "").strip()
+    if judul:
+        notes.append(judul)
+    return redirect("/")
+client = app.test_client()
+r = client.post("/catatan", data={"judul": " Beli buku "})
+print(r.status_code, r.headers["Location"])
+print(notes)`} steps={[
+  { line: 3, say: "Daftar catatan masih kosong. Di aplikasi asli, ini adalah tabel Note.", vars: { "notes": "[]" } },
+  { line: 4, say: "Decorator mendaftarkan fungsi tambah untuk request POST ke /catatan. Fungsinya belum dijalankan." },
+  { line: 10, say: "Test client berperan sebagai browser. Di baris 11 ia mengirim form dengan judul yang ada spasinya, lalu Flask mencocokkan path dan memanggil tambah()." },
+  { line: 6, say: "request.form berisi data form. .strip() membuang spasi di awal dan akhir.", vars: { "judul": "'Beli buku'" } },
+  { line: 7, say: "Judulnya tidak kosong, jadi lolos validasi." },
+  { line: 8, say: "Catatan disimpan.", vars: { "notes": "['Beli buku']" } },
+  { line: 9, say: "View tidak mengembalikan HTML, tapi redirect ke /. Browser lalu membuka halaman utama." },
+  { line: 12, say: "Response sudah kembali ke test client dan disimpan di r. Variabel judul ikut hilang karena view sudah selesai. 302 artinya redirect, dan header Location berisi tujuannya.", vars: { "judul": null }, out: "302 /" },
+  { line: 13, say: "Catatan sudah tersimpan tanpa spasi berlebih.", out: "['Beli buku']" },
+]} />
+
+Pesan flash disimpan di session sampai halaman berikutnya memanggil `get_flashed_messages()`.
+Karena itu tempat terbaik untuk menampilkannya adalah `base.html`: semua halaman yang memakai
+`base.html` ikut menampilkan pesan.
+
+<Playground initialCode={`from flask import Flask, render_template, redirect, url_for, flash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+
+@app.get("/")
+def beranda():
+    return render_template("halaman.html")
+
+@app.post("/simpan")
+def simpan():
+    flash("Tersimpan!")
+    return redirect(url_for("beranda"))
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))
+print(client.post("/simpan", follow_redirects=True).get_data(as_text=True))`} files={{
+  "templates/base.html": `
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% for pesan in get_flashed_messages() %}
+    <p class="flash">{{ pesan }}</p>
+    {% endfor %}
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>
+`,
+  "templates/halaman.html": `
+{% extends "base.html" %}
+{% block isi %}
+<h1>Beranda</h1>
+{% endblock %}
+`,
+}} />
+
+`halaman.html` sama sekali tidak menyebut flash, tapi pesannya tetap tampil karena `base.html`
+yang menanganinya.
+
+<Callout type="warning">
+  Form di aplikasi sungguhan juga butuh perlindungan CSRF, misalnya dengan Flask-WTF, seperti
+  yang dibahas di modul Formulir. Kita lewati di sini karena Flask-WTF tidak tersedia di browser.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="Langkah 3: form tambah catatan"
+  htmlOutput={true}
+  steps={[
+    "Salin `main.py`, kedua template, dan `static/style.css` dari langkah 2 ke tab yang sama di sini. Tambahkan `request`, `redirect`, `url_for`, dan `flash` ke import dari `flask`.",
+    "Di `templates/base.html`, di dalam `<main>` sebelum `{% block isi %}`, ulangi `get_flashed_messages()` dan tampilkan setiap pesan sebagai `<p class=\"flash\">{{ pesan }}</p>`.",
+    "Di `templates/catatan.html`, setelah `</ul>`, tambahkan form `method=\"post\"` dengan `action=\"{{ url_for('tambah_catatan') }}\"`, berisi `<label>Judul <input name=\"judul\"></label>` dan `<button>Simpan</button>`.",
+    "Buat route `POST /catatan` dengan fungsi `tambah_catatan`. Ambil `judul` dari form dengan `request.form.get(\"judul\", \"\").strip()`.",
+    "Kalau judul kosong, `flash(\"Judul tidak boleh kosong.\")`. Kalau tidak, cari `rina`, tambahkan `Note(judul=judul, user=rina)`, commit, lalu `flash(\"Catatan tersimpan!\")`.",
+    "Dalam kedua kasus, akhiri dengan `return redirect(url_for(\"beranda\"))`.",
+    "Ganti bagian test client: kirim `POST /catatan` dengan judul `Tugas kalkulus`, lalu dengan judul `\"   \"` (spasi saja). Pakai `follow_redirects=True` dan cetak HTML hasil keduanya.",
+  ]}
+  tests={[
+    { output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catatanku</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>Catatanku</nav>
+<main>
+<p class="flash">Catatan tersimpan!</p>
+<h1>Catatan rina</h1>
+<ul>
+<li>Belajar Flask</li>
+<li>Beli buku tulis</li>
+<li>Tugas kalkulus</li>
+</ul>
+<form method="post" action="/catatan">
+<label>Judul <input name="judul"></label>
+<button>Simpan</button>
+</form>
+</main>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catatanku</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>Catatanku</nav>
+<main>
+<p class="flash">Judul tidak boleh kosong.</p>
+<h1>Catatan rina</h1>
+<ul>
+<li>Belajar Flask</li>
+<li>Beli buku tulis</li>
+<li>Tugas kalkulus</li>
+</ul>
+<form method="post" action="/catatan">
+<label>Judul <input name="judul"></label>
+<button>Simpan</button>
+</form>
+</main>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "`name=\"judul\"` di input-lah yang membuat nilainya muncul di `request.form[\"judul\"]`.",
+    "`url_for('tambah_catatan')` di template menghasilkan `/catatan`, jadi `action` cocok dengan route POST-mu.",
+    "`client.post(\"/catatan\", data={\"judul\": \"Tugas kalkulus\"}, follow_redirects=True)` mengirim form lalu ikut membuka halaman tujuan redirect.",
+    "`.strip()` membuat `\"   \"` menjadi `\"\"`, dan `not \"\"` bernilai `True`.",
+  ]}
+  files={{ "templates/base.html": "", "templates/catatan.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("rahasia123"))
+    db.session.add(rina)
+    db.session.add(Note(judul="Belajar Flask", user=rina))
+    db.session.add(Note(judul="Beli buku tulis", user=rina))
+    db.session.commit()
+
+@app.get("/")
+def beranda():
+    rina = db.session.execute(db.select(User).filter_by(username="rina")).scalar()
+    return render_template("catatan.html", user=rina)
+
+@app.post("/catatan")
+def tambah_catatan():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        flash("Judul tidak boleh kosong.")
+    else:
+        rina = db.session.execute(db.select(User).filter_by(username="rina")).scalar()
+        db.session.add(Note(judul=judul, user=rina))
+        db.session.commit()
+        flash("Catatan tersimpan!")
+    return redirect(url_for("beranda"))
+
+client = app.test_client()
+response = client.post("/catatan", data={"judul": "Tugas kalkulus"}, follow_redirects=True)
+print(response.get_data(as_text=True))
+response = client.post("/catatan", data={"judul": "   "}, follow_redirects=True)
+print(response.get_data(as_text=True))`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% for pesan in get_flashed_messages() %}
+    <p class="flash">{{ pesan }}</p>
+    {% endfor %}
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/catatan.html": `{% extends "base.html" %}
+{% block isi %}
+<h1>Catatan {{ user.username }}</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.judul }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('tambah_catatan') }}">
+  <label>Judul <input name="judul"></label>
+  <button>Simpan</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Lanjutkan dari programmu dan file-file di langkah 2. Tambahkan `POST /catatan` yang memvalidasi
+judul, menyimpan catatan baru untuk Rina, memberi pesan flash, lalu redirect ke `/`. Di
+`templates/base.html`, tampilkan pesan flash. Di `templates/catatan.html`, tambahkan form untuk
+judul catatan. Program mencetak dua halaman: setelah catatan berhasil disimpan, dan setelah judul
+kosong ditolak.
+Indentasi dan baris kosong di HTML yang dicetak tidak dihitung saat dicek, tapi setiap elemen harus ada di barisnya sendiri seperti di test.
+
+</Exercise>
+
+## Langkah 4: login
+
+Sekarang catatan harus punya pemilik yang jelas: pengguna yang sedang login. Pasang Flask-Login
+seperti di lesson Login, Logout, dan Halaman Terlindungi. Ada satu hal baru: `login_message`.
+
+Saat pengunjung yang belum login membuka halaman dengan `@login_required`, Flask-Login
+me-redirect ke `login_view` dan memanggil `flash` dengan pesan bawaan berbahasa Inggris ("Please
+log in to access this page."). Lewat `login_manager.login_message` kamu bisa menggantinya:
+
+<Playground initialCode={`from flask import Flask, render_template
+from flask_login import LoginManager, login_required
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Silakan login dulu."
+
+@login_manager.user_loader
+def load_user(user_id):
+    return None  # belum ada pengguna di contoh ini
+
+@app.get("/login")
+def login():
+    return render_template("login.html")
+
+@app.get("/")
+@login_required
+def beranda():
+    return "Catatan rahasia"
+
+client = app.test_client()
+response = client.get("/")
+print(response.status_code, response.headers["Location"])
+print(client.get("/login").get_data(as_text=True))`} files={{
+  "templates/base.html": `
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% for pesan in get_flashed_messages() %}
+    <p class="flash">{{ pesan }}</p>
+    {% endfor %}
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>
+`,
+  "templates/login.html": `
+{% extends "base.html" %}
+{% block judul %}Login{% endblock %}
+{% block isi %}
+<h1>Login</h1>
+{% endblock %}
+`,
+}} />
+
+Di langkah ini, `beranda` tidak lagi mencari Rina sendiri. Ia memakai `current_user`, yaitu
+pengguna yang sedang login. Begitu juga catatan baru: pemiliknya `current_user`.
+
+<Exercise
+  type="guided"
+  title="Langkah 4: login"
+  htmlOutput={true}
+  steps={[
+    "Salin `main.py`, kedua template, dan `static/style.css` dari langkah 3. Tambahkan `from flask_login import LoginManager, UserMixin, login_user, login_required, current_user`.",
+    "Di bawah `db = SQLAlchemy(app)`, buat `login_manager = LoginManager(app)`, atur `login_view` ke `\"login\"` dan `login_message` ke `\"Silakan login dulu.\"`.",
+    "Di tab baru `templates/login.html`, tulis `{% extends \"base.html\" %}`, ganti block `judul` dengan `Login`, dan isi block `isi` dengan `<h1>Login</h1>` serta form `method=\"post\"` berisi `<label>Username <input name=\"username\"></label>`, `<label>Password <input name=\"password\" type=\"password\"></label>`, dan `<button>Masuk</button>`. Ubah `class User(db.Model)` menjadi `class User(UserMixin, db.Model)`.",
+    "Tambahkan fungsi `load_user` dengan `@login_manager.user_loader` yang mengembalikan `db.session.get(User, int(user_id))`.",
+    "Buat route `/login` untuk GET dan POST. GET menampilkan `login.html`. POST mencari user dari form; kalau tidak ada atau password salah, kembalikan `\"Username atau password salah\", 401`. Kalau benar, `login_user(user)` lalu redirect ke `beranda`.",
+    "Beri `@login_required` pada `beranda` dan `tambah_catatan`. `beranda` sekarang mengirim `user=current_user`, dan catatan baru dibuat dengan `user=current_user`.",
+    "Ganti bagian test client: cetak halaman `/` (dengan `follow_redirects=True`), cetak status dan teks login dengan password `salah`, login dengan `rahasia123`, lalu tambah catatan `Tugas kalkulus` dan cetak halamannya.",
+  ]}
+  tests={[
+    { output: `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Login</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>Catatanku</nav>
+<main>
+<p class="flash">Silakan login dulu.</p>
+<h1>Login</h1>
+<form method="post">
+<label>Username <input name="username"></label>
+<label>Password <input name="password" type="password"></label>
+<button>Masuk</button>
+</form>
+</main>
+</body>
+</html>
+401 Username atau password salah
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catatanku</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>Catatanku</nav>
+<main>
+<p class="flash">Catatan tersimpan!</p>
+<h1>Catatan rina</h1>
+<ul>
+<li>Belajar Flask</li>
+<li>Beli buku tulis</li>
+<li>Tugas kalkulus</li>
+</ul>
+<form method="post" action="/catatan">
+<label>Judul <input name="judul"></label>
+<button>Simpan</button>
+</form>
+</main>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "`@login_required` ditulis di bawah `@app.get(\"/\")`, tepat di atas `def beranda():`.",
+    "Pengunjung yang belum login di-redirect ke `/login`, dan Flask-Login menyimpan `login_message` sebagai pesan flash. Karena `login.html` memakai `base.html`, pesannya tampil di sana.",
+    "Cetak hasil login yang salah dengan `print(response.status_code, response.get_data(as_text=True))`.",
+  ]}
+  files={{ "templates/base.html": "", "templates/catatan.html": "", "templates/login.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Silakan login dulu."
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("rahasia123"))
+    db.session.add(rina)
+    db.session.add(Note(judul="Belajar Flask", user=rina))
+    db.session.add(Note(judul="Beli buku tulis", user=rina))
+    db.session.commit()
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalar()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Username atau password salah", 401
+    login_user(user)
+    return redirect(url_for("beranda"))
+
+@app.get("/")
+@login_required
+def beranda():
+    return render_template("catatan.html", user=current_user)
+
+@app.post("/catatan")
+@login_required
+def tambah_catatan():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        flash("Judul tidak boleh kosong.")
+    else:
+        db.session.add(Note(judul=judul, user=current_user))
+        db.session.commit()
+        flash("Catatan tersimpan!")
+    return redirect(url_for("beranda"))
+
+client = app.test_client()
+print(client.get("/", follow_redirects=True).get_data(as_text=True))
+response = client.post("/login", data={"username": "rina", "password": "salah"})
+print(response.status_code, response.get_data(as_text=True))
+client.post("/login", data={"username": "rina", "password": "rahasia123"})
+response = client.post("/catatan", data={"judul": "Tugas kalkulus"}, follow_redirects=True)
+print(response.get_data(as_text=True))`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% for pesan in get_flashed_messages() %}
+    <p class="flash">{{ pesan }}</p>
+    {% endfor %}
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/catatan.html": `{% extends "base.html" %}
+{% block isi %}
+<h1>Catatan {{ user.username }}</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.judul }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('tambah_catatan') }}">
+  <label>Judul <input name="judul"></label>
+  <button>Simpan</button>
+</form>
+{% endblock %}`,
+    "templates/login.html": `{% extends "base.html" %}
+{% block judul %}Login{% endblock %}
+{% block isi %}
+<h1>Login</h1>
+<form method="post">
+  <label>Username <input name="username"></label>
+  <label>Password <input name="password" type="password"></label>
+  <button>Masuk</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Lanjutkan dari programmu dan file-file di langkah 3, lalu tambahkan template ketiga,
+`templates/login.html`: halaman login dengan form username dan password, di dalam kerangka
+`base.html`. Lindungi halaman utama dan form catatan dengan login: pengunjung yang belum login
+diarahkan ke `/login`, password dicek dengan `check_password_hash`, dan catatan yang ditampilkan
+atau ditambahkan adalah milik pengguna yang sedang login.
+Indentasi dan baris kosong di HTML yang dicetak tidak dihitung saat dicek, tapi setiap elemen harus ada di barisnya sendiri seperti di test.
+
+</Exercise>
+
+## Langkah 5: API JSON
+
+Terakhir, endpoint `/api/notes` mengembalikan catatan milik pengguna yang sedang login dalam
+bentuk JSON. Isinya sama dengan halaman utama, hanya formatnya yang berbeda: halaman memakai
+`render_template`, API memakai `jsonify` seperti di modul REST API.
+
+<Callout type="info">
+  Karena `login_view` sudah diatur, pengunjung API yang belum login juga mendapat redirect `302`
+  ke halaman login. Untuk API, status `401` sebenarnya lebih tepat, karena aplikasi lain tidak
+  bisa mengisi halaman login. Di proyek ini kita biarkan saja, tapi ingat bedanya.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="Langkah 5: API JSON"
+  steps={[
+    "Salin `main.py`, ketiga template, dan `static/style.css` dari langkah 4 (file-file itu tidak berubah di langkah ini). Tambahkan `jsonify` ke import dari `flask`.",
+    "Buat route `GET /api/notes` dengan `@login_required` dan fungsi `api_notes`.",
+    "Kembalikan `jsonify` dari list dictionary `{\"id\": note.id, \"judul\": note.judul}` untuk setiap catatan di `current_user.notes`.",
+    "Ganti bagian test client: cetak status `GET /api/notes` sebelum login, login sebagai Rina, tambah catatan `Tugas kalkulus`, lalu cetak `client.get(\"/api/notes\").get_json()`.",
+  ]}
+  tests={[
+    { output: `302
+[{'id': 1, 'judul': 'Belajar Flask'}, {'id': 2, 'judul': 'Beli buku tulis'}, {'id': 3, 'judul': 'Tugas kalkulus'}]` },
+  ]}
+  hints={[
+    "List dictionary bisa dibuat dengan `[{\"id\": note.id, \"judul\": note.judul} for note in current_user.notes]`.",
+    "`response.get_json()` mengubah body JSON kembali menjadi list Python, jadi `print` menampilkannya dengan tanda kutip satu.",
+  ]}
+  files={{ "templates/base.html": "", "templates/catatan.html": "", "templates/login.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Silakan login dulu."
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("rahasia123"))
+    db.session.add(rina)
+    db.session.add(Note(judul="Belajar Flask", user=rina))
+    db.session.add(Note(judul="Beli buku tulis", user=rina))
+    db.session.commit()
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalar()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Username atau password salah", 401
+    login_user(user)
+    return redirect(url_for("beranda"))
+
+@app.get("/")
+@login_required
+def beranda():
+    return render_template("catatan.html", user=current_user)
+
+@app.post("/catatan")
+@login_required
+def tambah_catatan():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        flash("Judul tidak boleh kosong.")
+    else:
+        db.session.add(Note(judul=judul, user=current_user))
+        db.session.commit()
+        flash("Catatan tersimpan!")
+    return redirect(url_for("beranda"))
+
+@app.get("/api/notes")
+@login_required
+def api_notes():
+    return jsonify([{"id": note.id, "judul": note.judul} for note in current_user.notes])
+
+client = app.test_client()
+print(client.get("/api/notes").status_code)
+client.post("/login", data={"username": "rina", "password": "rahasia123"})
+client.post("/catatan", data={"judul": "Tugas kalkulus"})
+print(client.get("/api/notes").get_json())`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% for pesan in get_flashed_messages() %}
+    <p class="flash">{{ pesan }}</p>
+    {% endfor %}
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/catatan.html": `{% extends "base.html" %}
+{% block isi %}
+<h1>Catatan {{ user.username }}</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.judul }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('tambah_catatan') }}">
+  <label>Judul <input name="judul"></label>
+  <button>Simpan</button>
+</form>
+{% endblock %}`,
+    "templates/login.html": `{% extends "base.html" %}
+{% block judul %}Login{% endblock %}
+{% block isi %}
+<h1>Login</h1>
+<form method="post">
+  <label>Username <input name="username"></label>
+  <label>Password <input name="password" type="password"></label>
+  <button>Masuk</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+>
+
+Lanjutkan dari programmu dan semua file di langkah 4. Tambahkan `GET /api/notes` yang mengembalikan catatan milik
+pengguna yang sedang login dalam bentuk JSON.
+
+</Exercise>
+
+## Tantangan: cari catatan
+
+Rina punya banyak catatan dan ingin mencarinya lewat API. Kata kunci pencarian dikirim lewat
+query string, misalnya `/api/notes?q=flask`. Ingat cara membacanya dari modul Route dan View:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.get("/cari")
+def cari():
+    q = request.args.get("q", "")
+    return "Kata kunci: [" + q + "]"
+
+client = app.test_client()
+print(client.get("/cari", query_string={"q": "Flask"}).get_data(as_text=True))
+print(client.get("/cari").get_data(as_text=True))`} />
+
+Kalau `q` tidak dikirim, `.get("q", "")` mengembalikan string kosong, bukan error.
+
+<Exercise
+  type="challenge"
+  title="Tantangan: cari catatan lewat API"
+  tests={[
+    { input: ["flask"], output: `2 catatan
+- Belajar Flask
+- Tugas flask: blueprint` },
+    { input: ["BUKU"], output: `1 catatan
+- Beli buku tulis` },
+    { input: [""], output: `3 catatan
+- Belajar Flask
+- Beli buku tulis
+- Tugas flask: blueprint` },
+    { input: ["resep"], output: `0 catatan` },
+  ]}
+  hints={[
+    "Baca kata kunci dengan `request.args.get(\"q\", \"\")`, seperti di Playground di atas.",
+    "Supaya huruf besar dan kecil tidak dibedakan, bandingkan `q.lower()` dengan `note.judul.lower()`.",
+    "Kalau `q` kosong, semua catatan cocok: `\"\" in \"apa saja\"` bernilai `True`.",
+    "Saring dulu dengan list comprehension, misalnya `[note for note in current_user.notes if ...]`, baru ubah hasilnya menjadi dictionary.",
+  ]}
+  files={{ "templates/base.html": "", "templates/catatan.html": "", "templates/login.html": "", "static/style.css": "" }}
+  solution={`from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-di-produksi"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Silakan login dulu."
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+    notes = db.relationship("Note", back_populates="user")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user = db.relationship("User", back_populates="notes")
+
+with app.app_context():
+    db.create_all()
+    rina = User(username="rina", password_hash=generate_password_hash("rahasia123"))
+    db.session.add(rina)
+    db.session.add(Note(judul="Belajar Flask", user=rina))
+    db.session.add(Note(judul="Beli buku tulis", user=rina))
+    db.session.commit()
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalar()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Username atau password salah", 401
+    login_user(user)
+    return redirect(url_for("beranda"))
+
+@app.get("/")
+@login_required
+def beranda():
+    return render_template("catatan.html", user=current_user)
+
+@app.post("/catatan")
+@login_required
+def tambah_catatan():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        flash("Judul tidak boleh kosong.")
+    else:
+        db.session.add(Note(judul=judul, user=current_user))
+        db.session.commit()
+        flash("Catatan tersimpan!")
+    return redirect(url_for("beranda"))
+
+@app.get("/api/notes")
+@login_required
+def api_notes():
+    q = request.args.get("q", "").strip().lower()
+    cocok = [note for note in current_user.notes if q in note.judul.lower()]
+    return jsonify([{"id": note.id, "judul": note.judul} for note in cocok])
+
+client = app.test_client()
+client.post("/login", data={"username": "rina", "password": "rahasia123"})
+client.post("/catatan", data={"judul": "Tugas flask: blueprint"})
+q = input("Cari: ")
+hasil = client.get("/api/notes", query_string={"q": q}).get_json()
+print(len(hasil), "catatan")
+for note in hasil:
+    print("-", note["judul"])`}
+  solutionFiles={{
+    "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>Catatanku</nav>
+  <main>
+    {% for pesan in get_flashed_messages() %}
+    <p class="flash">{{ pesan }}</p>
+    {% endfor %}
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>`,
+    "templates/catatan.html": `{% extends "base.html" %}
+{% block isi %}
+<h1>Catatan {{ user.username }}</h1>
+<ul>
+  {% for note in user.notes %}
+  <li>{{ note.judul }}</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{{ url_for('tambah_catatan') }}">
+  <label>Judul <input name="judul"></label>
+  <button>Simpan</button>
+</form>
+{% endblock %}`,
+    "templates/login.html": `{% extends "base.html" %}
+{% block judul %}Login{% endblock %}
+{% block isi %}
+<h1>Login</h1>
+<form method="post">
+  <label>Username <input name="username"></label>
+  <label>Password <input name="password" type="password"></label>
+  <button>Masuk</button>
+</form>
+{% endblock %}`,
+    "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+nav {
+  background: #2b6cb0;
+  color: white;
+  padding: 12px 24px;
+}
+
+main {
+  padding: 0 24px;
+}
+
+.flash {
+  background: #e6fffa;
+  padding: 8px;
+}`,
+  }}
+  reflect="Pencarianmu berjalan di Python setelah semua catatan diambil dari database. Kapan cara ini mulai lambat kalau catatannya ribuan?"
+>
+
+Lanjutkan dari programmu dan semua file di langkah 5 (template dan CSS tidak berubah). Ubah `GET /api/notes` supaya menerima kata kunci lewat
+query string, misalnya `/api/notes?q=flask`, dan hanya mengembalikan catatan yang judulnya
+mengandung kata itu.
+
+- Huruf besar dan kecil tidak dibedakan: `flask` cocok dengan `Belajar Flask`.
+- Kalau `q` kosong atau tidak dikirim, kembalikan semua catatan.
+
+Ganti bagian test client: login sebagai Rina, tambah catatan `Tugas flask: blueprint`, baca kata
+kunci dengan `q = input("Cari: ")`, panggil `/api/notes` dengan `query_string={"q": q}`, lalu
+cetak jumlah catatan diikuti kata `catatan`, dan setiap judul diawali `- `. Untuk kata kunci
+`flask`, outputnya:
+
+```
+2 catatan
+- Belajar Flask
+- Tugas flask: blueprint
+```
+
+</Exercise>
+
+## Menjalankan di komputermu
+
+Aplikasimu sudah lengkap. Sekarang jalankan di komputermu sendiri.
+
+Buat folder `catatanku`, lalu buat dan aktifkan virtual environment di dalamnya seperti di lesson
+Aplikasi Flask Pertama. Pasang ketiga paketnya:
+
+<TerminalBlock command="pip install flask flask-sqlalchemy flask-login" />
+
+Simpan programmu dari tantangan (atau dari langkah 5) sebagai `app.py` di folder itu. Hapus
+bagian test client di paling bawah, mulai dari `client = app.test_client()`: sekarang browser
+yang akan mengirim request.
+
+Pindahkan isi setiap tab ke file dengan nama yang sama: template ke folder `templates/`, dan
+`style.css` ke folder `static/`, di sebelah `app.py`:
+
+<FileTree>
+{`catatanku/
+├── .venv/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    ├── catatan.html
+    └── login.html`}
+</FileTree>
+
+Template-mu sudah punya form login dan form catatan, jadi aplikasinya langsung bisa dipakai di
+browser.
+
+Jalankan servernya, buka `http://127.0.0.1:5000`, dan login sebagai `rina` dengan password
+`rahasia123`. Hentikan server dengan Ctrl+C.
+
+<TerminalBlock command="flask --app app run --debug" output={` * Running on http://127.0.0.1:5000`} />
+
+<Callout type="info">
+  Database `sqlite://` ada di memori, jadi semua catatan hilang setiap server restart, termasuk
+  saat mode debug me-restart server karena kodenya berubah. Data awal Rina dibuat lagi setiap
+  start. Kalau kamu ganti ke file seperti `sqlite:///catatanku.db`, data awal hanya boleh dibuat
+  sekali: di start kedua, `db.session.commit()` di bagian data awal akan gagal karena username
+  harus unik. Bungkus bagian itu dengan pengecekan apakah `rina` sudah ada.
+</Callout>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Pengunjung yang belum login membuka halaman / yang diberi @login_required. Apa yang terjadi di aplikasimu?",
+      options: ["Halaman tetap tampil", "Ia diarahkan (302) ke /login, dan login_message muncul sebagai pesan flash", "Server error 500"],
+      answer: 1,
+      explanation: "Flask-Login me-redirect ke login_view dan memanggil flash dengan login_message. Karena login.html memakai base.html, pesannya tampil di sana.",
+    },
+    {
+      question: "Kenapa view tambah_catatan diakhiri redirect, bukan render_template?",
+      options: ["Supaya refresh halaman tidak mengirim form dua kali (Post/Redirect/Get)", "Karena render_template tidak boleh dipakai setelah POST", "Supaya lebih cepat"],
+      answer: 0,
+      explanation: "Setelah redirect, browser membuka halaman dengan GET. Refresh hanya mengulang GET itu, bukan POST yang menyimpan catatan.",
+    },
+    {
+      question: "Bagaimana aplikasimu memastikan Dodi tidak bisa melihat catatan Rina lewat /api/notes?",
+      options: ["Dengan menyembunyikan URL /api/notes", "API hanya membaca current_user.notes, yaitu catatan milik pengguna yang sedang login", "Dengan hash password"],
+      answer: 1,
+      explanation: "Login membuktikan siapa penggunanya, dan current_user.notes membatasi data yang boleh ia lihat.",
+    },
+    {
+      question: "Seorang pengguna menulis catatan berjudul <script>alert(1)</script>. Apa yang terjadi saat halaman ditampilkan?",
+      options: ["Script-nya dijalankan browser", "Jinja2 meng-escape-nya, jadi tampil sebagai teks biasa", "Flask menolak menyimpannya"],
+      answer: 1,
+      explanation: "Autoescaping mengubah < dan > menjadi &lt; dan &gt;, sehingga browser menampilkannya sebagai teks.",
+    },
+  ]}
+/>
+
+## Langkah selanjutnya
+
+Aplikasimu sudah berjalan. Beberapa ide untuk mengembangkannya:
+
+- **Isi catatan**: tambahkan kolom `isi` ke `Note`, ke form, dan ke API.
+- **Halaman daftar akun** (`/daftar`) supaya orang bisa membuat akun sendiri, dengan validasi
+  username yang sudah dipakai.
+- **Logout**: route `/logout` dengan `logout_user()`, seperti di modul Flask-Login.
+- **Edit dan hapus catatan**, lengkap dengan `PUT` dan `DELETE` di API. Pastikan pengguna hanya
+  bisa mengubah catatan miliknya sendiri, dan kembalikan 404 kalau bukan.
+- **Rapikan strukturnya** dengan `create_app()` dan blueprint `auth`, `notes`, dan `api`, seperti
+  di modul Struktur Aplikasi.
+- **Online-kan** aplikasimu dengan mengikuti modul Deployment, lalu bagikan link-nya ke teman.
+
+## Ringkasan
+
+- Kamu sudah membangun aplikasi web utuh dari editor kosong: model, template, form, login, dan API.
+- Bangun bertahap: data dulu, lalu tampilan, form, login, dan terakhir API. Setiap langkah
+  diuji sebelum lanjut.
+- `@login_required` menjaga pintu, `current_user` menjaga data milik setiap pengguna.
+- Halaman HTML dan API JSON bisa memakai model yang sama, hanya cara menampilkannya yang berbeda.
+- Kamu sudah menyelesaikan Stage 6. Sekarang saatnya membuat aplikasimu sendiri!

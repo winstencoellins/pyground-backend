@@ -1,0 +1,183 @@
+---
+title: Skill Check
+slug: checkpoint-cleaning-data
+stage: 7
+module: Cleaning Data
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems without help to test what you know about cleaning data."
+---
+
+# Skill Check: Cleaning Data
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. The CSV file is already in the tab next to `main.py`. Each file has its own problems, so peek at the data first, find what's wrong, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- The output must match the example exactly, text and spaces included.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real data analysts do it all the time.
+
+<Exercise
+  type="apply"
+  title="Class fund"
+  files={{ "class_fund.csv": `name,week,fee
+Andi,1,5000
+budi ,1,5000
+Citra,1,
+dewi,1,5000
+ANDI,2,5000
+Budi,2,
+Citra,2,5000
+Dewi ,2,5000` }}
+  solutionFiles={{ "class_fund.csv": `name,week,fee
+Andi,1,5000
+budi ,1,5000
+Citra,1,
+dewi,1,5000
+ANDI,2,5000
+Budi,2,
+Citra,2,5000
+Dewi ,2,5000` }}
+  tests={[
+    { output: "Students: 4\nNot paid: 2\nTotal fund: 30000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("class_fund.csv")
+df["name"] = df["name"].str.strip().str.title()
+print("Students:", df["name"].nunique())
+print("Not paid:", df["fee"].isna().sum())
+df["fee"] = df["fee"].fillna(0)
+print("Total fund:", int(df["fee"].sum()))`}
+  reflect={"An empty fee here means not paid yet, so `fillna(0)` is right. If you were asked for the average fee per record, what would it be with and without `fillna(0)`?"}
+>
+
+The class treasurer logs the weekly class fund fees in `class_fund.csv`. The students' names are
+written with inconsistent capitals and spaces, and an empty fee means that student **hasn't paid**.
+Print the number of different students, how many fees are unpaid, and the total collected (as a
+whole number):
+
+```
+Students: 4
+Not paid: 2
+Total fund: 30000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="A February week"
+  files={{ "sales.csv": `date,item,portions,price
+2026-02-02,Nasi Goreng,3,Rp15.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-03,Mie Ayam,2,Rp13.000
+2026-02-03,Soto Ayam,-,Rp14.000
+2026-02-04,Nasi Goreng,5,Rp15.000
+2026-02-04,Es Teh,7,Rp4.000
+2026-02-05,Mie Ayam,3,Rp13.000
+2026-02-05,Soto Ayam,2,Rp14.000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-02-02,Nasi Goreng,3,Rp15.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-02,Es Teh,4,Rp4.000
+2026-02-03,Mie Ayam,2,Rp13.000
+2026-02-03,Soto Ayam,-,Rp14.000
+2026-02-04,Nasi Goreng,5,Rp15.000
+2026-02-04,Es Teh,7,Rp4.000
+2026-02-05,Mie Ayam,3,Rp13.000
+2026-02-05,Soto Ayam,2,Rp14.000` }}
+  tests={[
+    { output: "Duplicates: 1\nUnreadable portions: 1\nClean sales: 7\nRevenue: 257000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Duplicates:", df.duplicated().sum())
+df = df.drop_duplicates()
+
+price = df["price"].str.replace("Rp", "").str.replace(".", "")
+df["price"] = price.astype(int)
+df["portions"] = pd.to_numeric(df["portions"], errors="coerce")
+print("Unreadable portions:", df["portions"].isna().sum())
+
+df = df.dropna(subset=["portions"])
+print("Clean sales:", len(df))
+print("Revenue:", int((df["portions"] * df["price"]).sum()))`}
+  reflect={"You dropped the duplicates **before** changing the types. Would the result be the same the other way round? Why?"}
+>
+
+The log for the first week of February has prices written like `Rp15.000`, one row copied twice,
+and one portion written as `-` because it was forgotten. Drop the duplicates, turn price and
+portions into numbers, then drop the sale whose portions can't be read. Print:
+
+```
+Duplicates: 1
+Unreadable portions: 1
+Clean sales: 7
+Revenue: 257000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Sleep survey"
+  files={{ "sleep.csv": `name,class,sleep_hours
+Hana,8a,7
+Irfan,8B,6
+Joko,8A,8
+Joko,8A,8
+Kirana, 8b,30
+Lina,8A,5
+Made,8b,7
+Nadia,8A,-2
+Oscar,8B,9
+Putri,8A,6` }}
+  solutionFiles={{ "sleep.csv": `name,class,sleep_hours
+Hana,8a,7
+Irfan,8B,6
+Joko,8A,8
+Joko,8A,8
+Kirana, 8b,30
+Lina,8A,5
+Made,8b,7
+Nadia,8A,-2
+Oscar,8B,9
+Putri,8A,6` }}
+  tests={[
+    { output: "Duplicates: 1\nImpossible: 2\nAverage 8A: 6.5\nAverage 8B: 7.3" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sleep.csv")
+df["class"] = df["class"].str.strip().str.upper()
+print("Duplicates:", df.duplicated().sum())
+df = df.drop_duplicates()
+
+impossible = (df["sleep_hours"] < 0) | (df["sleep_hours"] > 24)
+print("Impossible:", impossible.sum())
+df = df[~impossible]
+
+for name in ["8A", "8B"]:
+    hours = df[df["class"] == name]["sleep_hours"]
+    print(f"Average {name}: {round(hours.mean(), 1)}")`}
+  reflect={"You tidied the class **before** looking for duplicates. Imagine Joko's second row said `8a`. What would happen if you did it the other way round?"}
+>
+
+The student council surveyed how many hours grade 8 students sleep and saved it in `sleep.csv`.
+The class names aren't consistent (`8a`, ` 8b`), one answer was copied twice, and some sleep hours
+are impossible (less than 0 or more than 24). Tidy the classes into `8A`/`8B`, drop the duplicates
+and the impossible values, then print each class's average sleep hours to one decimal place:
+
+```
+Duplicates: 1
+Impossible: 2
+Average 8A: 6.5
+Average 8B: 7.3
+```
+
+</Exercise>

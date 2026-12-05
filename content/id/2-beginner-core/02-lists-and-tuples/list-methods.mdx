@@ -40,6 +40,22 @@ dilayani = antrean.pop(0)
 print("Sekarang dilayani:", dilayani)
 print("Sisa antrean:", antrean)`} />
 
+<CodeTrace caption="Perhatikan isi antrean bertambah dan berkurang setiap kali method dipanggil." code={`antrean = ["Ani", "Budi"]
+antrean.append("Citra")
+antrean.insert(0, "Dodi")
+antrean.remove("Budi")
+dilayani = antrean.pop(0)
+print("Sekarang dilayani:", dilayani)
+print("Sisa antrean:", antrean)`} steps={[
+  { line: 1, say: "Antrean dimulai dengan dua orang.", vars: { antrean: "['Ani', 'Budi']" } },
+  { line: 2, say: "append selalu menaruh isi baru di akhir, seperti orang yang baru datang.", vars: { antrean: "['Ani', 'Budi', 'Citra']" } },
+  { line: 3, say: "insert(0, ...) menyisipkan di indeks 0, jadi Dodi pindah ke paling depan.", vars: { antrean: "['Dodi', 'Ani', 'Budi', 'Citra']" } },
+  { line: 4, say: "remove mencari Budi berdasarkan isinya, bukan indeksnya, lalu menghapusnya.", vars: { antrean: "['Dodi', 'Ani', 'Citra']" } },
+  { line: 5, say: "pop(0) mengambil isi terdepan dan mengembalikannya, jadi kita bisa menyimpannya di dilayani.", vars: { dilayani: "'Dodi'", antrean: "['Ani', 'Citra']" } },
+  { line: 6, say: "Isi yang diambil pop masih ada di variabel dilayani.", out: "Sekarang dilayani: Dodi" },
+  { line: 7, say: "Antrean sekarang tinggal dua orang.", out: "Sisa antrean: ['Ani', 'Citra']" },
+]} />
+
 <Callout type="warning">
   `remove()` akan memberi `ValueError` kalau isinya tidak ada di list. Cek dulu dengan `in`
   kalau kamu tidak yakin.
@@ -102,17 +118,97 @@ print("Yang lulus:", lulus)`} />
 
 ## Latihan
 
-Buat program to-do list sederhana: tambahkan tiga tugas, tandai satu tugas selesai (hapus dari
-list), lalu tampilkan sisa tugas secara berurutan sesuai abjad.
+<Exercise
+  type="guided"
+  title="Daftar tugas kuliah"
+  steps={[
+    "Jalankan dengan tugas `statistika`, `basis data`, `kalkulus`, lalu ketik `basis data` sebagai tugas yang selesai. Tugas itu masih muncul, dan urutannya belum sesuai abjad.",
+    "Hapus tugas yang selesai dengan `remove()`. Supaya tidak `ValueError` kalau namanya salah ketik, bungkus dengan `if selesai in tugas:`.",
+    "`sorted(tugas)` membuat list baru yang langsung dibuang. Ganti dengan `tugas.sort()`, yang mengurutkan list itu sendiri.",
+    "Jalankan lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`tugas = []
 
-<Playground initialCode={`tugas = []
+tugas.append(input("Tugas 1: "))
+tugas.append(input("Tugas 2: "))
+tugas.append(input("Tugas 3: "))
 
-# 1. Tambahkan tiga tugas dengan append()
+selesai = input("Tugas yang sudah selesai: ")
+# Hapus tugas yang sudah selesai dari list
 
-# 2. Hapus satu tugas dengan remove()
+sorted(tugas)
+for t in tugas:
+    print("-", t)
+`}
+  tests={[
+    { input: ["statistika", "basis data", "kalkulus", "basis data"], output: "- kalkulus\n- statistika" },
+    { input: ["laporan", "esai", "presentasi", "esai"], output: "- laporan\n- presentasi" },
+    { input: ["kimia", "fisika", "biologi", "olahraga"], output: "- biologi\n- fisika\n- kimia" },
+  ]}
+  hints={[
+    "`if selesai in tugas:` lalu `tugas.remove(selesai)` di dalamnya.",
+    "Jangan tulis `tugas = tugas.sort()`, karena `sort()` mengembalikan `None`.",
+  ]}
+  solution={`tugas = []
 
-# 3. Urutkan lalu tampilkan satu per satu
-print(tugas)`} />
+tugas.append(input("Tugas 1: "))
+tugas.append(input("Tugas 2: "))
+tugas.append(input("Tugas 3: "))
+
+selesai = input("Tugas yang sudah selesai: ")
+if selesai in tugas:
+    tugas.remove(selesai)
+
+tugas.sort()
+for t in tugas:
+    print("-", t)`}
+  reflect="Bagaimana kalau dua tugas bernama sama, misalnya `esai` dua kali? Berapa yang dihapus oleh `remove()`?"
+>
+
+Program ini mencatat tiga tugas kuliah, lalu menghapus tugas yang sudah selesai dan mencetak
+sisanya sesuai abjad, satu per baris dengan tanda `-`. Kalau tugas yang diketik tidak ada di
+daftar, tidak ada yang dihapus. Program ini belum benar. Perbaiki.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Daftar belanja tanpa dobel"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["beras", "telur", "beras", "gula", "selesai"], output: "beras sudah ada\nDaftar belanja: ['beras', 'gula', 'telur']" },
+    { input: ["telur", "telur", "telur", "selesai"], output: "telur sudah ada\ntelur sudah ada\nDaftar belanja: ['telur']" },
+    { input: ["selesai"], output: "Daftar belanja: []" },
+  ]}
+  hints={[
+    "Pakai `while True` dan `break` dari modul Perulangan.",
+    "Sebelum `append()`, cek dulu dengan `if barang in belanja:`.",
+    "Urutkan dengan `belanja.sort()` sebelum mencetak.",
+  ]}
+  solution={`belanja = []
+
+while True:
+    barang = input("Barang: ")
+    if barang == "selesai":
+        break
+    if barang in belanja:
+        print(barang, "sudah ada")
+    else:
+        belanja.append(barang)
+
+belanja.sort()
+print("Daftar belanja:", belanja)`}
+  reflect="Kalau seseorang mengetik `Beras` lalu `beras`, keduanya masuk daftar. Method string apa yang bisa mencegahnya?"
+>
+
+Buat daftar belanja. Program terus meminta nama barang sampai diketik `selesai`. Barang yang
+sudah ada di daftar tidak ditambah lagi; sebagai gantinya cetak misalnya `beras sudah ada`.
+
+Di akhir, cetak daftar yang sudah diurutkan sesuai abjad, persis seperti `print()` menampilkan
+list: `Daftar belanja: ['beras', 'gula', 'telur']`.
+
+</Exercise>
 
 ## Kuis
 

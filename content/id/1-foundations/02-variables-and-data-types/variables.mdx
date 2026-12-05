@@ -42,6 +42,18 @@ print(skor)`} />
 Baris `skor = skor + 5` dibaca: ambil isi `skor` sekarang (25), tambah 5, lalu simpan hasilnya
 kembali ke `skor`.
 
+<CodeTrace caption="Setiap baris dijalankan bergantian; perhatikan isi skor berubah." code={`skor = 10
+print(skor)
+skor = 25
+skor = skor + 5
+print(skor)`} steps={[
+  { line: 1, say: "Python menyimpan 10 dengan nama skor.", vars: { skor: "10" } },
+  { line: 2, say: "print mencari isi skor lalu menampilkannya.", out: "10" },
+  { line: 3, say: "Nilai baru menimpa nilai lama: skor sekarang 25.", vars: { skor: "25" } },
+  { line: 4, say: "Sisi kanan dulu: skor + 5 = 25 + 5 = 30. Lalu 30 disimpan lagi ke skor.", vars: { skor: "30" } },
+  { line: 5, say: "print menampilkan isi terbaru, 30.", out: "30" },
+]} />
+
 ## Menampilkan beberapa nilai sekaligus
 
 `print()` bisa menerima beberapa nilai yang dipisah koma. Python akan memberi spasi di antaranya:

@@ -1,0 +1,315 @@
+---
+title: HTML Semantik
+slug: semantic-html
+stage: 4
+module: Struktur Halaman
+order: 1
+isFree: true
+estimatedMinutes: 15
+description: Bagi halaman menjadi header, nav, main, dan footer supaya mudah dibaca manusia, browser, dan pembaca layar.
+---
+
+# HTML Semantik
+
+Halaman sungguhan punya bagian-bagian yang jelas: kepala halaman dengan nama situs, menu
+navigasi, isi utama, dan kaki halaman di bawah. HTML punya tag khusus untuk setiap bagian itu.
+Tag seperti ini disebut **semantik**: namanya menjelaskan *arti* isinya, bukan tampilannya.
+
+Lihat contoh di bawah. Tampilannya biasa saja, tapi setiap bagian sudah punya nama.
+
+<WebPlayground html={`<header>
+  <h1>Warung Bu Sari</h1>
+</header>
+<main>
+  <p>Nasi goreng paling enak se-kampung.</p>
+</main>
+<footer>
+  <p>Jl. Melati No. 5</p>
+</footer>`} />
+
+## Tag-tag semantik
+
+| Tag | Isinya |
+| --- | --- |
+| `<header>` | Kepala halaman: nama situs, logo, sering juga menu |
+| `<nav>` | Kumpulan tautan navigasi utama |
+| `<main>` | Isi utama halaman (hanya **satu** per halaman) |
+| `<section>` | Satu bagian bertema, biasanya diawali judul `<h2>` |
+| `<article>` | Konten yang bisa berdiri sendiri: berita, resep, satu ulasan |
+| `<footer>` | Kaki halaman: alamat, kontak, hak cipta |
+
+Tag-tag ini tidak mengubah tampilan sama sekali. Kalau kamu ganti `<header>` dengan `<div>`,
+halamannya terlihat persis sama. Jadi kenapa repot?
+
+- **Pembaca layar** (dipakai orang tunanetra) bisa langsung lompat ke `<main>` atau `<nav>`.
+- **Mesin pencari** lebih paham mana isi utama halamanmu.
+- **Kamu sendiri** (dan temanmu) lebih cepat membaca kodenya. `</footer>` jauh lebih jelas
+  daripada `</div>` yang kesepuluh.
+
+## Menyusun halaman
+
+Perhatikan bagaimana halaman Warung Bu Sari dibagi menjadi bagian-bagian:
+
+<PageTrace
+  caption="Halaman dibagi menjadi header, nav, main, dan footer. Setiap bagian punya tugasnya sendiri."
+  steps={[
+    {
+      say: "<header> berisi nama warung. Ini bagian paling atas halaman.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+  </header>
+</body>`,
+    },
+    {
+      say: "<nav> di dalam header berisi tautan ke bagian-bagian halaman.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#lokasi">Lokasi</a>
+    </nav>
+  </header>
+</body>`,
+    },
+    {
+      say: "<main> membungkus isi utama. Di dalamnya, setiap <section> adalah satu bagian dengan judul <h2>.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#lokasi">Lokasi</a>
+    </nav>
+  </header>
+  <main>
+    <section id="menu">
+      <h2>Menu</h2>
+      <p>Nasi goreng, mie goreng, es teh.</p>
+    </section>
+    <section id="lokasi">
+      <h2>Lokasi</h2>
+      <p>Jl. Melati No. 5, dekat masjid.</p>
+    </section>
+  </main>
+</body>`,
+    },
+    {
+      say: "<footer> menutup halaman dengan info kontak.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#lokasi">Lokasi</a>
+    </nav>
+  </header>
+  <main>
+    <section id="menu">
+      <h2>Menu</h2>
+      <p>Nasi goreng, mie goreng, es teh.</p>
+    </section>
+    <section id="lokasi">
+      <h2>Lokasi</h2>
+      <p>Jl. Melati No. 5, dekat masjid.</p>
+    </section>
+  </main>
+  <footer>
+    <p>WhatsApp: 0812-3456-7890</p>
+  </footer>
+</body>`,
+    },
+  ]}
+/>
+
+## `<section>` atau `<article>`?
+
+Pakai pertanyaan ini: **kalau bagian ini dipotong dan ditaruh di halaman lain, apakah masih
+masuk akal?** Kalau ya, itu `<article>` (misalnya satu berita di mading sekolah). Kalau ia
+hanya bagian dari halaman ini (misalnya bagian "Lokasi"), itu `<section>`.
+
+<WebPlayground html={`<main>
+  <h1>Mading Kantin Sekolah</h1>
+  <article>
+    <h2>Menu baru: es kelapa</h2>
+    <p>Mulai Senin, kantin menjual es kelapa muda.</p>
+  </article>
+  <article>
+    <h2>Kantin tutup Jumat</h2>
+    <p>Ada kerja bakti, jadi kantin tutup sehari.</p>
+  </article>
+</main>`} />
+
+<Callout type="tip">
+  `<div>` (untuk blok) dan `<span>` (untuk sepotong teks) adalah pembungkus **tanpa arti**.
+  Keduanya tetap berguna, nanti terutama untuk CSS. Tapi pakai sebagai pilihan terakhir: cek
+  dulu apakah ada tag semantik yang cocok.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Rapikan halaman warung"
+  steps={[
+    "Ganti `<div>` pertama (yang berisi `<h1>`) menjadi `<header>`. Jangan lupa tag penutupnya.",
+    "Bungkus kedua tautan dengan `<nav>`, masih di dalam `<header>`.",
+    "Ganti `<div>` kedua (yang berisi paragraf menu) menjadi `<main>`.",
+    "Ganti `<div>` terakhir menjadi `<footer>`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <div>
+      <h1>Warung Bu Sari</h1>
+      <a href="#menu">Menu</a>
+      <a href="#kontak">Kontak</a>
+    </div>
+    <div>
+      <p id="menu">Nasi goreng, mie goreng, es teh.</p>
+    </div>
+    <div>
+      <p id="kontak">WhatsApp: 0812-3456-7890</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada satu `<header>` berisi `<h1>` `Warung Bu Sari`", selector: "body > header h1", count: 1, text: "Warung Bu Sari" },
+    { name: "Kedua tautan ada di dalam `<nav>` di dalam `<header>`", selector: "header nav a", count: 2 },
+    { name: "Ada satu `<main>` berisi paragraf menu", selector: "body > main p", count: 1, text: "Nasi goreng, mie goreng, es teh." },
+    { name: "Ada `<footer>` berisi nomor WhatsApp", selector: "body > footer p", text: "WhatsApp: 0812-3456-7890" },
+    { name: "Tidak ada `<div>` lagi", selector: "body div", count: 0 },
+  ]}
+  hints={[
+    "Tag pembuka dan penutup harus diganti dua-duanya: `<div>` ... `</div>` menjadi `<header>` ... `</header>`.",
+    "`<nav>` membungkus kedua `<a>`: `<nav>` di atas tautan pertama, `</nav>` di bawah tautan kedua.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <header>
+      <h1>Warung Bu Sari</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+    </header>
+    <main>
+      <p id="menu">Nasi goreng, mie goreng, es teh.</p>
+    </main>
+    <footer>
+      <p id="kontak">WhatsApp: 0812-3456-7890</p>
+    </footer>
+  </body>
+</html>`}
+  reflect="Tampilan halaman sebelum dan sesudah perubahan sama persis. Lalu apa yang sebenarnya berubah?"
+>
+
+Keponakan Bu Sari membuat halaman warung, tapi semua bagiannya dibungkus `<div>`. Ganti
+dengan tag semantik supaya setiap bagian punya nama.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Mading kantin sekolah"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Mading Kantin</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada `<header>` berisi `<h1>` `Mading Kantin`", selector: "body > header h1", count: 1, text: "Mading Kantin" },
+    { name: "Ada satu `<main>`", selector: "body > main", count: 1 },
+    { name: "Ada dua `<article>` di dalam `<main>`", selector: "main > article", count: 2 },
+    { name: "Setiap `<article>` punya judul `<h2>` dan paragraf", selector: "main > article > h2 + p", count: 2 },
+    { name: "Ada `<footer>` berisi `Kantin SMP Harapan`", selector: "body > footer", text: "Kantin SMP Harapan" },
+  ]}
+  hints={[
+    "Urutannya di dalam `<body>`: `<header>`, lalu `<main>`, lalu `<footer>`.",
+    "Satu berita = satu `<article>` berisi `<h2>` lalu `<p>` tepat di bawahnya.",
+    "Isi `<footer>` cukup teks `Kantin SMP Harapan` saja, tanpa tambahan lain.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Mading Kantin</title>
+  </head>
+  <body>
+    <header>
+      <h1>Mading Kantin</h1>
+    </header>
+    <main>
+      <article>
+        <h2>Menu baru: es kelapa</h2>
+        <p>Mulai Senin, kantin menjual es kelapa muda.</p>
+      </article>
+      <article>
+        <h2>Kantin tutup Jumat</h2>
+        <p>Ada kerja bakti, jadi kantin tutup sehari.</p>
+      </article>
+    </main>
+    <footer>Kantin SMP Harapan</footer>
+  </body>
+</html>`}
+  reflect="Kenapa setiap berita memakai `<article>`, bukan `<section>`?"
+>
+
+Buat halaman mading kantin sekolah:
+
+- `<header>` berisi judul utama `Mading Kantin`.
+- `<main>` berisi **dua berita**. Setiap berita adalah `<article>` dengan judul `<h2>` dan satu
+  paragraf tepat di bawahnya. Judul dan isinya bebas.
+- `<footer>` yang isinya hanya `Kantin SMP Harapan`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa yang terjadi pada tampilan kalau <div> diganti <header>?",
+      options: ["Teksnya jadi tebal dan besar", "Tidak berubah sama sekali", "Bagian itu pindah ke atas halaman"],
+      answer: 1,
+      explanation: "Tag semantik menjelaskan arti isinya, bukan tampilannya. Tampilan diatur dengan CSS.",
+    },
+    {
+      question: "Berapa <main> yang boleh ada di satu halaman?",
+      options: ["Satu", "Satu per section", "Bebas, sebanyak yang kamu mau"],
+      answer: 0,
+      explanation: "<main> adalah isi utama halaman, jadi hanya ada satu.",
+    },
+    {
+      question: "Satu resep di blog masakan, yang bisa dibagikan sendiri ke grup WhatsApp, paling cocok dibungkus...",
+      options: ["<section>", "<article>", "<nav>"],
+      answer: 1,
+      explanation: "Konten yang masih masuk akal walau dipotong dari halamannya adalah <article>.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Tag **semantik** menjelaskan arti isinya: `<header>`, `<nav>`, `<main>`, `<section>`,
+  `<article>`, `<footer>`.
+- Tampilannya tidak berubah, tapi halaman jadi lebih mudah dipahami pembaca layar, mesin pencari,
+  dan manusia yang membaca kodenya.
+- `<main>` hanya satu per halaman. `<article>` untuk konten yang bisa berdiri sendiri.
+- `<div>` dan `<span>` adalah pilihan terakhir, kalau tidak ada tag semantik yang cocok.

@@ -1,0 +1,402 @@
+---
+title: Encapsulation
+slug: encapsulation
+stage: 3
+module: OOP Part 1
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: Keep an object's data correct with _name, __name, and properties whose setters check every new value.
+---
+
+# Encapsulation
+
+**Encapsulation** means an object guards its own data: the data may only change through the
+object's methods, and those methods make sure it stays sensible. It's one of the four **pillars
+of OOP**. The other three, *inheritance*, *polymorphism*, and *abstraction*, come in the next
+module.
+
+## The problem: data can be changed any old way
+
+An ordinary attribute can be set to anything from outside the class. Nothing stops a balance
+from going negative:
+
+<Playground initialCode={`class Account:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.balance = balance
+
+acc = Account("Budi", 50000)
+acc.balance = -900000
+print(acc.owner, acc.balance)`} />
+
+Python runs it without complaint. If ten places in your program change `balance`, you have to
+remember to check the value in all ten.
+
+## `_name`: an "internal" sign
+
+In the Class Attributes lesson you met the single-underscore convention. `self._balance` means
+"don't touch this from outside". Python still allows it; the underscore is only a message to
+other programmers:
+
+<Playground initialCode={`class Account:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self._balance = balance
+
+acc = Account("Budi", 50000)
+print(acc._balance)  # works, but breaks the agreement
+acc._balance = -1    # also works
+print(acc._balance)`} />
+
+## `__name`: name mangling
+
+Two leading underscores make Python **rename** the attribute inside the class to
+`_ClassName__name`. As a result, `acc.__balance` from outside isn't found:
+
+<Playground initialCode={`class Account:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.__balance = balance
+
+    def info(self):
+        print(self.owner, self.__balance)
+
+acc = Account("Ani", 75000)
+acc.info()
+
+try:
+    print(acc.__balance)
+except AttributeError as e:
+    print("AttributeError:", e)
+
+print(acc._Account__balance)  # the name still exists, just renamed`} />
+
+Inside the class, `self.__balance` still works. From outside, its name is `_Account__balance`,
+and if you really want to, you can still reach it.
+
+<Callout type="info">
+  Python deliberately has no truly *private* attributes. The idea: programmers are treated as
+  responsible adults. Use `_name` to mark internal details (this is by far the most common), and
+  `__name` only when you want to avoid name clashes in subclasses, which you'll meet in the next
+  module.
+</Callout>
+
+## A property with a setter that checks values
+
+An underscore is only a sign. To really guard data, use `@property` (which you already know)
+plus a **setter**: a method that runs every time the attribute is assigned. You write it with
+`@name.setter`, and that's where the rule is checked:
+
+<Playground initialCode={`class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score  # goes through the setter too
+
+    @property
+    def score(self):
+        return self._score
+
+    @score.setter
+    def score(self, new):
+        if new < 0 or new > 100:
+            raise ValueError("Score must be 0 to 100")
+        self._score = new
+
+citra = Student("Citra", 80)
+citra.score = 95
+print(citra.name, citra.score)
+
+try:
+    citra.score = 150
+except ValueError as e:
+    print("Rejected:", e)
+print(citra.score)`} />
+
+From outside, `citra.score = 95` looks like setting an ordinary attribute. But Python runs the
+setter, and a bad value is rejected with `ValueError` before it can be stored. The real value is
+stored in `self._score`, so the getter and the setter don't call each other.
+
+<CodeTrace caption="Notice that self.score = score doesn't store directly: the setter checks first, then stores in _score." code={`class Student:
+    def __init__(self, score):
+        self.score = score
+    @property
+    def score(self):
+        return self._score
+    @score.setter
+    def score(self, new):
+        if new < 0 or new > 100:
+            raise ValueError("Score must be 0 to 100")
+        self._score = new
+ani = Student(85)
+print(ani.score)
+ani.score = 120`} steps={[
+  { line: 12, say: "Creating a Student object runs __init__ with a score of 85." },
+  { line: 3, say: "self.score = score looks like setting an attribute, but because score is a property, Python calls its setter." },
+  { line: 9, say: "The setter checks the new value: 85 is between 0 and 100, so it passes.", vars: { new: "85" } },
+  { line: 11, say: "The checked value is stored in the _score attribute.", vars: { "self._score": "85" } },
+  { line: 12, say: "The object is ready and stored in ani.", vars: { new: null, "self._score": null, "ani._score": "85" } },
+  { line: 13, say: "Reading ani.score doesn't fetch an attribute directly: Python runs the getter." },
+  { line: 13, say: "The getter returns _score, and print() shows it.", out: "85" },
+  { line: 9, say: "Assigning ani.score = 120 runs the setter again. This time 120 is over 100.", vars: { new: "120" } },
+  { line: 10, say: "The setter raises ValueError, so the storing line never runs.", error: "ValueError" },
+  { line: 14, say: "The error reaches the line that assigned the score. ani._score is still 85.", vars: { new: null, "ani._score": "85" }, error: "ValueError" },
+]} />
+
+## Read-only properties
+
+A property without a setter can't be assigned at all. That suits data that mustn't change once
+the object exists, such as an account number:
+
+<Playground expectError initialCode={`class Account:
+    def __init__(self, number, owner):
+        self._number = number
+        self.owner = owner
+
+    @property
+    def number(self):
+        return self._number
+
+acc = Account("1234-5678", "Dodi")
+print(acc.number)
+acc.number = "0000-0000"`} />
+
+Python raises `AttributeError` because `number` has no setter.
+
+## Why it matters: one rule in one place
+
+With a setter, the rule "the balance can't go negative" is written **once**. Every change to the
+balance, wherever it comes from, including the class's own `withdraw()` method, goes through the
+same check:
+
+<Playground initialCode={`class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    @balance.setter
+    def balance(self, new):
+        if new < 0:
+            raise ValueError("Balance can't be negative")
+        self._balance = new
+
+    def withdraw(self, amount):
+        self.balance = self.balance - amount
+
+acc = Account("Eka", 40000)
+acc.withdraw(15000)
+print("Balance:", acc.balance)
+
+for action in ["withdraw", "set directly"]:
+    try:
+        if action == "withdraw":
+            acc.withdraw(100000)
+        else:
+            acc.balance = -5
+    except ValueError as e:
+        print(action, "failed:", e)
+print("Balance:", acc.balance)`} />
+
+If the rule changes one day, say a minimum balance of Rp10,000, you only change the setter.
+
+## Exercise
+
+<Exercise
+  type="guided"
+  title="Fix the score setter"
+  steps={[
+    "Click Run and type `90 120 75`. The result looks right, because 75 overwrites the bad value.",
+    "Now run it with just `120`. The score is rejected, but `Final score` is still 120! The setter stores the value first and checks it afterwards. Move `self._score = new` to the very bottom, after the check.",
+    "Run it with `-5 60`. -5 is accepted, because the condition only checks for over 100. Add `new < 0 or` in front of it.",
+    "Try all three inputs once more, then click Check answer.",
+  ]}
+  starter={`class Student:
+    def __init__(self, name):
+        self.name = name
+        self._score = 0
+
+    @property
+    def score(self):
+        return self._score
+
+    @score.setter
+    def score(self, new):
+        self._score = new
+        if new > 100:
+            raise ValueError("Score must be 0 to 100")
+
+ani = Student("Ani")
+for text in input("Scores: ").split():
+    try:
+        ani.score = int(text)
+        print("Saved:", ani.score)
+    except ValueError as e:
+        print("Rejected:", e)
+
+print(f"Final score for {ani.name}: {ani.score}")
+`}
+  tests={[
+    { input: ["90 120 75"], output: "Saved: 90\nRejected: Score must be 0 to 100\nSaved: 75\nFinal score for Ani: 75" },
+    { input: ["120"], output: "Rejected: Score must be 0 to 100\nFinal score for Ani: 0" },
+    { input: ["-5 60"], output: "Rejected: Score must be 0 to 100\nSaved: 60\nFinal score for Ani: 60" },
+  ]}
+  hints={[
+    "`raise` stops the setter right there. Lines **after** `raise` don't run, but the lines **before** it already have.",
+    "The order is: `if new < 0 or new > 100:` then `raise ...`, and only after that `self._score = new`.",
+  ]}
+  solution={`class Student:
+    def __init__(self, name):
+        self.name = name
+        self._score = 0
+
+    @property
+    def score(self):
+        return self._score
+
+    @score.setter
+    def score(self, new):
+        if new < 0 or new > 100:
+            raise ValueError("Score must be 0 to 100")
+        self._score = new
+
+ani = Student("Ani")
+for text in input("Scores: ").split():
+    try:
+        ani.score = int(text)
+        print("Saved:", ani.score)
+    except ValueError as e:
+        print("Rejected:", e)
+
+print(f"Final score for {ani.name}: {ani.score}")`}
+  reflect={"`__init__` writes straight to `self._score = 0`. What's the difference if you write `self.score = 0`, and which is safer when the starting score comes from the input?"}
+>
+
+The teacher stores Ani's exam score through a `score` property that should only accept 0 to 100.
+The program below tries several scores from the input, but the setter still leaks. Find the
+mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Coffee sachet stock"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["price 2000", "stock -3", "price 0", "stock 50", "done"], output: "Rejected: Stock can't be negative\nRejected: Price must be more than 0\nCoffee sachet: Rp2000 x 50 = Rp100000" },
+    { input: ["done"], output: "Coffee sachet: Rp1500 x 20 = Rp30000" },
+    { input: ["stock 0", "price -100", "done"], output: "Rejected: Price must be more than 0\nCoffee sachet: Rp1500 x 0 = Rp0" },
+  ]}
+  hints={[
+    "Make two properties, `price` and `stock`, each with a setter that checks the value before storing it in `self._price` and `self._stock`.",
+    "`stock_value` is computed from price × stock and must not be assigned, so make it a property without a setter.",
+    "For each command, `kind, number = text.split()`, then set `product.price` or `product.stock` inside `try`.",
+  ]}
+  solution={`class Product:
+    def __init__(self, name, price, stock):
+        self.name = name
+        self.price = price
+        self.stock = stock
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, new):
+        if new <= 0:
+            raise ValueError("Price must be more than 0")
+        self._price = new
+
+    @property
+    def stock(self):
+        return self._stock
+
+    @stock.setter
+    def stock(self, new):
+        if new < 0:
+            raise ValueError("Stock can't be negative")
+        self._stock = new
+
+    @property
+    def stock_value(self):
+        return self.price * self.stock
+
+coffee = Product("Coffee sachet", 1500, 20)
+while True:
+    text = input("Command: ")
+    if text == "done":
+        break
+    kind, number = text.split()
+    try:
+        if kind == "price":
+            coffee.price = int(number)
+        else:
+            coffee.stock = int(number)
+    except ValueError as e:
+        print("Rejected:", e)
+
+print(f"{coffee.name}: Rp{coffee.price} x {coffee.stock} = Rp{coffee.stock_value}")`}
+  reflect={"A stock of 0 is accepted, but a price of 0 is rejected. Where exactly is that difference written in your program, and how many places would change if the rules changed?"}
+>
+
+A warung sells coffee sachets: they start at Rp1500 each with 20 in stock. Write a `Product`
+class with `price` and `stock` properties that have setters:
+
+- the price must be more than 0, otherwise raise `ValueError("Price must be more than 0")`,
+- the stock can't be negative (0 is fine), otherwise raise `ValueError("Stock can't be negative")`,
+
+and a read-only `stock_value` property (price × stock).
+
+Ask for commands one at a time, such as `price 2000` or `stock 50`, until `done` is typed. A
+rejected change prints `Rejected: ` followed by its error message. At the end, print:
+
+```
+Coffee sachet: Rp2000 x 50 = Rp100000
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does encapsulation mean in OOP?",
+      options: ["An object keeps its own data and only lets it change through its methods", "Every class must live in its own file", "Every attribute must start with an underscore"],
+      answer: 0,
+      explanation: "Encapsulation keeps an object's data correct: changes go through methods (or setters) that check the rules.",
+    },
+    {
+      question: "The Account class has self.__balance = 0. What happens when you write print(acc.__balance) outside the class?",
+      options: ["It prints 0", "AttributeError, because the name was changed to _Account__balance", "SyntaxError"],
+      answer: 1,
+      explanation: "Name mangling renames __balance to _Account__balance. That name still exists, so Python isn't truly private.",
+    },
+    {
+      question: "The score property has a setter that raises ValueError for anything over 100. What happens with student.score = 150?",
+      options: ["150 is stored, then a warning appears", "The score is changed to 100 automatically", "The setter raises ValueError and the old score stays"],
+      answer: 2,
+      explanation: "The setter checks first and stops at raise, so the line that stores the new value never runs.",
+    },
+    {
+      question: "What happens if you assign to a property that has no setter?",
+      options: ["AttributeError", "The value is stored as an ordinary attribute", "The property is deleted"],
+      answer: 0,
+      explanation: "A property without a setter is read-only, so assigning to it raises AttributeError.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **Encapsulation**, one of the four pillars of OOP: an object guards its data and only lets it change through its methods.
+- `_name` is the "internal" agreement; `__name` is renamed to `_Class__name`, so it isn't found from outside.
+- Python deliberately has no truly private attributes.
+- `@property` plus `@name.setter` checks every new value and rejects bad ones with `ValueError`.
+- A property without a setter is read-only; assigning to it raises `AttributeError`.
+- With a setter, a rule is written in one place and applies to every change.

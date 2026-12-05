@@ -1,0 +1,363 @@
+---
+title: Kenapa Tailwind?
+slug: why-tailwind
+stage: 5
+module: Dasar Tailwind
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Kenali cara utility-first Tailwind CSS, baris CDN-nya, dan bagaimana setiap class menjadi CSS yang sudah kamu kenal.
+---
+
+# Kenapa Tailwind?
+
+Di Tahap 4 kamu menulis semua gaya di `style.css`. Untuk satu halaman warung, itu nyaman. Tapi
+bayangkan situsnya tumbuh jadi 20 halaman, dengan kartu menu, tombol, pengumuman, dan formulir
+pesanan. File `style.css`-nya ikut membengkak, dan muncul masalah baru:
+
+- **Repot memberi nama.** `.kartu`, `.kartu-menu`, `.kartu-menu-judul`, `.kartu-promo-judul-kecil`...
+  Lama-lama kamu lebih sibuk mencari nama daripada mendesain.
+- **CSS mati.** Kamu menghapus sebuah kartu dari HTML, tapi aturannya tetap tertinggal di
+  `style.css`. Kamu takut menghapusnya, siapa tahu masih dipakai halaman lain.
+- **Bolak-balik file.** Mau mengubah satu kartu, kamu membuka `index.html` untuk mencari
+  class-nya, lalu `style.css` untuk mencari aturannya, lalu kembali lagi.
+
+**Tailwind CSS** menawarkan cara lain yang sekarang banyak dipakai untuk membangun halaman web.
+
+## Utility-first: class kecil, satu tugas
+
+Tailwind berisi ribuan class kecil yang masing-masing melakukan **satu hal saja**. Kamu tidak
+menulis aturan CSS sendiri. Kamu menyusun class-class itu langsung di atribut `class` pada HTML:
+
+```html
+<div class="bg-teal-600 text-white p-4 rounded-lg">Promo hari ini</div>
+```
+
+Gaya seperti ini disebut **utility-first**. Tidak ada nama yang perlu dipikirkan, tidak ada file
+kedua yang perlu dibuka, dan kalau elemennya dihapus, gayanya ikut hilang.
+
+Yang terpenting: **Tailwind tetap CSS.** Setiap class hanyalah singkatan untuk deklarasi CSS yang
+sudah kamu kenal.
+
+| Class | CSS yang dihasilkan | Artinya |
+| --- | --- | --- |
+| `p-4` | `padding: 1rem;` | Padding 1rem (16px) di keempat sisi |
+| `bg-teal-600` | `background-color: (teal tingkat 600);` | Latar teal agak gelap |
+| `text-white` | `color: white;` | Teks putih |
+| `rounded-lg` | `border-radius: 0.5rem;` | Sudut membulat 8px |
+| `text-2xl` | `font-size: 1.5rem;` | Huruf 24px |
+| `font-bold` | `font-weight: 700;` | Huruf tebal |
+| `text-center` | `text-align: center;` | Rata tengah |
+
+Begitu kamu bisa membaca polanya, nama class-nya jadi mudah ditebak: `bg-` untuk latar, `text-`
+untuk warna atau ukuran teks, `p-` untuk padding.
+
+## Kartu yang sama, dua cara
+
+Perhatikan satu kartu promo dibuat dulu dengan CSS biasa, lalu dibuat ulang dengan Tailwind:
+
+<PageTrace
+  caption="Kartu yang sama: pertama dengan style.css, lalu dengan class Tailwind langsung di HTML."
+  steps={[
+    {
+      say: "Cara Tahap 4: HTML memberi class kartu, lalu style.css mengatur latar, warna teks, padding, sudut, dan judulnya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="kartu">
+      <h2>Promo Jumat</h2>
+      <p>Beli 2 nasi goreng, gratis es teh.</p>
+    </div>
+  </body>
+</html>`,
+      css: `.kartu {
+  background-color: #0d9488;
+  color: white;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.kartu h2 {
+  font-size: 1.5rem;
+  font-weight: bold;
+}`,
+    },
+    {
+      say: "Sekarang versi Tailwind. style.css tidak dipakai lagi; sebagai gantinya <head> memuat baris CDN Tailwind. Perhatikan: <h2> jadi sekecil teks biasa dan margin body hilang. Itu ulah preflight.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div>
+      <h2>Promo Jumat</h2>
+      <p>Beli 2 nasi goreng, gratis es teh.</p>
+    </div>
+  </body>
+</html>`,
+      css: ``,
+    },
+    {
+      say: "Empat class di <div> menggantikan seluruh aturan .kartu: latar teal, teks putih, padding 1rem, sudut membulat. p-4 di <body> memberi jarak dari tepi layar.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2>Promo Jumat</h2>
+      <p>Beli 2 nasi goreng, gratis es teh.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Terakhir, text-2xl dan font-bold membuat judulnya besar dan tebal lagi. Hasilnya sama dengan versi CSS biasa, tanpa satu pun aturan yang kamu tulis sendiri.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2 class="text-2xl font-bold">Promo Jumat</h2>
+      <p>Beli 2 nasi goreng, gratis es teh.</p>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Baris CDN: menyalakan Tailwind
+
+Class seperti `p-4` tidak dikenal browser. Supaya berfungsi, halaman harus memuat Tailwind lewat
+baris ini di dalam `<head>`:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+```
+
+Fungsinya mirip `<link>` untuk `style.css`: **tanpa baris ini, class Tailwind tidak melakukan
+apa-apa.** Coba hapus baris `<script>` di editor ini dan lihat kartunya kembali polos. Lalu
+kembalikan, dan ganti `bg-teal-600` menjadi `bg-rose-600`.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2 class="text-2xl font-bold">Promo Jumat</h2>
+      <p>Beli 2 nasi goreng, gratis es teh.</p>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="info">
+  Baris CDN ini cocok untuk belajar dan membuat prototipe cepat. Di proyek sungguhan, Tailwind
+  biasanya dipasang lewat npm, lalu sebuah *build step* membaca semua class di HTML-mu dan
+  menulis satu file CSS berisi class yang benar-benar dipakai. Hasilnya tetap file CSS biasa
+  yang dipanggil dengan `<link>`. Di pelajaran ini kita cukup memakai baris CDN.
+</Callout>
+
+## Preflight: gaya bawaan browser dihapus
+
+Begitu Tailwind aktif, ia memasang **preflight**: CSS yang menghapus gaya bawaan browser.
+Akibatnya mengejutkan di awal:
+
+- `<h1>` sampai `<h6>` berukuran dan setebal teks biasa.
+- `<ul>` dan `<ol>` kehilangan bulatan dan nomornya.
+- Margin `body`, judul, dan paragraf menjadi nol.
+
+Ini disengaja. Semua elemen mulai dari nol, jadi tampilannya hanya ditentukan oleh class yang
+kamu tulis. Bandingkan dua judul di bawah ini:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Preflight</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <h1>Judul tanpa class</h1>
+    <h1 class="text-3xl font-bold">Judul dengan text-3xl font-bold</h1>
+    <ul>
+      <li>Daftar ini kehilangan bulatannya</li>
+      <li>karena preflight</li>
+    </ul>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  Judulmu terlihat seperti teks biasa? Itu bukan error. Di halaman Tailwind, setiap judul perlu
+  diberi ukuran dan ketebalan sendiri, misalnya `text-3xl font-bold`.
+</Callout>
+
+## Kapan CSS biasa tetap pas?
+
+Tailwind bukan pengganti CSS, melainkan cara lain menulisnya. CSS biasa tetap masuk akal untuk
+halaman kecil dengan satu atau dua aturan, untuk proyek yang sudah memakai `style.css`, atau untuk
+efek khusus yang tidak punya class siap pakai. Dan untuk membaca class Tailwind, kamu tetap butuh
+pemahaman CSS dari Tahap 4: `p-4` hanya masuk akal kalau kamu tahu apa itu padding.
+
+Di modul berikutnya kamu akan belajar tata letak (*flex* dan *grid*) serta gaya saat kursor
+menunjuk elemen, juga dengan class.
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Nyalakan Tailwind di kartu promo"
+  steps={[
+    "Di dalam `<head>`, di bawah `<title>`, tambahkan baris CDN: `<script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script>`.",
+    "Lihat kartunya: class pada `<div>` langsung bekerja. Judulnya masih kecil karena preflight.",
+    "Beri `<h2>` class `text-2xl font-bold`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2>Promo Jumat</h2>
+      <p>Beli 2 nasi goreng, gratis es teh.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<div>` berlatar `bg-teal-600` (artinya Tailwind sudah menyala)", selector: "div", style: { "background-color": "var(--color-teal-600)" } },
+    { name: "`<div>` punya padding `p-4` (1rem)", selector: "div", style: { "padding-top": "1rem", "padding-left": "1rem" } },
+    { name: "Sudut `<div>` membulat (`rounded-lg`)", selector: "div", style: { "border-top-left-radius": "var(--radius-lg)" } },
+    { name: "`<h2>` berukuran `text-2xl`", selector: "h2", style: { "font-size": "var(--text-2xl)" } },
+    { name: "`<h2>` tebal (`font-bold`)", selector: "h2", style: { "font-weight": "700" } },
+  ]}
+  hints={[
+    "Salin baris `<script>` persis seperti di pelajaran, lengkap dengan tag penutup `</script>`.",
+    "Class ditulis di atribut `class`, dipisah spasi: `<h2 class=\"text-2xl font-bold\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-600 text-white p-4 rounded-lg">
+      <h2 class="text-2xl font-bold">Promo Jumat</h2>
+      <p>Beli 2 nasi goreng, gratis es teh.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="Class pada `<div>` sudah ada sejak awal. Kenapa kartunya baru berwarna setelah kamu menambahkan baris `<script>`?"
+>
+
+Bu Sari sudah menulis class Tailwind di kartu promonya, tapi halamannya masih polos. Nyalakan
+Tailwind, lalu kembalikan judulnya menjadi besar dan tebal.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pengumuman kos"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+  </head>
+  <body>
+    <h1>Kos Melati</h1>
+    <p>Air mati hari Minggu pukul 08.00 sampai 12.00.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<body>` punya padding 1rem", selector: "body", style: { "padding-top": "1rem" } },
+    { name: "`<h1>` berukuran `text-3xl` dan tebal", selector: "h1", style: { "font-size": "var(--text-3xl)", "font-weight": "700" } },
+    { name: "`<p>` berlatar `amber-100`", selector: "p", style: { "background-color": "var(--color-amber-100)" } },
+    { name: "Teks `<p>` berwarna `amber-900`", selector: "p", style: { color: "var(--color-amber-900)" } },
+    { name: "`<p>` punya padding 1rem dan sudut membulat 0.5rem", selector: "p", style: { "padding-left": "1rem", "border-top-left-radius": "0.5rem" } },
+    { name: "Teks `<p>` rata tengah", selector: "p", style: { "text-align": "center" } },
+  ]}
+  hints={[
+    "Halaman ini belum memuat Tailwind. Mulai dari baris CDN di `<head>`.",
+    "Polanya sama dengan `bg-teal-600` dan `text-white`: latar `amber-100` ditulis `bg-amber-100`, teks `amber-900` ditulis `text-amber-900`.",
+    "Lihat tabel di pelajaran: padding 1rem adalah `p-4`, sudut 0.5rem adalah `rounded-lg`, rata tengah adalah `text-center`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <h1 class="text-3xl font-bold">Kos Melati</h1>
+    <p class="bg-amber-100 text-amber-900 p-4 rounded-lg text-center">Air mati hari Minggu pukul 08.00 sampai 12.00.</p>
+  </body>
+</html>`}
+  reflect="Kamu tidak membuka `style.css` sama sekali. Kalau besok pengumumannya dihapus, apa yang terjadi dengan gayanya?"
+>
+
+Ibu kos ingin pengumuman air mati terlihat jelas. Tulis ulang gaya ini dengan class Tailwind:
+
+- Seluruh halaman punya padding 1rem.
+- Judul berukuran `text-3xl` dan tebal.
+- Paragraf pengumuman berlatar `amber-100`, teksnya `amber-900`, padding 1rem, sudut membulat
+  0.5rem, dan rata tengah.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa arti class p-4 di Tailwind?",
+      options: ["padding: 4px", "padding: 1rem", "4 paragraf"],
+      answer: 1,
+      explanation: "Satu langkah spasi Tailwind adalah 0.25rem, jadi p-4 = 4 x 0.25rem = 1rem (16px).",
+    },
+    {
+      question: "Kamu menulis class bg-teal-600 di sebuah <div>, tapi latarnya tetap putih. Apa penyebab yang paling mungkin?",
+      options: ["Teal tidak ada di Tailwind", "<head> belum memuat baris CDN Tailwind", "Class harus ditulis di style.css"],
+      answer: 1,
+      explanation: "Tanpa baris <script> CDN Tailwind, browser tidak tahu arti class itu, sama seperti style.css tanpa <link>.",
+    },
+    {
+      question: "Di halaman Tailwind, <h1> tanpa class terlihat sebesar teks biasa. Kenapa?",
+      options: ["Ada error di HTML", "Preflight menghapus gaya bawaan browser", "Tailwind tidak mendukung <h1>"],
+      answer: 1,
+      explanation: "Preflight membuat semua elemen mulai dari nol. Beri judul ukuran dan ketebalan sendiri, misalnya text-3xl font-bold.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **Tailwind** adalah kumpulan class kecil yang masing-masing melakukan satu hal (*utility-first*).
+- Class ditulis langsung di HTML, jadi tidak perlu memberi nama atau bolak-balik ke `style.css`.
+- Setiap class tetap CSS biasa: `p-4` = `padding: 1rem`, `font-bold` = `font-weight: 700`.
+- Tailwind hanya bekerja kalau `<head>` memuat baris CDN-nya (di proyek sungguhan: file CSS hasil *build*).
+- **Preflight** menghapus gaya bawaan browser: judul dan daftar perlu diberi gaya sendiri.

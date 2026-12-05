@@ -1,0 +1,328 @@
+---
+title: Memilih Baris dan Kolom
+slug: selecting-rows-and-columns
+stage: 7
+module: Mengenal Data
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Ambil kolom yang kamu perlukan dan saring baris yang memenuhi syarat.
+---
+
+# Memilih Baris dan Kolom
+
+Pertanyaan Bu Sari jarang tentang *seluruh* catatan. Biasanya lebih spesifik: *berapa porsi Es Teh
+yang terjual? Transaksi mana yang besar?* Untuk menjawabnya, kamu perlu memilih **kolom** yang
+penting dan menyaring **baris** yang memenuhi syarat.
+
+## Memilih kolom
+
+Satu kolom diambil dengan satu pasang kurung siku, dan hasilnya Series. Beberapa kolom diambil
+dengan **list** nama kolom di dalam kurung siku, dan hasilnya DataFrame yang lebih ramping.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df["menu"].head(3))
+print()
+print(df[["menu", "porsi"]].head(3))`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="warning">
+  `df[["menu", "porsi"]]` memakai **dua** pasang kurung siku: yang luar untuk memilih, yang dalam
+  adalah list nama kolom. `df["menu", "porsi"]` dengan satu pasang akan error.
+</Callout>
+
+Series juga bisa di-loop dengan `for`, seperti list: `for menu in df["menu"]:` memberi satu nilai
+per baris.
+
+## Menyaring baris dengan syarat
+
+Membandingkan satu kolom dengan sebuah nilai menghasilkan Series berisi `True`/`False`, satu untuk
+setiap baris. Masukkan Series itu ke dalam kurung siku, dan pandas hanya menyisakan baris yang `True`.
+
+<CodeTrace caption="Syaratnya dicek untuk setiap baris sekaligus, lalu hanya baris yang True yang tersisa." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+ramai = df["porsi"] >= 4
+laris = df[ramai]
+print(len(laris), "transaksi")
+print(laris["porsi"].sum(), "porsi")`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "Catatan dibaca: 10 transaksi.", vars: { "len(df)": "10" } },
+  { line: 4, say: "Setiap nilai porsi dibandingkan dengan 4. Hasilnya satu True/False per baris.", vars: { "list(ramai)": "[False, True, False, True, True, False, False, True, True, False]" } },
+  { line: 5, say: "df[ramai] hanya menyisakan baris yang True. df sendiri tidak berubah.", vars: { "len(laris)": "5", "list(laris.index)": "[1, 3, 4, 7, 8]" } },
+  { line: 6, say: "len() pada tabel hasil saringan = banyaknya baris yang lolos.", out: "5 transaksi" },
+  { line: 7, say: "Kolom porsi dari tabel hasil saringan dijumlahkan: 5 + 4 + 6 + 4 + 5.", out: "24 porsi" },
+]} />
+
+Perhatikan bahwa index baris yang lolos tetap `1, 3, 4, 7, 8`, tidak diberi nomor ulang. Biasanya
+kedua langkah itu ditulis dalam satu baris: `df[df["porsi"] >= 4]`.
+
+Semua operator perbandingan yang kamu kenal bisa dipakai: `==`, `!=`, `>`, `<`, `>=`, `<=`. Untuk
+teks, misalnya `df[df["menu"] == "Es Teh"]`.
+
+## Menggabungkan syarat
+
+Untuk dua syarat sekaligus, pandas memakai `&` (dan) serta `|` (atau), **bukan** `and` / `or`.
+Setiap syarat wajib dibungkus kurung.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+
+# Es Teh DAN porsi minimal 5
+print(df[(df["menu"] == "Es Teh") & (df["porsi"] >= 5)])
+print()
+# porsi 1 ATAU harga 15000
+print(df[(df["porsi"] == 1) | (df["harga"] == 15000)])`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="warning">
+  Tanpa kurung, `df["menu"] == "Es Teh" & df["porsi"] >= 5` error, karena Python menghitung `&`
+  lebih dulu daripada `==`. Dengan `and`, pandas juga menolak (`ValueError`), karena `and` hanya
+  bisa menilai satu `True`/`False`, bukan satu kolom penuh.
+</Callout>
+
+Kalau syaratnya "menu ini atau itu atau itu", menulis `|` berkali-kali cepat melelahkan. Pakai
+`.isin()` dengan list nilai yang diterima:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+mie_soto = df[df["menu"].isin(["Mie Ayam", "Soto Ayam"])]
+print(mie_soto)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## Satu nilai dengan loc
+
+`df.loc[index, kolom]` mengambil satu sel: `df.loc[2, "menu"]` adalah menu di baris ber-index 2,
+yaitu `'Mie Ayam'`. `loc` memakai **label** index, jadi setelah disaring pun `laris.loc[4, "porsi"]`
+tetap menunjuk transaksi yang sama (porsi 6).
+
+## Sekilas: value_counts()
+
+Ingin tahu berapa kali setiap menu muncul? `df["menu"].value_counts()` menghitungnya, diurutkan dari
+yang terbanyak. Mengelompokkan data dengan lebih leluasa akan kamu pelajari di modul nanti.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.loc[2, "menu"])
+print()
+print(df["menu"].value_counts())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Laporan Es Teh"
+  steps={[
+    "Jalankan programnya dulu. Kedua baris mencetak `Ellipsis`.",
+    "Di bawah `read_csv`, buat tabel saringan: `es_teh = df[df[\"menu\"] == \"Es Teh\"]`.",
+    "Ganti `...` pertama dengan `len(es_teh)`.",
+    "Ganti `...` kedua dengan total kolom porsi dari `es_teh`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Transaksi Es Teh:", ...)
+print("Porsi Es Teh:", ...)
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Transaksi Es Teh: 3\nPorsi Es Teh: 15" },
+  ]}
+  hints={[
+    "Teks dibandingkan dengan `==`, dan harus persis sama, termasuk huruf besar dan spasi: `\"Es Teh\"`.",
+    "Tabel hasil saringan tetap DataFrame, jadi `es_teh[\"porsi\"].sum()` bekerja seperti biasa.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+es_teh = df[df["menu"] == "Es Teh"]
+print("Transaksi Es Teh:", len(es_teh))
+print("Porsi Es Teh:", es_teh["porsi"].sum())`}
+  reflect="Bagaimana kamu mengubah programmu supaya menghitung Nasi Goreng? Berapa banyak yang perlu diganti?"
+>
+
+Bu Sari curiga Es Teh terlalu murah untuk repot dibuat. Sebelum memutuskan, ia ingin tahu berapa
+kali Es Teh terjual dan berapa porsi seluruhnya:
+
+```
+Transaksi Es Teh: 3
+Porsi Es Teh: 15
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pengeluaran anak kos"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-02-01,Makan,25000
+2026-02-01,Transport,12000
+2026-02-02,Makan,30000
+2026-02-03,Pulsa,50000
+2026-02-03,Makan,22000
+2026-02-04,Transport,15000
+2026-02-05,Makan,28000
+2026-02-06,Laundry,35000
+2026-02-07,Makan,26000
+2026-02-07,Transport,10000` }}
+  solutionFiles={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-02-01,Makan,25000
+2026-02-01,Transport,12000
+2026-02-02,Makan,30000
+2026-02-03,Pulsa,50000
+2026-02-03,Makan,22000
+2026-02-04,Transport,15000
+2026-02-05,Makan,28000
+2026-02-06,Laundry,35000
+2026-02-07,Makan,26000
+2026-02-07,Transport,10000` }}
+  tests={[
+    { output: "Makan: 5 kali, total 131000\nPulsa dan Laundry: 85000\nPengeluaran di atas 25000: 5" },
+  ]}
+  hints={[
+    "Saring dulu baris `Makan` ke variabel sendiri, lalu pakai `len()` dan `.sum()` pada hasilnya.",
+    "Untuk dua kategori sekaligus, `.isin([\"Pulsa\", \"Laundry\"])` lebih ringkas daripada `|`.",
+    "\"Di atas 25000\" berarti lebih besar dari 25000, jadi 25000 sendiri tidak dihitung.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("pengeluaran.csv")
+makan = df[df["kategori"] == "Makan"]
+print(f"Makan: {len(makan)} kali, total {makan['jumlah'].sum()}")
+lain = df[df["kategori"].isin(["Pulsa", "Laundry"])]
+print("Pulsa dan Laundry:", lain["jumlah"].sum())
+print("Pengeluaran di atas 25000:", len(df[df["jumlah"] > 25000]))`}
+  reflect="Kamu menyimpan hasil saringan Makan ke variabel `makan` lalu memakainya dua kali. Apa jadinya kalau kamu menulis ulang saringannya di setiap baris?"
+>
+
+Bayu mencatat pengeluaran kosnya selama seminggu di `pengeluaran.csv`. Bantu ia menjawab tiga
+pertanyaan: berapa kali ia makan di luar dan berapa totalnya, berapa yang habis untuk Pulsa dan
+Laundry, dan berapa pengeluaran yang lebih dari 25000:
+
+```
+Makan: 5 kali, total 131000
+Pulsa dan Laundry: 85000
+Pengeluaran di atas 25000: 5
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+besar = df[df["porsi"] >= 5]
+print(len(besar))`,
+      question: "Kolom porsi berisi 3, 5, 2, 4, 6, 2, 3, 4, 5, 1. Apa yang dicetak?",
+      options: ["2", "3", "5", "10"],
+      answer: 1,
+      explanation: "Hanya porsi 5, 6, dan 5 yang memenuhi >= 5, jadi tersisa 3 baris.",
+    },
+    {
+      question: "Mana cara yang benar untuk memilih Es Teh dengan porsi minimal 5?",
+      options: [
+        "df[df[\"menu\"] == \"Es Teh\" and df[\"porsi\"] >= 5]",
+        "df[(df[\"menu\"] == \"Es Teh\") & (df[\"porsi\"] >= 5)]",
+        "df[df[\"menu\"] == \"Es Teh\" & df[\"porsi\"] >= 5]",
+      ],
+      answer: 1,
+      explanation: "pandas memakai & untuk \"dan\", dan setiap syarat harus dibungkus kurung.",
+    },
+    {
+      question: "Apa beda df[\"menu\"] dan df[[\"menu\"]]?",
+      options: ["Tidak ada bedanya", "Yang pertama Series, yang kedua DataFrame dengan satu kolom", "Yang kedua error"],
+      answer: 1,
+      explanation: "Satu nama kolom menghasilkan Series. List nama kolom (walau isinya satu) menghasilkan DataFrame.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `df["kolom"]` mengambil satu kolom (Series); `df[["a", "b"]]` mengambil beberapa kolom (DataFrame).
+- `df[df["porsi"] >= 4]` menyaring baris; syaratnya menghasilkan `True`/`False` untuk setiap baris.
+- Gabungkan syarat dengan `&` (dan) dan `|` (atau), setiap syarat dalam kurung. Jangan `and`/`or`.
+- `.isin([...])` untuk "salah satu dari nilai ini".
+- `len()` tabel hasil saringan = banyaknya baris yang lolos. Index aslinya tetap.
+- `df.loc[index, "kolom"]` mengambil satu nilai; `.value_counts()` menghitung kemunculan setiap nilai.

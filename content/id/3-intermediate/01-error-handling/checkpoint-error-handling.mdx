@@ -1,0 +1,170 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-error-handling
+stage: 3
+module: Penanganan Error
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Penanganan Error."
+---
+
+# Uji Kemampuan: Penanganan Error
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Nilai akhir mata kuliah"
+  tests={[
+    { input: ["80", "75", "90"], output: "Nilai akhir: 82.5" },
+    { input: ["100", "100", "100"], output: "Nilai akhir: 100.0" },
+    { input: ["80", "101", "70"], output: "Nilai harus 0 sampai 100" },
+    { input: ["80", "tujuh puluh", "70"], output: "Nilai harus angka" },
+    { input: ["0", "0", "0"], output: "Nilai akhir: 0.0" },
+  ]}
+  solution={`def nilai_akhir(tugas, uts, uas):
+    for nilai in [tugas, uts, uas]:
+        if nilai < 0 or nilai > 100:
+            raise ValueError("Nilai harus 0 sampai 100")
+    return (3 * tugas + 3 * uts + 4 * uas) / 10
+
+try:
+    tugas = int(input("Tugas: "))
+    uts = int(input("UTS: "))
+    uas = int(input("UAS: "))
+except ValueError:
+    print("Nilai harus angka")
+else:
+    try:
+        print(f"Nilai akhir: {nilai_akhir(tugas, uts, uas):.1f}")
+    except ValueError as e:
+        print(e)`}
+  reflect={"`int()` dan fungsimu sama-sama memunculkan `ValueError`, tapi pesannya harus berbeda. Bagaimana caramu membedakannya? Apakah jenis error buatan sendiri bisa membuatnya lebih mudah?"}
+>
+
+Nilai akhir mata kuliah dihitung dari tugas (30%), UTS (30%), dan UAS (40%). Program meminta
+ketiga nilai itu (bilangan bulat), lalu mencetak `Nilai akhir: 82.5`, dengan satu angka di belakang
+koma.
+
+Buat fungsi `nilai_akhir(tugas, uts, uas)` yang memunculkan `ValueError` kalau ada nilai di luar 0
+sampai 100. Programnya tidak boleh berhenti dengan error:
+
+- kalau ada input yang bukan angka, cetak `Nilai harus angka`;
+- kalau ada nilai di luar 0 sampai 100, cetak `Nilai harus 0 sampai 100`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pembagian kelompok"
+  tests={[
+    { input: ["32", "5"], output: "Tiap kelompok 6 siswa, sisa 2\n--- selesai ---" },
+    { input: ["30", "6"], output: "Tiap kelompok 5 siswa, sisa 0\n--- selesai ---" },
+    { input: ["30", "0"], output: "Jumlah kelompok tidak boleh 0\n--- selesai ---" },
+    { input: ["5", "8"], output: "Kelompok lebih banyak dari siswa\n--- selesai ---" },
+    { input: ["tiga puluh", "5"], output: "Masukkan angka\n--- selesai ---" },
+  ]}
+  solution={`class KelompokTerlaluBanyak(Exception):
+    pass
+
+def bagi_kelompok(siswa, kelompok):
+    if kelompok > siswa:
+        raise KelompokTerlaluBanyak("Kelompok lebih banyak dari siswa")
+    return siswa // kelompok, siswa % kelompok
+
+try:
+    siswa = int(input("Jumlah siswa: "))
+    kelompok = int(input("Jumlah kelompok: "))
+    per_kelompok, sisa = bagi_kelompok(siswa, kelompok)
+except ValueError:
+    print("Masukkan angka")
+except ZeroDivisionError:
+    print("Jumlah kelompok tidak boleh 0")
+except KelompokTerlaluBanyak as e:
+    print(e)
+else:
+    print(f"Tiap kelompok {per_kelompok} siswa, sisa {sisa}")
+finally:
+    print("--- selesai ---")`}
+  reflect={"Kamu membiarkan pembagian dengan nol memunculkan `ZeroDivisionError` sendiri, tapi kelompok yang terlalu banyak perlu `raise`. Kenapa yang satu perlu `raise` dan yang lain tidak?"}
+>
+
+Guru ingin membagi siswa ke beberapa kelompok sama besar. Program meminta jumlah siswa dan jumlah
+kelompok, lalu mencetak `Tiap kelompok 6 siswa, sisa 2`.
+
+Buat jenis error sendiri bernama `KelompokTerlaluBanyak`, dan fungsi `bagi_kelompok(siswa, kelompok)`
+yang memunculkannya kalau jumlah kelompok lebih banyak dari jumlah siswa. Tangani semua kesalahan:
+
+- input bukan angka: cetak `Masukkan angka`;
+- jumlah kelompok 0: cetak `Jumlah kelompok tidak boleh 0`;
+- kelompok lebih banyak dari siswa: cetak `Kelompok lebih banyak dari siswa`.
+
+Apa pun yang terjadi, baris terakhir selalu `--- selesai ---`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Impor data nilai"
+  tests={[
+    { input: ["Ani,85", "Budi,90", "Citra,delapan", "Dodi,75", "selesai"], output: "Dilewati: Citra,delapan\nData valid: 3\nRata-rata: 83.3\nTertinggi: Budi (90)" },
+    { input: ["Eka,101", "Fajar", "selesai"], output: "Dilewati: Eka,101\nDilewati: Fajar\nData valid: 0" },
+    { input: ["Gita, 100", "selesai"], output: "Data valid: 1\nRata-rata: 100.0\nTertinggi: Gita (100)" },
+  ]}
+  solution={`def baca_baris(baris):
+    bagian = baris.split(",")
+    if len(bagian) != 2:
+        raise ValueError("format harus nama,nilai")
+    nilai = int(bagian[1])
+    if nilai < 0 or nilai > 100:
+        raise ValueError("nilai harus 0 sampai 100")
+    return bagian[0], nilai
+
+daftar_nama = []
+daftar_nilai = []
+baris = input("Data (atau selesai): ")
+while baris != "selesai":
+    try:
+        nama, nilai = baca_baris(baris)
+    except ValueError:
+        print(f"Dilewati: {baris}")
+    else:
+        daftar_nama.append(nama)
+        daftar_nilai.append(nilai)
+    baris = input("Data (atau selesai): ")
+
+print(f"Data valid: {len(daftar_nilai)}")
+if len(daftar_nilai) > 0:
+    rata = sum(daftar_nilai) / len(daftar_nilai)
+    tertinggi = max(daftar_nilai)
+    juara = daftar_nama[daftar_nilai.index(tertinggi)]
+    print(f"Rata-rata: {rata:.1f}")
+    print(f"Tertinggi: {juara} ({tertinggi})")`}
+  reflect={"Satu baris yang rusak tidak membatalkan semua data. Kapan lebih baik melewati baris yang salah, dan kapan lebih baik menghentikan seluruh impor?"}
+>
+
+Guru menyalin nilai dari spreadsheet, satu baris per siswa dengan format `nama,nilai`, misalnya
+`Ani,85`. Program terus meminta baris sampai pengguna mengetik `selesai`.
+
+Buat fungsi `baca_baris(baris)` yang mengembalikan nama dan nilainya, dan memunculkan `ValueError`
+kalau barisnya tidak terdiri dari dua bagian, nilainya bukan angka, atau nilainya di luar 0 sampai
+100. Baris yang salah tidak menghentikan program: cetak `Dilewati: Citra,delapan` lalu lanjut.
+
+Setelah `selesai`, cetak jumlah data yang valid. Kalau ada data valid, cetak juga rata-ratanya
+(satu angka di belakang koma) dan siswa dengan nilai tertinggi:
+
+```
+Dilewati: Citra,delapan
+Data valid: 3
+Rata-rata: 83.3
+Tertinggi: Budi (90)
+```
+
+</Exercise>

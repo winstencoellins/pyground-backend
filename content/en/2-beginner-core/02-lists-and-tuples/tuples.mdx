@@ -51,6 +51,18 @@ print(name)
 print(age)
 print(grade)`} />
 
+<CodeTrace caption="Watch unpacking fill three variables at once, then the tuple refuse to change." code={`student = ("Citra", 17, "XI Science 2")
+name, age, grade = student
+print(name)
+print(age)
+student[1] = 18`} steps={[
+  { line: 1, say: "The tuple holds three pieces of data, and each position has a meaning.", vars: { student: "('Citra', 17, 'XI Science 2')" } },
+  { line: 2, say: "Unpacking hands the tuple's items to the variables on the left, in order.", vars: { name: "'Citra'", age: "17", grade: "'XI Science 2'" } },
+  { line: 3, say: "name holds the tuple's first item.", out: "Citra" },
+  { line: 4, say: "age holds the tuple's second item.", out: "17" },
+  { line: 5, say: "A tuple can't change once it's created, so Python stops with a TypeError.", error: "TypeError" },
+]} />
+
 A famous unpacking trick is swapping two variables without a helper variable:
 
 <Playground initialCode={`a = 1
@@ -79,17 +91,100 @@ print(tuple(schedule))`} />
 
 ## Exercise
 
-The products below are stored as a list of `(name, price)` tuples. Print each product using
-unpacking, then calculate the total price.
-
-<Playground initialCode={`products = [("Pencil", 3000), ("Notebook", 12000), ("Eraser", 2000)]
+<Exercise
+  type="guided"
+  title="Stationery price list"
+  steps={[
+    "`for name, price in products` already unpacks each tuple into two variables. Delete `pass`.",
+    "Print each product in the format `Pencil: Rp3,000` using an f-string and `:,`.",
+    "Add `price` to `total` in every round.",
+    "Click Check answer.",
+  ]}
+  starter={`products = [("Pencil", 3000), ("Notebook", 12000), ("Eraser", 2000)]
 total = 0
 
 for name, price in products:
     # Print the name and price, then add the price to total
     pass
 
-print("Total:", total)`} />
+print(f"Total: Rp{total:,}")
+`}
+  tests={[
+    { output: "Pencil: Rp3,000\nNotebook: Rp12,000\nEraser: Rp2,000\nTotal: Rp17,000" },
+  ]}
+  hints={[
+    "`print(f'{name}: Rp{price:,}')`",
+    "`total = total + price`",
+  ]}
+  solution={`products = [("Pencil", 3000), ("Notebook", 12000), ("Eraser", 2000)]
+total = 0
+
+for name, price in products:
+    print(f"{name}: Rp{price:,}")
+    total = total + price
+
+print(f"Total: Rp{total:,}")`}
+  reflect="Why is each product stored as a tuple, while the collection of products is a list?"
+>
+
+The school co-op's products are stored as a list of `(name, price)` tuples. Print each product
+using unpacking, then the total:
+
+```
+Pencil: Rp3,000
+Notebook: Rp12,000
+Eraser: Rp2,000
+Total: Rp17,000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Lecture timetable"
+  starter={`# Write your program here
+timetable = [
+    ("Monday", "08:00", "Calculus"),
+    ("Tuesday", "10:00", "Databases"),
+    ("Monday", "13:00", "Physics"),
+    ("Thursday", "08:00", "Statistics"),
+]
+`}
+  tests={[
+    { input: ["Monday"], output: "08:00 Calculus\n13:00 Physics" },
+    { input: ["Thursday"], output: "08:00 Statistics" },
+    { input: ["Saturday"], output: "No lectures on Saturday" },
+  ]}
+  hints={[
+    "Unpack each tuple right in the `for`: `for day, time, course in timetable:`.",
+    "To know whether anything matched, set `found = False` before the loop and make it `True` when you find one.",
+    "After the loop, if `found` is still `False`, print the no-lectures message.",
+  ]}
+  solution={`timetable = [
+    ("Monday", "08:00", "Calculus"),
+    ("Tuesday", "10:00", "Databases"),
+    ("Monday", "13:00", "Physics"),
+    ("Thursday", "08:00", "Statistics"),
+]
+
+wanted = input("Day: ")
+found = False
+for day, time, course in timetable:
+    if day == wanted:
+        print(time, course)
+        found = True
+
+if not found:
+    print("No lectures on", wanted)`}
+  reflect="What if the user types `monday` in lowercase? What could you change so the lectures are still found?"
+>
+
+A lecture timetable is stored as a list of `(day, time, course)` tuples, already in the editor.
+Ask for a day, then print every lecture on that day in timetable order, in the format
+`08:00 Calculus`. If there are none, print `No lectures on Saturday` (with the day that was
+typed).
+
+</Exercise>
 
 ## Quiz
 

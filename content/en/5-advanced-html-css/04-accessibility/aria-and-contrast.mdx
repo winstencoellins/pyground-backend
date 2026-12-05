@@ -1,0 +1,447 @@
+---
+title: ARIA and Color Contrast
+slug: aria-and-contrast
+stage: 5
+module: Accessibility
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: Use ARIA only when HTML can't, name icon buttons, mark the current page and open menus, then pick colors with enough contrast.
+---
+
+# ARIA and Color Contrast
+
+You already used two `aria-` attributes in forms. **ARIA** (*Accessible Rich Internet
+Applications*) is a set of attributes that give screen readers extra information: names, states,
+and relationships between elements. Powerful, but easy to misuse.
+
+## The first rule of ARIA
+
+The ARIA specification itself has a first rule that roughly says: **if a native HTML element
+already has the meaning and behavior you need, use it instead of patching another element with
+ARIA.**
+
+```html
+<!-- Avoid: needs role, tabindex, then JavaScript for Enter and Space -->
+<div role="button" tabindex="0">Save</div>
+
+<!-- Use this: everything is built in -->
+<button type="button">Save</button>
+```
+
+ARIA only changes what screen readers **announce**. It doesn't make a `<div>` focusable or react to
+Enter. Accessibility experts often say: no ARIA is better than bad ARIA.
+
+So when do you need ARIA? When HTML genuinely has no way. The four most common:
+
+| Attribute | Problem it solves | Example |
+| --- | --- | --- |
+| `aria-label` | The button holds only an icon, no text to read | `<button aria-label="Search the menu">` |
+| `aria-hidden="true"` | A decorative icon that shouldn't be read | `<span aria-hidden="true">🔍</span>` |
+| `aria-current="page"` | The link to the page that's currently open | `<a href="menu.html" aria-current="page">` |
+| `aria-expanded` | A button that opens and closes something | `<button aria-expanded="false">` |
+
+## Icon buttons: `aria-label` and `aria-hidden`
+
+A `🔍` button is obvious to the eye. A screen reader reads it as "left-pointing magnifying glass,
+button", or even just "button". Give the button a name, and hide the icon:
+
+```html
+<button type="button" aria-label="Search the menu">
+  <span aria-hidden="true">🔍</span>
+</button>
+```
+
+`aria-label` becomes the button's name. `aria-hidden="true"` makes screen readers skip the icon.
+The `sr-only` approach from the previous lesson is also correct. Pick one, not both.
+
+Careful: never put `aria-hidden="true"` on a focusable element or one holding important
+information. The element disappears completely for screen readers.
+
+## The current page: `aria-current`
+
+In a navbar, the link to the open page usually gets a different color. Screen readers don't see
+that color. `aria-current="page"` makes them say "Menu, link, current page".
+
+## Open-close menus: `aria-expanded`
+
+A button that opens a category list needs to say its state: open or closed.
+
+```html
+<button type="button" aria-expanded="false" aria-controls="categories">Categories</button>
+<ul id="categories" hidden>...</ul>
+```
+
+When the menu opens, JavaScript changes `aria-expanded` to `"true"` and removes `hidden`.
+`aria-controls` points to the `id` of the list it controls. This playground doesn't run
+JavaScript, so here you just write the starting state.
+
+<Callout type="tip">
+  Remember the first rule? For a simple open-close, HTML already has `<details>` and `<summary>`.
+  They work with the keyboard, their state is announced by screen readers, and they need no
+  JavaScript at all.
+</Callout>
+
+## Color contrast
+
+Bu Ani can read dark text on a light background. Light gray text on white makes her give up. WCAG
+measures this with a **contrast ratio**, from 1:1 (same color) to 21:1 (black on white):
+
+| What's measured | Minimum ratio (WCAG level AA) |
+| --- | --- |
+| Normal text | **4.5:1** |
+| Large text: 24px and up, or roughly 18.7px and up in bold | **3:1** |
+| UI parts: field borders, meaningful icons, focus rings | **3:1** against the color next to them |
+
+In Tailwind, large text roughly means `text-2xl` and up, or `text-xl` and up with `font-bold`.
+Some examples on a white background (numbers rounded):
+
+| Text color | Ratio | Result for normal text |
+| --- | --- | --- |
+| `text-gray-400` | about 2.6:1 | Fails |
+| `text-gray-500` | about 4.8:1 | Passes, barely |
+| `text-gray-700` | about 10:1 | Passes |
+| `text-teal-600` | about 3.7:1 | Passes only for large text |
+| `text-teal-700` | about 5.4:1 | Passes |
+
+Look at the `teal-600` row: white text on `bg-teal-600` is also about 3.7:1. Enough for a big
+heading, not enough for normal button text. That's why the buttons in this module use
+`bg-teal-700`. The rule of thumb "white on level 600 and up" is a starting point, not a guarantee.
+Check the number.
+
+How to check: open your browser's DevTools, select the element, then click the color swatch in the
+Styles panel. Chrome and Firefox show the contrast ratio there. There are also contrast checker
+sites such as the WebAIM Contrast Checker.
+
+## Don't rely on color alone
+
+"Order #12" with a green dot, and "Order #13" with a yellow dot. What do they mean? People who are
+color blind, people using a screen reader, and you in bright sunlight can't tell them apart. Always
+add **text** or an icon with a different shape: "Ready for pickup", "Being cooked". The same goes
+for links inside a paragraph: underline them, don't rely on color alone.
+
+Watch this order page get fixed step by step:
+
+<PageTrace
+  caption="A name for the icon button, a current-page marker, enough contrast, and statuses that don't rely on color alone."
+  steps={[
+    {
+      say: "An icon button without a name, the current page marked only by color, a light gray note, and statuses that are just colored dots.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Orders</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="orders.html" class="font-bold text-teal-700">Orders</a>
+      </nav>
+      <button type="button" class="bg-gray-100 px-3 py-2 rounded-lg">🔔</button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Order #12</li>
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Order #13</li>
+    </ul>
+    <p class="text-gray-400">Pick up your order at the counter.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "aria-label names the button 'Notifications', and aria-hidden makes the icon skipped.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Orders</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="orders.html" class="font-bold text-teal-700">Orders</a>
+      </nav>
+      <button type="button" aria-label="Notifications" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔔</span></button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Order #12</li>
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Order #13</li>
+    </ul>
+    <p class="text-gray-400">Pick up your order at the counter.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "aria-current=\"page\" announces the current page. It looks the same, but now screen readers know too.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Orders</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="orders.html" aria-current="page" class="font-bold text-teal-700">Orders</a>
+      </nav>
+      <button type="button" aria-label="Notifications" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔔</span></button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Order #12</li>
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Order #13</li>
+    </ul>
+    <p class="text-gray-400">Pick up your order at the counter.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Statuses are written in words, and the dots are now just decoration (aria-hidden). The note uses gray-700, about 10:1.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Orders</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="orders.html" aria-current="page" class="font-bold text-teal-700">Orders</a>
+      </nav>
+      <button type="button" aria-label="Notifications" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔔</span></button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-green-600"></span> Order #12: <strong>Ready for pickup</strong></li>
+      <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-amber-500"></span> Order #13: <strong>Being cooked</strong></li>
+    </ul>
+    <p class="text-gray-700">Pick up your order at the counter.</p>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Compare for yourself. Which lines are still comfortable to read? Also try changing `bg-teal-700`
+on the button to `bg-teal-500`, then to `bg-teal-800`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Contrast</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-2">
+    <p class="text-gray-300">gray-300: about 1.5:1, fails</p>
+    <p class="text-gray-400">gray-400: about 2.6:1, fails</p>
+    <p class="text-gray-500">gray-500: about 4.8:1, passes</p>
+    <p class="text-gray-700">gray-700: about 10:1, passes</p>
+    <p class="text-2xl font-bold text-teal-600">Large teal-600 text: about 3.7:1, passes</p>
+    <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg">White on teal-700</button>
+    <p>Order #12: <span aria-hidden="true">✅</span> <strong>Ready for pickup</strong></p>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  The answer checker can't measure contrast. In the exercises, the colors are given in the task. In
+  your own projects, check every text and background pair with DevTools.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A warung header with just enough ARIA"
+  steps={[
+    "Give the 🔍 button `aria-label=\"Search the menu\"`, then wrap the icon in `<span aria-hidden=\"true\">`.",
+    "In the `<nav>`, give the `Menu` link `aria-current=\"page\"`, because that's the page that's open.",
+    "Give the `Categories` button `aria-expanded=\"false\"` and `aria-controls=\"categories\"`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" class="underline">Home</a>
+        <a href="menu.html" class="underline font-bold text-teal-700">Menu</a>
+        <a href="contact.html" class="underline">Contact</a>
+      </nav>
+      <button type="button" class="bg-gray-100 px-3 py-2 rounded-lg">🔍</button>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Menu</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Categories</button>
+      <ul id="categories" hidden>
+        <li>Food</li>
+        <li>Drinks</li>
+      </ul>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "The search button has `aria-label=\"Search the menu\"`", selector: "button[aria-label=\"Search the menu\"]", count: 1 },
+    { name: "The search button's icon is wrapped in `<span aria-hidden=\"true\">`", selector: "button[aria-label=\"Search the menu\"] span[aria-hidden=\"true\"]", count: 1 },
+    { name: "The `Menu` link has `aria-current=\"page\"`", selector: "nav a[aria-current=\"page\"]", count: 1, text: "Menu" },
+    { name: "The `Categories` button has `aria-expanded=\"false\"`", selector: "button[aria-expanded=\"false\"]", text: "Categories" },
+    { name: "The `Categories` button points to its list with `aria-controls=\"categories\"`", selector: "button[aria-expanded]", attr: { "aria-controls": "categories" } },
+  ]}
+  hints={[
+    "Only one link may have `aria-current=\"page\"`: the link to the page that's open.",
+    "ARIA values are written as text: `aria-expanded=\"false\"`, not just `aria-expanded`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari Menu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" class="underline">Home</a>
+        <a href="menu.html" aria-current="page" class="underline font-bold text-teal-700">Menu</a>
+        <a href="contact.html" class="underline">Contact</a>
+      </nav>
+      <button type="button" aria-label="Search the menu" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔍</span></button>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Menu</h1>
+      <button type="button" aria-expanded="false" aria-controls="categories" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Categories</button>
+      <ul id="categories" hidden>
+        <li>Food</li>
+        <li>Drinks</li>
+      </ul>
+    </main>
+  </body>
+</html>`}
+  reflect="You added four ARIA attributes, but not a single `role`. Why does this page need no `role` at all?"
+>
+
+Bu Sari's menu header already uses the right tags. What's missing is information only the eye can
+see: the icon button's name, which page is current, and the state of the `Categories` button.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Order statuses that are clear to everyone"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Your Orders</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <main class="space-y-4">
+      <h1 class="text-3xl font-bold">Your Orders</h1>
+      <ul class="space-y-2">
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Order #12</li>
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Order #13</li>
+      </ul>
+      <p class="text-gray-400">Orders that are ready can be picked up at the counter.</p>
+      <div role="button" tabindex="0" class="inline-block bg-red-700 text-white px-4 py-2 rounded-lg">Cancel order #13</div>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "Each order has a written status inside a `<strong>`", selector: "li strong", count: 2 },
+    { name: "Order #12 is `Ready for pickup`", selector: "li strong", text: "Ready for pickup" },
+    { name: "Order #13 is `Being cooked`", selector: "li strong", text: "Being cooked" },
+    { name: "Both color dots have `aria-hidden=\"true\"`", selector: "li span[aria-hidden=\"true\"]", count: 2 },
+    { name: "The note `<p>` is `gray-700`", selector: "main > p", style: { color: "var(--color-gray-700)" } },
+    { name: "No more `role=\"button\"`", selector: "[role=\"button\"]", count: 0 },
+    { name: "`Cancel order #13` is a real `<button>`", selector: "button", text: "Cancel order #13" },
+  ]}
+  hints={[
+    "Write the status after the order number, for example `Order #12: <strong>Ready for pickup</strong>`.",
+    "Once there's status text, the color dot is just decoration. Decoration is hidden from screen readers with `aria-hidden=\"true\"`.",
+    "The first rule of ARIA: replace `<div role=\"button\" tabindex=\"0\">` with `<button type=\"button\">`. `role` and `tabindex` aren't needed anymore.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Your Orders</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <main class="space-y-4">
+      <h1 class="text-3xl font-bold">Your Orders</h1>
+      <ul class="space-y-2">
+        <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-green-600"></span> Order #12: <strong>Ready for pickup</strong></li>
+        <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-amber-500"></span> Order #13: <strong>Being cooked</strong></li>
+      </ul>
+      <p class="text-gray-700">Orders that are ready can be picked up at the counter.</p>
+      <button type="button" class="bg-red-700 text-white px-4 py-2 rounded-lg">Cancel order #13</button>
+    </main>
+  </body>
+</html>`}
+  reflect="Look at your answer as if every color were gray. Can you still tell which order is ready for pickup?"
+>
+
+This order status page only makes sense to people who can tell green from yellow. Fix it:
+
+- Write each order's status inside a `<strong>`: #12 `Ready for pickup`, #13 `Being cooked`. The
+  color dots can stay, but hide them from screen readers.
+- The `gray-400` note text has a contrast of only about 2.6:1. Change it to `gray-700`.
+- The cancel button is a `<div>` patched with ARIA. Replace it with the right element.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does the first rule of ARIA say?",
+      options: ["Always add a role to every element", "If a native HTML element already has the meaning and behavior, use it instead of ARIA", "Use aria-label on every link"],
+      answer: 1,
+      explanation: "ARIA only changes what's announced, not behavior. A real <button> can already be focused and pressed; <div role=\"button\"> can't.",
+    },
+    {
+      question: "Normal 16px text on a white background has a contrast ratio of 3.2:1. What does WCAG AA say?",
+      options: ["Passes, because it's above 3:1", "Fails, normal text needs at least 4.5:1", "Passes, because the background is white"],
+      answer: 1,
+      explanation: "3:1 is only enough for large text (24px, or about 18.7px bold) and UI parts. Normal text needs 4.5:1.",
+    },
+    {
+      question: "A form marks a wrong field only with a red border. What's missing?",
+      options: ["The border isn't thick enough", "Text explaining the problem, because color alone isn't visible to everyone", "The red isn't bright enough"],
+      answer: 1,
+      explanation: "Don't rely on color alone. Add a written message, then connect it with aria-describedby as in the forms lesson.",
+    },
+    {
+      question: "A cart button holds only a 🛒 icon. Which is correct?",
+      options: ["<button aria-label=\"Cart\"><span aria-hidden=\"true\">🛒</span></button>", "<button aria-hidden=\"true\">🛒</button>", "<div aria-label=\"Cart\">🛒</div>"],
+      answer: 0,
+      explanation: "The button needs a name, and its decorative icon is hidden. aria-hidden on the button itself makes the button vanish for screen readers.",
+    },
+  ]}
+/>
+
+## Summary
+
+- The first rule of ARIA: use a native HTML element when there is one. ARIA only changes what's
+  announced, not behavior.
+- `aria-label` names icon buttons. `aria-hidden="true"` hides decorative icons (never on focusable
+  elements).
+- `aria-current="page"` marks the current page's link. `aria-expanded` and `aria-controls` go on
+  open-close buttons. For simple cases, `<details>` is enough.
+- WCAG AA minimum contrast: 4.5:1 for normal text, 3:1 for large text and UI parts. Check with
+  DevTools.
+- Don't rely on color alone: add text or an icon, and underline links inside paragraphs.

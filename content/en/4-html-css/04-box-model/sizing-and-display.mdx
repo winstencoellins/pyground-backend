@@ -1,0 +1,370 @@
+---
+title: Sizing and Display
+slug: sizing-and-display
+stage: 4
+module: The Box Model
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Set the width and height of boxes, meet block, inline, and inline-block, and center a page with margin auto.
+---
+
+# Sizing and Display
+
+In the last lesson you set the space around a box. Now we'll set the **size** of the box itself,
+and how boxes **line up**: stacked downward or side by side.
+
+## width, max-width, and height
+
+| Property | Example | Meaning |
+| --- | --- | --- |
+| `width` | `300px`, `50%` | The box's width |
+| `max-width` | `600px` | The largest width allowed; it can be narrower on a small screen |
+| `height` | `100px` | The box's height |
+
+A `%` value is measured against the **parent** box. `width: 50%` inside `<body>` means half
+the width of the page.
+
+<Callout type="tip">
+  For the width of a page, `max-width` beats `width`. With `width: 600px`, a 375px-wide phone has
+  to scroll sideways. With `max-width: 600px`, the box is 600px wide on a laptop and shrinks
+  automatically on a phone.
+</Callout>
+
+You usually don't need `height`: a box grows as tall as its content. If you fix the height and
+the content grows, the text can spill out of the box.
+
+## Block, inline, and inline-block
+
+Every element has a default `display` value that decides how it lines up:
+
+| `display` | Example elements | Behavior |
+| --- | --- | --- |
+| `block` | `<div>`, `<p>`, `<h1>`, `<ul>` | Starts on a new line and stretches to the parent's full width |
+| `inline` | `<a>`, `<span>`, `<strong>` | Flows inside a line of text; `width`, `height`, and top/bottom margins are ignored |
+| `inline-block` | (you choose) | Sits side by side like inline, but can be sized like block |
+
+You can change `display` with CSS. Watch this navigation menu:
+
+<PageTrace
+  caption="display decides whether boxes stack downward or sit side by side."
+  steps={[
+    {
+      say: "The three <a> links are inline: they line up like words in a sentence. Their padding shows, but width is ignored.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <nav>
+      <a href="#">Menu</a>
+      <a href="#">Location</a>
+      <a href="#">Contact</a>
+    </nav>
+  </body>
+</html>`,
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+}`,
+    },
+    {
+      say: "display: block gives each link a full line of its own, so they stack downward.",
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+  display: block;
+}`,
+    },
+    {
+      say: "display: inline-block: side by side again, but now width: 100px applies. All three are the same width.",
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+  display: inline-block;
+}`,
+    },
+    {
+      say: "text-align: center tidies the text inside each box. That's a simple navigation menu.",
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+  display: inline-block;
+  text-align: center;
+}`,
+    },
+  ]}
+/>
+
+## Centering with margin: 0 auto
+
+Pages that are easy to read usually aren't as wide as a laptop screen; they're a column in the
+middle. Here's how: give the box a `max-width`, then `margin: 0 auto;`. That means `0` margin
+on top and bottom, and `auto` on the left and right: the browser splits the leftover space
+equally between the two sides.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="container">
+      <h1>Warung Bu Sari</h1>
+      <p>The best fried rice in the village, cooked with a secret family spice mix since 1998.</p>
+    </main>
+  </body>
+</html>`} css={`body {
+  background-color: #e5e7eb;
+}
+
+.container {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 16px;
+  background-color: white;
+}`} />
+
+<Callout type="warning">
+  `margin: 0 auto` only centers a **block** box that's narrower than its parent. Without a
+  `width` or `max-width`, a block box already fills its parent, so there's no leftover space to
+  split. To center the **text** inside a box, use `text-align: center`.
+</Callout>
+
+## Hiding with display: none
+
+`display: none;` removes an element from view completely, as if it weren't there. The element
+is still in the HTML; it just isn't drawn. Handy for hiding a dish that's sold out, for example.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Fried rice</p>
+    <p class="sold-out">Rendang (sold out)</p>
+    <p>Fried noodles</p>
+  </body>
+</html>`} css={`.sold-out {
+  display: none;
+}`} />
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A centered warung page"
+  steps={[
+    "In the `.container` rule, add `max-width: 500px;` and `margin: 0 auto;`.",
+    "Write a `nav a` rule with `display: inline-block;` and `width: 90px;`.",
+    "Write a `.sold-out` rule with `display: none;`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="container">
+      <nav>
+        <a href="#">Menu</a>
+        <a href="#">Location</a>
+      </nav>
+      <h1>Warung Bu Sari</h1>
+      <p>Fried rice</p>
+      <p class="sold-out">Rendang</p>
+      <p>Iced tea</p>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.container {
+  background-color: white;
+  padding: 16px;
+}
+` }}
+  checks={[
+    { name: "`.container` has `max-width: 500px`", selector: ".container", style: { "max-width": "500px" } },
+    { name: "Links in `nav` are `90px` wide (needs `display: inline-block`, since an inline `<a>` ignores `width`)", selector: "nav a", style: { width: "90px" } },
+    { name: "`.sold-out` is hidden with `display: none`", selector: ".sold-out", style: { display: "none" } },
+    { name: "The other paragraphs still show", selector: "p:not(.sold-out)", count: 2, style: { display: "block" } },
+  ]}
+  hints={[
+    "`max-width` and `margin` go inside the existing `.container` rule.",
+    "Without `display: inline-block`, `width` on an `<a>` is ignored because `<a>` is inline.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="container">
+      <nav>
+        <a href="#">Menu</a>
+        <a href="#">Location</a>
+      </nav>
+      <h1>Warung Bu Sari</h1>
+      <p>Fried rice</p>
+      <p class="sold-out">Rendang</p>
+      <p>Iced tea</p>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.container {
+  background-color: white;
+  padding: 16px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+nav a {
+  display: inline-block;
+  width: 90px;
+}
+
+.sold-out {
+  display: none;
+}` }}
+  reflect="Try removing `max-width` but keeping `margin: 0 auto`. Why isn't the page centered anymore?"
+>
+
+Tidy up the warung's page: the content becomes a centered column, the navigation links are the
+same width, and the sold-out rendang is hidden.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Cake shop display case"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Mawar Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>On Display Today</h1>
+      <span class="cake">Pandan sponge</span>
+      <span class="cake">Layer cake</span>
+      <span class="cake empty">Klepon</span>
+      <span class="cake">Kue lumpur</span>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `.cake {
+  background-color: #fce7f3;
+  padding: 12px;
+  margin: 4px;
+}
+` }}
+  checks={[
+    { name: "`<main>` is at most `640px` wide", selector: "main", style: { "max-width": "640px" } },
+    { name: "`.cake` is `120px` wide (needs `display: inline-block`)", selector: ".cake", style: { width: "120px" } },
+    { name: "`.cake` is `60px` tall", selector: ".cake", style: { height: "60px" } },
+    { name: "The `.empty` cake doesn't show", selector: ".empty", style: { display: "none" } },
+  ]}
+  hints={[
+    "`<span>` is inline, so `width` and `height` don't apply yet. Change its `display` first.",
+    "The empty cake has two classes: `cake` and `empty`. Write the `.empty` rule after `.cake` so it wins.",
+    "For `<main>`, use `max-width` and then `margin: 0 auto` to center it.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Mawar Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>On Display Today</h1>
+      <span class="cake">Pandan sponge</span>
+      <span class="cake">Layer cake</span>
+      <span class="cake empty">Klepon</span>
+      <span class="cake">Kue lumpur</span>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `main {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.cake {
+  background-color: #fce7f3;
+  padding: 12px;
+  margin: 4px;
+  display: inline-block;
+  width: 120px;
+  height: 60px;
+}
+
+.empty {
+  display: none;
+}` }}
+  reflect="`.cake` and `.empty` both set `display` for the Klepon. Why does the order of the rules in `style.css` matter here?"
+>
+
+Mawar Cake Shop shows off its cakes like a display case. In `style.css`:
+
+- `<main>` is at most `640px` wide and sits in the middle of the page.
+- Each `.cake` sits side by side, sized `120px` x `60px`.
+- A cake that's sold out (class `empty`) doesn't show.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "You give a <span> the rule width: 200px, but its width doesn't change. Why?",
+      options: ["200px is too big", "<span> is inline, so width is ignored", "width must be written in %"],
+      answer: 1,
+      explanation: "Inline elements ignore width and height. Switch to display: inline-block or block.",
+    },
+    {
+      question: "What does margin: 0 auto need in order to center a <div>?",
+      options: ["text-align: center", "A width smaller than its parent, such as a max-width", "display: inline"],
+      answer: 1,
+      explanation: "auto splits the leftover space between left and right. Without a smaller width, there's nothing left over.",
+    },
+    {
+      question: "Why is max-width: 600px friendlier to phones than width: 600px?",
+      options: ["max-width lets the box shrink on smaller screens", "max-width loads faster", "There's no difference"],
+      answer: 0,
+      explanation: "width forces 600px even on a 375px screen. max-width only caps the largest width.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `width`, `height`, and `max-width` set a box's size; `%` is measured against the parent.
+- Use `max-width` for the page width so it still fits on a phone.
+- `block` stacks and fills the parent, `inline` flows in the text, `inline-block` sits side by side but can be sized.
+- `max-width` + `margin: 0 auto` centers a block box.
+- `display: none` hides an element completely.

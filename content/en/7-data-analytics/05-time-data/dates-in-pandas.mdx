@@ -1,0 +1,354 @@
+---
+title: Dates in pandas
+slug: dates-in-pandas
+stage: 7
+module: Time Data
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Turn date text into real dates, pull out the day and month, and filter a date range.
+---
+
+# Dates in pandas
+
+Bu Sari has new questions: *which day is the busiest? How many portions did I sell last week?* All
+the answers are in the `date` column. The problem: to pandas, that column is still plain **text**.
+The text `"2026-01-05"` has no idea it's a Monday.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.dtypes)
+print(df.loc[0, "date"])`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+The `date` column has type `str`, just like `item`. In this lesson you turn it into real dates, so
+pandas can answer questions about time.
+
+## pd.to_datetime()
+
+`pd.to_datetime()` turns a column of text into a column of dates. Store the result back in the same
+column, the way you'd replace the value of a variable.
+
+<CodeTrace caption="The same text becomes a Timestamp, and then pandas can work out day names and compare dates." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["date"] = pd.to_datetime(df["date"])
+df["day"] = df["date"].dt.day_name()
+late = df[df["date"] >= "2026-01-08"]
+print(len(late), "sales since Thursday")
+print(late["portions"].sum(), "portions")`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "The log is read. The date in the first row is still plain text.", vars: { "df.loc[0, \"date\"]": "'2026-01-05'", "str(df[\"date\"].dtype)": "'str'" } },
+  { line: 4, say: "pd.to_datetime() turns each text into a Timestamp, a real date. The column type is now datetime64.", vars: { "df.loc[0, \"date\"]": "Timestamp('2026-01-05 00:00:00')", "str(df[\"date\"].dtype)": "'datetime64[us]'" } },
+  { line: 5, say: "Now that it's a date, pandas knows the day. .dt.day_name() gives the day name for every row.", vars: { "df.loc[0, \"day\"]": "'Monday'", "df.loc[9, \"day\"]": "'Friday'" } },
+  { line: 6, say: "Dates can be compared like numbers. The text \"2026-01-08\" is turned into a date for the comparison.", vars: { "len(late)": "4" } },
+  { line: 7, say: "Four sales happened on 8 and 9 January.", out: "4 sales since Thursday" },
+  { line: 8, say: "Their portions: 3 + 4 + 5 + 1.", out: "13 portions" },
+]} />
+
+The column type is now `datetime64[us]`. The time `00:00:00` shows up because every date in pandas
+also stores a time. This CSV has no times, so they're all midnight.
+
+<Callout type="tip">
+  You can also convert while reading: `pd.read_csv("sales.csv", parse_dates=["date"])`. The result
+  is the same as `read_csv` followed by `pd.to_datetime`.
+</Callout>
+
+## Taking dates apart with .dt
+
+Text columns have `.str`. Date columns have `.dt`, the door to the parts of a date:
+
+| Code | Result for 2026-01-05 |
+| --- | --- |
+| `.dt.day_name()` | `Monday` |
+| `.dt.month_name()` | `January` |
+| `.dt.dayofweek` | `0` (Monday = 0, Tuesday = 1, ..., Sunday = 6) |
+| `.dt.day` | `5` (day of the month) |
+| `.dt.month` | `1` |
+| `.dt.year` | `2026` |
+| `.dt.date` | `2026-01-05` (the date only, no time) |
+
+`day_name()` and `month_name()` take parentheses because they're methods. The others don't.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv", parse_dates=["date"])
+df["day"] = df["date"].dt.day_name()
+df["day_number"] = df["date"].dt.dayofweek
+df["month"] = df["date"].dt.month_name()
+print(df[["date", "day", "day_number", "month"]].head(4))`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+A single Timestamp has the same methods: `df["date"].min().day_name()` gives `'Monday'`, the day of
+the earliest date.
+
+## Filtering a date range
+
+Once it's a date column, you can compare it with `>=`, `<`, and friends. For "from this date to that
+date", use `.between(start, end)`. Both ends are included.
+
+You can also subtract two dates. The result is a time difference, and `.days` gives the number of
+days.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv", parse_dates=["date"])
+
+middle = df[df["date"].between("2026-01-06", "2026-01-08")]
+print(len(middle), "sales on 6-8 January")
+print(middle["portions"].sum(), "portions")
+
+gap = df["date"].max() - df["date"].min()
+print(gap)
+print(gap.days, "days")`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## Careful: day-first dates
+
+In Indonesia (and much of the world) dates are written day/month/year: `01/02/2026` means
+1 February. Unless you tell it otherwise, pandas guesses the American style (month/day/year) and
+reads it as **2 January**. Run this and look at the first row:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("expenses.csv")
+print(pd.to_datetime(df["date"].head(3)))
+print()
+df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
+print(df["date"].head(3))`} files={{ "expenses.csv": `date,category,amount
+01/02/2026,Food,25000
+02/02/2026,Transport,12000
+03/02/2026,Food,30000
+05/02/2026,Phone,50000
+07/02/2026,Food,42000
+07/02/2026,Movie,45000
+08/02/2026,Food,38000
+09/02/2026,Transport,15000
+10/02/2026,Food,28000
+12/02/2026,Laundry,35000
+14/02/2026,Food,55000` }} />
+
+The wrong guess is silent: no error, just the wrong month. On the whole column, pandas eventually
+meets `14/02/2026`, and since there is no 14th month, only then does it raise a `ValueError`. The fix:
+state the format with `format="%d/%m/%Y"`. The codes `%d`, `%m`, and `%Y` are the same ones you used
+with the `datetime` module.
+
+<Callout type="warning">
+  Always check the first few dates after `pd.to_datetime`. Misread dates don't crash your program,
+  but they make every time calculation wrong.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="What day was it?"
+  steps={[
+    "Run the program first. All three lines print `Ellipsis`.",
+    "Below `read_csv`, convert the date column: `df[\"date\"] = pd.to_datetime(df[\"date\"])`.",
+    "Replace the first `...` with the day name of the earliest date: `df[\"date\"].min().day_name()`.",
+    "For the second `...`, filter 6 to 8 January with `.between()`, then add up the portions column.",
+    "For the third `...`, subtract the first date from the last one and take `.days`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("First day:", ...)
+print("Portions 6-8 January:", ...)
+print("Log covers:", ..., "days")
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "First day: Monday\nPortions 6-8 January: 21\nLog covers: 4 days" },
+  ]}
+  hints={[
+    "`.min()` on a date column gives one Timestamp, and a Timestamp has a `.day_name()` method too.",
+    "`df[df[\"date\"].between(\"2026-01-06\", \"2026-01-08\")]` keeps the rows for 6, 7, and 8 January. Both ends count.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["date"] = pd.to_datetime(df["date"])
+print("First day:", df["date"].min().day_name())
+middle = df[df["date"].between("2026-01-06", "2026-01-08")]
+print("Portions 6-8 January:", middle["portions"].sum())
+print("Log covers:", (df["date"].max() - df["date"].min()).days, "days")`}
+  reflect="The log spans 5 calendar days (5 to 9 January), but the difference is 4 days. Why? How would you count the number of days that were logged?"
+>
+
+Bu Sari wants a time summary of her log: which day it starts on, how many portions were sold from
+6 to 8 January, and how many days lie between the first and the last sale:
+
+```
+First day: Monday
+Portions 6-8 January: 21
+Log covers: 4 days
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Weekend spender?"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "expenses.csv": `date,category,amount
+01/02/2026,Food,25000
+02/02/2026,Transport,12000
+03/02/2026,Food,30000
+05/02/2026,Phone,50000
+07/02/2026,Food,42000
+07/02/2026,Movie,45000
+08/02/2026,Food,38000
+09/02/2026,Transport,15000
+10/02/2026,Food,28000
+12/02/2026,Laundry,35000
+14/02/2026,Food,55000` }}
+  solutionFiles={{ "expenses.csv": `date,category,amount
+01/02/2026,Food,25000
+02/02/2026,Transport,12000
+03/02/2026,Food,30000
+05/02/2026,Phone,50000
+07/02/2026,Food,42000
+07/02/2026,Movie,45000
+08/02/2026,Food,38000
+09/02/2026,Transport,15000
+10/02/2026,Food,28000
+12/02/2026,Laundry,35000
+14/02/2026,Food,55000` }}
+  tests={[
+    { output: "Weekend expenses: 5 times\nWeekend total: 205000\nLog spans: 13 days" },
+  ]}
+  hints={[
+    "Open the `expenses.csv` tab. The dates are day/month/year, so you need `format=\"%d/%m/%Y\"`.",
+    "Saturday and Sunday have `.dt.dayofweek` 5 and 6, so the weekend is `dayofweek >= 5`.",
+    "The span is the difference between the last and the first date, in days.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("expenses.csv")
+df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")
+weekend = df[df["date"].dt.dayofweek >= 5]
+print("Weekend expenses:", len(weekend), "times")
+print("Weekend total:", weekend["amount"].sum())
+print("Log spans:", (df["date"].max() - df["date"].min()).days, "days")`}
+  reflect={"You can pick the weekend with `dayofweek >= 5` or with `.dt.day_name().isin([\"Saturday\", \"Sunday\"])`. Which one is easier for a friend to read?"}
+>
+
+Bayu feels his money disappears fastest on weekends. His log is in `expenses.csv`, with dates
+written the Indonesian way (day/month/year). Count how many times he spent money on a Saturday or
+Sunday, what that adds up to, and how many days the log spans:
+
+```
+Weekend expenses: 5 times
+Weekend total: 205000
+Log spans: 13 days
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("sales.csv", parse_dates=["date"])
+print(df["date"].dt.dayofweek.max())`,
+      question: "The sales log covers 5 to 9 January 2026 (Monday to Friday). What is printed?",
+      options: ["4", "5", "9", "Friday"],
+      answer: 0,
+      explanation: "dayofweek counts from Monday = 0, so Friday = 4. The largest value is 4.",
+    },
+    {
+      question: "A date column holds text like \"25/12/2026\". Which line reads it correctly?",
+      options: [
+        "pd.to_datetime(df[\"date\"])",
+        "pd.to_datetime(df[\"date\"], format=\"%d/%m/%Y\")",
+        "df[\"date\"].dt.date",
+      ],
+      answer: 1,
+      explanation: "Without a format, pandas guesses month/day/year. .dt only works once the column holds dates.",
+    },
+    {
+      question: "What does df[df[\"date\"].between(\"2026-01-06\", \"2026-01-08\")] give?",
+      options: [
+        "The rows for 6, 7, and 8 January",
+        "Only the rows for 7 January",
+        "The rows for 6 and 7 January",
+      ],
+      answer: 0,
+      explanation: "between() includes both ends.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Dates from a CSV start out as text (`str`). Convert them with `pd.to_datetime(df["date"])` or `read_csv(..., parse_dates=["date"])`.
+- Day-first dates (day/month/year) need `format="%d/%m/%Y"`. Always check the result.
+- `.dt` opens up the parts of a date: `.dt.day_name()`, `.dt.month_name()`, `.dt.dayofweek` (Monday = 0), `.dt.day`, `.dt.month`, `.dt.year`, `.dt.date`.
+- Filter by time with `>=`, `<`, or `.between(start, end)` (both ends included).
+- Two dates can be subtracted; `.days` gives the difference in days.

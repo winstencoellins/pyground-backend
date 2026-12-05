@@ -1,0 +1,469 @@
+---
+title: CSS Variables
+slug: custom-properties
+stage: 5
+module: Modern CSS
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Store colors and sizes in CSS variables, use them with var(), and retheme a whole page from one place.
+---
+
+# CSS Variables
+
+Picture Bu Sari's main brand color, teal, used in twenty places: the header, buttons, links,
+card borders. One day Bu Sari wants orange instead. You have to find and replace twenty lines,
+and you'll surely miss one.
+
+CSS has an answer: **custom properties**, usually called **CSS variables**. You write the
+color once, give it a name, and use that name anywhere.
+
+In this module we go back to **plain CSS** in style.css, no Tailwind. Why? Because these
+features are the foundation of modern CSS, and Tailwind v4 itself is built on them. Remember
+`var(--color-teal-600)` from the Tailwind Basics module? That's a CSS variable. Every Tailwind
+color is a custom property.
+
+## Declaring and using a variable
+
+A CSS variable has two parts:
+
+- **Declaration**: a name starting with two dashes, like `--brand: teal;`. Usually written on
+  `:root`, the topmost element (`<html>`), so the whole page can use it.
+- **Use**: `var(--brand)` wherever you would normally write the value.
+
+Change `teal` on the `--brand` line to `#c2410c` (orange), and watch the header, button, and
+link change together:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Bu Sari's Warung</header>
+    <p>Special fried rice, today only. <a href="#menu">See the menu</a></p>
+    <button class="btn">Order now</button>
+  </body>
+</html>`} css={`:root {
+  --brand: teal;
+  --space: 16px;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: var(--space);
+}
+
+a {
+  color: var(--brand);
+}
+
+.btn {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px var(--space);
+}`} />
+
+Variables aren't only for colors. `--space: 16px` stores a size. Anything that can be a CSS
+value can live in a variable.
+
+Watch how one variable spreads across the page:
+
+<PageTrace
+  caption="One declaration on :root, used in many places. Changing one line changes all of them."
+  steps={[
+    {
+      say: "A page with the color written directly in two places. To change the color, you edit two lines.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Bu Sari's Warung</header>
+    <button class="btn">Order now</button>
+  </body>
+</html>`,
+      css: `header {
+  background-color: teal;
+  color: white;
+  padding: 16px;
+}
+
+.btn {
+  background-color: teal;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+    {
+      say: "Declare --brand on :root. Nothing changes yet: a variable only matters once something uses it.",
+      css: `:root {
+  --brand: teal;
+}
+
+header {
+  background-color: teal;
+  color: white;
+  padding: 16px;
+}
+
+.btn {
+  background-color: teal;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+    {
+      say: "Replace both colors with var(--brand). It looks the same, but the color now comes from one place.",
+      css: `:root {
+  --brand: teal;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.btn {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+    {
+      say: "Change one line on :root to orange. The header and the button change at once.",
+      css: `:root {
+  --brand: #c2410c;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.btn {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+  ]}
+/>
+
+## Fallback values
+
+What if the variable was never declared? `var()` takes a second value as a **fallback**:
+`var(--accent, gray)` means "use `--accent`, but if it doesn't exist, use `gray`".
+
+```css
+.note {
+  color: var(--accent, gray);
+}
+```
+
+Fallbacks help components used on many pages: the component still looks reasonable even when
+a page forgets to declare the variable.
+
+## Overriding a variable in one section
+
+CSS variables are **inherited** by children, just like `color`. That means you can override
+one in a single section. Everything inside that section uses the new value; the rest stays.
+
+```css
+:root {
+  --brand: teal;
+}
+
+.promo {
+  --brand: #c2410c;
+}
+```
+
+The button inside `.promo` turns orange, other buttons stay teal, even though the `.btn` rule
+is written only once with `var(--brand)`.
+
+## Dark mode
+
+Lots of people set their phone or laptop to dark mode. CSS can tell through the
+`prefers-color-scheme` media query. With variables, dark mode just overrides the values:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Bu Sari's Warung</h1>
+    <p>Open every day, 7 am to 9 pm.</p>
+    <section class="promo">
+      <p>Promo: free iced tea on orders over Rp50,000.</p>
+      <button class="btn">Get the promo</button>
+    </section>
+    <button class="btn">Order now</button>
+  </body>
+</html>`} css={`:root {
+  --brand: teal;
+  --bg: white;
+  --text: #1f2937;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111827;
+    --text: #f3f4f6;
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.promo {
+  --brand: #c2410c;
+  border: 2px solid var(--brand);
+  padding: 8px;
+}
+
+.btn {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`} />
+
+If your device is in light mode, the page above is light. Switch your device's appearance
+setting to dark, and the background and text switch too. The `body` rule doesn't change at all.
+
+<Callout type="info">
+  Check answer always looks at your page in **light mode**. So the values it checks are the ones
+  on `:root`, not the ones inside the `prefers-color-scheme: dark` block.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="One color for the whole warung"
+  steps={[
+    "In style.css, add a `:root { }` rule at the top, and inside it write `--brand: #0f766e;`.",
+    "In `header`, change `background-color: #0f766e;` to `background-color: var(--brand);`.",
+    "In `.btn`, replace the background color with `var(--brand)` too.",
+    "Now test it: change `--brand` to `#7c3aed`. The header and the button should both turn purple.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Bu Sari's Warung</header>
+    <p>Order in the app, delivered to your door.</p>
+    <button class="btn">Order now</button>
+  </body>
+</html>`}
+  files={{ "style.css": `header {
+  background-color: #0f766e;
+  color: white;
+  padding: 16px;
+}
+
+.btn {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  checks={[
+    { name: "`:root` declares `--brand: #7c3aed`", selector: "html", style: { "--brand": "#7c3aed" } },
+    { name: "The `header` background is purple `#7c3aed`", selector: "header", style: { "background-color": "#7c3aed" } },
+    { name: "The `.btn` background is purple `#7c3aed`", selector: ".btn", style: { "background-color": "#7c3aed" } },
+  ]}
+  hints={[
+    "A variable name always starts with two dashes: `--brand`. To use it, wrap it in `var()`: `var(--brand)`.",
+    "If the header and button don't change when you change `--brand`, some color is still written directly.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Bu Sari's Warung</header>
+    <p>Order in the app, delivered to your door.</p>
+    <button class="btn">Order now</button>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `:root {
+  --brand: #7c3aed;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.btn {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  reflect="You changed the color of the whole page by editing one line. What else on this page would fit nicely in a variable?"
+>
+
+Bu Sari can't decide on a color for her warung. Today it's teal, tomorrow maybe purple. Make
+the color changeable from one place, then switch it to purple `#7c3aed`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="An orange promo box"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Bu Rina's Cake Shop</h1>
+    <button class="btn">See all cakes</button>
+    <section class="promo">
+      <h2>Eid promo</h2>
+      <p class="note">While stocks last.</p>
+      <button class="btn">Order nastar</button>
+    </section>
+  </body>
+</html>`}
+  files={{ "style.css": `:root {
+  --brand: #be185d;
+}
+
+.btn {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}
+
+.promo {
+  padding: 12px;
+}
+
+.note {
+}` }}
+  checks={[
+    { name: "`--brand` on `:root` stays `#be185d`", selector: "html", style: { "--brand": "#be185d" } },
+    { name: "The button outside the promo stays pink `#be185d`", selector: "body > .btn", style: { "background-color": "#be185d" } },
+    { name: "`.promo` overrides `--brand` to `#c2410c`", selector: ".promo", style: { "--brand": "#c2410c" } },
+    { name: "The button inside `.promo` is orange `#c2410c`", selector: ".promo .btn", style: { "background-color": "#c2410c" } },
+    { name: "`.promo` has a `2px` border in the `--brand` color", selector: ".promo", style: { "border-top-width": "2px", "border-top-color": "#c2410c" } },
+    { name: "`.note` uses `var(--accent, gray)`, so it's gray", selector: ".note", style: { color: "gray" } },
+  ]}
+  hints={[
+    "You don't need to touch the `.btn` rule. Just write `--brand: #c2410c;` inside `.promo`.",
+    "The border: `border: 2px solid var(--brand);` on `.promo`. Since `--brand` is overridden there, the border is orange too.",
+    "`--accent` is deliberately not declared anywhere, so `var(--accent, gray)` uses its fallback.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Bu Rina's Cake Shop</h1>
+    <button class="btn">See all cakes</button>
+    <section class="promo">
+      <h2>Eid promo</h2>
+      <p class="note">While stocks last.</p>
+      <button class="btn">Order nastar</button>
+    </section>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `:root {
+  --brand: #be185d;
+}
+
+.btn {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}
+
+.promo {
+  --brand: #c2410c;
+  border: 2px solid var(--brand);
+  padding: 12px;
+}
+
+.note {
+  color: var(--accent, gray);
+}` }}
+  reflect="The `.btn` rule is written once, yet the buttons have two colors. What makes that possible?"
+>
+
+Bu Rina wants her Eid promo box to stand out: everything inside `.promo` uses orange
+`#c2410c`, including its button and the box's border (`2px`, solid). The button outside the
+promo stays pink. The `.note` text uses the color `var(--accent, gray)`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which is the right way to use the variable --brand?",
+      options: ["color: --brand;", "color: var(--brand);", "color: $brand;"],
+      answer: 1,
+      explanation: "You declare a variable with --name and use it with var(--name).",
+    },
+    {
+      question: "What does color: var(--accent, gray) give if --accent isn't declared anywhere?",
+      options: ["Gray text", "Black text, because the rule is ignored", "An error on the page"],
+      answer: 0,
+      explanation: "The second value in var() is the fallback. It's used when the variable doesn't exist.",
+    },
+    {
+      question: ":root has --brand: teal, and .promo has --brand: orange. What is var(--brand) for a button inside .promo?",
+      options: ["teal", "orange", "It depends on the button's position in the HTML"],
+      answer: 1,
+      explanation: "Variables are inherited, and the nearest value wins. A button inside .promo inherits the value from .promo.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Declare a variable with `--name: value;`, usually on `:root`, then use it with `var(--name)`.
+- Changing one variable changes every place that uses it.
+- `var(--x, gray)` uses `gray` if `--x` doesn't exist.
+- Variables are inherited, so you can override them in one section of the page.
+- Dark mode just overrides variables inside `@media (prefers-color-scheme: dark)`.
+- Tailwind v4 colors like `--color-teal-600` are CSS variables too.

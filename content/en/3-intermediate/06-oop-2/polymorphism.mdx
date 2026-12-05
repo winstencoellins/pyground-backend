@@ -1,0 +1,359 @@
+---
+title: Polymorphism
+slug: polymorphism
+stage: 3
+module: OOP Part 2
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Call the same method on different objects, and let each object decide for itself how it works.
+---
+
+# Polymorphism
+
+A village online shop offers several couriers. You can ask every one of them "how much to send
+a 2 kg parcel?", but each works it out in its own way. This is the third pillar of OOP,
+**polymorphism** ("many forms"): **the same method call behaves differently depending on the
+object**.
+
+## One call, many behaviours
+
+The three courier classes below have a method with the same name, `delivery_fee(weight)`. The
+loop at the bottom doesn't care which courier it's holding. It just calls the method.
+
+<Playground initialCode={`class RegularCourier:
+    def delivery_fee(self, weight):
+        return weight * 9000
+
+class ExpressCourier:
+    def delivery_fee(self, weight):
+        return weight * 15000 + 5000
+
+class MotorbikeCourier:
+    def delivery_fee(self, weight):
+        if weight > 5:
+            return 40000
+        return 20000
+
+for courier in [RegularCourier(), ExpressCourier(), MotorbikeCourier()]:
+    print(type(courier).__name__, courier.delivery_fee(2))`} />
+
+<CodeTrace caption="Watch the same line, courier.delivery_fee(2), jump to a different method on each pass." code={`class RegularCourier:
+    def delivery_fee(self, weight):
+        return weight * 9000
+
+class ExpressCourier:
+    def delivery_fee(self, weight):
+        return weight * 15000 + 5000
+
+for courier in [RegularCourier(), ExpressCourier()]:
+    fee = courier.delivery_fee(2)
+    print(type(courier).__name__, fee)`} steps={[
+  { line: 9, say: "First pass: courier holds a RegularCourier object.", vars: { "type(courier).__name__": "'RegularCourier'" } },
+  { line: 10, say: "Python looks for delivery_fee in that object's class, RegularCourier." },
+  { line: 3, say: "RegularCourier's version runs: 2 kg times 9000." },
+  { line: 10, say: "The result comes back and is stored in fee.", vars: { fee: "18000" } },
+  { line: 11, say: "The class name and fee are printed.", out: "RegularCourier 18000" },
+  { line: 9, say: "Second pass: courier is now an ExpressCourier object.", vars: { "type(courier).__name__": "'ExpressCourier'" } },
+  { line: 10, say: "Exactly the same line, but a different object." },
+  { line: 7, say: "This time ExpressCourier's version runs." },
+  { line: 10, say: "A different result from the same call.", vars: { fee: "35000" } },
+  { line: 11, say: "One loop, two behaviours. That's polymorphism.", out: "ExpressCourier 35000" },
+]} />
+
+## Without polymorphism: a pile of `if`s
+
+Compare a program that stores the courier type as text and decides everything in one
+function:
+
+<Playground initialCode={`def delivery_fee(kind, weight):
+    if kind == "regular":
+        return weight * 9000
+    elif kind == "express":
+        return weight * 15000 + 5000
+    elif kind == "motorbike":
+        return 20000
+    return 0
+
+for kind in ["regular", "express", "motorbike"]:
+    print(kind, delivery_fee(kind, 2))`} />
+
+It works, but every new courier means another `elif` in the same function, which keeps
+growing. With polymorphism, a new courier is just a new class with a `delivery_fee` method.
+The loop doesn't change at all.
+
+## Overriding is polymorphism
+
+In the previous lesson you overrode methods in subclasses. That's polymorphism too: every
+object is a `Courier`, but each subclass answers `delivery_fee` in its own way, while other
+methods such as `info()` are written once in the parent.
+
+<Playground initialCode={`class Courier:
+    name = "Courier"
+
+    def delivery_fee(self, weight):
+        return weight * 10000
+
+    def info(self, weight):
+        return f"{self.name}: Rp{self.delivery_fee(weight):,}"
+
+class RegularCourier(Courier):
+    name = "Regular"
+
+    def delivery_fee(self, weight):
+        return weight * 9000
+
+class ExpressCourier(Courier):
+    name = "Express"
+
+    def delivery_fee(self, weight):
+        return super().delivery_fee(weight) + 5000
+
+for courier in [RegularCourier(), ExpressCourier()]:
+    print(courier.info(3))`} />
+
+`info()` is written in `Courier` and calls `self.delivery_fee(weight)`. Which version runs is
+decided by the object, not by where `info()` was written.
+
+## Duck typing: no shared parent needed
+
+Python doesn't check the parent class before calling a method. As long as the object **has** a
+method with that name, the call works. This is called **duck typing**: "if it walks like a
+duck and quacks like a duck, treat it as a duck."
+
+<Playground initialCode={`class RegularCourier:
+    def delivery_fee(self, weight):
+        return weight * 9000
+
+class PickUpYourself:
+    def delivery_fee(self, weight):
+        return 0
+
+class AskTheNeighbour:
+    def __init__(self, tip):
+        self.tip = tip
+
+    def delivery_fee(self, weight):
+        return self.tip
+
+options = [RegularCourier(), PickUpYourself(), AskTheNeighbour(5000)]
+for o in options:
+    print(type(o).__name__, o.delivery_fee(4))`} />
+
+`PickUpYourself` and `AskTheNeighbour` aren't couriers at all, but both fit in the same place
+because they have `delivery_fee`.
+
+<Callout type="warning">
+  Duck typing only checks when the method is called. If one object lacks the method, you only
+  find out when the program reaches that line, as an `AttributeError`.
+</Callout>
+
+<Playground expectError initialCode={`class RegularCourier:
+    def delivery_fee(self, weight):
+        return weight * 9000
+
+class Umbrella:
+    pass
+
+for thing in [RegularCourier(), Umbrella()]:
+    print(thing.delivery_fee(2))`} />
+
+## Python's built-ins are polymorphic too
+
+You've been using polymorphism from the start without noticing. `len()` and `+` work on many
+kinds of data, and each kind decides what they mean:
+
+<Playground initialCode={`print(len("warung"))
+print(len(["tea", "coffee"]))
+print(len({"bakso": 15000, "soto": 12000, "es teh": 4000}))
+
+print(2 + 3)
+print("nasi " + "goreng")
+print([1, 2] + [3])`} />
+
+How does `len()` know how to count a list, a string and a dict? Each type has a special method
+`__len__`, and `+` calls `__add__`. In the *Special Methods* lesson coming up, you'll write
+these methods yourself, so your own objects work with `len()` and `+` too.
+
+## Exercise
+
+<Exercise
+  type="guided"
+  title="Send an announcement on every channel"
+  steps={[
+    "Click Run and type `Maths test on Monday at 7am`. The announcement only goes out by email and SMS so far.",
+    "Create a class `WhatsApp` with `__init__(self, number)` that stores the number.",
+    "Give `WhatsApp` a method `send(self, message)` that returns `f\"WhatsApp to {self.number}: {message}\"`. Its name must be exactly the same as the method in `Email` and `SMS`.",
+    "Add `WhatsApp(\"0813-2222\")` to the end of the `channels` list. The loop doesn't need to change. Run it, then click Check answer.",
+  ]}
+  starter={`class Email:
+    def __init__(self, address):
+        self.address = address
+
+    def send(self, message):
+        return f"Email to {self.address}: {message}"
+
+class SMS:
+    def __init__(self, number):
+        self.number = number
+
+    def send(self, message):
+        return f"SMS to {self.number}: {message[:20]}"
+
+# TODO: create a WhatsApp class with a send(message) method
+
+message = input("Announcement: ")
+channels = [Email("ani@school.id"), SMS("0812-1111")]
+for c in channels:
+    print(c.send(message))
+`}
+  tests={[
+    { input: ["Maths test on Monday at 7am"], output: "Email to ani@school.id: Maths test on Monday at 7am\nSMS to 0812-1111: Maths test on Monday\nWhatsApp to 0813-2222: Maths test on Monday at 7am" },
+    { input: ["No school"], output: "Email to ani@school.id: No school\nSMS to 0812-1111: No school\nWhatsApp to 0813-2222: No school" },
+  ]}
+  hints={[
+    "`WhatsApp` doesn't need to inherit from `Email` or `SMS`. It just needs a `send` method that takes `message`.",
+    "SMS cuts the message to 20 characters with `message[:20]`, but WhatsApp sends the whole message.",
+  ]}
+  solution={`class Email:
+    def __init__(self, address):
+        self.address = address
+
+    def send(self, message):
+        return f"Email to {self.address}: {message}"
+
+class SMS:
+    def __init__(self, number):
+        self.number = number
+
+    def send(self, message):
+        return f"SMS to {self.number}: {message[:20]}"
+
+class WhatsApp:
+    def __init__(self, number):
+        self.number = number
+
+    def send(self, message):
+        return f"WhatsApp to {self.number}: {message}"
+
+message = input("Announcement: ")
+channels = [Email("ani@school.id"), SMS("0812-1111"), WhatsApp("0813-2222")]
+for c in channels:
+    print(c.send(message))`}
+  reflect={"You added a new channel without touching the loop at all. Picture the version with an `if`/`elif` for every channel: which part would you have to change?"}
+>
+
+The school sends announcements through several channels. Each channel has a method
+`send(message)` that returns the text of the message sent. An SMS only fits the first 20
+characters.
+
+Add a `WhatsApp` channel to the number `0813-2222` that sends the whole message, for example
+`WhatsApp to 0813-2222: No school`, printed after the email and SMS.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Items by the piece and by weight"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3", "piece,Indomie,3500,5", "weight,Beras,12000,2.5", "piece,Telur,2500,10"], output: "Indomie: Rp17,500\nBeras: Rp30,000\nTelur: Rp25,000\nTotal: Rp72,500" },
+    { input: ["1", "weight,Gula,15000,0.5"], output: "Gula: Rp7,500\nTotal: Rp7,500" },
+    { input: ["2", "weight,Cabai,60000,0.25", "weight,Bawang,40000,0.3"], output: "Cabai: Rp15,000\nBawang: Rp12,000\nTotal: Rp27,000" },
+  ]}
+  hints={[
+    "`PieceItem` stores `name`, `price`, `quantity`. `WeighedItem` stores `name`, `price_per_kg`, `weight`. Both have a `total()` method.",
+    "A weighed item's total can be a fraction. Convert it with `int(...)` inside `total()`.",
+    "Once every item is made, one loop is enough: `for i in basket: print(f\"{i.name}: Rp{i.total():,}\")`.",
+  ]}
+  solution={`class PieceItem:
+    def __init__(self, name, price, quantity):
+        self.name = name
+        self.price = price
+        self.quantity = quantity
+
+    def total(self):
+        return self.price * self.quantity
+
+class WeighedItem:
+    def __init__(self, name, price_per_kg, weight):
+        self.name = name
+        self.price_per_kg = price_per_kg
+        self.weight = weight
+
+    def total(self):
+        return int(self.price_per_kg * self.weight)
+
+n = int(input("Number of items: "))
+basket = []
+for _ in range(n):
+    kind, name, price, amount = input("Item: ").split(",")
+    if kind == "piece":
+        basket.append(PieceItem(name, int(price), int(amount)))
+    else:
+        basket.append(WeighedItem(name, int(price), float(amount)))
+
+grand_total = 0
+for item in basket:
+    print(f"{item.name}: Rp{item.total():,}")
+    grand_total += item.total()
+print(f"Total: Rp{grand_total:,}")`}
+  reflect={"The two classes share no parent, yet the loop still works. When would you still want to give them a common parent?"}
+>
+
+At a warung, some goods are sold by the piece and some are weighed. Create two classes **with
+no shared parent**:
+
+- `PieceItem(name, price, quantity)`, total = price × quantity,
+- `WeighedItem(name, price_per_kg, weight)`, total = price per kg × weight, rounded down with
+  `int()`.
+
+Both have a `name` attribute and a `total()` method.
+
+The program asks for the number of items, then each item on one line:
+`piece,name,price,quantity` or `weight,name,price_per_kg,weight` (the weight may be a fraction,
+like `2.5`). Then, in **one loop** that only calls `total()`, print every item like
+`Beras: Rp30,000`, and finally `Total: Rp72,500`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does polymorphism mean?",
+      options: ["One class inherits from many classes", "The same method call behaves differently depending on the object", "Hiding attributes from outside the class"],
+      answer: 1,
+      explanation: "Polymorphism means one call, such as courier.delivery_fee(2), is answered differently by each object.",
+    },
+    {
+      question: "PickUpYourself inherits from nothing but has a delivery_fee method. Can it go in a loop that calls delivery_fee?",
+      options: ["No, it must inherit from Courier", "Yes, because Python only cares that the method exists (duck typing)", "Yes, but only with isinstance"],
+      answer: 1,
+      explanation: "Python doesn't check the parent class. As long as the method exists, the call works.",
+    },
+    {
+      question: "What happens if one object in the loop has no delivery_fee method?",
+      options: ["That object is skipped", "Python returns None", "An AttributeError when that line runs"],
+      answer: 2,
+      explanation: "Duck typing only checks when the method is called, so the error appears at the call.",
+    },
+    {
+      question: "Why does len() work on strings, lists and dicts?",
+      options: ["Because each type has its own __len__ method", "Because len() always counts letters", "Because all three inherit from the same class in your code"],
+      answer: 0,
+      explanation: "len() calls the object's __len__. Each type decides how to count.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **Polymorphism**: the same method call behaves differently depending on the object.
+- Overriding in a subclass is one form of polymorphism.
+- Duck typing: unrelated classes can still be used together as long as they have a method with
+  the same name.
+- If the method is missing, an `AttributeError` appears when that line runs.
+- Built-ins like `len()` and the `+` operator are polymorphic too, through `__len__` and `__add__`.

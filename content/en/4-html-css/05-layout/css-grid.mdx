@@ -1,0 +1,366 @@
+---
+title: CSS Grid
+slug: css-grid
+stage: 4
+module: Layout
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Arrange cards in rows and columns at once with display grid, grid-template-columns, and gap.
+---
+
+# CSS Grid
+
+Flexbox is great for **one direction**: a row of links, a line of buttons. But a warung's menu
+usually looks like a **set of boxes**: three cards per row, then the next row, with every
+column lined up. For two-direction layouts like that, CSS has **grid**.
+
+Try changing `repeat(3, 1fr)` to `repeat(2, 1fr)` in the style.css tab.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Chicken soup</div>
+      <div class="card">Iced tea</div>
+      <div class="card">Orange juice</div>
+      <div class="card">Crackers</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`} />
+
+## Columns first, rows follow
+
+Just like flexbox, grid goes on the **container**, and its direct children become the grid's
+contents. The difference: in a grid you define the **columns**. Rows are created
+automatically: once the columns are full, the next item drops to a new row.
+
+<PageTrace
+  caption="Grid: define the columns on the container, and the items fill the cells one by one from left to right."
+  steps={[
+    {
+      say: "Six plain <div>s stack downwards.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Chicken soup</div>
+      <div class="card">Iced tea</div>
+      <div class="card">Orange juice</div>
+      <div class="card">Crackers</div>
+    </div>
+  </body>
+</html>`,
+      css: `.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "display: grid alone changes nothing yet: a grid has one column by default.",
+      css: `.menu {
+  display: grid;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "grid-template-columns: 1fr 1fr 1fr creates three equal columns. The fourth card drops to the second row.",
+      css: `.menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "repeat(3, 1fr) is shorthand for 1fr 1fr 1fr. It looks exactly the same.",
+      css: `.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "gap adds space between the columns and between the rows at once.",
+      css: `.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+  ]}
+/>
+
+## The `fr` unit
+
+`fr` stands for **fraction**, one share of the remaining space. `1fr 1fr 1fr` splits the width
+into three equal shares. Columns don't have to be equal:
+
+| `grid-template-columns` value | Result |
+| --- | --- |
+| `1fr 1fr` | Two equal columns |
+| `repeat(4, 1fr)` | Four equal columns |
+| `2fr 1fr` | The left column is twice as wide as the right |
+| `200px 1fr` | The left column is a fixed 200px, the right fills the rest |
+
+`gap` is shorthand for two properties: `row-gap` (space between rows) and `column-gap` (space
+between columns). If you want different spacing, write both:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Chicken soup</div>
+      <div class="card">Iced tea</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  column-gap: 24px;
+  row-gap: 8px;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}`} />
+
+<Callout type="tip">
+  Flexbox or grid? If you only care about **one direction** (a navbar's row of links), use
+  flexbox. If the columns must **line up across rows** (a gallery, a list of cards), use grid.
+  Most pages use both.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A three-column menu"
+  steps={[
+    "Open the style.css tab. In the `.menu` rule, add `display: grid;`.",
+    "Still in `.menu`, add `grid-template-columns: repeat(3, 1fr);` for three equal columns.",
+    "Add `gap: 16px;` so the cards don't touch.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari's Menu</h1>
+    <div class="menu">
+      <div class="card">Fried rice<br>Rp15.000</div>
+      <div class="card">Chicken noodles<br>Rp12.000</div>
+      <div class="card">Chicken soup<br>Rp13.000</div>
+      <div class="card">Iced tea<br>Rp4.000</div>
+      <div class="card">Orange juice<br>Rp5.000</div>
+      <div class="card">Crackers<br>Rp2.000</div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.menu {
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}` }}
+  checks={[
+    { name: "`.menu` uses `display: grid`", selector: ".menu", style: { display: "grid" } },
+    { name: "Columns are `16px` apart", selector: ".menu", style: { "column-gap": "16px" } },
+    { name: "Rows are `16px` apart", selector: ".menu", style: { "row-gap": "16px" } },
+    { name: "All six `.card`s are still there", selector: ".menu > .card", count: 6 },
+  ]}
+  hints={[
+    "All the grid properties go on the container, `.menu`.",
+    "`gap: 16px;` sets both `column-gap` and `row-gap`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari's Menu</h1>
+    <div class="menu">
+      <div class="card">Fried rice<br>Rp15.000</div>
+      <div class="card">Chicken noodles<br>Rp12.000</div>
+      <div class="card">Chicken soup<br>Rp13.000</div>
+      <div class="card">Iced tea<br>Rp4.000</div>
+      <div class="card">Orange juice<br>Rp5.000</div>
+      <div class="card">Crackers<br>Rp2.000</div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 16px;
+}` }}
+  reflect="Bu Sari adds a seventh dish. Where will its card appear, and do you need to change the CSS?"
+>
+
+Bu Sari has six dishes. Arrange the cards in three equal columns, `16px` apart. Look at the
+preview: three columns means six cards fill two rows.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Available boarding house rooms"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Available rooms</h1>
+    <div class="rooms">
+      <div class="room">Room 1, Rp800.000/month</div>
+      <div class="room">Room 2, Rp850.000/month</div>
+      <div class="room">Room 5, Rp900.000/month</div>
+      <div class="room">Room 7, Rp1.000.000/month</div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.room {
+  border: 1px solid #94a3b8;
+  padding: 12px;
+}` }}
+  checks={[
+    { name: "`.rooms` uses `display: grid`", selector: ".rooms", style: { display: "grid" } },
+    { name: "Columns are `24px` apart", selector: ".rooms", style: { "column-gap": "24px" } },
+    { name: "Rows are `12px` apart", selector: ".rooms", style: { "row-gap": "12px" } },
+    { name: "All four `.room`s are still there", selector: ".rooms > .room", count: 4 },
+  ]}
+  hints={[
+    "Write a new rule for `.rooms` in style.css.",
+    "Two equal columns: `grid-template-columns: 1fr 1fr;` or `repeat(2, 1fr)`.",
+    "The spacings differ, so skip `gap`: write `column-gap` and `row-gap` separately.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Available rooms</h1>
+    <div class="rooms">
+      <div class="room">Room 1, Rp800.000/month</div>
+      <div class="room">Room 2, Rp850.000/month</div>
+      <div class="room">Room 5, Rp900.000/month</div>
+      <div class="room">Room 7, Rp1.000.000/month</div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.rooms {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 24px;
+  row-gap: 12px;
+}
+
+.room {
+  border: 1px solid #94a3b8;
+  padding: 12px;
+}` }}
+  reflect="Try changing the columns to `2fr 1fr`. Which rooms get wider, and why?"
+>
+
+The owner of Kos Melati (a boarding house) wants the room list shown in **two equal
+columns**. Columns `24px` apart, rows `12px` apart.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does grid-template-columns: repeat(4, 1fr) produce?",
+      options: ["Four equally tall rows", "Four equally wide columns", "One column 4fr wide"],
+      answer: 1,
+      explanation: "repeat(4, 1fr) equals 1fr 1fr 1fr 1fr: four columns that each get one share.",
+    },
+    {
+      question: "A grid has 3 columns and holds 7 items. How many rows does it get?",
+      options: ["2", "3", "7"],
+      answer: 1,
+      explanation: "Rows are created automatically: 3 items, 3 items, then 1 item on the third row.",
+    },
+    {
+      question: "You want 24px between columns but 8px between rows. What do you write?",
+      options: ["gap: 24px;", "column-gap: 24px; row-gap: 8px;", "grid-template-columns: 24px 8px;"],
+      answer: 1,
+      explanation: "gap sets both to the same value. For different spacing, write column-gap and row-gap.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `display: grid` on the container, then `grid-template-columns` defines the columns.
+- `fr` = one share of the remaining space; `repeat(3, 1fr)` = `1fr 1fr 1fr`.
+- Rows are created automatically when the columns are full.
+- `gap` sets the space between rows and columns; `row-gap` and `column-gap` set them separately.

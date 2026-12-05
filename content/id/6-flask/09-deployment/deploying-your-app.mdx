@@ -1,0 +1,320 @@
+---
+title: Men-deploy Aplikasi
+slug: deploying-your-app
+stage: 6
+module: Deployment
+order: 2
+isFree: false
+estimatedMinutes: 15
+description: Push kode ke GitHub, sambungkan ke platform hosting, atur environment variable dan start command, lalu baca log saat ada masalah.
+---
+
+# Men-deploy Aplikasi
+
+Aplikasimu sudah siap produksi. Sekarang saatnya membuatnya bisa dibuka dari internet, lengkap
+dengan alamat yang bisa kamu bagikan ke teman.
+
+Cara termudah untuk pemula adalah memakai **PaaS** (Platform as a Service), misalnya Render atau
+Railway. Kamu tidak perlu mengurus server sendiri. Kamu cukup memberi tahu platform:
+
+1. **di mana kodenya**: repository GitHub;
+2. **cara memasang paket**: biasanya `pip install -r requirements.txt`;
+3. **cara menjalankan aplikasi** (start command): `gunicorn "app:create_app()"`;
+4. **environment variable**: `SECRET_KEY`, `DATABASE_URL`, dan lainnya.
+
+Platform lalu memasang paket, menjalankan start command, dan memberimu alamat web. Setiap kali
+kamu push kode baru, platform biasanya men-deploy ulang otomatis.
+
+<Callout type="info">
+  Setiap platform punya tampilan dan nama menu yang berbeda, dan semuanya bisa berubah sewaktu-waktu.
+  Langkah di lesson ini sengaja dibuat umum. Untuk detailnya, ikuti panduan deploy Flask (atau
+  Python) di dokumentasi resmi platform pilihanmu, termasuk soal biaya dan batas pemakaiannya.
+</Callout>
+
+## Struktur proyek yang siap deploy
+
+<FileTree>
+{`catatanku/
+├── app.py              # berisi create_app()
+├── templates/
+│   ├── base.html
+│   └── catatan.html
+├── static/
+│   └── style.css
+├── requirements.txt    # termasuk gunicorn dan psycopg2-binary
+├── .gitignore          # .venv/, .env, __pycache__/, *.db
+└── .env                # hanya di laptopmu, tidak di-push`}
+</FileTree>
+
+## Langkah 1: uji dulu sebelum deploy
+
+Mencari bug di laptop jauh lebih mudah daripada di server. Sebelum deploy, cek bahwa halaman
+utama bisa dibuka. Banyak orang juga menambahkan route kecil `/health` yang selalu menjawab
+"ok". Beberapa platform bisa diatur untuk memanggil route seperti ini secara berkala untuk
+mengecek apakah aplikasimu masih hidup.
+
+<CodeTrace caption="Request ke /health masuk ke view, lalu JSON-nya kembali ke test client." code={`from flask import Flask
+app = Flask(__name__)
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+client = app.test_client()
+response = client.get("/health")
+print(response.status_code)
+print(response.get_json())`} steps={[
+  { line: 3, say: "Route /health didaftarkan. Fungsinya belum dijalankan." },
+  { line: 6, say: "Test client berperan sebagai platform yang mengecek aplikasimu." },
+  { line: 7, say: "GET /health dikirim. Flask mencocokkan path dan memanggil health()." },
+  { line: 5, say: "View mengembalikan dictionary. Flask mengubahnya menjadi response JSON." },
+  { line: 8, say: "Response sudah kembali ke test client. Status 200 artinya aplikasi sehat.", vars: { "response.status_code": "200" }, out: "200" },
+  { line: 9, say: "Isi JSON-nya dibaca kembali menjadi dictionary.", out: "{'status': 'ok'}" },
+]} />
+
+Uji beberapa halaman sekaligus dengan perulangan. Ini disebut **smoke test**: tes singkat untuk
+memastikan tidak ada yang "berasap" sebelum aplikasi dinyalakan untuk umum.
+
+<Playground initialCode={`from flask import Flask
+
+def create_app():
+    app = Flask(__name__)
+
+    @app.get("/")
+    def beranda():
+        return "Catatanku"
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    return app
+
+client = create_app().test_client()
+for path in ["/", "/health", "/halaman-yang-tidak-ada"]:
+    print(path, client.get(path).status_code)`} />
+
+Lalu jalankan dengan gunicorn di laptopmu (Linux atau macOS), persis seperti nanti di server:
+
+<TerminalBlock command={`gunicorn "app:create_app()"`} />
+
+Kalau muncul `Listening at: http://127.0.0.1:8000`, buka alamat itu di browser. Kalau gagal di
+sini, pasti gagal juga di server.
+
+## Langkah 2: push ke GitHub
+
+Pastikan `.gitignore` sudah berisi `.env`, `.venv/`, dan file database lokal, lalu:
+
+<TerminalBlock command="git init" />
+
+<TerminalBlock command="git add ." />
+
+<TerminalBlock command="git status" />
+
+Baca hasil `git status` baik-baik. Kalau `.env` atau `.venv/` ada di daftar, berhenti dulu dan
+perbaiki `.gitignore`.
+
+<TerminalBlock command={`git commit -m "Aplikasi Catatanku siap deploy"`} />
+
+Buat repository baru di GitHub, lalu sambungkan dan push (ganti alamatnya dengan milikmu):
+
+<TerminalBlock command="git remote add origin https://github.com/username-kamu/catatanku.git" />
+
+<TerminalBlock command="git push -u origin main" />
+
+<Callout type="warning">
+  Kalau kamu tidak sengaja mem-push `SECRET_KEY` atau password database, menghapus filenya saja
+  tidak cukup karena isinya masih ada di riwayat Git. Anggap rahasia itu sudah bocor: buat kunci
+  baru dan ganti password database-nya.
+</Callout>
+
+## Langkah 3: sambungkan repository ke platform
+
+Di platform pilihanmu, buat aplikasi web (sering disebut *web service*) baru, lalu pilih
+repository GitHub tadi. Isi pengaturannya:
+
+| Pengaturan | Isi |
+| --- | --- |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn --bind 0.0.0.0:$PORT "app:create_app()"` |
+
+Banyak platform memberi tahu aplikasimu port yang harus dipakai lewat environment variable
+`PORT`, dan `0.0.0.0` artinya menerima koneksi dari luar mesin, bukan hanya dari mesin itu
+sendiri. Cek dokumentasi platformmu untuk memastikan start command yang dianjurkan. Beberapa
+platform juga bisa membaca start command dari file bernama `Procfile`:
+
+```
+web: gunicorn "app:create_app()"
+```
+
+Versi Python di server juga bisa diatur. Caranya berbeda di setiap platform, jadi cek
+dokumentasinya dan pilih versi yang sama dengan di laptopmu.
+
+## Langkah 4: atur environment variable
+
+Di halaman pengaturan aplikasi, cari bagian *environment variables*, lalu isi:
+
+| Nama | Nilai |
+| --- | --- |
+| `SECRET_KEY` | hasil `secrets.token_hex(32)` |
+| `DATABASE_URL` | URL koneksi database PostgreSQL |
+
+Database PostgreSQL bisa dibuat di platform yang sama atau di penyedia database terpisah.
+Setelah dibuat, kamu akan mendapat URL koneksi yang bisa disalin ke `DATABASE_URL`.
+
+Satu jebakan kecil: sebagian penyedia memberi URL yang diawali `postgres://`, sedangkan
+SQLAlchemy versi baru hanya menerima `postgresql://`. Perbaiki di kode supaya aman:
+
+<Playground initialCode={`def perbaiki_url(url):
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql://", 1)
+    return url
+
+print(perbaiki_url("postgres://rina:rahasia@db.contoh.com:5432/catatanku"))
+print(perbaiki_url("postgresql://rina:rahasia@db.contoh.com:5432/catatanku"))
+print(perbaiki_url("sqlite:///catatanku.db"))`} />
+
+Angka `1` di `replace` artinya hanya kemunculan pertama yang diganti.
+
+Database baru belum punya tabel. Cara sederhana untuk membuatnya adalah memanggil
+`db.create_all()` di dalam `create_app()`, seperti di lesson Application Factory. Fungsi itu hanya
+membuat tabel yang belum ada, jadi aman dipanggil setiap kali aplikasi start.
+
+Ini bukan program lengkap, tapi bentuk `create_app()` di `app.py`-mu. File itu sudah punya
+`import os`, `from flask import Flask`, `db = SQLAlchemy()`, model-modelmu, dan fungsi
+`perbaiki_url` di atas. Route-mu tetap di dalam factory, sebelum `return app`:
+
+```python
+def create_app():
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+    app.config["SQLALCHEMY_DATABASE_URI"] = perbaiki_url(
+        os.environ.get("DATABASE_URL", "sqlite:///catatanku.db")
+    )
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+    return app
+```
+
+`os.environ["SECRET_KEY"]` sengaja ditulis tanpa `.get()`: kalau lupa diatur, aplikasi langsung
+gagal start dengan `KeyError`, bukan diam-diam jalan dengan kunci lemah. Di laptop, atur
+`SECRET_KEY` dengan `export` di terminal (seperti di modul Struktur Aplikasi) atau lewat file `.env`.
+
+Coba sendiri bedanya:
+
+<Playground initialCode={`import os
+from flask import Flask
+
+def create_app():
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+    return app
+
+os.environ.pop("SECRET_KEY", None)  # pura-pura lupa mengatur SECRET_KEY
+try:
+    create_app()
+except KeyError as error:
+    print("Aplikasi gagal start, environment variable belum diatur:", error)
+
+os.environ["SECRET_KEY"] = "kunci-panjang-dari-server"
+app = create_app()
+print("Start berhasil. Debug:", app.debug)`} />
+
+## Langkah 5: deploy dan baca log
+
+Setelah pengaturan disimpan, platform mulai membangun dan menjalankan aplikasimu. Prosesnya bisa
+diikuti di halaman **log**. Ada dua jenis log yang penting:
+
+- **Build log**: hasil `pip install`. Kalau gagal di sini, biasanya ada paket yang salah tulis
+  atau versinya tidak tersedia.
+- **Runtime log**: semua yang dicetak aplikasimu saat berjalan, termasuk traceback error.
+
+Apa pun yang aplikasimu cetak ke output (lewat `print` atau modul `logging`) akan muncul di
+runtime log. `app.logger` dari Flask memakai modul `logging`:
+
+<Playground initialCode={`import logging
+import sys
+from flask import Flask, request
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+
+app = Flask(__name__)
+
+@app.post("/login")
+def login():
+    username = request.form.get("username", "")
+    if username != "rina":
+        app.logger.warning("Login gagal untuk %s", username)
+        return "Gagal", 401
+    app.logger.info("Login berhasil untuk %s", username)
+    return "OK"
+
+client = app.test_client()
+client.post("/login", data={"username": "rina"})
+client.post("/login", data={"username": "dodi"})`} />
+
+`logging.basicConfig` mengatur ke mana pesan log ditulis (`stream=sys.stdout`, yaitu output
+biasa), level minimumnya, dan bentuknya: `%(levelname)s` diganti nama level, `%(message)s`
+diganti isi pesan. Di dalam pesan, `%s` diisi argumen berikutnya, jadi
+`app.logger.warning("Login gagal untuk %s", username)` menulis `Login gagal untuk dodi`.
+
+Tanpa `logging.basicConfig(level=logging.INFO)`, Python hanya menampilkan pesan level
+`WARNING` ke atas, jadi pesan `info` tidak akan terlihat.
+
+Beberapa error yang sering muncul saat deploy pertama:
+
+| Pesan di log | Penyebab yang mungkin |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'gunicorn'` | `gunicorn` belum ada di `requirements.txt` |
+| `Failed to find attribute` | Nama modul atau fungsi di start command salah |
+| `KeyError: 'SECRET_KEY'` | Environment variable belum diatur |
+| `Can't load plugin: sqlalchemy.dialects:postgres` | URL database diawali `postgres://` |
+| Halaman 500 di browser | Baca traceback di runtime log untuk tahu baris mana yang error |
+
+<Callout type="tip">
+  Kalau aplikasi jalan di laptop tapi gagal di server, bandingkan tiga hal: paket di
+  `requirements.txt`, environment variable, dan start command. Hampir semua masalah deploy
+  pertama ada di salah satu dari ketiganya.
+</Callout>
+
+## Setelah online
+
+Buka alamat yang diberikan platform, coba login dan tambah catatan. Platform biasanya
+sudah menyediakan HTTPS untuk alamat itu. Setiap kali kamu memperbaiki sesuatu, cukup commit
+dan push, dan platform akan men-deploy versi barunya.
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa yang dilakukan platform PaaS dengan start command?",
+      options: ["Menjalankannya untuk menyalakan aplikasimu", "Menyimpannya sebagai dokumentasi", "Menjalankannya sekali saat repository dibuat"],
+      answer: 0,
+      explanation: "Setelah paket terpasang, platform menjalankan start command, misalnya gunicorn, untuk menyalakan aplikasi.",
+    },
+    {
+      question: "Log menunjukkan KeyError: 'SECRET_KEY'. Apa langkah yang tepat?",
+      options: ["Menulis SECRET_KEY langsung di app.py", "Mengatur environment variable SECRET_KEY di pengaturan platform", "Menyalakan debug mode"],
+      answer: 1,
+      explanation: "Aplikasi membaca kunci dari environment. Atur nilainya di platform, jangan di kode.",
+    },
+    {
+      question: "Kamu tidak sengaja mem-push file .env berisi password database. Apa yang harus dilakukan?",
+      options: ["Cukup hapus file .env lalu push lagi", "Ganti password database dan kuncinya, karena isinya masih ada di riwayat Git", "Tidak perlu apa-apa kalau repository-nya baru"],
+      answer: 1,
+      explanation: "Riwayat Git menyimpan versi lama file itu. Rahasia yang sudah ter-push harus dianggap bocor dan diganti.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- PaaS seperti Render atau Railway butuh empat hal: repository, build command, start command, dan
+  environment variable.
+- Uji aplikasi di laptop dulu: smoke test dengan test client, lalu jalankan dengan gunicorn.
+- Periksa `git status` sebelum commit supaya `.env` dan `.venv/` tidak ikut ter-push.
+- Start command umumnya `gunicorn --bind 0.0.0.0:$PORT "app:create_app()"`, tapi cek dokumentasi
+  platformmu.
+- Atur `SECRET_KEY` dan `DATABASE_URL` di pengaturan platform, dan ubah `postgres://` menjadi
+  `postgresql://` kalau perlu.
+- Kalau ada masalah, baca build log dan runtime log. Jawabannya hampir selalu ada di sana.

@@ -36,6 +36,22 @@ nama = "kopi susu"
 print(f"{jumlah} {nama.title()} = Rp{harga * jumlah}")
 print(f"Tahun depan umurku {17 + 1}")`} />
 
+<CodeTrace caption="Perhatikan isi setiap kurung kurawal diganti dengan nilainya." code={`nama = "Rudi"
+umur = 20
+print(f"Halo {nama}, umurmu {umur} tahun")
+harga = 15000
+jumlah = 3
+print(f"{jumlah} gelas = Rp{harga * jumlah}")
+print(f"Tahun depan umurmu {umur + 1}")`} steps={[
+  { line: 1, say: "Python menyimpan teks Rudi di nama.", vars: { nama: "'Rudi'" } },
+  { line: 2, say: "umur berisi angka, bukan teks.", vars: { umur: "20" } },
+  { line: 3, say: "Huruf f membuat Python mengganti {nama} dan {umur} dengan isinya, dan angka diubah jadi teks otomatis.", out: "Halo Rudi, umurmu 20 tahun" },
+  { line: 4, say: "Python menyimpan harga.", vars: { harga: "15000" } },
+  { line: 5, say: "Python menyimpan jumlah.", vars: { jumlah: "3" } },
+  { line: 6, say: "Isi kurung kurawal boleh berupa perhitungan: 15000 * 3 dihitung dulu, baru hasilnya dimasukkan.", out: "3 gelas = Rp45000" },
+  { line: 7, say: "umur + 1 dihitung di dalam kurung kurawal, tapi umur sendiri tidak berubah.", out: "Tahun depan umurmu 21" },
+]} />
+
 ## Mengatur format angka
 
 Setelah titik dua di dalam kurung kurawal, kamu bisa mengatur tampilan angka:

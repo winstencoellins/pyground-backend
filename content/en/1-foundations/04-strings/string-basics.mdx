@@ -87,6 +87,22 @@ print("Number ending in", phone[-4:])`} />
 
 Leave out `start` to begin at the start. Leave out `end` to go to the end.
 
+<CodeTrace caption="Watch the index numbers: counting starts at 0, and a slice stops before its end." code={`language = "Python"
+print(len(language))
+print(language[0])
+print(language[-1])
+print(language[0:2])
+print(language[3:])
+print(language[6])`} steps={[
+  { line: 1, say: "Python stores the text Python, six characters with indexes 0 to 5.", vars: { language: "'Python'" } },
+  { line: 2, say: "len() counts every character: there are 6.", out: "6" },
+  { line: 3, say: "Indexes start at 0, so [0] is the first character.", out: "P" },
+  { line: 4, say: "Negative indexes count from the end, so [-1] is the last character.", out: "n" },
+  { line: 5, say: "[0:2] takes indexes 0 and 1, stopping before index 2.", out: "Py" },
+  { line: 6, say: "The end is left out, so the slice runs from index 3 to the end.", out: "hon" },
+  { line: 7, say: "The last index is 5, so index 6 doesn't exist and Python raises an IndexError.", error: "IndexError" },
+]} />
+
 ## Practice
 
 <Exercise

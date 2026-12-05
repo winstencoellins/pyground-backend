@@ -1,0 +1,343 @@
+---
+title: Tabel
+slug: tables
+stage: 4
+module: Struktur Halaman
+order: 2
+isFree: true
+estimatedMinutes: 15
+description: Tampilkan data berbaris dan berkolom, seperti daftar harga atau jadwal, dengan table, tr, th, dan td.
+---
+
+# Tabel
+
+Daftar harga, jadwal piket, nilai rapor: semuanya data yang punya **baris** dan **kolom**.
+Untuk data seperti ini HTML punya `<table>`.
+
+<WebPlayground html={`<table>
+  <tr>
+    <th>Menu</th>
+    <th>Harga</th>
+  </tr>
+  <tr>
+    <td>Nasi goreng</td>
+    <td>Rp15.000</td>
+  </tr>
+  <tr>
+    <td>Es teh</td>
+    <td>Rp4.000</td>
+  </tr>
+</table>`} />
+
+Tabelnya belum punya garis. Itu normal: garis dan warna nanti diatur dengan CSS. Sekarang kita
+fokus ke strukturnya.
+
+## Bagian-bagian tabel
+
+| Tag | Artinya |
+| --- | --- |
+| `<table>` | Membungkus seluruh tabel |
+| `<tr>` | Satu baris (*table row*) |
+| `<th>` | Sel judul kolom (*table header*), biasanya tebal dan di tengah |
+| `<td>` | Sel data biasa (*table data*) |
+| `<caption>` | Judul tabel, ditulis tepat setelah `<table>` |
+| `<thead>` | Membungkus baris judul |
+| `<tbody>` | Membungkus baris-baris data |
+
+Tabel dibaca **baris demi baris**: setiap `<tr>` berisi sel-selnya dari kiri ke kanan. Tidak ada
+tag untuk kolom. Kolom terbentuk sendiri karena setiap baris punya jumlah sel yang sama.
+
+## Menyusun tabel
+
+Perhatikan bagaimana daftar harga Warung Bu Sari disusun:
+
+<PageTrace
+  caption="Tabel disusun dari judulnya, lalu baris judul kolom, lalu baris-baris data."
+  steps={[
+    {
+      say: "<table> membungkus semuanya. <caption> memberi judul tabel.",
+      html: `<table>
+  <caption>Daftar Harga</caption>
+</table>`,
+    },
+    {
+      say: "<thead> berisi satu baris <tr> dengan dua sel judul <th>. Dua sel = dua kolom.",
+      html: `<table>
+  <caption>Daftar Harga</caption>
+  <thead>
+    <tr>
+      <th>Menu</th>
+      <th>Harga</th>
+    </tr>
+  </thead>
+</table>`,
+    },
+    {
+      say: "<tbody> berisi data. Baris pertama: dua sel <td>, satu untuk setiap kolom.",
+      html: `<table>
+  <caption>Daftar Harga</caption>
+  <thead>
+    <tr>
+      <th>Menu</th>
+      <th>Harga</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nasi goreng</td>
+      <td>Rp15.000</td>
+    </tr>
+  </tbody>
+</table>`,
+    },
+    {
+      say: "Setiap baris data baru adalah <tr> baru dengan jumlah sel yang sama.",
+      html: `<table>
+  <caption>Daftar Harga</caption>
+  <thead>
+    <tr>
+      <th>Menu</th>
+      <th>Harga</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nasi goreng</td>
+      <td>Rp15.000</td>
+    </tr>
+    <tr>
+      <td>Mie goreng</td>
+      <td>Rp13.000</td>
+    </tr>
+    <tr>
+      <td>Es teh</td>
+      <td>Rp4.000</td>
+    </tr>
+  </tbody>
+</table>`,
+    },
+  ]}
+/>
+
+<Callout type="info">
+  `<thead>` dan `<tbody>` tidak mengubah tampilan, sama seperti tag semantik di pelajaran
+  sebelumnya. Tapi pembaca layar jadi tahu mana judul kolom, dan nanti di Flask kamu akan mengulang
+  baris-baris di dalam `<tbody>` dengan perulangan `for`.
+</Callout>
+
+## Coba sendiri
+
+Tambahkan satu baris untuk `Teh manis` seharga `Rp5.000`. Lalu coba hapus satu `<td>` di baris
+mana saja dan lihat apa yang terjadi pada kolomnya.
+
+<WebPlayground html={`<table>
+  <caption>Daftar Harga</caption>
+  <thead>
+    <tr>
+      <th>Menu</th>
+      <th>Harga</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nasi goreng</td>
+      <td>Rp15.000</td>
+    </tr>
+    <tr>
+      <td>Es teh</td>
+      <td>Rp4.000</td>
+    </tr>
+  </tbody>
+</table>`} />
+
+<Callout type="warning">
+  Tabel hanya untuk **data**. Dulu orang memakai tabel untuk mengatur tata letak halaman (menu di
+  kiri, isi di kanan). Jangan ditiru: pembaca layar akan membacakan halamanmu sebagai tabel yang
+  membingungkan. Tata letak diatur dengan CSS, yang akan kamu pelajari nanti.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Daftar harga warung"
+  steps={[
+    "Di dalam `<table>`, tulis `<caption>` berisi `Daftar Harga`.",
+    "Tambahkan `<thead>` berisi satu `<tr>` dengan dua `<th>`: `Menu` dan `Harga`.",
+    "Tambahkan `<tbody>` berisi tiga baris `<tr>`. Setiap baris punya dua `<td>`: nama menu dan harganya. Baris pertama: `Nasi goreng` dan `Rp15.000`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Harga</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <table>
+
+    </table>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<caption>` berisi `Daftar Harga`", selector: "table > caption", count: 1, text: "Daftar Harga" },
+    { name: "`<thead>` punya dua `<th>`", selector: "table thead tr th", count: 2 },
+    { name: "`<th>` kedua berisi `Harga`", selector: "thead th:nth-child(2)", text: "Harga" },
+    { name: "`<tbody>` punya tiga baris `<tr>`", selector: "table tbody tr", count: 3 },
+    { name: "Setiap baris data punya dua `<td>`", selector: "tbody td", count: 6 },
+    { name: "Baris pertama dimulai dengan `Nasi goreng`", selector: "tbody tr:first-child td:first-child", text: "Nasi goreng" },
+    { name: "Harga di baris pertama `Rp15.000`", selector: "tbody tr:first-child td:last-child", text: "Rp15.000" },
+  ]}
+  hints={[
+    "`<caption>` ditulis paling awal, tepat setelah `<table>`.",
+    "Satu baris data: `<tr><td>Nasi goreng</td><td>Rp15.000</td></tr>`. Ulangi untuk dua menu lain.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Harga</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <table>
+      <caption>Daftar Harga</caption>
+      <thead>
+        <tr>
+          <th>Menu</th>
+          <th>Harga</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Nasi goreng</td>
+          <td>Rp15.000</td>
+        </tr>
+        <tr>
+          <td>Mie goreng</td>
+          <td>Rp13.000</td>
+        </tr>
+        <tr>
+          <td>Es teh</td>
+          <td>Rp4.000</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>`}
+  reflect="Kalau Bu Sari menambah menu baru, bagian mana yang kamu ubah, dan apa yang ditambahkan?"
+>
+
+Bu Sari ingin pelanggan bisa melihat harga sebelum datang. Buat tabel daftar harganya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Jadwal piket kos"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Jadwal Piket</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada satu `<table>` dengan `<caption>` `Jadwal Piket Kos`", selector: "table > caption", count: 1, text: "Jadwal Piket Kos" },
+    { name: "`<thead>` punya tiga `<th>`", selector: "thead tr th", count: 3 },
+    { name: "Kolom pertama berjudul `Hari`", selector: "thead th:first-child", text: "Hari" },
+    { name: "Kolom terakhir berjudul `Tugas`", selector: "thead th:last-child", text: "Tugas" },
+    { name: "`<tbody>` punya empat baris", selector: "tbody tr", count: 4 },
+    { name: "Setiap baris data punya tiga `<td>`", selector: "tbody td", count: 12 },
+    { name: "Baris pertama dimulai dengan `Senin`", selector: "tbody tr:first-child td:first-child", text: "Senin" },
+  ]}
+  hints={[
+    "Susunannya: `<table>`, `<caption>`, `<thead>` dengan satu baris judul, lalu `<tbody>` dengan empat baris.",
+    "Tiga kolom berarti setiap `<tr>` punya tiga sel, baik di `<thead>` maupun di `<tbody>`.",
+    "Isi sel bebas, asal baris pertama dimulai dengan `Senin`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Jadwal Piket</title>
+  </head>
+  <body>
+    <table>
+      <caption>Jadwal Piket Kos</caption>
+      <thead>
+        <tr>
+          <th>Hari</th>
+          <th>Nama</th>
+          <th>Tugas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Senin</td>
+          <td>Dina</td>
+          <td>Sapu dapur</td>
+        </tr>
+        <tr>
+          <td>Selasa</td>
+          <td>Raka</td>
+          <td>Buang sampah</td>
+        </tr>
+        <tr>
+          <td>Rabu</td>
+          <td>Putri</td>
+          <td>Pel lantai</td>
+        </tr>
+        <tr>
+          <td>Kamis</td>
+          <td>Bayu</td>
+          <td>Cuci piring</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>`}
+  reflect="Bagaimana browser tahu tabelmu punya tiga kolom, padahal tidak ada tag untuk kolom?"
+>
+
+Anak-anak kos ingin jadwal piket yang rapi. Buat tabel dengan judul `Jadwal Piket Kos` dan tiga
+kolom: `Hari`, `Nama`, `Tugas`. Isi **empat baris** data (Senin sampai Kamis). Nama dan tugasnya
+bebas.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Tag mana yang membuat satu baris tabel?",
+      options: ["<td>", "<tr>", "<th>"],
+      answer: 1,
+      explanation: "<tr> adalah table row. <td> dan <th> adalah sel di dalam baris.",
+    },
+    {
+      question: "Tabel punya 3 kolom. Berapa <td> di setiap baris data?",
+      options: ["1", "3", "Bebas"],
+      answer: 1,
+      explanation: "Kolom terbentuk dari jumlah sel per baris. Tiga kolom = tiga sel di setiap baris.",
+    },
+    {
+      question: "Kamu ingin menu di kiri dan isi halaman di kanan. Apa yang sebaiknya dipakai?",
+      options: ["Tabel dengan dua kolom", "CSS", "Dua <tbody>"],
+      answer: 1,
+      explanation: "Tabel hanya untuk data. Tata letak halaman diatur dengan CSS.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `<table>` untuk data berbaris dan berkolom. `<tr>` satu baris, `<th>` sel judul, `<td>` sel data.
+- Kolom terbentuk dari jumlah sel per baris, jadi setiap baris harus punya jumlah sel yang sama.
+- `<caption>` memberi judul; `<thead>` membungkus baris judul, `<tbody>` membungkus data.
+- Tabel hanya untuk data, **bukan** untuk tata letak halaman.

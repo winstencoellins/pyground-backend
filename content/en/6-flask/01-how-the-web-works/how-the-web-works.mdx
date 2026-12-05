@@ -1,0 +1,194 @@
+---
+title: How the Web Works
+slug: how-the-web-works
+stage: 6
+module: How the Web Works
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Requests, responses, URLs, and status codes, the foundation before building web apps with Flask.
+---
+
+# How the Web Works
+
+Before building a web app with Flask, let's understand what happens when you open a website.
+
+<AnimatedDiagram name="request-response" caption="The browser sends a request; the server replies with a response." />
+
+## Requests and responses
+
+1. You type `https://example.com/products` into the browser.
+2. The browser sends a **request** to a **server**: "Please give me the `/products` page."
+3. The server runs some code (for example, your Flask code!) and sends back a **response**, usually HTML.
+4. The browser displays that HTML as a page.
+
+A **server** is just a computer running a program that waits for requests. While you're
+learning, that server is your own laptop.
+
+## Parts of a URL
+
+| Part | Example | Meaning |
+| --- | --- | --- |
+| Protocol | `https://` | How to communicate (securely) |
+| Domain | `example.com` | The server's address |
+| Path | `/products` | The page being requested |
+| Query string | `?category=books` | Extra data, written after `?` |
+
+A query string holds `name=value` pairs. If there's more than one, they're separated by `&`,
+for example `?category=books&sort=price`. You'll read them from Flask in the next module.
+
+Python has a built-in module, `urllib.parse`, that can split a URL into these parts:
+
+<Playground initialCode={`from urllib.parse import urlparse
+
+url = urlparse("https://bookshop.id/search?title=laskar&sort=price")
+print("Protocol:", url.scheme)
+print("Domain:", url.netloc)
+print("Path:", url.path)
+print("Query string:", url.query)`} />
+
+The `parse_qs` function turns a query string into a dictionary. The values are lists, because
+one name may appear more than once:
+
+<Playground initialCode={`from urllib.parse import parse_qs
+
+data = parse_qs("title=laskar&sort=price")
+print(data)
+print(data["title"][0])`} />
+
+## Methods and status codes
+
+Requests have a **method**: `GET` to fetch data (opening a page), `POST` to send data (like
+submitting a form). Responses have a **status code**, a number that tells you how it went:
+
+- `200` OK, it worked
+- `302` Found, "go to another address" (a redirect)
+- `404` Not Found, the page doesn't exist
+- `500` Internal Server Error, there's a bug on the server
+
+<Callout type="info">
+  You can watch every request in your browser: open DevTools (F12), then the **Network** tab.
+  Each row is one request, with its method and status code.
+</Callout>
+
+## A server is a function: path in, response out
+
+To make this easy to picture, let's build a **simulation** of a server in plain Python (no
+Flask yet). This server is a function: it takes a path and returns a status code and the page
+content:
+
+<Playground initialCode={`# A tiny simulation: the server is a function that receives a path
+def server(path):
+    pages = {"/": "Home", "/products": "Product list"}
+    if path in pages:
+        return 200, pages[path]
+    return 404, "Not found"
+
+for path in ["/", "/products", "/secret"]:
+    status, body = server(path)
+    print(path, "->", status, body)`} />
+
+`return 200, pages[path]` returns two values at once (a tuple), and
+`status, body = server(path)` unpacks them into two variables.
+
+A server also looks at the method. The same path can mean "view" (`GET`) or "send"
+(`POST`):
+
+<Playground initialCode={`def server(method, path):
+    if path == "/order" and method == "GET":
+        return 200, "Order form"
+    if path == "/order" and method == "POST":
+        return 200, "Order received"
+    return 404, "Not found"
+
+print(server("GET", "/order"))
+print(server("POST", "/order"))
+print(server("GET", "/secret"))`} />
+
+Flask does essentially the same thing: it matches a path to a Python function, then sends that
+function's result back as the response.
+
+<Callout type="tip">
+  Remember this pattern: **path in, function runs, response out**. That's the heart of routing in
+  the next module.
+</Callout>
+
+## Exercise
+
+<Exercise
+  type="challenge"
+  title="The warung's server"
+  tests={[
+    { input: ["/"], output: "200 Welcome to Bu Ani's warung" },
+    { input: ["/menu"], output: "200 Fried rice, chicken noodles, iced tea" },
+    { input: ["/drinks"], output: "404 Page not found" },
+  ]}
+  hints={[
+    "Start from a `server(path)` function like the example above, with a dictionary holding two pages.",
+    "If the path is in the dictionary, return `200` and its content. Otherwise return `404` and `\"Page not found\"`.",
+    "At the bottom: `path = input()`, then `status, body = server(path)`, then `print(status, body)`.",
+  ]}
+  solution={`def server(path):
+    pages = {
+        "/": "Welcome to Bu Ani's warung",
+        "/menu": "Fried rice, chicken noodles, iced tea",
+    }
+    if path in pages:
+        return 200, pages[path]
+    return 404, "Page not found"
+
+path = input()
+status, body = server(path)
+print(status, body)`}
+  reflect="In this simulation you call server(path) yourself. On a real website, who do you think 'calls' the server?"
+>
+
+Write, from scratch, a server simulation for Bu Ani's warung. Make a `server(path)` function
+with two pages:
+
+- `/` holds `Welcome to Bu Ani's warung`
+- `/menu` holds `Fried rice, chicken noodles, iced tea`
+
+Any other path gets status `404` with the content `Page not found`.
+
+Read the path with `input()`, then print the status code and the content on one line,
+separated by a space. For the input `/menu`, the output is:
+
+```
+200 Fried rice, chicken noodles, iced tea
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which status code means the page was not found?",
+      options: ["200", "404", "500"],
+      answer: 1,
+      explanation: "404 Not Found: the server has no page at that path.",
+    },
+    {
+      question: "Which method is usually used to submit a form?",
+      options: ["GET", "PRINT", "POST"],
+      answer: 2,
+      explanation: "POST sends data to the server in the request body.",
+    },
+    {
+      question: "In the URL https://bookshop.id/search?title=laskar, which part is the path?",
+      options: ["bookshop.id", "/search", "?title=laskar"],
+      answer: 1,
+      explanation: "bookshop.id is the domain, /search is the path, and ?title=laskar is the query string.",
+    },
+  ]}
+/>
+
+## Summary
+
+- The browser sends a request; the server sends a response.
+- A URL has a protocol, domain, path, and query string (`?name=value`).
+- `GET`/`POST` are methods; `200`/`302`/`404`/`500` are status codes.
+- A server basically matches a path to a function and sends the result back as the response.
+  In the next module, Flask does that for you.

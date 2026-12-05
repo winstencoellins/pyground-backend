@@ -87,6 +87,22 @@ print("Nomor berakhiran", nomor_hp[-4:])`} />
 
 Kalau `awal` dikosongkan, mulai dari awal. Kalau `akhir` dikosongkan, sampai habis.
 
+<CodeTrace caption="Perhatikan nomor indeks: hitungan dimulai dari 0, dan akhir slice tidak ikut diambil." code={`bahasa = "Python"
+print(len(bahasa))
+print(bahasa[0])
+print(bahasa[-1])
+print(bahasa[0:2])
+print(bahasa[3:])
+print(bahasa[6])`} steps={[
+  { line: 1, say: "Python menyimpan teks Python, enam karakter dengan indeks 0 sampai 5.", vars: { bahasa: "'Python'" } },
+  { line: 2, say: "len() menghitung semua karakternya: ada 6.", out: "6" },
+  { line: 3, say: "Indeks dimulai dari 0, jadi [0] adalah karakter pertama.", out: "P" },
+  { line: 4, say: "Indeks negatif dihitung dari belakang, jadi [-1] adalah karakter terakhir.", out: "n" },
+  { line: 5, say: "[0:2] mengambil indeks 0 dan 1, berhenti sebelum indeks 2.", out: "Py" },
+  { line: 6, say: "Akhir dikosongkan, jadi slice berjalan dari indeks 3 sampai habis.", out: "hon" },
+  { line: 7, say: "Indeks terakhir adalah 5, jadi indeks 6 tidak ada dan Python memunculkan IndexError.", error: "IndexError" },
+]} />
+
 ## Latihan
 
 <Exercise

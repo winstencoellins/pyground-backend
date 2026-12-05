@@ -1,0 +1,166 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-modules
+stage: 3
+module: Modul, pip, dan venv
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Modul, pip, dan venv."
+---
+
+# Uji Kemampuan: Modul, pip, dan venv
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Kasir parkir sekolah"
+  files={{ "tarif_parkir.py": `TARIF_PER_JAM = {"motor": 2000, "mobil": 5000}
+
+def biaya(jenis, jam):
+    return TARIF_PER_JAM[jenis] * jam
+
+if __name__ == "__main__":
+    print("Tes motor 3 jam:", biaya("motor", 3))` }}
+  solutionFiles={{ "tarif_parkir.py": `TARIF_PER_JAM = {"motor": 2000, "mobil": 5000}
+
+def biaya(jenis, jam):
+    return TARIF_PER_JAM[jenis] * jam
+
+if __name__ == "__main__":
+    print("Tes motor 3 jam:", biaya("motor", 3))` }}
+  tests={[
+    { input: ["motor", "150"], output: "motor 3 jam: Rp6000" },
+    { input: ["MOBIL ", "60"], output: "mobil 1 jam: Rp5000" },
+    { input: ["motor", "10"], output: "motor 1 jam: Rp2000" },
+    { input: ["sepeda", "30"], output: "Jenis kendaraan tidak dikenal" },
+  ]}
+  solution={`from math import ceil
+from tarif_parkir import TARIF_PER_JAM, biaya
+
+jenis = input("Jenis kendaraan: ").strip().lower()
+menit = int(input("Lama parkir (menit): "))
+
+if jenis not in TARIF_PER_JAM:
+    print("Jenis kendaraan tidak dikenal")
+else:
+    jam = ceil(menit / 60)
+    print(f"{jenis} {jam} jam: Rp{biaya(jenis, jam)}")`}
+  reflect={"Kalau sekolah menambah tarif untuk sepeda, file mana yang perlu diubah? Apa untungnya tarif disimpan di modul sendiri?"}
+>
+
+Tarif parkir sekolah sudah ditulis di modul `tarif_parkir.py` (lihat tabnya). Pakai modul itu,
+jangan menulis ulang tarifnya. Minta jenis kendaraan dan lama parkir dalam menit. Setiap jam yang
+sudah dimulai dihitung satu jam penuh, jadi 150 menit dihitung 3 jam. Cetak:
+
+```
+motor 3 jam: Rp6000
+```
+
+Jenis kendaraan bisa diketik dengan huruf besar atau spasi berlebih. Kalau jenisnya tidak ada di
+tarif, cetak `Jenis kendaraan tidak dikenal`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Rating warung"
+  tests={[
+    { input: ["5 4 5 3 5 4"], output: "Rata-rata: 4.33\nMedian: 4.5\nBintang 5: ***\nBintang 4: **\nBintang 3: *\nBintang 2:\nBintang 1:" },
+    { input: ["5 5 5"], output: "Rata-rata: 5.00\nMedian: 5.0\nBintang 5: ***\nBintang 4:\nBintang 3:\nBintang 2:\nBintang 1:" },
+    { input: ["1 2 4"], output: "Rata-rata: 2.33\nMedian: 2.0\nBintang 5:\nBintang 4: *\nBintang 3:\nBintang 2: *\nBintang 1: *" },
+  ]}
+  solution={`import statistics
+from collections import Counter
+
+rating = []
+for r in input("Rating: ").split():
+    rating.append(int(r))
+
+print(f"Rata-rata: {statistics.mean(rating):.2f}")
+print(f"Median: {statistics.median(rating):.1f}")
+
+hitung = Counter(rating)
+for bintang in range(5, 0, -1):
+    print(f"Bintang {bintang}: {'*' * hitung[bintang]}")`}
+  reflect={"`hitung[2]` tetap bekerja walaupun tidak ada yang memberi bintang 2. Apa yang terjadi kalau `hitung` adalah dict biasa?"}
+>
+
+Warung Bu Ani mengumpulkan rating 1 sampai 5 dari pembeli. Minta semua rating dalam satu baris
+(dipisah spasi), lalu cetak rata-rata (2 angka di belakang koma), median (1 angka di belakang
+koma), dan grafik bintang: satu `*` untuk setiap pembeli, dari bintang 5 sampai bintang 1.
+
+```
+Rata-rata: 4.33
+Median: 4.5
+Bintang 5: ***
+Bintang 4: **
+Bintang 3: *
+Bintang 2:
+Bintang 1:
+```
+
+Pakai modul `statistics` dan `collections`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Cek library sebelum menjalankan proyek"
+  files={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1`, "terpasang.txt": `flask==2.3.0
+requests==2.32.3
+urllib3==2.2.3` }}
+  solutionFiles={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1`, "terpasang.txt": `flask==2.3.0
+requests==2.32.3
+urllib3==2.2.3` }}
+  tests={[
+    { input: ["requests"], output: "requests: sudah sesuai (2.32.3)" },
+    { input: ["Flask"], output: "flask: butuh 3.0.3, terpasang 2.3.0" },
+    { input: ["python-dotenv"], output: "python-dotenv: belum terpasang, jalankan pip install python-dotenv==1.0.1" },
+    { input: ["urllib3"], output: "urllib3 tidak ada di requirements.txt" },
+  ]}
+  solution={`def baca_versi(nama_file):
+    versi = {}
+    with open(nama_file, encoding="utf-8") as f:
+        for baris in f:
+            nama, nomor = baris.strip().split("==")
+            versi[nama.lower()] = nomor
+    return versi
+
+butuh = baca_versi("requirements.txt")
+terpasang = baca_versi("terpasang.txt")
+
+nama = input("Library: ").strip().lower()
+if nama not in butuh:
+    print(nama, "tidak ada di requirements.txt")
+elif nama not in terpasang:
+    print(f"{nama}: belum terpasang, jalankan pip install {nama}=={butuh[nama]}")
+elif terpasang[nama] == butuh[nama]:
+    print(f"{nama}: sudah sesuai ({butuh[nama]})")
+else:
+    print(f"{nama}: butuh {butuh[nama]}, terpasang {terpasang[nama]}")`}
+  reflect={"Di komputermu, perintah apa yang membereskan semua perbedaan ini sekaligus? Dan kenapa sebaiknya dijalankan di dalam venv?"}
+>
+
+Temanmu membagikan proyek beserta `requirements.txt`. Kamu menyimpan hasil `pip freeze` dari venv-mu
+di `terpasang.txt` (lihat kedua tabnya). Minta nama library, lalu cetak salah satu:
+
+- `requests: sudah sesuai (2.32.3)` kalau versinya sama,
+- `flask: butuh 3.0.3, terpasang 2.3.0` kalau versinya berbeda,
+- `python-dotenv: belum terpasang, jalankan pip install python-dotenv==1.0.1` kalau belum ada di venv,
+- `urllib3 tidak ada di requirements.txt` kalau proyek tidak membutuhkannya.
+
+Seperti pip, anggap huruf besar dan kecil sama, dan tulis nama library dalam huruf kecil.
+
+</Exercise>

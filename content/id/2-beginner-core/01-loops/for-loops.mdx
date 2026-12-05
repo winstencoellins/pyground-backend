@@ -50,7 +50,7 @@ for b in buah:
   Beri nama variabel loop yang bermakna. `for b in buah` boleh, tapi `for nama_buah in buah` lebih jelas.
 </Callout>
 
-## Latihan: menghitung total
+## Contoh: menghitung total
 
 <Playground initialCode={`harga = [15000, 22000, 8000]
 total = 0
@@ -63,12 +63,88 @@ singkat dengan `sum()` dan comprehension.
 
 ## Menjalankan di komputermu
 
+Belum punya Python di komputermu? Ikuti dulu pelajaran **Python di Komputermu**.
+
 <FileTree>
 {`latihan-loop/
 └── hitung.py`}
 </FileTree>
 
 <TerminalBlock command="python hitung.py" output={`Total belanja: 45000`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Tabel perkalian untuk adik"
+  steps={[
+    "Klik Jalankan dan ketik `3`. Lihat baris pertama dan terakhir: tabelnya mulai dari `3 x 0` dan berhenti di `3 x 9`.",
+    "`range(10)` menghasilkan 0 sampai 9. Ubah menjadi `range(awal, akhir)` supaya `i` berjalan dari 1 sampai 10.",
+    "Ingat, angka `akhir` tidak ikut. Jalankan lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`angka = int(input("Angka: "))
+
+for i in range(10):
+    print(f"{angka} x {i} = {angka * i}")
+`}
+  tests={[
+    { input: ["3"], output: "3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15\n3 x 6 = 18\n3 x 7 = 21\n3 x 8 = 24\n3 x 9 = 27\n3 x 10 = 30" },
+    { input: ["7"], output: "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70" },
+  ]}
+  hints={[
+    "`range(1, 10)` masih berhenti di 9.",
+    "Tulis `for i in range(1, 11):`.",
+  ]}
+  solution={`angka = int(input("Angka: "))
+
+for i in range(1, 11):
+    print(f"{angka} x {i} = {angka * i}")`}
+  reflect="Bagaimana kalau adikmu hanya ingin melihat perkalian genap, `x 2`, `x 4`, sampai `x 10`? Argumen ketiga `range()` bisa membantu."
+>
+
+Adikmu sedang belajar perkalian. Program di bawah seharusnya mencetak tabel perkalian sebuah
+angka dari `x 1` sampai `x 10`, tapi hasilnya meleset. Untuk angka `3`, hasil yang benar:
+
+```
+3 x 1 = 3
+3 x 2 = 6
+...
+3 x 10 = 30
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Total uang saku"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3", "10000", "15000", "20000"], output: "Total uang saku: Rp45,000" },
+    { input: ["1", "7500"], output: "Total uang saku: Rp7,500" },
+    { input: ["0"], output: "Total uang saku: Rp0" },
+  ]}
+  hints={[
+    "Tanya jumlah hari dulu, lalu pakai angka itu di `range()` supaya loop berputar sebanyak jumlah hari.",
+    "`input()` boleh ada di dalam loop: setiap putaran menanyakan satu angka.",
+    "Siapkan `total = 0` sebelum loop, lalu `total = total + uang` di dalamnya.",
+  ]}
+  solution={`hari = int(input("Berapa hari? "))
+total = 0
+
+for i in range(hari):
+    uang = int(input("Uang saku: "))
+    total = total + uang
+
+print(f"Total uang saku: Rp{total:,}")`}
+  reflect="Kalau jumlah harinya `0`, loop tidak berputar sama sekali. Kenapa programmu tetap mencetak `Rp0` dan tidak error?"
+>
+
+Kamu mencatat uang saku yang kamu terima selama beberapa hari. Program meminta **jumlah hari**
+dulu, lalu uang saku setiap hari satu per satu. Setelah itu cetak totalnya dengan format
+`Total uang saku: Rp45,000`.
+
+</Exercise>
 
 ## Kuis
 

@@ -3,6 +3,7 @@ import { ApiError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import { limit } from "../../lib/rate-limit";
 import { sessionPlugin } from "../../plugins/session";
+import { checkoutOffer, redeemCode } from "../marketing/redeem";
 import { applyStatus, sendReceipt, verifySignature } from "./fulfill";
 import { createSnapTransaction, getTransactionStatus, serverKey } from "./midtrans";
 import { accessPass, PAYMENT_WINDOW_HOURS } from "./products";
@@ -40,14 +41,15 @@ const newOrderId = () =>
 /**
  * The user's unfinished order, if its Snap page can still be paid, so Buy resumes it instead of making a
  * duplicate. Midtrans is asked first: an order that was meanwhile paid, expired or failed is updated and
- * not reused. Needs an hour left on the clock, and the current price.
+ * not reused. Needs an hour left on the clock, the current price, and the same marketer code (or none).
  */
-async function resumableOrder(userId: string, price: number) {
+async function resumableOrder(userId: string, price: number, marketerId: string | null) {
   const order = await prisma.order.findFirst({
     where: {
       userId,
       status: "PENDING",
       amount: price,
+      marketerId,
       snapRedirectUrl: { not: null },
       createdAt: { gt: new Date(Date.now() - (PAYMENT_WINDOW_HOURS - 1) * HOUR) },
     },
@@ -67,15 +69,50 @@ async function resumableOrder(userId: string, price: number) {
 export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
   .use(sessionPlugin)
   // Public: the landing page shows the real price from the same config checkout charges.
-  .get("/pass", () => {
-    const { id, days, price } = accessPass();
+  .get("/pass", async () => {
+    const { id, days, price } = await accessPass();
     return { id, days, price, currency: "IDR" as const };
   })
+  // The billing page on load: a referred buyer's automatic discount, or null. No marketer details: to the buyer it's
+  // just a promo.
+  .get(
+    "/offer",
+    async ({ user }) => {
+      const o = await checkoutOffer(user.id);
+      return {
+        offer: o && {
+          code: o.code,
+          via: o.via,
+          listPrice: o.listPrice,
+          discount: o.discount,
+          amount: o.amount,
+          discountPercent: o.discountPercent,
+        },
+      };
+    },
+    { auth: true },
+  )
+  // Typed into checkout before paying: shows the discounted price, or why the code doesn't apply.
+  .post(
+    "/code",
+    async ({ user, body }) => {
+      const o = await redeemCode(body.code, user.id);
+      const { code, listPrice, discount, amount, discountPercent, via } = o;
+      return { code, listPrice, discount, amount, discountPercent, via };
+    },
+    {
+      auth: true,
+      body: t.Object({ code: t.String({ maxLength: 40 }) }),
+      beforeHandle: limit("marketer-code", 20, 60_000),
+    },
+  )
   .post(
     "/checkout",
-    async ({ user }) => {
-      const product = accessPass();
-      const open = await resumableOrder(user.id, product.price);
+    async ({ user, body }) => {
+      const product = await accessPass();
+      const code = await checkoutOffer(user.id, body?.code);
+      const price = code ? code.amount : product.price;
+      const open = await resumableOrder(user.id, price, code?.marketer.id ?? null);
       if (open)
         return {
           snapToken: open.snapToken,
@@ -83,7 +120,18 @@ export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
           orderId: open.orderId,
         };
       const order = await prisma.order.create({
-        data: { userId: user.id, orderId: newOrderId(), amount: product.price },
+        data: {
+          userId: user.id,
+          orderId: newOrderId(),
+          amount: price,
+          listPrice: product.price,
+          // Commission is recorded once it's paid (creditCommission in applyStatus).
+          ...(code && {
+            discountAmount: code.discount,
+            marketerId: code.marketer.id,
+            marketerCode: code.code,
+          }),
+        },
       });
       try {
         const snap = await createSnapTransaction({
@@ -103,7 +151,11 @@ export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
         throw err;
       }
     },
-    { auth: true, beforeHandle: limit("checkout", 10, 60_000) },
+    {
+      auth: true,
+      body: t.Optional(t.Object({ code: t.Optional(t.String({ maxLength: 40 })) })),
+      beforeHandle: limit("checkout", 10, 60_000),
+    },
   )
   .get(
     "/orders",

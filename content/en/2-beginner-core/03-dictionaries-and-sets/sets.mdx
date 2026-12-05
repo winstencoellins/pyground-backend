@@ -43,6 +43,20 @@ unique = set(visitors)
 print("Different visitors:", len(unique))
 print(sorted(unique))`} />
 
+<CodeTrace caption="Watch the duplicate name disappear, and add skip a name that's already there. The set is shown through sorted() because sets have no order." code={`visitors = ["Ani", "Budi", "Ani", "Citra"]
+unique = set(visitors)
+print("Different visitors:", len(unique))
+unique.add("Dodi")
+unique.add("Ani")
+print(sorted(unique))`} steps={[
+  { line: 1, say: "A list allows duplicates, so Ani is recorded twice.", vars: { visitors: "['Ani', 'Budi', 'Ani', 'Citra']" } },
+  { line: 2, say: "A set keeps only unique items, so the second Ani is dropped.", vars: { "sorted(unique)": "['Ani', 'Budi', 'Citra']" } },
+  { line: 3, say: "With the duplicate gone, len counts only the different people.", out: "Different visitors: 3" },
+  { line: 4, say: "Dodi isn't in the set yet, so add puts him in.", vars: { "sorted(unique)": "['Ani', 'Budi', 'Citra', 'Dodi']" } },
+  { line: 5, say: "Ani is already there, so add changes nothing and raises no error.", vars: { "sorted(unique)": "['Ani', 'Budi', 'Citra', 'Dodi']" } },
+  { line: 6, say: "sorted turns the set into an ordered list so it's easy to read.", out: "['Ani', 'Budi', 'Citra', 'Dodi']" },
+]} />
+
 ## Adding, removing, and checking
 
 - `add(x)` adds one item (if it's already there, nothing happens).
@@ -97,17 +111,98 @@ print(queue[0], school_location[1], prices["bakso"], "Ani" in paid)`} />
 
 ## Exercise
 
-Two classes bring lists of fruit to a school event. Find the fruit both classes brought, the
-fruit only class A brought, and every kind of fruit without duplicates.
-
-<Playground initialCode={`class_a = ["apple", "orange", "mango", "apple"]
+<Exercise
+  type="guided"
+  title="Fruit for the school event"
+  steps={[
+    "Run it and read the output. All three lines use the wrong operator.",
+    "Fruit brought by **both** classes is the intersection: `&`.",
+    "Fruit brought only by class A is `a - b` (the order matters!). All kinds of fruit is the union: `|`.",
+    "Click Check answer.",
+  ]}
+  starter={`class_a = ["apple", "orange", "mango", "apple"]
 class_b = ["mango", "banana", "orange", "banana"]
 
-# 1. Turn both lists into sets
+a = set(class_a)
+b = set(class_b)
 
-# 2. Print the intersection, the difference (class A only), and the union
+print("Brought by both classes:", sorted(a | b))
+print("Only class A:", sorted(b - a))
+print("All kinds of fruit:", sorted(a & b))
+`}
+  tests={[
+    { output: "Brought by both classes: ['mango', 'orange']\nOnly class A: ['apple']\nAll kinds of fruit: ['apple', 'banana', 'mango', 'orange']" },
+  ]}
+  hints={[
+    "`b - a` means what's in `b` but not in `a`, so it gives the fruit only class B brought.",
+    "Intersection `a & b`, difference `a - b`, union `a | b`.",
+  ]}
+  solution={`class_a = ["apple", "orange", "mango", "apple"]
+class_b = ["mango", "banana", "orange", "banana"]
 
-print(class_a, class_b)`} />
+a = set(class_a)
+b = set(class_b)
+
+print("Brought by both classes:", sorted(a & b))
+print("Only class A:", sorted(a - b))
+print("All kinds of fruit:", sorted(a | b))`}
+  reflect="Why is every result wrapped in `sorted()` before printing? What could happen if you printed the set directly?"
+>
+
+Two classes bring fruit to a school event. The program should print the fruit both classes
+brought, the fruit only class A brought, and every kind of fruit without duplicates:
+
+```
+Brought by both classes: ['mango', 'orange']
+Only class A: ['apple']
+All kinds of fruit: ['apple', 'banana', 'mango', 'orange']
+```
+
+The output is still wrong. Fix it.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Clean-up day attendance"
+  starter={`# Write your program here
+registered = {"Ani", "Budi", "Citra", "Dodi", "Eka"}
+`}
+  tests={[
+    { input: ["Ani", "Budi", "Ani", "Eka", "done"], output: "Present: 3\nAbsent: ['Citra', 'Dodi']" },
+    { input: ["Budi", "Zaki", "done"], output: "Present: 1\nAbsent: ['Ani', 'Citra', 'Dodi', 'Eka']" },
+    { input: ["Eka", "Dodi", "Citra", "Budi", "Ani", "done"], output: "Present: 5\nAbsent: []" },
+  ]}
+  hints={[
+    "Start with an empty set `present = set()`, then `add()` each name. A name typed twice is only stored once.",
+    "Who is present **and** registered: the intersection `present & registered`.",
+    "Who is absent: `registered - present`. Wrap it in `sorted()` to put it in order.",
+  ]}
+  solution={`registered = {"Ani", "Budi", "Citra", "Dodi", "Eka"}
+present = set()
+
+while True:
+    name = input("Name: ")
+    if name == "done":
+        break
+    present.add(name)
+
+print("Present:", len(present & registered))
+print("Absent:", sorted(registered - present))`}
+  reflect="Zaki came even though he didn't register. Which set operation shows names like Zaki's?"
+>
+
+The list of people registered for the class clean-up day is already in the editor. Everyone who
+arrives types their name, and some accidentally type it twice. Type `done` to stop. Then print:
+
+```
+Present: 3
+Absent: ['Citra', 'Dodi']
+```
+
+`Present` only counts registered people, each once. `Absent` is in alphabetical order.
+
+</Exercise>
 
 ## Quiz
 

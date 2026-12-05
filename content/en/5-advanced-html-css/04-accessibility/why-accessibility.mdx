@@ -1,0 +1,405 @@
+---
+title: Why Accessibility?
+slug: why-accessibility
+stage: 5
+module: Accessibility
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Meet the people who use your page in different ways, then fix landmarks, headings, lang, alt text, and link text.
+---
+
+# Why Accessibility?
+
+A page that looks great on your screen isn't necessarily usable by everyone. **Accessibility**
+(often shortened to *a11y*: the letter a, 11 letters, then y) means your page works for anyone,
+however they open it.
+
+## Who is it for?
+
+Picture the people visiting Warung Bu Sari's page:
+
+- **Pak Darto, who is blind.** He uses a *screen reader*, a program that reads the page out loud.
+  He doesn't see colors or layout. All he hears is your HTML: headings, links, buttons, and the
+  `alt` text of images.
+- **Bu Ani, whose eyesight is blurry.** She zooms text to 200% and needs text colors that contrast
+  with the background.
+- **Rizal, who injured his hand.** He can't use a mouse, so he does everything with the keyboard:
+  Tab to move, Enter to choose.
+- **Mbah Karti, whose hands shake.** Small buttons crammed together make her tap the wrong one.
+- **Dina, who finds it hard to concentrate.** Crowded pages and vague links leave her unsure where
+  to go.
+- **You, in bright sunlight**, with a cracked phone screen and a glass of iced tea in your other
+  hand.
+
+That last one matters: accessibility isn't a feature for "a small group of people". Everyone ends
+up in a limited situation sometimes, for a moment or for good. An accessible page is also easier
+for search engines to read, because search engines "read" your HTML too, not its looks.
+
+<Callout type="info">
+  The official web accessibility guidelines are **WCAG** (*Web Content Accessibility Guidelines*)
+  from the W3C. The latest version is WCAG 2.2. You don't need to memorize it: this module teaches
+  the habits you'll need most often.
+</Callout>
+
+## The foundation: semantic HTML
+
+In Stage 4 you learned semantic tags. Now you know *why* they matter: screen readers use them as a
+map. A screen reader user can jump straight to `<main>`, or hear a list of every heading and pick
+one.
+
+| What you write | What it does for a screen reader user |
+| --- | --- |
+| `<header>`, `<nav>`, `<main>`, `<footer>` | **Landmarks**: regions of the page they can jump to |
+| One `<h1>` | The page's main heading, the answer to "what page is this?" |
+| `<h2>` then `<h3>`, no skipping | A table of contents. Don't jump from `<h2>` to `<h4>` |
+| `<html lang="en">` | The screen reader uses the right pronunciation for the language |
+
+Size is not a reason to pick a heading level. Need a small `<h2>`? Use an `<h2>` with the class
+`text-lg`. Tailwind makes this easy, because preflight already removed the default size of every
+heading.
+
+## `alt` text: informative vs decorative images
+
+Screen readers read the `alt` attribute in place of the image. The question is: **what is lost if
+this image can't be seen?**
+
+- **Informative images** (food photos, charts, logos): describe the content, briefly.
+  `alt="A bowl of chicken soto with a squeeze of lime"`. No need to start with "Image of...": the
+  screen reader already says it's an image.
+- **Decorative images** (ornaments, flourishes): write `alt=""`, empty. The screen reader skips it.
+- **Never leave out the `alt` attribute entirely.** Without `alt`, many screen readers read the
+  file name instead: "batik-line-final-2 dot png".
+
+## Link text that stands on its own
+
+Screen reader users often open a list of every link on the page. Imagine the list says: "click
+here, click here, read more". Nobody can tell where those links go.
+
+Write link text that makes sense **without the sentence around it**: "See the menu", "Download the
+price list", "Warung location on the map".
+
+Watch Bu Sari's page get fixed step by step. It barely looks different, but to a screen reader it
+becomes much clearer:
+
+<PageTrace
+  caption="Landmarks, one h1, the right alt text, and clear link text make the page readable by a screen reader."
+  steps={[
+    {
+      say: "Everything is a <div>. Eyes see a heading, but a screen reader hears plain text with no map. The image has no alt, and the link says 'click here'.",
+      html: `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <div class="text-3xl font-bold">Warung Bu Sari</div>
+    <div>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Free-range chicken soto, Rp15,000. For the full menu <a href="menu.html" class="underline">click here</a>.</p>
+    </div>
+    <div class="text-sm">Jl. Melati 5, Bandung</div>
+  </body>
+</html>`,
+    },
+    {
+      say: "lang=\"en\" tells the screen reader which language the page is in, so words are pronounced correctly.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <div class="text-3xl font-bold">Warung Bu Sari</div>
+    <div>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Free-range chicken soto, Rp15,000. For the full menu <a href="menu.html" class="underline">click here</a>.</p>
+    </div>
+    <div class="text-sm">Jl. Melati 5, Bandung</div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Landmarks and one <h1>. Now users can jump to <main> or to the heading. It looks the same because the classes didn't change.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Free-range chicken soto, Rp15,000. For the full menu <a href="menu.html" class="underline">click here</a>.</p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`,
+    },
+    {
+      say: "alt describes the photo. If the image fails to load, the alt text is what shows on screen too.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" alt="A bowl of chicken soto with a squeeze of lime" width="300" height="200">
+      <p>Free-range chicken soto, Rp15,000. For the full menu <a href="menu.html" class="underline">click here</a>.</p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`,
+    },
+    {
+      say: "The link text now stands on its own: 'See the full menu' is still clear when read in a list of links.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" alt="A bowl of chicken soto with a squeeze of lime" width="300" height="200">
+      <p>Free-range chicken soto, Rp15,000. <a href="menu.html" class="underline">See the full menu</a></p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Try it in this editor. Change the first image's `src` to `soto.jpg` (a file that doesn't exist):
+its `alt` text shows instead. Then look at the heading order: `<h1>`, `<h2>`, `<h3>`, no skipping,
+even though the `<h3>` is deliberately bigger than usual.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-3">
+    <h1 class="text-3xl font-bold">Kos Melati</h1>
+    <img src="https://placehold.co/600x12/teal/teal" alt="" width="600" height="12">
+    <h2 class="text-2xl font-bold">Rooms</h2>
+    <img src="https://placehold.co/300x200?text=Room+3" alt="Room 3 with a bed, a wardrobe, and a large window" width="300" height="200">
+    <h3 class="text-xl font-semibold">Room 3</h3>
+    <p>Rp850,000 per month. <a href="room-3.html" class="underline text-teal-700">See Room 3 details</a></p>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  A quick way to check link text: read every link on your page one by one, without the sentence
+  around it. If any of them makes you ask "where does this go?", change the text.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Bu Sari's page, readable by everyone"
+  steps={[
+    "Add `lang=\"en\"` to the `<html>` tag.",
+    "Replace the heading `<div>` with a `<header>` containing `<h1 class=\"text-3xl font-bold\">Warung Bu Sari</h1>`.",
+    "Replace the content `<div>` with `<main>`, and the address `<div>` with `<footer>`.",
+    "Give the soto photo an `alt` that describes it, and give the decorative line `alt=\"\"`.",
+    "Change the link text `click here` to `See the menu`, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <div class="text-3xl font-bold">Warung Bu Sari</div>
+    <img src="https://placehold.co/600x12/orange/orange" width="600" height="12">
+    <div>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Free-range chicken soto, Rp15,000. Other dishes: <a href="menu.html" class="underline">click here</a></p>
+    </div>
+    <div class="text-sm">Jl. Melati 5, Bandung</div>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<html>` has `lang=\"en\"`", selector: "html", attr: { lang: "en" } },
+    { name: "There is exactly one `<h1>`: `Warung Bu Sari`", selector: "body h1", count: 1, text: "Warung Bu Sari" },
+    { name: "The `<h1>` is inside a `<header>`", selector: "header h1", count: 1 },
+    { name: "There is a `<main>`", selector: "main", count: 1 },
+    { name: "There is a `<footer>`", selector: "footer", count: 1 },
+    { name: "The soto photo has a non-empty `alt`", selector: "img[width=\"300\"][alt]:not([alt=\"\"])", count: 1 },
+    { name: "The decorative line has `alt=\"\"`", selector: "img[height=\"12\"]", attr: { alt: "" } },
+    { name: "The link to `menu.html` says `See the menu`", selector: "a[href=\"menu.html\"]", text: "See the menu" },
+  ]}
+  hints={[
+    "`alt=\"\"` (empty) and no `alt` are different. Empty means \"skip this image\". Missing makes the screen reader guess, usually by reading the file name.",
+    "The Tailwind classes move to the new tag: `<footer class=\"text-sm\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <img src="https://placehold.co/600x12/orange/orange" alt="" width="600" height="12">
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" alt="A bowl of chicken soto with a squeeze of lime" width="300" height="200">
+      <p>Free-range chicken soto, Rp15,000. Other dishes: <a href="menu.html" class="underline">See the menu</a></p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`}
+  reflect="Your page barely looks different, yet you changed almost every tag. Who notices the difference?"
+>
+
+Bu Sari's page looks tidy, but to a screen reader it's just a pile of text with no map. Fix the
+HTML without changing how it looks.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kos Melati's headings and links"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <img src="https://placehold.co/80x80?text=KM" width="80" height="80">
+      <div class="space-x-4">
+        <a href="index.html" class="underline">Home</a>
+        <a href="contact.html" class="underline">Contact</a>
+      </div>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Kos Melati</h1>
+      <h1 class="text-xl font-bold">Facilities</h1>
+      <p>Wifi, a shared kitchen, and motorbike parking.</p>
+      <h4 class="text-xl font-bold">Prices</h4>
+      <p>From Rp850,000 per month. The full list is <a href="prices.html" class="underline">here</a>.</p>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "There is only one `<h1>`, saying `Kos Melati`", selector: "h1", count: 1, text: "Kos Melati" },
+    { name: "`Facilities` and `Prices` are two `<h2>` inside `<main>`", selector: "main h2", count: 2 },
+    { name: "No `<h3>` to `<h6>` skipping levels", selector: "h3, h4, h5, h6", count: 0 },
+    { name: "Both menu links are in a `<nav>` inside the `<header>`", selector: "header nav a", count: 2 },
+    { name: "The logo has `alt=\"Kos Melati\"`", selector: "header img", attr: { alt: "Kos Melati" } },
+    { name: "The link to `prices.html` says `See the price list`", selector: "a[href=\"prices.html\"]", text: "See the price list" },
+  ]}
+  hints={[
+    "Change the `<div>` around the links to a `<nav>`. Its classes can move along.",
+    "The size stays the same when the tag changes, because it comes from the `text-xl` class.",
+    "You may reword the sentence so the link fits: `From Rp850,000 per month. <a ...>See the price list</a>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <img src="https://placehold.co/80x80?text=KM" alt="Kos Melati" width="80" height="80">
+      <nav class="space-x-4">
+        <a href="index.html" class="underline">Home</a>
+        <a href="contact.html" class="underline">Contact</a>
+      </nav>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Kos Melati</h1>
+      <h2 class="text-xl font-bold">Facilities</h2>
+      <p>Wifi, a shared kitchen, and motorbike parking.</p>
+      <h2 class="text-xl font-bold">Prices</h2>
+      <p>From Rp850,000 per month. <a href="prices.html" class="underline">See the price list</a></p>
+    </main>
+  </body>
+</html>`}
+  reflect="The logo shows the letters `KM`. Why is `Kos Melati` a better `alt` than `Logo` or `KM`?"
+>
+
+Kos Melati's page has problems the eye can't see. Fix them:
+
+- There may be only one `<h1>` (`Kos Melati`). `Facilities` and `Prices` are sections of the page,
+  so both are `<h2>`. They still display at `text-xl`.
+- The wrapper around the links in the `<header>` is navigation, so use the right tag.
+- The logo shows the name of the boarding house: give it `alt="Kos Melati"`.
+- The `here` link must be clear when read on its own: change it to `See the price list`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "A batik ornament line is there purely as decoration. What is the right alt?",
+      options: ["alt=\"batik line\"", "alt=\"\" (empty)", "No alt attribute at all"],
+      answer: 1,
+      explanation: "An empty alt tells the screen reader to skip the image. Without an alt attribute, the screen reader may read out the file name.",
+    },
+    {
+      question: "Which link text is best?",
+      options: ["Click here", "Read more", "See the warung's opening hours"],
+      answer: 2,
+      explanation: "Link text has to be clear without the sentence around it, because screen reader users often hear only a list of links.",
+    },
+    {
+      question: "You need a section heading that displays small, after an <h1>. Which tag do you use?",
+      options: ["<h4>, because it's small by default", "<h2> with the class text-lg", "<p class=\"font-bold\">"],
+      answer: 1,
+      explanation: "Heading levels follow structure, not size. After <h1> comes <h2>; the size is set with a class.",
+    },
+    {
+      question: "What does lang=\"id\" on the <html> tag do for an Indonesian page?",
+      options: ["Translates the page automatically", "Makes screen readers pronounce the text as Indonesian", "Only helps search engines, users don't notice"],
+      answer: 1,
+      explanation: "Without lang, a screen reader may read Indonesian words with another language's pronunciation, which makes them hard to understand.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Accessibility means your page works for everyone: screen reader users, keyboard users, people
+  with low vision, motor impairments, or trouble concentrating, and anyone in a limiting situation.
+- The landmarks `<header>`, `<nav>`, `<main>`, `<footer>` are the page's map for screen readers.
+- One `<h1>` per page, then `<h2>`, `<h3>` without skipping levels. Set the size with classes.
+- `<html lang="...">` makes the text pronounced correctly.
+- Informative images get an `alt` that describes them. Decorative images get `alt=""`. Never leave
+  out the `alt` attribute.
+- Link text must make sense on its own: "See the menu", not "click here".

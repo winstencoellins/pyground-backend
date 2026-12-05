@@ -1,0 +1,476 @@
+---
+title: Modern Selectors
+slug: modern-selectors
+stage: 5
+module: Modern CSS
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Select elements more cleverly with :is(), :where(), :has(), :not(), :focus-visible, ::marker, and CSS nesting.
+---
+
+# Modern Selectors
+
+In Stage 4 you selected elements by tag name (`h2`), class (`.card`), and id. That covers a
+lot. But some questions used to be impossible in CSS, like "color the cards **that have an
+image**". You had to add a `card-with-image` class to each one by hand.
+
+Every major browser now supports a set of new selectors that make your CSS shorter and
+smarter. Let's go through them one by one.
+
+## `:is()` and `:where()`: shortening lists
+
+Instead of repeating the same selector:
+
+```css
+.article h2,
+.article h3,
+.article h4 {
+  color: #b45309;
+}
+```
+
+you can write `:is()`, meaning "any one of these":
+
+```css
+.article :is(h2, h3, h4) {
+  color: #b45309;
+}
+```
+
+`:where()` works exactly the same, with one important difference: **its specificity is
+zero**. A rule inside `:where()` is as weak as it gets, so any other rule overrides it easily.
+That's perfect for base styles that are meant to be overridden.
+
+| Selector | Means | Specificity |
+| --- | --- | --- |
+| `:is(h2, h3)` | Any one from the list | That of the strongest item in the list |
+| `:where(h2, h3)` | Any one from the list | Always zero |
+
+## `:not()`: except
+
+`:not()` selects elements that do **not** match the selector inside it. The classic example:
+a divider between list items, except after the last one.
+
+```css
+li:not(:last-child) {
+  border-bottom: 1px solid #d1d5db;
+}
+```
+
+## `:has()`: selecting by what's inside
+
+This is the newest and most powerful one. `.card:has(img)` selects every `.card` that **has
+an** `<img>` **inside it**. A parent is selected based on its children, something that used to
+be impossible in CSS.
+
+See how these selectors work together on a menu page:
+
+<PageTrace
+  caption="Modern selectors pick elements by their contents, their position, or a list of options, with no extra classes in the HTML."
+  steps={[
+    {
+      say: "Two menu cards: one has an image, one doesn't. No CSS tells them apart yet.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="card">
+      <img src="https://placehold.co/120x48" alt="Fried rice" width="120" height="48">
+      <h2>Fried rice</h2>
+    </article>
+    <article class="card">
+      <h2>Iced tea</h2>
+    </article>
+    <ul>
+      <li>Monday to Friday</li>
+      <li>Saturday</li>
+      <li>Closed on Sunday</li>
+    </ul>
+  </body>
+</html>`,
+      css: `.card {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}`,
+    },
+    {
+      say: ".card:has(img) selects only the card that contains an image. The iced tea card gets no border.",
+      css: `.card {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}
+
+.card:has(img) {
+  border: 3px solid #f59e0b;
+}`,
+    },
+    {
+      say: ":is(h2, h3) turns two selectors into one. Both card titles turn brown.",
+      css: `.card {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}
+
+.card:has(img) {
+  border: 3px solid #f59e0b;
+}
+
+:is(h2, h3) {
+  color: #b45309;
+}`,
+    },
+    {
+      say: "li:not(:last-child) puts a line under every item except the last one.",
+      css: `.card {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}
+
+.card:has(img) {
+  border: 3px solid #f59e0b;
+}
+
+:is(h2, h3) {
+  color: #b45309;
+}
+
+li:not(:last-child) {
+  border-bottom: 1px solid #d1d5db;
+}`,
+    },
+  ]}
+/>
+
+`:has()` can also look at the **state** of what's inside. In a form,
+`.row:has(input:invalid)` selects a row whose input isn't filled in correctly yet. Type a name
+in the first field and watch the row go from red to normal:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Delivery Order</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <form>
+      <div class="row">
+        <label for="name">Name</label>
+        <input id="name" required>
+      </div>
+      <div class="row">
+        <label for="notes">Notes</label>
+        <input id="notes">
+      </div>
+      <button>Send order</button>
+    </form>
+    <ol>
+      <li>Fill in your name</li>
+      <li>Send the order</li>
+    </ol>
+  </body>
+</html>`} css={`.row {
+  padding: 8px;
+  margin-bottom: 8px;
+
+  &:has(input:invalid) {
+    background-color: #fee2e2;
+
+    & label {
+      color: #b91c1c;
+    }
+  }
+}
+
+button:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}
+
+li::marker {
+  color: #0f766e;
+  font-weight: bold;
+}`} />
+
+That style.css has three new things in it.
+
+## Nesting: rules inside rules
+
+Look at `&:has(...)` and `& label`, written **inside** `.row { }`. That's **CSS nesting**,
+now supported natively by browsers. `&` means "the parent selector", so:
+
+| Written inside `.row { }` | Same as |
+| --- | --- |
+| `&:has(input:invalid) { }` | `.row:has(input:invalid) { }` |
+| `& label { }` | `.row label { }` |
+| `&:hover { }` | `.row:hover { }` |
+
+Nesting keeps related rules together in one place. Don't go too deep: two or three levels is
+plenty, more than that gets hard to read.
+
+## `:focus-visible` and `::marker`
+
+- `:focus-visible` applies when an element is focused **with the keyboard** (the Tab key), not
+  when it's clicked with a mouse. So the focus ring shows up for people who need it, without
+  bothering mouse users. Press Tab in the preview above until the button is selected. We cover
+  focus in more depth in the Accessibility module.
+- `::marker` is the number or bullet in front of an `<li>`. You can change its color, size, and
+  weight without touching the item's text.
+
+<Callout type="tip">
+  Check answer looks at your page without a mouse or keyboard, so `:hover` and `:focus-visible`
+  can't be checked automatically. Try them yourself with the mouse and the Tab key in the
+  preview.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A smarter menu"
+  steps={[
+    "In style.css, add a `.card:has(img)` rule with `border: 3px solid #f59e0b;`.",
+    "Add an `:is(h2, h3)` rule with `color: #b45309;`. The card titles (`<h2>`) and the opening hours title (`<h3>`) both change.",
+    "Add a `.hours li:not(:last-child)` rule with `border-bottom: 1px solid #d1d5db;`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="card">
+      <img src="https://placehold.co/300x120" alt="A plate of fried rice" width="300" height="120">
+      <h2>Fried rice</h2>
+    </article>
+    <article class="card">
+      <h2>Sweet iced tea</h2>
+    </article>
+    <article class="card">
+      <img src="https://placehold.co/300x120" alt="A bowl of chicken noodles" width="300" height="120">
+      <h2>Chicken noodles</h2>
+    </article>
+    <h3>Opening hours</h3>
+    <ul class="hours">
+      <li>Monday to Friday: 7 am to 9 pm</li>
+      <li>Saturday: 8 am to 10 pm</li>
+      <li>Sunday: closed</li>
+    </ul>
+  </body>
+</html>`}
+  files={{ "style.css": `.card {
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: #fffbeb;
+}` }}
+  checks={[
+    { name: "Cards with an image get a `3px` border in `#f59e0b`", selector: ".card:has(img)", count: 2, style: { "border-top-width": "3px", "border-top-color": "#f59e0b" } },
+    { name: "The card without an image has no border", selector: ".card:not(:has(img))", count: 1, style: { "border-top-width": "0px" } },
+    { name: "The `<h2>` titles are `#b45309`", selector: ".card h2", style: { color: "#b45309" } },
+    { name: "The `<h3>` title is `#b45309`", selector: "h3", style: { color: "#b45309" } },
+    { name: "Opening hours items get a `1px` bottom border", selector: ".hours li:first-child", style: { "border-bottom-width": "1px" } },
+    { name: "The last item has no bottom border", selector: ".hours li:last-child", style: { "border-bottom-width": "0px" } },
+  ]}
+  hints={[
+    "Read `.card:has(img)` as: every `.card` that has an `<img>` inside it.",
+    "`:not(:last-child)` means: not the last child. Write it right after `li`, with no space.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="card">
+      <img src="https://placehold.co/300x120" alt="A plate of fried rice" width="300" height="120">
+      <h2>Fried rice</h2>
+    </article>
+    <article class="card">
+      <h2>Sweet iced tea</h2>
+    </article>
+    <article class="card">
+      <img src="https://placehold.co/300x120" alt="A bowl of chicken noodles" width="300" height="120">
+      <h2>Chicken noodles</h2>
+    </article>
+    <h3>Opening hours</h3>
+    <ul class="hours">
+      <li>Monday to Friday: 7 am to 9 pm</li>
+      <li>Saturday: 8 am to 10 pm</li>
+      <li>Sunday: closed</li>
+    </ul>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.card {
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: #fffbeb;
+}
+
+.card:has(img) {
+  border: 3px solid #f59e0b;
+}
+
+:is(h2, h3) {
+  color: #b45309;
+}
+
+.hours li:not(:last-child) {
+  border-bottom: 1px solid #d1d5db;
+}` }}
+  reflect="Delete the `<img>` from the chicken noodles card. What happens to its border? You didn't change the CSS at all."
+>
+
+Bu Sari wants the menu cards that have a photo to stand out, every title in brown, and
+dividers in the opening hours list. The HTML must stay as it is: no extra classes.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A form that speaks up"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order a Cake</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Order a cake from Bu Rina</h1>
+    <form>
+      <div class="row">
+        <label for="name">Name</label>
+        <input id="name" required>
+      </div>
+      <div class="row">
+        <label for="phone">Phone</label>
+        <input id="phone" type="tel" value="0812345678" required>
+      </div>
+      <button>Send</button>
+    </form>
+  </body>
+</html>`}
+  files={{ "style.css": `.row {
+  padding: 8px;
+  margin-bottom: 8px;
+}` }}
+  checks={[
+    { name: "The row with an invalid input has a `#fee2e2` background", selector: ".row:has(input:invalid)", count: 1, style: { "background-color": "#fee2e2" } },
+    { name: "The label in that row is `#b91c1c`", selector: ".row:has(input:invalid) label", style: { color: "#b91c1c" } },
+    { name: "The row with a valid input keeps no background", selector: ".row:has(input:valid)", count: 1, style: { "background-color": "transparent" } },
+    { name: "The label in the valid row stays black", selector: ".row:has(input:valid) label", style: { color: "black" } },
+  ]}
+  hints={[
+    "The name field is `required` and still empty, so `input:invalid` matches it.",
+    "Inside `.row { }`, write `&:has(input:invalid) { }`. Inside that, `& label { }` for its label.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order a Cake</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Order a cake from Bu Rina</h1>
+    <form>
+      <div class="row">
+        <label for="name">Name</label>
+        <input id="name" required>
+      </div>
+      <div class="row">
+        <label for="phone">Phone</label>
+        <input id="phone" type="tel" value="0812345678" required>
+      </div>
+      <button>Send</button>
+    </form>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.row {
+  padding: 8px;
+  margin-bottom: 8px;
+
+  &:has(input:invalid) {
+    background-color: #fee2e2;
+
+    & label {
+      color: #b91c1c;
+    }
+  }
+}` }}
+  reflect="Type your name in the preview. The row goes back to normal right away, without a single line of JavaScript. How is that possible?"
+>
+
+Bu Rina wants an order form that speaks up right away: a row whose input isn't filled in
+correctly gets a pink `#fee2e2` background and a red `#b91c1c` label. Other rows look normal.
+Write the rules with nesting inside `.row { }`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does .card:has(img) select?",
+      options: ["Every <img> inside a .card", "Every .card that contains an <img>", "Every .card that doesn't contain an <img>"],
+      answer: 1,
+      explanation: ":has() selects the element in front of it (.card) if something inside it matches what's in the parentheses (img).",
+    },
+    {
+      question: "What's the difference between :is(h2, h3) and :where(h2, h3)?",
+      options: ["No difference at all", ":where() has zero specificity, so it's easy to override", ":where() only selects the first element"],
+      answer: 1,
+      explanation: "Both select the same elements. The difference is that a rule inside :where() has zero specificity.",
+    },
+    {
+      question: "Inside .card { }, what does & h2 { } mean?",
+      code: `.card {
+  & h2 {
+    color: teal;
+  }
+}`,
+      options: [".card h2", ".card.h2", "h2 .card"],
+      answer: 0,
+      explanation: "& is replaced by the parent selector, so & h2 means .card h2: an <h2> inside a .card.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `:is(a, b)` shortens a list of selectors; `:where(a, b)` is the same but with zero specificity.
+- `:not(x)` selects what isn't `x`, like `li:not(:last-child)`.
+- `:has(x)` selects elements that contain `x`: `.card:has(img)`, `.row:has(input:invalid)`.
+- `:focus-visible` is for keyboard focus rings, `::marker` for an `<li>`'s bullet or number.
+- CSS nesting (`.card { & h2 { } }`) now works natively in browsers; `&` means the parent selector.

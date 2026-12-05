@@ -1,0 +1,387 @@
+---
+title: Trends over Time
+slug: trends-over-time
+stage: 7
+module: Time Data
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Group data by month and by weekday, smooth out the ups and downs, and draw the trend as a line chart.
+---
+
+# Trends over Time
+
+"Is my warung getting busier or not?" You can't answer Bu Sari's question by looking at one day. One
+day can be quiet because of rain, another busy because of an event at the village hall. To see a
+**trend**, you group the data by period: by week, by month, or by day of the week.
+
+Bu Sari writes down her revenue every week in `revenue.csv`. Each row is one week's total, and its
+`date` is the Monday of that week.
+
+## By month with groupby
+
+You already know how to `groupby` a column. You can also group by `df["date"].dt.month`, a Series
+holding each row's month number:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("revenue.csv", parse_dates=["date"])
+per_month = df.groupby(df["date"].dt.month)["revenue"].sum()
+print(per_month)`} files={{ "revenue.csv": `date,revenue
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} />
+
+Revenue goes up every month. But careful: if the data covers more than a year, January 2026 and
+January 2027 land in the same group `1`. There's a more precise way.
+
+## resample: groups by time period
+
+`resample("ME", on="date")` cuts the data into **calendar months**, then you pick a column and how to
+summarize it, just like `groupby`. `"ME"` means *month end*: each group is labelled with the last day
+of its month.
+
+<CodeTrace caption="resample collects the weeks into their months. The labels are month ends." code={`import pandas as pd
+
+df = pd.read_csv("revenue.csv", parse_dates=["date"])
+monthly = df.resample("ME", on="date")["revenue"].sum()
+for date, total in monthly.items():
+    print(date.month, total)
+numbers = list(monthly)
+print("Up", numbers[-1] - numbers[0])`} files={{ "revenue.csv": `date,revenue
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} steps={[
+  { line: 3, say: "12 weeks are read, from 5 January to 23 March.", vars: { "len(df)": "12" } },
+  { line: 4, say: "Each week goes into its month, then the revenue is added up. The result has 3 rows, one per month.", vars: { "len(monthly)": "3", "list(monthly.index.day)": "[31, 28, 31]" } },
+  { line: 5, say: ".items() gives label and value pairs. The first label is 31 January.", vars: { "date": "Timestamp('2026-01-31 00:00:00')", "total": "7600000" } },
+  { line: 6, say: "A Timestamp has .month, so the month number is printed.", out: "1 7600000" },
+  { line: 5, say: "Next month: February, which ends on the 28th.", vars: { "date": "Timestamp('2026-02-28 00:00:00')", "total": "8500000" } },
+  { line: 6, say: "Month 2, February's revenue.", out: "2 8500000" },
+  { line: 5, say: "Then March.", vars: { "date": "Timestamp('2026-03-31 00:00:00')", "total": "9700000" } },
+  { line: 6, say: "Month 3, March's revenue. The loop is done.", out: "3 9700000" },
+  { line: 7, say: "list() turns the Series into a plain list.", vars: { "numbers": "[7600000, 8500000, 9700000]" } },
+  { line: 8, say: "The last month minus the first month.", out: "Up 2100000" },
+]} />
+
+Swap `"ME"` for `"W"` to get weeks (labelled by Sunday), or `"D"` for days. Periods without data
+still show up with 0, so an empty month doesn't silently disappear.
+
+<Callout type="warning">
+  Older tutorials use `resample("M")`. In pandas 3 that's an error (`'M' is no longer supported`).
+  Use `"ME"`.
+</Callout>
+
+## Which day is the busiest?
+
+Another question: is there a weekly pattern? In `customers.csv`, Bu Sari counted her customers every
+day for two weeks. Group by day name and take the **mean**, since each day appears twice.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("customers.csv", parse_dates=["date"])
+df["day"] = df["date"].dt.day_name()
+per_day = df.groupby("day")["customers"].mean()
+print(per_day)
+print()
+print(per_day.sort_values(ascending=False))
+print()
+print("Busiest:", per_day.idxmax(), per_day.max())`} files={{ "customers.csv": `date,customers
+2026-01-05,42
+2026-01-06,38
+2026-01-07,45
+2026-01-08,40
+2026-01-09,55
+2026-01-10,68
+2026-01-11,61
+2026-01-12,40
+2026-01-13,36
+2026-01-14,47
+2026-01-15,44
+2026-01-16,59
+2026-01-17,72
+2026-01-18,57` }} />
+
+The `groupby` result is sorted alphabetically by day name, not Monday to Sunday. To find the busiest
+day, sort the values, or use `.idxmax()`: it gives the **label** of the largest value. Its partner
+`.idxmin()` gives the smallest.
+
+<Callout type="tip">
+  Want Monday to Sunday order? Group by `df["date"].dt.dayofweek` (0 to 6), which sorts naturally.
+</Callout>
+
+## Smoothing out the ups and downs
+
+Weekly revenue goes up and down: busy one week, quiet the next. A **rolling average** smooths it out:
+each row is replaced by the mean of itself and the two rows before it.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("revenue.csv", parse_dates=["date"])
+df["avg3"] = df["revenue"].rolling(3).mean().round(-3)
+print(df)`} files={{ "revenue.csv": `date,revenue
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} />
+
+The first two rows are `NaN` because there aren't three weeks to average yet. `round(-3)` rounds to
+the nearest thousand so the table is easy to read. Look at the `avg3` column: the ups and downs are
+smoother, and the upward direction is clearer.
+
+## Line charts for trends
+
+A trend is easiest to see as a **line chart**. Draw the weekly revenue and its rolling average in
+one chart:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("revenue.csv", parse_dates=["date"])
+df["millions"] = df["revenue"] / 1_000_000
+df["avg3"] = df["millions"].rolling(3).mean()
+
+plt.figure(figsize=(6, 3.5))
+plt.plot(df["date"], df["millions"], marker="o", label="per week")
+plt.plot(df["date"], df["avg3"], label="3-week average")
+plt.title("Bu Sari's revenue is slowly rising")
+plt.ylabel("Million rupiah")
+plt.legend()
+plt.tight_layout()
+plt.show()`} files={{ "revenue.csv": `date,revenue
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} />
+
+Dividing by 1,000,000 makes the Y axis read "2.0" (million rupiah) instead of a long number. `label`
+and `plt.legend()` explain which line is which.
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Revenue per month"
+  steps={[
+    "Replace `...` with `df.resample(\"ME\", on=\"date\")[\"revenue\"].sum()`.",
+    "Below it, write `for date, total in monthly.items():` and print `f\"{date.month_name()}: {total:,}\"` inside it.",
+    "After the loop, make `numbers = list(monthly)` and print the growth: `f\"Up {numbers[-1] - numbers[0]:,} from January to March\"`.",
+    "Finally, draw the chart: `monthly.plot(kind=\"line\", marker=\"o\")`, add a title, then `plt.show()`.",
+    "Click Check answer. Only the printed text is checked; the chart is for you.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("revenue.csv", parse_dates=["date"])
+monthly = ...
+`}
+  files={{ "revenue.csv": `date,revenue
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }}
+  solutionFiles={{ "revenue.csv": `date,revenue
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }}
+  tests={[
+    { output: "January: 7,600,000\nFebruary: 8,500,000\nMarch: 9,700,000\nUp 2,100,000 from January to March" },
+  ]}
+  hints={[
+    "The labels from `resample` are month-end Timestamps, and a Timestamp has `.month_name()`.",
+    "`{total:,}` in an f-string adds thousands separators.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("revenue.csv", parse_dates=["date"])
+monthly = df.resample("ME", on="date")["revenue"].sum()
+for date, total in monthly.items():
+    print(f"{date.month_name()}: {total:,}")
+numbers = list(monthly)
+print(f"Up {numbers[-1] - numbers[0]:,} from January to March")
+
+monthly.plot(kind="line", marker="o")
+plt.title("Revenue per month")
+plt.show()`}
+  reflect="Revenue rose by 2.1 million in two months. What else should Bu Sari know before concluding her warung is doing better? (Hint: does every month have the same number of weeks?)"
+>
+
+Bu Sari wants a monthly revenue report from `revenue.csv`, plus how much it grew from the first month
+to the last, and a line chart:
+
+```
+January: 7,600,000
+February: 8,500,000
+March: 9,700,000
+Up 2,100,000 from January to March
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Busiest day"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "customers.csv": `date,customers
+2026-01-05,42
+2026-01-06,38
+2026-01-07,45
+2026-01-08,40
+2026-01-09,55
+2026-01-10,68
+2026-01-11,61
+2026-01-12,40
+2026-01-13,36
+2026-01-14,47
+2026-01-15,44
+2026-01-16,59
+2026-01-17,72
+2026-01-18,57` }}
+  solutionFiles={{ "customers.csv": `date,customers
+2026-01-05,42
+2026-01-06,38
+2026-01-07,45
+2026-01-08,40
+2026-01-09,55
+2026-01-10,68
+2026-01-11,61
+2026-01-12,40
+2026-01-13,36
+2026-01-14,47
+2026-01-15,44
+2026-01-16,59
+2026-01-17,72
+2026-01-18,57` }}
+  tests={[
+    { output: "Busiest day: Saturday (70 customers)\nQuietest day: Tuesday (37 customers)\nWeekend average: 64.5\nWeekday average: 44.6" },
+  ]}
+  hints={[
+    "Make a `day` column with `.dt.day_name()`, then `groupby(\"day\")[\"customers\"].mean()`.",
+    "`.idxmax()` gives the busiest day name, `.max()` its value. The value is a float (`70.0`), so wrap it in `int()`.",
+    "Weekend and weekday averages come from the original rows, not from the per-day averages: `dayofweek >= 5` and `dayofweek < 5`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("customers.csv", parse_dates=["date"])
+df["day"] = df["date"].dt.day_name()
+per_day = df.groupby("day")["customers"].mean()
+print(f"Busiest day: {per_day.idxmax()} ({int(per_day.max())} customers)")
+print(f"Quietest day: {per_day.idxmin()} ({int(per_day.min())} customers)")
+
+weekend = df[df["date"].dt.dayofweek >= 5]
+weekdays = df[df["date"].dt.dayofweek < 5]
+print("Weekend average:", round(weekend["customers"].mean(), 1))
+print("Weekday average:", round(weekdays["customers"].mean(), 1))`}
+  reflect="This data covers only two weeks. How sure are you that Saturday is always the busiest? How many weeks of data would feel like enough?"
+>
+
+Bu Sari wants to know when to prepare more ingredients. From `customers.csv`, find the day with the
+highest and the lowest average number of customers, then compare the average on weekends and on
+weekdays, rounded to one decimal place:
+
+```
+Busiest day: Saturday (70 customers)
+Quietest day: Tuesday (37 customers)
+Weekend average: 64.5
+Weekday average: 44.6
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("revenue.csv", parse_dates=["date"])
+monthly = df.resample("ME", on="date")["revenue"].sum()
+print(monthly.index[1].day)`,
+      question: "revenue.csv holds data from January to March 2026. What is printed?",
+      options: ["1", "2", "28", "31"],
+      answer: 2,
+      explanation: "The labels from resample(\"ME\") are the last day of each month. The second label is 28 February 2026.",
+    },
+    {
+      question: "Why can df.groupby(df[\"date\"].dt.month) be misleading for two years of data?",
+      options: [
+        "Because groupby doesn't work on dates",
+        "Because the same month from different years ends up in one group",
+        "Because the result is always sorted alphabetically",
+      ],
+      answer: 1,
+      explanation: "dt.month is just the month number. January 2026 and January 2027 are both 1. resample(\"ME\") keeps them apart.",
+    },
+    {
+      question: "What does rolling(3).mean() give in the first row?",
+      options: ["The row's own value", "0", "NaN, because there aren't three values yet"],
+      answer: 2,
+      explanation: "A mean of 3 rows can only be computed from the third row on. The first two rows are NaN.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Trends show up once you group data by period, not from a single day.
+- `df.groupby(df["date"].dt.month)` groups by month number (years get mixed together).
+- `df.resample("ME", on="date")["column"].sum()` groups by calendar month; the labels are month ends. In pandas 3 use `"ME"`, not `"M"`.
+- For weekly patterns, group by day name and take the mean. `.idxmax()` / `.idxmin()` give the label of the largest / smallest value.
+- `rolling(3).mean()` smooths out the ups and downs; its first two rows are `NaN`.
+- Draw trends with a line chart, with labels and a title that states the message.

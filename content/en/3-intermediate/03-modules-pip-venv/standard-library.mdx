@@ -79,6 +79,19 @@ print("Top two items:", counts.most_common(2))
 
 print(Counter("banana"))`} />
 
+<CodeTrace caption="Watch counts: Counter tallies every order at once, with no loop of your own." code={`from collections import Counter
+
+orders = ["es teh", "kopi", "es teh", "es teh", "kopi"]
+counts = Counter(orders)
+print(counts["es teh"])
+print(counts.most_common(1))`} steps={[
+  { line: 1, say: "Counter comes from the built-in collections module, so there's nothing to install." },
+  { line: 3, say: "There are five orders, and some of them repeat.", vars: { orders: "['es teh', 'kopi', 'es teh', 'es teh', 'kopi']" } },
+  { line: 4, say: "Counter goes through the list and records how many times each item appears.", vars: { counts: "Counter({'es teh': 3, 'kopi': 2})" } },
+  { line: 5, say: "You use a Counter like a dict: the key is the item, the value is its count.", out: "3" },
+  { line: 6, say: "most_common(1) gives the single best seller together with its count.", out: "[('es teh', 3)]" },
+]} />
+
 ## `string`: ready-made character sets
 
 <Playground initialCode={`import string
@@ -123,6 +136,104 @@ print(rolls)
 # TODO: count each number with Counter
 # TODO: print the most frequent number (most_common)
 # TODO: print the average roll with statistics.mean`} />
+
+<Exercise
+  type="guided"
+  title="Fix the test score summary"
+  steps={[
+    "Click Run and type `80 85 90 85 70`. The average prints as `85`, but (80 + 85 + 90 + 85 + 70) / 5 = 82. That line calls the wrong function from `statistics`. Replace it with `statistics.mean`.",
+    "Run it again. The last line prints `[(85, 2)]`, because `most_common(1)` gives a list of (value, count) pairs.",
+    "Take the first pair with `[0]`, unpack it into `top_score, times`, then print `Most common: 85 (2 times)`.",
+    "Run it again with the same input, then click Check answer.",
+  ]}
+  starter={`from collections import Counter
+import statistics
+
+scores = []
+for s in input("Scores: ").split():
+    scores.append(int(s))
+
+print("Average:", round(statistics.median(scores), 1))
+print("Median:", statistics.median(scores))
+print("Most common:", Counter(scores).most_common(1))
+`}
+  tests={[
+    { input: ["80 85 90 85 70"], output: "Average: 82\nMedian: 85\nMost common: 85 (2 times)" },
+    { input: ["70 75 75 90"], output: "Average: 77.5\nMedian: 75.0\nMost common: 75 (2 times)" },
+  ]}
+  hints={[
+    "`statistics.mean` works out the average, `statistics.median` finds the middle value. Check with `help(statistics.mean)` if you're unsure.",
+    "`top_score, times = Counter(scores).most_common(1)[0]` then `print(f\"Most common: {top_score} ({times} times)\")`.",
+  ]}
+  solution={`from collections import Counter
+import statistics
+
+scores = []
+for s in input("Scores: ").split():
+    scores.append(int(s))
+
+print("Average:", round(statistics.mean(scores), 1))
+print("Median:", statistics.median(scores))
+top_score, times = Counter(scores).most_common(1)[0]
+print(f"Most common: {top_score} ({times} times)")`}
+  reflect={"If you wrote `from statistics import mean, median`, how would the lines in this program change? Which do you find easier to read?"}
+>
+
+The program below summarises one class's test scores: the average, the median, and the score that
+comes up most often. But the average is wrong, and the result isn't tidy yet. Find the mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Password strength check"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["Warung#2024"], output: "Strong password" },
+    { input: ["warung2024"], output: "Weak password" },
+    { input: ["Ab#1"], output: "Weak password" },
+    { input: ["TUGAS!kuliah9"], output: "Strong password" },
+    { input: ["Kosmelati!!"], output: "Weak password" },
+  ]}
+  hints={[
+    "The `string` module has `string.digits`, `string.ascii_uppercase`, and `string.punctuation`.",
+    "Loop over every character of the password. Use three `True`/`False` variables to record whether you've found a digit, a capital letter, and a symbol.",
+    "Check `char in string.digits`, and so on. At the end, combine every rule with `and`, including `len(password) >= 8`.",
+  ]}
+  solution={`import string
+
+password = input("Password: ")
+
+has_digit = False
+has_upper = False
+has_symbol = False
+for char in password:
+    if char in string.digits:
+        has_digit = True
+    elif char in string.ascii_uppercase:
+        has_upper = True
+    elif char in string.punctuation:
+        has_symbol = True
+
+if len(password) >= 8 and has_digit and has_upper and has_symbol:
+    print("Strong password")
+else:
+    print("Weak password")`}
+  reflect={"You didn't have to type out every symbol like `!@#$%` yourself. Which other built-in modules do you think could save you work?"}
+>
+
+A kos app wants to reject passwords that are easy to guess. A password is **strong** if:
+
+- it is at least 8 characters long,
+- it has at least one digit,
+- it has at least one capital letter,
+- it has at least one symbol, such as `#` or `!`.
+
+Ask for a password, then print `Strong password` or `Weak password`. Use the `string` module for
+the lists of digits, capital letters, and symbols.
+
+</Exercise>
 
 ## Quiz
 

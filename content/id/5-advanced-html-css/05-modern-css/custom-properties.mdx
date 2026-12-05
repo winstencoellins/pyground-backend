@@ -1,0 +1,471 @@
+---
+title: Variabel CSS
+slug: custom-properties
+stage: 5
+module: CSS Modern
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Simpan warna dan ukuran dalam variabel CSS, pakai dengan var(), lalu ganti tema seluruh halaman dari satu tempat.
+---
+
+# Variabel CSS
+
+Bayangkan warna utama warung Bu Sari, teal, dipakai di dua puluh tempat: header, tombol,
+tautan, garis tepi kartu. Suatu hari Bu Sari ingin ganti ke oranye. Kamu harus mencari dan
+mengganti dua puluh baris, dan pasti ada satu yang terlewat.
+
+CSS punya jawabannya: **custom property**, atau biasa disebut **variabel CSS**. Kamu menulis
+warnanya sekali, memberinya nama, lalu memakai nama itu di mana saja.
+
+Di modul ini kita kembali ke **CSS biasa** di file style.css, tanpa Tailwind. Kenapa? Karena
+fitur-fitur ini adalah fondasi CSS modern, dan Tailwind v4 sendiri dibangun di atasnya. Ingat
+`var(--color-teal-600)` di modul Dasar Tailwind? Itu variabel CSS. Setiap warna Tailwind
+adalah custom property.
+
+## Menulis dan memakai variabel
+
+Variabel CSS punya dua bagian:
+
+- **Deklarasi**: nama yang diawali dua tanda minus, misalnya `--brand: teal;`. Biasanya ditulis
+  di `:root`, yaitu elemen paling atas (`<html>`), supaya bisa dipakai di seluruh halaman.
+- **Pemakaian**: `var(--brand)` di tempat kamu biasa menulis nilainya.
+
+Ganti `teal` di baris `--brand` menjadi `#c2410c` (oranye), dan lihat header, tombol, dan
+tautannya berubah bersamaan:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Warung Bu Sari</header>
+    <p>Nasi goreng spesial, hanya hari ini. <a href="#menu">Lihat menu</a></p>
+    <button class="tombol">Pesan sekarang</button>
+  </body>
+</html>`} css={`:root {
+  --brand: teal;
+  --jarak: 16px;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: var(--jarak);
+}
+
+a {
+  color: var(--brand);
+}
+
+.tombol {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px var(--jarak);
+}`} />
+
+Variabel tidak hanya untuk warna. `--jarak: 16px` menyimpan ukuran. Apa pun yang bisa jadi
+nilai CSS bisa disimpan di variabel.
+
+Perhatikan bagaimana satu variabel menyebar ke seluruh halaman:
+
+<PageTrace
+  caption="Satu deklarasi di :root, dipakai di banyak tempat. Mengganti satu baris mengganti semuanya."
+  steps={[
+    {
+      say: "Halaman dengan warna yang ditulis langsung di dua tempat. Kalau mau ganti warna, dua baris harus diubah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Warung Bu Sari</header>
+    <button class="tombol">Pesan sekarang</button>
+  </body>
+</html>`,
+      css: `header {
+  background-color: teal;
+  color: white;
+  padding: 16px;
+}
+
+.tombol {
+  background-color: teal;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+    {
+      say: "Deklarasikan --brand di :root. Belum ada yang berubah: variabel baru berlaku kalau dipakai.",
+      css: `:root {
+  --brand: teal;
+}
+
+header {
+  background-color: teal;
+  color: white;
+  padding: 16px;
+}
+
+.tombol {
+  background-color: teal;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+    {
+      say: "Ganti kedua warna dengan var(--brand). Tampilannya sama, tapi warnanya sekarang diatur dari satu tempat.",
+      css: `:root {
+  --brand: teal;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.tombol {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+    {
+      say: "Ubah satu baris di :root menjadi oranye. Header dan tombol ikut berubah sekaligus.",
+      css: `:root {
+  --brand: #c2410c;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.tombol {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`,
+    },
+  ]}
+/>
+
+## Nilai cadangan
+
+Bagaimana kalau variabelnya belum dideklarasikan? `var()` menerima nilai kedua sebagai
+**cadangan** (fallback): `var(--aksen, gray)` artinya "pakai `--aksen`, tapi kalau tidak ada,
+pakai `gray`".
+
+```css
+.catatan {
+  color: var(--aksen, gray);
+}
+```
+
+Cadangan berguna untuk komponen yang dipakai di banyak halaman: komponennya tetap tampil wajar
+walaupun halaman itu lupa mendeklarasikan variabelnya.
+
+## Menimpa variabel di satu bagian
+
+Variabel CSS **diwariskan** ke anak-anaknya, seperti `color`. Artinya kamu bisa menimpanya di
+satu bagian saja. Semua yang ada di dalam bagian itu memakai nilai baru, sisanya tetap.
+
+```css
+:root {
+  --brand: teal;
+}
+
+.promo {
+  --brand: #c2410c;
+}
+```
+
+Tombol di dalam `.promo` jadi oranye, tombol lain tetap teal, padahal aturan `.tombol` hanya
+ditulis sekali dengan `var(--brand)`.
+
+## Mode gelap
+
+Banyak orang menyetel ponsel atau laptopnya ke mode gelap. CSS bisa tahu lewat media query
+`prefers-color-scheme`. Dengan variabel, mode gelap cukup menimpa nilai-nilainya:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Buka setiap hari, pukul 07.00 sampai 21.00.</p>
+    <section class="promo">
+      <p>Promo: es teh gratis untuk pesanan di atas Rp50.000.</p>
+      <button class="tombol">Ambil promo</button>
+    </section>
+    <button class="tombol">Pesan sekarang</button>
+  </body>
+</html>`} css={`:root {
+  --brand: teal;
+  --latar: white;
+  --teks: #1f2937;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --latar: #111827;
+    --teks: #f3f4f6;
+  }
+}
+
+body {
+  background-color: var(--latar);
+  color: var(--teks);
+}
+
+.promo {
+  --brand: #c2410c;
+  border: 2px solid var(--brand);
+  padding: 8px;
+}
+
+.tombol {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}`} />
+
+Kalau perangkatmu sedang mode terang, halaman di atas terang. Ganti pengaturan tampilan
+perangkatmu ke mode gelap, dan latar serta teksnya ikut berganti. Aturan `body` tidak perlu
+diubah sama sekali.
+
+<Callout type="info">
+  Cek jawaban di latihan selalu melihat halamanmu dalam **mode terang**. Jadi nilai yang dicek
+  adalah nilai di `:root`, bukan yang di dalam blok `prefers-color-scheme: dark`.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Satu warna untuk seluruh warung"
+  steps={[
+    "Di style.css, tambahkan aturan `:root { }` paling atas, dan di dalamnya tulis `--brand: #0f766e;`.",
+    "Di `header`, ganti `background-color: #0f766e;` menjadi `background-color: var(--brand);`.",
+    "Di `.tombol`, ganti warna latarnya dengan `var(--brand)` juga.",
+    "Sekarang uji: ubah `--brand` menjadi `#7c3aed`. Header dan tombol harus ikut ungu.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Warung Bu Sari</header>
+    <p>Pesan lewat aplikasi, antar sampai rumah.</p>
+    <button class="tombol">Pesan sekarang</button>
+  </body>
+</html>`}
+  files={{ "style.css": `header {
+  background-color: #0f766e;
+  color: white;
+  padding: 16px;
+}
+
+.tombol {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  checks={[
+    { name: "`:root` mendeklarasikan `--brand: #7c3aed`", selector: "html", style: { "--brand": "#7c3aed" } },
+    { name: "Latar `header` ungu `#7c3aed`", selector: "header", style: { "background-color": "#7c3aed" } },
+    { name: "Latar `.tombol` ungu `#7c3aed`", selector: ".tombol", style: { "background-color": "#7c3aed" } },
+  ]}
+  hints={[
+    "Nama variabel selalu diawali dua tanda minus: `--brand`. Saat dipakai, bungkus dengan `var()`: `var(--brand)`.",
+    "Kalau header dan tombol tidak ikut berubah saat kamu mengganti `--brand`, berarti masih ada warna yang ditulis langsung.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>Warung Bu Sari</header>
+    <p>Pesan lewat aplikasi, antar sampai rumah.</p>
+    <button class="tombol">Pesan sekarang</button>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `:root {
+  --brand: #7c3aed;
+}
+
+header {
+  background-color: var(--brand);
+  color: white;
+  padding: 16px;
+}
+
+.tombol {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  reflect="Kamu mengganti warna seluruh halaman dengan mengubah satu baris. Bagian apa lagi dari halaman ini yang cocok disimpan di variabel?"
+>
+
+Bu Sari belum yakin warna apa yang cocok untuk warungnya. Hari ini teal, besok mungkin ungu.
+Buat warnanya bisa diganti dari satu tempat, lalu ganti ke ungu `#7c3aed`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kotak promo oranye"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Toko Kue Bu Rina</h1>
+    <button class="tombol">Lihat semua kue</button>
+    <section class="promo">
+      <h2>Promo Lebaran</h2>
+      <p class="catatan">Berlaku sampai stok habis.</p>
+      <button class="tombol">Pesan nastar</button>
+    </section>
+  </body>
+</html>`}
+  files={{ "style.css": `:root {
+  --brand: #be185d;
+}
+
+.tombol {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}
+
+.promo {
+  padding: 12px;
+}
+
+.catatan {
+}` }}
+  checks={[
+    { name: "`--brand` di `:root` tetap `#be185d`", selector: "html", style: { "--brand": "#be185d" } },
+    { name: "Tombol di luar promo tetap merah muda `#be185d`", selector: "body > .tombol", style: { "background-color": "#be185d" } },
+    { name: "`.promo` menimpa `--brand` menjadi `#c2410c`", selector: ".promo", style: { "--brand": "#c2410c" } },
+    { name: "Tombol di dalam `.promo` oranye `#c2410c`", selector: ".promo .tombol", style: { "background-color": "#c2410c" } },
+    { name: "`.promo` punya garis tepi `2px` berwarna `--brand`", selector: ".promo", style: { "border-top-width": "2px", "border-top-color": "#c2410c" } },
+    { name: "`.catatan` berwarna `var(--aksen, gray)`, jadi abu-abu", selector: ".catatan", style: { color: "gray" } },
+  ]}
+  hints={[
+    "Kamu tidak perlu menyentuh aturan `.tombol`. Cukup tulis `--brand: #c2410c;` di dalam `.promo`.",
+    "Garis tepinya: `border: 2px solid var(--brand);` di `.promo`. Karena `--brand` sudah ditimpa di sana, garisnya ikut oranye.",
+    "`--aksen` sengaja tidak dideklarasikan di mana pun, jadi `var(--aksen, gray)` memakai cadangannya.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Toko Kue Bu Rina</h1>
+    <button class="tombol">Lihat semua kue</button>
+    <section class="promo">
+      <h2>Promo Lebaran</h2>
+      <p class="catatan">Berlaku sampai stok habis.</p>
+      <button class="tombol">Pesan nastar</button>
+    </section>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `:root {
+  --brand: #be185d;
+}
+
+.tombol {
+  background-color: var(--brand);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}
+
+.promo {
+  --brand: #c2410c;
+  border: 2px solid var(--brand);
+  padding: 12px;
+}
+
+.catatan {
+  color: var(--aksen, gray);
+}` }}
+  reflect="Aturan `.tombol` hanya ditulis sekali, tapi tombolnya punya dua warna. Apa yang membuat itu mungkin?"
+>
+
+Bu Rina ingin kotak promo Lebaran tampil beda: semua yang ada di dalam `.promo` memakai
+oranye `#c2410c`, termasuk tombolnya dan garis tepi kotaknya (`2px`, solid). Tombol di luar
+promo tetap merah muda. Teks `.catatan` memakai warna `var(--aksen, gray)`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Mana cara yang benar untuk memakai variabel --brand?",
+      options: ["color: --brand;", "color: var(--brand);", "color: $brand;"],
+      answer: 1,
+      explanation: "Variabel dideklarasikan dengan --nama, lalu dipakai dengan var(--nama).",
+    },
+    {
+      question: "Apa hasil color: var(--aksen, gray) kalau --aksen tidak dideklarasikan di mana pun?",
+      options: ["Teksnya abu-abu", "Teksnya hitam karena aturannya diabaikan", "Halamannya error"],
+      answer: 0,
+      explanation: "Nilai kedua di var() adalah cadangan. Dipakai kalau variabelnya tidak ada.",
+    },
+    {
+      question: ":root punya --brand: teal, dan .promo punya --brand: orange. Apa warna var(--brand) untuk tombol di dalam .promo?",
+      options: ["teal", "orange", "Tergantung urutan tombol di HTML"],
+      answer: 1,
+      explanation: "Variabel diwariskan, dan nilai terdekat yang menang. Tombol di dalam .promo mewarisi nilai dari .promo.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Deklarasikan variabel dengan `--nama: nilai;`, biasanya di `:root`, lalu pakai dengan `var(--nama)`.
+- Mengganti satu variabel mengganti semua tempat yang memakainya.
+- `var(--x, gray)` memakai `gray` kalau `--x` tidak ada.
+- Variabel diwariskan, jadi bisa ditimpa di satu bagian halaman saja.
+- Mode gelap cukup menimpa variabel di dalam `@media (prefers-color-scheme: dark)`.
+- Warna Tailwind v4 seperti `--color-teal-600` juga variabel CSS.

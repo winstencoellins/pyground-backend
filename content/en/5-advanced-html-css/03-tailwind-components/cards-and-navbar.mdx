@@ -1,0 +1,398 @@
+---
+title: Cards and Navbar
+slug: cards-and-navbar
+stage: 5
+module: Tailwind Components
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Put together a card with an image, body and button, then build a responsive navbar with flex and no JavaScript.
+---
+
+# Cards and Navbar
+
+Buttons and badges are small components. Now let's build two bigger ones that show up on almost
+every site: the **card**, for showing a product or an article, and the **navbar** at the top of
+the page.
+
+## Card anatomy
+
+Almost every card is made of the same parts:
+
+| Part | Element | Common classes |
+| --- | --- | --- |
+| Wrapper | `<article>` | `overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm` |
+| Image | `<img>` | `h-48 w-full object-cover` |
+| Body | `<div>` | `p-5 space-y-2` |
+| Title | `<h3>` | `text-lg font-semibold` |
+| Small info (*meta*) | `<p>` | `text-sm text-gray-500` |
+| Action | `<a>` or `<button>` | the button recipe from the previous lesson |
+
+Two things matter here:
+
+- **`overflow-hidden rounded-xl`** on the wrapper. Rounded corners only apply to the box itself.
+  The image inside keeps its sharp corners and "pokes through" the card's corners.
+  `overflow-hidden` clips anything that sticks out of the box, so the image gets rounded at the
+  top too.
+- **Consistent padding.** The image touches the card's edges, but all the text sits in one
+  `<div>` with one padding (`p-5`). Don't give the title, paragraph and button different
+  paddings.
+
+`object-cover` makes the image fill its box without squashing: the extra part is cropped.
+
+<PageTrace
+  caption="A menu card built from a wrapper, an image, and a body with one padding."
+  steps={[
+    {
+      say: "The card's content with no styles: image, title, info and link stacked plainly.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu card</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs">
+      <img src="https://placehold.co/400x300" alt="A plate of village fried rice">
+      <div>
+        <h3>Village Fried Rice</h3>
+        <p>Medium spicy, Rp15,000</p>
+        <a href="#">Order</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "The wrapper gets a white background, a border, rounded-xl corners and shadow-sm. Look at the top corners: the image is still sharp and pokes through.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu card</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img src="https://placehold.co/400x300" alt="A plate of village fried rice">
+      <div>
+        <h3>Village Fried Rice</h3>
+        <p>Medium spicy, Rp15,000</p>
+        <a href="#">Order</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "overflow-hidden clips the image to the card's corners. h-48 w-full object-cover makes it 12rem tall without squashing.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu card</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x300" alt="A plate of village fried rice">
+      <div>
+        <h3>Village Fried Rice</h3>
+        <p>Medium spicy, Rp15,000</p>
+        <a href="#">Order</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "All the text sits in one div with p-5 and space-y-2. One padding for the whole body, so the edges line up.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu card</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x300" alt="A plate of village fried rice">
+      <div class="p-5 space-y-2">
+        <h3>Village Fried Rice</h3>
+        <p>Medium spicy, Rp15,000</p>
+        <a href="#">Order</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+    {
+      say: "Title text-lg font-semibold, small gray text-sm info, and the link uses the primary button recipe. The card is done.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu card</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-xs overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x300" alt="A plate of village fried rice">
+      <div class="p-5 space-y-2">
+        <h3 class="text-lg font-semibold text-gray-900">Village Fried Rice</h3>
+        <p class="text-sm text-gray-500">Medium spicy, Rp15,000</p>
+        <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Order</a>
+      </div>
+    </article>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+<Callout type="tip">
+  `<a>` is an *inline* element, so its top and bottom padding can bump into other lines. Add
+  `inline-block` to links that look like buttons so their padding is counted properly.
+</Callout>
+
+## A navbar with flex
+
+A navbar usually holds three things: a **logo** on the left, **links** in the middle or on the
+right, and one **action button**. With flex from the previous module, the layout takes only a
+few classes:
+
+```html
+<nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200">
+  <a href="#" class="text-xl font-bold">Warung Bu Sari</a>
+  <ul class="flex gap-6">...</ul>
+  <a href="#" class="...button...">Order</a>
+</nav>
+```
+
+- `flex items-center` lines everything up in one row, vertically centered.
+- `justify-between` pushes the logo left, the button right, and the links in between.
+- `border-b border-gray-200` adds a thin line underneath, separating it from the page.
+
+## A responsive navbar without JavaScript
+
+On a phone, a logo, four links and a button don't fit on one line. The simplest fix: **hide the
+links on small screens** and show them again from `md` up:
+
+```html
+<ul class="hidden md:flex gap-6">
+```
+
+`hidden` means `display: none`. From the `md` width (48rem), `md:flex` replaces it with
+`display: flex`. The logo and button stay visible at every size. Real sites often add a menu
+button (a three-line icon) that opens the links with JavaScript, but that's outside this lesson.
+For many small sites, a main button that's always visible is enough.
+
+Try changing the width of the preview panel, or remove `hidden` and see what happens on a narrow
+screen:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-50">
+    <nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200">
+      <a href="#" class="text-xl font-bold text-teal-700">Warung Bu Sari</a>
+      <ul class="hidden md:flex gap-6 text-gray-600">
+        <li><a href="#" class="hover:text-teal-700">Menu</a></li>
+        <li><a href="#" class="hover:text-teal-700">Deals</a></li>
+        <li><a href="#" class="hover:text-teal-700">Location</a></li>
+      </ul>
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Order</a>
+    </nav>
+    <main class="p-6 grid gap-6 md:grid-cols-2">
+      <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <img class="h-40 w-full object-cover" src="https://placehold.co/400x300" alt="A plate of fried rice">
+        <div class="p-5 space-y-2">
+          <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">Favorite</span>
+          <h3 class="text-lg font-semibold">Village Fried Rice</h3>
+          <p class="text-sm text-gray-500">Rp15,000</p>
+        </div>
+      </article>
+      <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <img class="h-40 w-full object-cover" src="https://placehold.co/400x300" alt="A bowl of chicken soto">
+        <div class="p-5 space-y-2">
+          <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-100 text-amber-800">New</span>
+          <h3 class="text-lg font-semibold">Chicken Soto</h3>
+          <p class="text-sm text-gray-500">Rp12,000</p>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>`} />
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Boarding house room card"
+  steps={[
+    "Give `<article>` the classes `max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm`.",
+    "Give `<img>` the classes `h-48 w-full object-cover`.",
+    "Give `<div>` the classes `p-5 space-y-2`.",
+    "Give `<h3>` the classes `text-lg font-semibold` and `<p>` the classes `text-sm text-gray-500`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article>
+      <img src="https://placehold.co/400x250" alt="A boarding house room with a bed and a study desk">
+      <div>
+        <h3>Melati Room 2</h3>
+        <p>5 minutes to campus, Rp900,000 a month</p>
+      </div>
+    </article>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<article>` clips its content (`overflow-hidden`) and has `rounded-xl` corners", selector: "article", style: { "overflow-x": "hidden", "overflow-y": "hidden", "border-top-left-radius": "var(--radius-xl)" } },
+    { name: "`<article>` has a 1px `gray-200` border, a white background and `shadow-sm`", selector: "article[class~=\"shadow-sm\"]", style: { "border-top-width": "1px", "border-top-color": "var(--color-gray-200)", "background-color": "white" } },
+    { name: "`<img>` is 12rem tall (`h-48`) with `object-cover`", selector: "img", style: { height: "12rem", "object-fit": "cover" } },
+    { name: "The body `<div>` has 1.25rem padding (`p-5`)", selector: "article > div", style: { "padding-top": "1.25rem", "padding-left": "1.25rem" } },
+    { name: "`<h3>` is `text-lg` and semibold", selector: "h3", style: { "font-size": "var(--text-lg)", "font-weight": "600" } },
+    { name: "`<p>` is small (`text-sm`) and `gray-500`", selector: "p", style: { "font-size": "var(--text-sm)", color: "var(--color-gray-500)" } },
+  ]}
+  hints={[
+    "If the image's top corners are still sharp, the wrapper doesn't have `overflow-hidden` yet.",
+    "Padding goes in once, on the `<div>` around the title and paragraph, not on `<article>`. That way the image still touches the edges.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-gray-50">
+    <article class="max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <img class="h-48 w-full object-cover" src="https://placehold.co/400x250" alt="A boarding house room with a bed and a study desk">
+      <div class="p-5 space-y-2">
+        <h3 class="text-lg font-semibold">Melati Room 2</h3>
+        <p class="text-sm text-gray-500">5 minutes to campus, Rp900,000 a month</p>
+      </div>
+    </article>
+  </body>
+</html>`}
+  reflect="Remove `overflow-hidden` from your answer and look at the card's top corners. Why don't the image's corners get rounded?"
+>
+
+Kos Melati wants each room to show as a card: the image at the top touches the edges and follows
+the rounded corners, then the title and price info sit below it with tidy padding.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Navbar for Toko Kue Mawar"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <nav>
+      <a href="#">Toko Kue Mawar</a>
+      <ul>
+        <li><a href="#">Cakes</a></li>
+        <li><a href="#">Cookies</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+      <a href="#">Order a cake</a>
+    </nav>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<nav>` uses flex, vertically centered, with `justify-between`", selector: "nav", style: { display: "flex", "align-items": "center", "justify-content": "space-between" } },
+    { name: "`<nav>` has `px-6 py-4` padding and a 1px `pink-200` bottom border", selector: "nav", style: { "padding-left": "1.5rem", "padding-top": "1rem", "border-bottom-width": "1px", "border-bottom-color": "var(--color-pink-200)" } },
+    { name: "The `Toko Kue Mawar` logo is `text-xl` and bold", selector: "nav a", text: "Toko Kue Mawar", style: { "font-size": "var(--text-xl)", "font-weight": "700" } },
+    { name: "`<ul>` is hidden on small screens and flex from `md` (`hidden md:flex`)", selector: "ul[class~=\"hidden\"][class~=\"md:flex\"]" },
+    { name: "The links in `<ul>` are spaced with `gap-6`", selector: "ul", style: { "column-gap": "1.5rem" } },
+    { name: "`Order a cake` is a button with a `pink-600` background, white text and `rounded-lg` corners", selector: "nav a", text: "Order a cake", style: { "background-color": "var(--color-pink-600)", color: "white", "border-top-left-radius": "var(--radius-lg)" } },
+  ]}
+  hints={[
+    "Three classes make the navbar layout: `flex items-center justify-between`.",
+    "A bottom-only border is `border-b`, then its color `border-pink-200`.",
+    "`hidden md:flex` on `<ul>`: hidden at first, flex from the `md` width. Add `gap-6` for the spacing.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <nav class="flex items-center justify-between px-6 py-4 bg-white border-b border-pink-200">
+      <a href="#" class="text-xl font-bold text-pink-700">Toko Kue Mawar</a>
+      <ul class="hidden md:flex gap-6 text-gray-600">
+        <li><a href="#" class="hover:text-pink-700">Cakes</a></li>
+        <li><a href="#" class="hover:text-pink-700">Cookies</a></li>
+        <li><a href="#" class="hover:text-pink-700">Contact</a></li>
+      </ul>
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold bg-pink-600 text-white hover:bg-pink-700">Order a cake</a>
+    </nav>
+  </body>
+</html>`}
+  reflect="On a phone, the `Cakes` and `Cookies` links disappear. Why does the `Order a cake` button stay visible?"
+>
+
+Build a navbar for Toko Kue Mawar:
+
+- `<nav>` uses flex with its content vertically centered and `justify-between`, `px-6 py-4`
+  padding, and a 1px `pink-200` bottom border.
+- The `Toko Kue Mawar` logo is `text-xl` and bold.
+- The `<ul>` of links is hidden on small screens and shows as flex from `md` up, with `gap-6`
+  spacing.
+- `Order a cake` looks like a button: `pink-600` background, white text, `rounded-lg` corners.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Your card uses rounded-xl, but the image's top corners are still sharp. Which class is missing on the wrapper?",
+      options: ["shadow-sm", "overflow-hidden", "object-cover"],
+      answer: 1,
+      explanation: "overflow-hidden clips whatever sticks out of the box, including the image's corners, so the image gets rounded too.",
+    },
+    {
+      question: "What does hidden md:flex do to a list of links?",
+      options: ["Always hidden", "Hidden on small screens, shown as flex from the md width", "Shown on small screens, hidden from md"],
+      answer: 1,
+      explanation: "Without a prefix it applies at every size (display: none). From md, md:flex overrides it with display: flex.",
+    },
+    {
+      question: "Where should a card's body padding go?",
+      options: ["On each title, paragraph and button, each one different", "Once, on the div around all the text", "On article, so the image gets spacing too"],
+      answer: 1,
+      explanation: "One padding for the whole body keeps the edges lined up, and the image still touches the card's edges.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A card: wrapper, image, body, title, small info and action.
+- `overflow-hidden rounded-xl` rounds the image too; `shadow-sm` and `border` give a soft edge.
+- `h-48 w-full object-cover` makes an image fill its box without squashing.
+- One padding (`p-5`) on the body `<div>`, not a different padding on every element.
+- A navbar: `flex items-center justify-between` with a logo, links and a button.
+- `hidden md:flex` hides the links on small screens without JavaScript.

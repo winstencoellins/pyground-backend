@@ -1,0 +1,299 @@
+---
+title: Getting Ready for Production
+slug: preparing-for-production
+stage: 6
+module: Deployment
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Turn off debug, read SECRET_KEY from the environment, record your dependencies, and swap the development server for gunicorn.
+---
+
+# Getting Ready for Production
+
+So far your app has only run on your own laptop, and only you have used it. Once the app is
+**deployed** (installed on a server so anyone can open it over the internet), the rules change.
+The visitors aren't just you anymore, and not all of them mean well.
+
+The environment where real people use your app is called **production**. The environment on
+your laptop is called **development**. This lesson covers what has to change before you move to
+production.
+
+| | Development (your laptop) | Production (server) |
+| --- | --- | --- |
+| Debug mode | On, so errors are easy to read | **Off** |
+| `SECRET_KEY` | `"dev"` is fine | Random, long, secret |
+| Server | `flask run` | `gunicorn` |
+| Database | A SQLite file | Usually PostgreSQL |
+
+## Turn off debug mode
+
+Debug mode is a great help while learning: the server restarts on every code change, and errors
+are shown in full in the browser. But that interactive error page (the debugger from Werkzeug, the
+library Flask uses behind the scenes) can run Python code straight from the browser. On a public server, that's like handing your house keys to a stranger.
+
+Without debug, visitors only see a generic message, while the error details go to the server
+log:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/price-per-person/<int:people>")
+def price_per_person(people):
+    return "Rp" + str(60000 // people)
+
+client = app.test_client()
+print("debug:", app.debug)
+
+response = client.get("/price-per-person/4")
+print(response.status_code, response.get_data(as_text=True))
+
+response = client.get("/price-per-person/0")
+print(response.status_code)
+print("Internal Server Error" in response.get_data(as_text=True))`} />
+
+Dividing by zero makes the view crash. The visitor only gets status 500 with an "Internal Server
+Error" page, with no code and no traceback. Flask still writes the full traceback to the error log. In the
+Playground, that log shows up as red text below the output, so the red text here is expected.
+
+You can replace the default 500 page with a friendlier one:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.errorhandler(500)
+def server_error(error):
+    return "Sorry, something went wrong on our side. Please try again later.", 500
+
+@app.get("/price-per-person/<int:people>")
+def price_per_person(people):
+    return "Rp" + str(60000 // people)
+
+client = app.test_client()
+response = client.get("/price-per-person/0")
+print(response.status_code, response.get_data(as_text=True))`} />
+
+<Callout type="warning">
+  Never run `flask run --debug` or `app.run(debug=True)` on a production server. Flask's debug
+  mode is only on when you ask for it (for example with `--debug` or `FLASK_DEBUG=1`), so just
+  make sure you don't ask for it on the server.
+</Callout>
+
+## SECRET_KEY from the environment
+
+Flask uses `SECRET_KEY` to sign session cookies, including Flask-Login's login cookie. Anyone
+who knows this key can forge a cookie and log in as another user. So the production key must be:
+
+- **random and long**, not `"dev"` or `"secret123"`;
+- **not written in your code**, because you'll push that code to GitHub.
+
+The right place is an **environment variable**: a value set on the server, outside the code.
+Python reads it through `os.environ`, which behaves much like a dictionary.
+
+<CodeTrace caption="Config is read from the environment, with fallback values for anything that isn't set." code={`import os
+os.environ["SECRET_KEY"] = "key-from-the-server"
+def load_config():
+    secret = os.environ.get("SECRET_KEY", "dev")
+    per_page = int(os.environ.get("NOTES_PER_PAGE", "10"))
+    debug = os.environ.get("FLASK_DEBUG") == "1"
+    return {"SECRET_KEY": secret, "PER_PAGE": per_page, "DEBUG": debug}
+config = load_config()
+print(config["SECRET_KEY"])
+print(config["PER_PAGE"])
+print(config["DEBUG"])`} steps={[
+  { line: 2, say: "On a server, this value is set in the platform's settings. Here we set it ourselves to simulate that." },
+  { line: 8, say: "Call load_config() to read every setting." },
+  { line: 4, say: "SECRET_KEY is in the environment, so the fallback dev isn't used.", vars: { "secret": "'key-from-the-server'" } },
+  { line: 5, say: "NOTES_PER_PAGE isn't set, so .get() returns the fallback '10'. Environment variables are always text, so we convert it with int().", vars: { "per_page": "10" } },
+  { line: 6, say: "FLASK_DEBUG isn't there either. None == '1' is False, so debug stays off unless you ask for it.", vars: { "debug": "False" } },
+  { line: 7, say: "All the settings are collected into one dictionary." },
+  { line: 8, say: "That dictionary lands in config, and the function's local variables are gone.", vars: { "secret": null, "per_page": null, "debug": null, "config['SECRET_KEY']": "'key-from-the-server'" } },
+  { line: 9, say: "The key from the environment is used.", out: "key-from-the-server" },
+  { line: 10, say: "The fallback value, already a number.", out: "10" },
+  { line: 11, say: "Debug is off by default. That's exactly what we want in production.", out: "False" },
+]} />
+
+The same pattern goes into `create_app()` from the Structuring Your App module:
+
+<Playground initialCode={`import os
+from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///mynotes.db"),
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+
+    @app.get("/")
+    def index():
+        return "MyNotes is ready!"
+
+    return app
+
+os.environ["SECRET_KEY"] = "long-key-from-the-server"
+app = create_app()
+print(app.config["SECRET_KEY"])
+print(app.config["SQLALCHEMY_DATABASE_URI"])
+
+test_app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://"})
+print(test_app.config["SQLALCHEMY_DATABASE_URI"])
+print(test_app.test_client().get("/").get_data(as_text=True))`} />
+
+To generate a random key, use Python's built-in `secrets` module:
+
+<TerminalBlock command={`python -c "import secrets; print(secrets.token_hex(32))"`} />
+
+<Playground initialCode={`import secrets
+
+key = secrets.token_hex(32)
+print(len(key), "characters")
+print(key == secrets.token_hex(32))`} />
+
+The result is 64 hexadecimal characters, different every time you run it. Copy it into the
+server's environment variable settings, not into your code.
+
+The `"dev"` fallback is handy on your laptop, but dangerous if you forget to set `SECRET_KEY` on
+the server: your app keeps running with a key that's easy to guess. It's safer to make the app
+refuse to start:
+
+<Playground initialCode={`def get_secret_key(env):
+    key = env.get("SECRET_KEY")
+    if not key:
+        raise RuntimeError("SECRET_KEY is not set!")
+    return key
+
+# os.environ behaves like a dictionary, so we test with a plain dictionary
+print(get_secret_key({"SECRET_KEY": "long-key-from-the-server"}))
+
+try:
+    get_secret_key({})
+except RuntimeError as error:
+    print("Failed to start:", error)`} />
+
+<Callout type="tip">
+  On your laptop, you can keep environment variables in a `.env` file. If the `python-dotenv`
+  package is installed, the `flask` command loads it automatically. Add `.env` to `.gitignore`
+  so it never gets pushed.
+</Callout>
+
+## requirements.txt
+
+The server doesn't know which packages you installed in your virtual environment. The list goes
+in `requirements.txt`, and the server installs the packages from that file. The quickest way to
+create it (with your venv active):
+
+<TerminalBlock command="pip freeze > requirements.txt" />
+
+It looks something like this (the versions on your computer may differ):
+
+```
+Flask==3.1.3
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
+gunicorn==23.0.0
+psycopg2-binary==2.9.10
+SQLAlchemy==2.0.48
+...
+```
+
+`pip freeze` records every package in the venv with its exact version. So make sure your venv
+only holds packages this project actually uses. Every time you install a new package, run the
+command above again.
+
+## gunicorn, a server for production
+
+`flask run` uses the development server. Flask itself warns that this server isn't meant for
+production: it's built for one developer, not for many visitors at once. In production we use a
+WSGI server such as **gunicorn**. WSGI is the standard way a web server calls a Python app
+like Flask, so gunicorn can run any Flask app.
+
+<TerminalBlock command="pip install gunicorn" />
+
+<TerminalBlock command={`gunicorn "app:create_app()"`} />
+
+This means: open the `app` module (the `app.py` file), call `create_app()`, and serve the app it
+returns. If your app doesn't use a factory and only has an `app` variable, `gunicorn app:app` is
+enough. By default gunicorn listens on `http://127.0.0.1:8000`.
+
+<Callout type="info">
+  gunicorn only runs on Linux and macOS. If your laptop runs Windows, you can keep using
+  `flask run` for development and let gunicorn run on the server (which is almost always Linux).
+  An alternative that runs on Windows is `waitress`.
+</Callout>
+
+## A production database
+
+SQLite keeps all the data in a single file. That's great for learning, but many hosting
+platforms use temporary disks: files your app creates can disappear when the app is redeployed
+or restarted. Your users' notes would disappear with them!
+
+That's why production usually uses a separate database server such as **PostgreSQL**. Luckily
+your code barely changes: Flask-SQLAlchemy just gets a different URL through `DATABASE_URL`, and
+you add a PostgreSQL driver to `requirements.txt`.
+
+<TerminalBlock command="pip install psycopg2-binary" />
+
+```
+DATABASE_URL=postgresql://user_name:password@host:5432/database_name
+```
+
+<Callout type="info">
+  When your table structure changes (adding a column, for example), `db.create_all()` doesn't
+  change tables that already exist. That's what migrations with Flask-Migrate are for, as
+  mentioned in the database module.
+</Callout>
+
+## Checklist before deploying
+
+- Debug mode isn't turned on on the server.
+- `SECRET_KEY` is read from the environment, and its value is random.
+- No passwords or keys in your code. `.env` is in `.gitignore`.
+- `requirements.txt` is complete, including `gunicorn` and the database driver.
+- `gunicorn "app:create_app()"` runs on your laptop (or on Linux/macOS).
+- The production database is read from `DATABASE_URL`.
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Why must debug mode be off on a production server?",
+      options: ["So the app is quicker to build", "Its debugger can run Python code from the browser", "Because gunicorn can't read debug"],
+      answer: 1,
+      explanation: "The Werkzeug debugger allows running code on the server. In production that's a serious security hole.",
+    },
+    {
+      question: "Where should the production SECRET_KEY be stored?",
+      options: ["Written directly in app.py", "In an environment variable on the server", "In the README so you don't forget it"],
+      answer: 1,
+      explanation: "Your code gets pushed to GitHub. Environment variables keep secrets on the server, separate from the code.",
+    },
+    {
+      question: 'What does the command gunicorn "app:create_app()" mean?',
+      options: ["Run the file create_app.py", "Open the app module, call create_app(), then serve the app it returns", "Install Flask and then run app"],
+      answer: 1,
+      explanation: "The part before the colon is the module; the part after it is a variable or a call to a factory.",
+    },
+    {
+      question: "Why is SQLite a poor fit on many hosting platforms?",
+      options: ["SQLite can't be used with Flask", "The server's disk can be temporary, so the database file can disappear", "SQLite doesn't support tables"],
+      answer: 1,
+      explanation: "On many platforms, files written by the app don't survive a redeploy. A separate database such as PostgreSQL keeps the data safe.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Production is where real people use your app, so the rules are stricter.
+- Don't turn on debug mode on the server. Visitors should just see a friendly 500 page.
+- Read `SECRET_KEY` and `DATABASE_URL` from the environment with `os.environ.get()`.
+- Generate a random key with `secrets.token_hex(32)` and never write it in your code.
+- `pip freeze > requirements.txt` records the packages the server has to install.
+- Run the app with `gunicorn "app:create_app()"`, not `flask run`.
+- Use a separate database such as PostgreSQL so data doesn't get lost.

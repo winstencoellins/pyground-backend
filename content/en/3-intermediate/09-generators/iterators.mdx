@@ -80,6 +80,27 @@ while True:
         break
     print(food)`} />
 
+<CodeTrace caption="Watch next() hand out one item at a time, then StopIteration end the loop quietly." code={`menu = ["soto", "bakso"]
+pointer = iter(menu)
+while True:
+    try:
+        food = next(pointer)
+    except StopIteration:
+        break
+    print(food)
+print("Loop finished")`} steps={[
+  { line: 1, say: "menu is an iterable: an ordinary list that can be walked through item by item.", vars: { menu: "['soto', 'bakso']" } },
+  { line: 2, say: "iter() makes a pointer that sits just before the first item, like a bookmark." },
+  { line: 5, say: "next() moves the pointer forward and hands over the first item.", vars: { food: "'soto'" } },
+  { line: 8, say: "The item gets used, exactly like the body of a for loop.", out: "soto" },
+  { line: 5, say: "The pointer still remembers where it is, so next() gives the following item.", vars: { food: "'bakso'" } },
+  { line: 8, say: "The second item is printed.", out: "bakso" },
+  { line: 5, say: "There are no items left, so next() raises StopIteration instead of returning a value." },
+  { line: 6, say: "except catches StopIteration, the signal that every item has been taken." },
+  { line: 7, say: "break leaves the while loop; this is how for stops without an error." },
+  { line: 9, say: "The program carries on as usual after the loop.", out: "Loop finished" },
+]} />
+
 <Callout type="info">
   That is why `for` works on anything iterable. As long as an object can be passed to
   `iter()`, `for` can walk through it.
@@ -116,15 +137,108 @@ character.
 
 ## Exercise
 
-Without using `for`, print the first three names from `attendance` with `iter()` and
-`next()`. Then print the remaining names using `for` with the same iterator.
-
-<Playground initialCode={`attendance = ["Ani", "Budi", "Citra", "Dodi", "Eka"]
+<Exercise
+  type="guided"
+  title="The first three to arrive"
+  steps={[
+    "Make an iterator from the attendance list: `pointer = iter(attendance)`.",
+    "Print `First three:`, then print `next(pointer)` three times.",
+    "Print `The rest:`, then write `for name in pointer:` and print each `name`. This loop carries on from the fourth name.",
+    "Remove `pass`, run it with `Ani,Budi,Citra,Dodi,Eka`, then click Check answer.",
+  ]}
+  starter={`attendance = input("Attendance: ").split(",")
 
 # TODO: create an iterator with iter()
 # TODO: print the first 3 names with next()
 # TODO: print the rest with for
-pass`} />
+pass
+`}
+  tests={[
+    { input: ["Ani,Budi,Citra,Dodi,Eka"], output: "First three:\nAni\nBudi\nCitra\nThe rest:\nDodi\nEka" },
+    { input: ["Rina,Sari,Tono,Umar"], output: "First three:\nRina\nSari\nTono\nThe rest:\nUmar" },
+    { input: ["Ani,Budi,Citra"], output: "First three:\nAni\nBudi\nCitra\nThe rest:" },
+  ]}
+  hints={[
+    "If you write `for name in attendance:`, the loop starts again from Ani. Use the same iterator, `pointer`.",
+    "Once every name has been taken, a `for` loop over the used-up iterator simply finishes, with no error.",
+  ]}
+  solution={`attendance = input("Attendance: ").split(",")
+
+pointer = iter(attendance)
+print("First three:")
+print(next(pointer))
+print(next(pointer))
+print(next(pointer))
+
+print("The rest:")
+for name in pointer:
+    print(name)`}
+  reflect={"What happens if the attendance list only has two names? Try running it with `Ani,Budi`. How could `next()` with a fallback value help?"}
+>
+
+Type the attendance list on one line, names separated by commas, for example
+`Ani,Budi,Citra,Dodi,Eka`. Without using `for`, print the first three names with `iter()` and
+`next()`. Then print the remaining names using `for` with the same iterator. Print the headings
+`First three:` and `The rest:` before each part.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Who reached the pass mark?"
+  files={{ "scores.csv": `name,score
+Ani,88
+Budi,72
+Citra,95
+Dodi,60` }}
+  solutionFiles={{ "scores.csv": `name,score
+Ani,88
+Budi,72
+Citra,95
+Dodi,60` }}
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["75"], output: "Columns: name,score\nPassed: Ani, Citra" },
+    { input: ["72"], output: "Columns: name,score\nPassed: Ani, Budi, Citra" },
+    { input: ["96"], output: "Columns: name,score\nPassed: -" },
+  ]}
+  hints={[
+    "A file is an iterator too. `next(f)` takes the first line, which is the column header.",
+    "After `next(f)`, the loop `for line in f:` starts at the second line, so the header isn't counted.",
+    "Don't forget `.strip()` before `.split(\",\")`, and `int()` before comparing scores.",
+  ]}
+  solution={`pass_mark = int(input("Pass mark: "))
+
+passed = []
+with open("scores.csv") as f:
+    columns = next(f).strip()
+    for line in f:
+        name, score = line.strip().split(",")
+        if int(score) >= pass_mark:
+            passed.append(name)
+
+print("Columns:", columns)
+if passed:
+    print("Passed:", ", ".join(passed))
+else:
+    print("Passed: -")`}
+  reflect={"What if `scores.csv` turns out to be empty, without even a header? What happens at `next(f)`, and how would you prevent it?"}
+>
+
+A teacher keeps test scores in `scores.csv` (see its tab). The first line is the column header.
+
+The program asks for the pass mark. Take the header line with `next()`, then read the remaining
+lines with `for`. Print:
+
+```
+Columns: name,score
+Passed: Ani, Citra
+```
+
+A score equal to the pass mark counts as a pass. If nobody passed, print `Passed: -`.
+
+</Exercise>
 
 ## Quiz
 

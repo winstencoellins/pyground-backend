@@ -30,6 +30,26 @@ print(new_prices)
 new_prices = [p + 2000 for p in prices]
 print(new_prices)`} />
 
+<CodeTrace caption="Watch new_prices grow one item at a time in the loop, then the comprehension builds the same list in one line." code={`prices = [10000, 15000, 8000]
+new_prices = []
+for p in prices:
+    new_prices.append(p + 2000)
+print(new_prices)
+new_prices = [p + 2000 for p in prices]
+print(new_prices)`} steps={[
+  { line: 1, say: "These are the starting prices.", vars: { prices: "[10000, 15000, 8000]" } },
+  { line: 2, say: "The old way starts with an empty list.", vars: { new_prices: "[]" } },
+  { line: 3, say: "The loop takes the first price.", vars: { p: "10000" } },
+  { line: 4, say: "The price goes up by 2000, and append() adds it to the list.", vars: { new_prices: "[12000]" } },
+  { line: 3, say: "Second pass.", vars: { p: "15000" } },
+  { line: 4, say: "The list grows by one more item.", vars: { new_prices: "[12000, 17000]" } },
+  { line: 3, say: "Last pass.", vars: { p: "8000" } },
+  { line: 4, say: "Now all three prices have gone up.", vars: { new_prices: "[12000, 17000, 10000]" } },
+  { line: 5, say: "The loop ends because there are no prices left, and the result is printed.", out: "[12000, 17000, 10000]" },
+  { line: 6, say: "The comprehension runs p + 2000 for each p in prices, all in one line.", vars: { new_prices: "[12000, 17000, 10000]" } },
+  { line: 7, say: "The result is exactly the same as the old way, with much less code.", out: "[12000, 17000, 10000]" },
+]} />
+
 Read it from the left: "`p + 2000`, **for** each `p` **in** `prices`". The general form is:
 
 ```python
@@ -120,6 +140,87 @@ labels = []
 
 print(cheap)
 print(labels)`} />
+
+<Exercise
+  type="guided"
+  title="Fix the remedial list"
+  steps={[
+    "Click Run and type `80 60 75 90`. The remedial list holds the high scores instead. Remedial means a score **below** 75, so fix the `if` condition.",
+    "The `Status` line prints `True`/`False`, not `Pass`/`Remedial`. The order of an `if`/`else` expression before `for` is `value_if_true if condition else value_if_false`.",
+    "Swap them around so it reads `\"Pass\" if s >= 75 else \"Remedial\"`.",
+    "Run it again with the same input, then click Check answer.",
+  ]}
+  starter={`scores = []
+for s in input("Scores: ").split():
+    scores.append(int(s))
+
+remedial = [s for s in scores if s > 75]
+status = [s >= 75 if "Pass" else "Remedial" for s in scores]
+
+print("Remedial:", remedial)
+print("Status:", status)
+`}
+  tests={[
+    { input: ["80 60 75 90"], output: "Remedial: [60]\nStatus: ['Pass', 'Remedial', 'Pass', 'Pass']" },
+    { input: ["70 74 95"], output: "Remedial: [70, 74]\nStatus: ['Remedial', 'Remedial', 'Pass']" },
+  ]}
+  hints={[
+    "An `if` at the end filters: only the `s` values whose condition is true go into the list.",
+    "`remedial = [s for s in scores if s < 75]` and `status = [\"Pass\" if s >= 75 else \"Remedial\" for s in scores]`.",
+  ]}
+  solution={`scores = []
+for s in input("Scores: ").split():
+    scores.append(int(s))
+
+remedial = [s for s in scores if s < 75]
+status = ["Pass" if s >= 75 else "Remedial" for s in scores]
+
+print("Remedial:", remedial)
+print("Status:", status)`}
+  reflect={"The loop in the first three lines could also be a comprehension. Try rewriting `scores` in one line."}
+>
+
+The teacher wants to know who needs remedial work (a score below 75) and the status of every
+score. The program below uses two list comprehensions, but the results are wrong. Find the
+mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Discount on items of Rp20,000 or more"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["10000 25000 40000"], output: "[10000, 22500, 36000]\nTotal: Rp68500" },
+    { input: ["20000 19999"], output: "[18000, 19999]\nTotal: Rp37999" },
+    { input: ["5000"], output: "[5000]\nTotal: Rp5000" },
+  ]}
+  hints={[
+    "Turn the input into a list of numbers first: `[int(p) for p in input().split()]`.",
+    "Every price stays in the list, only its value changes. So put `if`/`else` **before** `for`.",
+    "A 10% discount can be computed without decimals as `p * 90 // 100`.",
+  ]}
+  solution={`prices = [int(p) for p in input("Prices: ").split()]
+
+to_pay = [p * 90 // 100 if p >= 20000 else p for p in prices]
+print(to_pay)
+print(f"Total: Rp{sum(to_pay)}")`}
+  reflect={"If you put the `if` after `for`, what happens to the items that cost less than Rp20,000?"}
+>
+
+The minimarket near campus gives a 10% discount on every item that costs **Rp20,000 or more**.
+Ask for the item prices on one line (separated by spaces), then print the list of prices after the
+discount (whole numbers) and the total:
+
+```
+[10000, 22500, 36000]
+Total: Rp68500
+```
+
+Use a list comprehension.
+
+</Exercise>
 
 ## Quiz
 

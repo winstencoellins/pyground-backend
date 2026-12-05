@@ -3,7 +3,7 @@ title: Method Spesial
 slug: special-methods
 stage: 3
 module: OOP Bagian 2
-order: 2
+order: 4
 isFree: false
 estimatedMinutes: 15
 description: Buat object-mu bisa dicetak dengan rapi, dibandingkan, dihitung panjangnya, dan dijumlahkan dengan method spesial.
@@ -41,6 +41,23 @@ print(harga)
 print("Harga nasi padang:", harga)
 teks = str(Rupiah(2500000))
 print(teks)`} />
+
+<CodeTrace caption="Perhatikan print memanggil __str__ sendiri, lalu mencetak string yang dikembalikan." code={`class Rupiah:
+    def __init__(self, jumlah):
+        self.jumlah = jumlah
+
+    def __str__(self):
+        return f"Rp{self.jumlah:,}".replace(",", ".")
+
+harga = Rupiah(15000)
+print(harga)`} steps={[
+  { line: 8, say: "Rupiah(15000) membuat object baru dan menjalankan __init__." },
+  { line: 3, say: "Jumlahnya disimpan di object.", vars: { "self.jumlah": "15000" } },
+  { line: 8, say: "Object kembali dan disimpan di harga. Belum ada yang dicetak.", vars: { "self.jumlah": null, "harga.jumlah": "15000" } },
+  { line: 9, say: "print butuh teks, jadi Python memanggil str(harga), yang menjalankan __str__ milikmu." },
+  { line: 6, say: "__str__ menyusun dan mengembalikan string 'Rp15.000'; ia sendiri tidak mencetak apa pun.", vars: { "self.jumlah": "15000" } },
+  { line: 9, say: "Baru sekarang print menampilkan string dari __str__.", out: "Rp15.000", vars: { "self.jumlah": null } },
+]} />
 
 `__str__` harus **mengembalikan** string dengan `return`, bukan mencetaknya.
 
@@ -159,10 +176,17 @@ print(total == Rupiah(18000))`} />
 
 ## Latihan
 
-Lengkapi class `Playlist`. Tambahkan `__len__` (jumlah lagu), `__str__` (misalnya
-`Playlist Ani (3 lagu)`), dan `__add__` yang menggabungkan dua playlist menjadi playlist baru.
-
-<Playground initialCode={`class Playlist:
+<Exercise
+  type="guided"
+  title="Lengkapi Playlist"
+  steps={[
+    "Klik Jalankan. `print(pagi)` mencetak sesuatu seperti `<__main__.Playlist object at 0x...>`, belum enak dibaca.",
+    "Tulis `__len__` yang mengembalikan `len(self.lagu)`.",
+    "Tulis `__str__` yang mengembalikan teks seperti `Playlist Pagi (2 lagu)`. Pakai `len(self)` supaya `__len__` yang tadi ikut terpakai.",
+    "Tulis `__add__(self, lain)` yang mengembalikan `Playlist` baru dengan nama `self.nama + \" + \" + lain.nama` dan lagu `self.lagu + lain.lagu`.",
+    "Di bagian bawah, cetak `len(malam)`, lalu buat `semua = pagi + malam` dan cetak `semua`. Jalankan, lalu klik Cek jawaban.",
+  ]}
+  starter={`class Playlist:
     def __init__(self, nama, lagu):
         self.nama = nama
         self.lagu = lagu
@@ -175,7 +199,103 @@ Lengkapi class `Playlist`. Tambahkan `__len__` (jumlah lagu), `__str__` (misalny
 
 pagi = Playlist("Pagi", ["Lagu A", "Lagu B"])
 malam = Playlist("Malam", ["Lagu C"])
-print(pagi.nama, pagi.lagu)`} />
+print(pagi)
+# TODO: cetak len(malam), lalu cetak pagi + malam
+`}
+  tests={[
+    { output: "Playlist Pagi (2 lagu)\n1\nPlaylist Pagi + Malam (3 lagu)" },
+  ]}
+  hints={[
+    "Ketiga method harus memakai `return`, bukan `print()`.",
+    "`__str__` bisa ditulis `return f\"Playlist {self.nama} ({len(self)} lagu)\"`.",
+    "`__add__` tidak mengubah `self` atau `lain`. Ia membuat object baru: `return Playlist(..., ...)`.",
+  ]}
+  solution={`class Playlist:
+    def __init__(self, nama, lagu):
+        self.nama = nama
+        self.lagu = lagu
+
+    def __len__(self):
+        return len(self.lagu)
+
+    def __str__(self):
+        return f"Playlist {self.nama} ({len(self)} lagu)"
+
+    def __add__(self, lain):
+        return Playlist(self.nama + " + " + lain.nama, self.lagu + lain.lagu)
+
+pagi = Playlist("Pagi", ["Lagu A", "Lagu B"])
+malam = Playlist("Malam", ["Lagu C"])
+print(pagi)
+print(len(malam))
+semua = pagi + malam
+print(semua)`}
+  reflect={"Setelah `semua = pagi + malam`, berapa isi `len(pagi)`? Coba cetak. Kenapa penting bahwa `__add__` membuat object baru, bukan menambah lagu ke `self`?"}
+>
+
+Lengkapi class `Playlist`. Tambahkan `__len__` (jumlah lagu), `__str__` (misalnya
+`Playlist Pagi (2 lagu)`), dan `__add__` yang menggabungkan dua playlist menjadi playlist baru
+bernama `Pagi + Malam`.
+
+Program mencetak tiga baris: `pagi`, `len(malam)`, lalu gabungan `pagi + malam`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Durasi belajar"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["45", "80"], output: "Sesi 1: 0 jam 45 menit\nSesi 2: 1 jam 20 menit\nTotal: 2 jam 5 menit\nSama panjang: False" },
+    { input: ["60", "60"], output: "Sesi 1: 1 jam 0 menit\nSesi 2: 1 jam 0 menit\nTotal: 2 jam 0 menit\nSama panjang: True" },
+    { input: ["0", "125"], output: "Sesi 1: 0 jam 0 menit\nSesi 2: 2 jam 5 menit\nTotal: 2 jam 5 menit\nSama panjang: False" },
+  ]}
+  hints={[
+    "Simpan durasi sebagai jumlah menit saja di `self.menit`. Jam dan sisa menit dihitung saat dibutuhkan.",
+    "`menit // 60` memberi jam, `menit % 60` memberi sisa menitnya.",
+    "`__add__` mengembalikan `Durasi(self.menit + lain.menit)`, dan `__eq__` membandingkan `self.menit == lain.menit`.",
+  ]}
+  solution={`class Durasi:
+    def __init__(self, menit):
+        self.menit = menit
+
+    def __str__(self):
+        return f"{self.menit // 60} jam {self.menit % 60} menit"
+
+    def __add__(self, lain):
+        return Durasi(self.menit + lain.menit)
+
+    def __eq__(self, lain):
+        return self.menit == lain.menit
+
+sesi1 = Durasi(int(input("Sesi 1 (menit): ")))
+sesi2 = Durasi(int(input("Sesi 2 (menit): ")))
+
+print("Sesi 1:", sesi1)
+print("Sesi 2:", sesi2)
+print("Total:", sesi1 + sesi2)
+print("Sama panjang:", sesi1 == sesi2)`}
+  reflect={"Durasi disimpan sebagai menit saja, bukan jam dan menit terpisah. Apa yang akan lebih sulit di `__add__` kalau kamu menyimpan `jam` dan `menit` sendiri-sendiri?"}
+>
+
+Siti mencatat lama ia mengerjakan tugas kuliah dalam dua sesi. Buat class `Durasi` yang
+menyimpan lama waktu dalam menit, dengan:
+
+- `__str__` yang menampilkan `1 jam 20 menit` (jam selalu ditulis, walaupun `0 jam`),
+- `__add__` yang menjumlahkan dua durasi menjadi `Durasi` baru,
+- `__eq__` supaya `==` membandingkan lamanya.
+
+Program meminta dua durasi dalam menit, lalu mencetak:
+
+```
+Sesi 1: 0 jam 45 menit
+Sesi 2: 1 jam 20 menit
+Total: 2 jam 5 menit
+Sama panjang: False
+```
+
+</Exercise>
 
 ## Kuis
 

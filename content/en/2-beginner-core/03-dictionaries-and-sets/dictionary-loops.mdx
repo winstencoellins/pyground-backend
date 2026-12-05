@@ -54,6 +54,22 @@ for word in sentence.split():
     word_counts[word] = word_counts.get(word, 0) + 1
 print(word_counts)`} />
 
+<CodeTrace caption="Watch the counts dictionary grow on each pass of the loop." code={`orders = ["es teh", "kopi", "es teh"]
+counts = {}
+for drink in orders:
+    counts[drink] = counts.get(drink, 0) + 1
+print(counts)`} steps={[
+  { line: 1, say: "There are three orders, and es teh appears twice.", vars: { orders: "['es teh', 'kopi', 'es teh']" } },
+  { line: 2, say: "The counter starts empty because nothing has been counted yet.", vars: { counts: "{}" } },
+  { line: 3, say: "The loop takes the first order.", vars: { drink: "'es teh'" } },
+  { line: 4, say: "es teh isn't a key yet, so get gives 0, and 0 + 1 is stored.", vars: { counts: "{'es teh': 1}" } },
+  { line: 3, say: "The loop takes the second order.", vars: { drink: "'kopi'" } },
+  { line: 4, say: "kopi is new too, so it starts at 0 + 1.", vars: { counts: "{'es teh': 1, 'kopi': 1}" } },
+  { line: 3, say: "The loop takes the third order, es teh again.", vars: { drink: "'es teh'" } },
+  { line: 4, say: "This time es teh is already there, so get gives 1, and 1 + 1 = 2 is stored.", vars: { counts: "{'es teh': 2, 'kopi': 1}" } },
+  { line: 5, say: "The orders have run out, so the loop ends and the counts are printed.", out: "{'es teh': 2, 'kopi': 1}" },
+]} />
+
 ## A list of dictionaries
 
 Real-world data often looks like a **list of dictionaries**: each dictionary is one record.
@@ -114,16 +130,107 @@ print(f"{'Total':<25}Rp{total:>8}")`} />
 
 ## Exercise
 
-Count how many students picked each extracurricular, then print the results one per line.
-
-<Playground initialCode={`choices = ["futsal", "music", "futsal", "scouts", "music", "futsal"]
+<Exercise
+  type="guided"
+  title="Club choice tally"
+  steps={[
+    "Run it with `futsal music futsal scouts music futsal`. Every club shows 1, because the value is always overwritten with 1.",
+    "Use the counter pattern: get the old count with `counts.get(club, 0)`, then add 1.",
+    "Click Check answer.",
+  ]}
+  starter={`choices = input("Student choices: ").split()
 counts = {}
 
-# 1. Loop over choices and count with counts.get(club, 0) + 1
+for club in choices:
+    counts[club] = 1
 
-# 2. Loop over counts.items() and print "futsal: 3" and so on
+for club, total in counts.items():
+    print(f"{club}: {total}")
+`}
+  tests={[
+    { input: ["futsal music futsal scouts music futsal"], output: "futsal: 3\nmusic: 2\nscouts: 1" },
+    { input: ["scouts scouts"], output: "scouts: 2" },
+    { input: ["music"], output: "music: 1" },
+  ]}
+  hints={[
+    "`counts[club] + 1` would raise a `KeyError` the first time a club appears. `get()` with a default of 0 prevents that.",
+    "`counts[club] = counts.get(club, 0) + 1`",
+  ]}
+  solution={`choices = input("Student choices: ").split()
+counts = {}
 
-print(counts)`} />
+for club in choices:
+    counts[club] = counts.get(club, 0) + 1
+
+for club, total in counts.items():
+    print(f"{club}: {total}")`}
+  reflect="The results come out in the order each club first appeared. How could you print them alphabetically?"
+>
+
+The student council types every student's club choice on one line, separated by spaces.
+`split()` breaks that line into a list. The program should print how many students chose each
+club:
+
+```
+futsal: 3
+music: 2
+scouts: 1
+```
+
+But every count is 1. Fix it.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Warung sales report"
+  starter={`# Write your program here
+prices = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
+`}
+  tests={[
+    { input: ["nasi goreng", "es teh", "nasi goreng", "done"], output: "nasi goreng: 2 sold, Rp30,000\nes teh: 1 sold, Rp4,000\nTotal: Rp34,000" },
+    { input: ["mie ayam", "bakso", "mie ayam", "done"], output: "bakso is not on the menu\nmie ayam: 2 sold, Rp24,000\nTotal: Rp24,000" },
+    { input: ["done"], output: "Total: Rp0" },
+  ]}
+  hints={[
+    "Count each dish with the counter pattern: `portions[dish] = portions.get(dish, 0) + 1`.",
+    "Check `dish in prices` before counting. If it isn't there, print the message and `continue`.",
+    "After the loop, go through `portions.items()`, work out each dish's revenue and add it to the total.",
+  ]}
+  solution={`prices = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
+portions = {}
+
+while True:
+    dish = input("Order: ")
+    if dish == "done":
+        break
+    if dish not in prices:
+        print(dish, "is not on the menu")
+        continue
+    portions[dish] = portions.get(dish, 0) + 1
+
+total = 0
+for dish, count in portions.items():
+    revenue = count * prices[dish]
+    total = total + revenue
+    print(f"{dish}: {count} sold, Rp{revenue:,}")
+print(f"Total: Rp{total:,}")`}
+  reflect="Why are there two dictionaries, `prices` and `portions`? Could you merge them, and would it be easier to read?"
+>
+
+The menu prices are already in the editor. The program keeps asking for orders (one portion each
+time) until `done` is typed. An order that isn't on the menu gets an immediate reply such as
+`bakso is not on the menu` and isn't counted.
+
+Then print a summary of each dish sold, in the order it was first ordered, followed by the total:
+
+```
+nasi goreng: 2 sold, Rp30,000
+es teh: 1 sold, Rp4,000
+Total: Rp34,000
+```
+
+</Exercise>
 
 ## Quiz
 

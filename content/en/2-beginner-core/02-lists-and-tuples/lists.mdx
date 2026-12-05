@@ -56,6 +56,18 @@ Unlike strings, lists **can be changed**. Put the index on the left of `=`:
 groceries[1] = "flour"
 print(groceries)`} />
 
+<CodeTrace caption="Watch the index pick items from the list, then one item get replaced." code={`groceries = ["rice", "eggs", "oil", "sugar"]
+print(groceries[0])
+print(groceries[-1])
+groceries[1] = "flour"
+print(groceries)`} steps={[
+  { line: 1, say: "Four items are stored in order in one variable, with indexes 0 to 3.", vars: { groceries: "['rice', 'eggs', 'oil', 'sugar']" } },
+  { line: 2, say: "Indexes start at 0, so groceries[0] is the first item.", out: "rice" },
+  { line: 3, say: "Negative indexes count from the end, so -1 is the last item.", out: "sugar" },
+  { line: 4, say: "Lists can change: the item at index 1 is replaced without making a new list.", vars: { groceries: "['rice', 'flour', 'oil', 'sugar']" } },
+  { line: 5, say: "print shows the list as it is now.", out: "['rice', 'flour', 'oil', 'sugar']" },
+]} />
+
 ## Mixed items are allowed
 
 One list can hold different data types, although we usually keep similar data together so
@@ -77,15 +89,83 @@ counter.
 
 ## Exercise
 
-Calculate the average of the scores below, then print the first and the last score.
+<Exercise
+  type="guided"
+  title="Average score"
+  steps={[
+    "Work out the average: add up everything in the list with `sum(scores)`, then divide by how many there are, `len(scores)`.",
+    "Print `First score:` using the first index. Remember, indexes start at 0.",
+    "Print `Last score:` using the index that always gets the last item, however long the list is.",
+    "Click Check answer.",
+  ]}
+  starter={`scores = [78, 85, 92, 66, 88]
 
-<Playground initialCode={`scores = [78, 85, 92, 66, 88]
-
-# Calculate the average (hint: sum() and len())
 average = 0
-
 print("Average:", average)
-# Print the first and last score here`} />
+
+# Print the first and last score here
+`}
+  tests={[
+    { output: "Average: 81.8\nFirst score: 78\nLast score: 88" },
+  ]}
+  hints={[
+    "`average = sum(scores) / len(scores)`",
+    "First item `scores[0]`, last item `scores[-1]`.",
+  ]}
+  solution={`scores = [78, 85, 92, 66, 88]
+
+average = sum(scores) / len(scores)
+print("Average:", average)
+
+print("First score:", scores[0])
+print("Last score:", scores[-1])`}
+  reflect="Add one more score to the list, say `100`. Which lines are still right without changes? Why is `scores[-1]` safer than `scores[4]`?"
+>
+
+Complete this program so it prints the average score, the first score and the last score:
+
+```
+Average: 81.8
+First score: 78
+Last score: 88
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Order by menu number"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3"], output: "You ordered soto" },
+    { input: ["1"], output: "You ordered nasi goreng" },
+    { input: ["4"], output: "You ordered es teh" },
+    { input: ["5"], output: "No such menu number" },
+    { input: ["0"], output: "No such menu number" },
+  ]}
+  hints={[
+    "Menu numbers start at 1, but list indexes start at 0. So the index is `number - 1`.",
+    "First check the number is between 1 and `len(menu)`. If not, print the error message.",
+    "Watch out for `0`: `menu[0 - 1]` doesn't crash, it gets the last menu item!",
+  ]}
+  solution={`menu = ["nasi goreng", "mie ayam", "soto", "es teh"]
+
+number = int(input("Menu number: "))
+if number < 1 or number > len(menu):
+    print("No such menu number")
+else:
+    print("You ordered", menu[number - 1])`}
+  reflect="Why is `len(menu)` in the condition better than writing the number `4` directly?"
+>
+
+Customers at a warung order by menu number. Store this menu in a list, in this order:
+`nasi goreng`, `mie ayam`, `soto`, `es teh` (numbers 1 to 4).
+
+Ask for a menu number, then print e.g. `You ordered soto`. If the number isn't on the menu, print
+`No such menu number`.
+
+</Exercise>
 
 ## Quiz
 

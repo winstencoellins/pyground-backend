@@ -1,0 +1,153 @@
+---
+title: Skill Check
+slug: checkpoint-generators
+stage: 3
+module: "Generators"
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about generators."
+---
+
+# Skill Check: Generators
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Sales report per menu item"
+  files={{ "sales.txt": `nasi goreng,2,15000
+
+es teh,3,4000
+soto,1,12000
+
+es teh,1,4000
+nasi goreng,1,15000` }}
+  solutionFiles={{ "sales.txt": `nasi goreng,2,15000
+
+es teh,3,4000
+soto,1,12000
+
+es teh,1,4000
+nasi goreng,1,15000` }}
+  tests={[
+    { input: ["es teh"], output: "Transactions: 2\nRevenue: Rp16,000" },
+    { input: ["all"], output: "Transactions: 5\nRevenue: Rp73,000" },
+    { input: ["Nasi Goreng"], output: "Transactions: 2\nRevenue: Rp45,000" },
+    { input: ["rendang"], output: "Transactions: 0\nRevenue: Rp0" },
+  ]}
+  solution={`def read_lines(filename):
+    with open(filename) as f:
+        for line in f:
+            yield line.strip()
+
+def skip_empty(lines):
+    for line in lines:
+        if line:
+            yield line
+
+def to_sales(lines):
+    for line in lines:
+        menu, quantity, price = line.split(",")
+        yield menu, int(quantity) * int(price)
+
+wanted = input("Menu: ").strip().lower()
+
+transactions = 0
+revenue = 0
+for menu, value in to_sales(skip_empty(read_lines("sales.txt"))):
+    if wanted == "all" or menu == wanted:
+        transactions += 1
+        revenue += value
+
+print("Transactions:", transactions)
+print(f"Revenue: Rp{revenue:,}")`}
+  reflect={"If the sales file held millions of lines, how many lines would be in memory at once with this pipeline? Compare that with reading everything into a list first."}
+>
+
+A warung keeps its sales in `sales.txt` (see its tab): each line is `menu,quantity,price`, with a few empty lines here and there.
+
+The program asks for a menu item (in any mix of upper and lower case), or `all` for every item. Process the file with a **generator pipeline**: one generator reads lines, one skips empty lines, one turns a line into the menu item and the sale's value (`quantity * price`). Print:
+
+```
+Transactions: 2
+Revenue: Rp16,000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Class cleaning rota"
+  tests={[
+    { input: ["Ani,Budi,Citra", "7"], output: "Senin: Ani\nSelasa: Budi\nRabu: Citra\nKamis: Ani\nJumat: Budi\nSenin: Citra\nSelasa: Ani" },
+    { input: ["Dodi", "3"], output: "Senin: Dodi\nSelasa: Dodi\nRabu: Dodi" },
+    { input: ["Eka,Fajar,Gita,Hadi,Indah,Joko", "6"], output: "Senin: Eka\nSelasa: Fajar\nRabu: Gita\nKamis: Hadi\nJumat: Indah\nSenin: Joko" },
+  ]}
+  solution={`def cycle(items):
+    while True:
+        for item in items:
+            yield item
+
+days = cycle(["Senin", "Selasa", "Rabu", "Kamis", "Jumat"])
+cleaners = cycle(input("Cleaners: ").split(","))
+number_of_days = int(input("Number of days: "))
+
+for _ in range(number_of_days):
+    print(f"{next(days)}: {next(cleaners)}")`}
+  reflect={"Two endless generators run side by side without getting in each other's way. How would you write this program without generators, using only indexes and `%`?"}
+>
+
+Make a class cleaning rota. School days are Senin to Jumat (Monday to Friday), and after Jumat it goes back to Senin. The cleaners take turns too: after the last name, it goes back to the first.
+
+Write an endless generator `cycle(items)` that repeats a list's items forever. Use two generators, one for the days and one for the cleaners, and take values from them with `next()`.
+
+The program asks for the cleaners' names on one line (separated by commas without spaces) and the number of days, then prints `Senin: Ani` for each day.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Assignment groups"
+  tests={[
+    { input: ["Ani,Budi,Citra,Dodi,Eka", "2"], output: "Group 1: Ani, Budi\nGroup 2: Citra, Dodi\nGroup 3: Eka" },
+    { input: ["Ani,Budi", "5"], output: "Group 1: Ani, Budi" },
+    { input: ["Rina,Sari,Tono,Umar,Vina,Wati", "3"], output: "Group 1: Rina, Sari, Tono\nGroup 2: Umar, Vina, Wati" },
+  ]}
+  solution={`def in_groups(names, size):
+    group = []
+    for name in names:
+        group.append(name)
+        if len(group) == size:
+            yield group
+            group = []
+    if group:
+        yield group
+
+students = input("Students: ").split(",")
+size = int(input("Members per group: "))
+
+number = 1
+for group in in_groups(students, size):
+    print(f"Group {number}: {', '.join(group)}")
+    number += 1`}
+  reflect={"This generator works with any iterable, including a file read line by line. Why wouldn't that be true if you cut up a list with slicing?"}
+>
+
+A lecturer splits students into assignment groups in list order. Write a generator `in_groups(names, size)` that produces one list of names for each group. The last group may be smaller.
+
+The program asks for the names on one line (separated by commas without spaces) and the number of members per group, then prints:
+
+```
+Group 1: Ani, Budi
+Group 2: Citra, Dodi
+Group 3: Eka
+```
+
+</Exercise>

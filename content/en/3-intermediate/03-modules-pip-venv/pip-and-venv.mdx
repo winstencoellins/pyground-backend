@@ -34,6 +34,8 @@ On your computer, check from the terminal too:
 
 <TerminalBlock command="python --version" output={`Python 3.12.4`} />
 
+If this command fails, go back to the **Python on Your Computer** lesson at the start of Stage 2.
+
 ## Why a virtual environment?
 
 Imagine two projects: a school assignment that needs `requests` version 2.28, and a warung
@@ -86,6 +88,17 @@ With the venv active, install a library:
 ...
 Successfully installed certifi charset-normalizer idna requests urllib3`} />
 
+<CodeTrace caption="This is what happens when you import a library you haven't installed with pip yet." code={`try:
+    import magic_cashier
+    print("The library is installed")
+except ModuleNotFoundError:
+    print("Not found. Run: pip install magic_cashier")`} steps={[
+  { line: 1, say: "We try first, because import can fail when the library isn't there." },
+  { line: 2, say: "Python looks for magic_cashier among the installed libraries and can't find it.", error: "ModuleNotFoundError" },
+  { line: 4, say: "The error is a ModuleNotFoundError, so this except block runs and line 3 is skipped." },
+  { line: 5, say: "The fix: install the library with pip in your active venv, and the import will work.", out: "Not found. Run: pip install magic_cashier" },
+]} />
+
 A few other pip commands you'll use often:
 
 ```bash
@@ -131,6 +144,106 @@ Then run this code on your computer with the venv active. If `sys.prefix` differ
 in_venv = sys.prefix != sys.base_prefix
 print("Inside a venv?", in_venv)
 # TODO: if in_venv is True, print the venv location (sys.prefix)`} />
+
+<Exercise
+  type="guided"
+  title="Look up a version in requirements.txt"
+  files={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1` }}
+  solutionFiles={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1` }}
+  steps={[
+    "Open the `requirements.txt` tab. Each line has a library name, two equals signs, then its version.",
+    "Go back to `main.py`, click Run, and type `flask`. It says `not listed`, even though Flask is there. The input is already lowercase, but `name` from the file isn't. Compare with `name.lower()`.",
+    "Run it again with `requests`. There's a blank line after the result, because `version` still carries a newline character. Clean `line` with `strip()` before splitting it.",
+    "Also try `numpy`, then click Check answer.",
+  ]}
+  starter={`wanted = input("Library name: ").strip().lower()
+found = False
+
+with open("requirements.txt", encoding="utf-8") as f:
+    for line in f:
+        name, version = line.split("==")
+        if name == wanted:
+            print(name, "version", version)
+            found = True
+
+if not found:
+    print(wanted, "not listed")
+`}
+  tests={[
+    { input: ["requests"], output: "requests version 2.32.3" },
+    { input: ["flask"], output: "Flask version 3.0.3" },
+    { input: ["numpy"], output: "numpy not listed" },
+  ]}
+  hints={[
+    "`\"Flask\" == \"flask\"` is `False`. Make the letters match first.",
+    "Write `name, version = line.strip().split(\"==\")` then `if name.lower() == wanted:`.",
+  ]}
+  solution={`wanted = input("Library name: ").strip().lower()
+found = False
+
+with open("requirements.txt", encoding="utf-8") as f:
+    for line in f:
+        name, version = line.strip().split("==")
+        if name.lower() == wanted:
+            print(name, "version", version)
+            found = True
+
+if not found:
+    print(wanted, "not listed")`}
+  reflect={"pip itself treats `Flask` and `flask` as the same. Why should a program that reads `requirements.txt` do the same?"}
+>
+
+Before installing libraries in a new venv, you want to know which version this project records in
+`requirements.txt` (see its tab). The program below asks for a library name and looks up its
+version, but it never finds Flask. Find the mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Write your own requirements.txt"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["flask 3.0.3", "requests 2.32.3", "done"], output: "flask==3.0.3\nrequests==2.32.3\nLibraries saved: 2" },
+    { input: ["pytest 8.3.2", "done"], output: "pytest==8.3.2\nLibraries saved: 1" },
+    { input: ["done"], output: "Libraries saved: 0" },
+  ]}
+  hints={[
+    "Use `while True:` and `break` when the input is `done`.",
+    "For each library, `name, version = text.split()` then write `print(f\"{name}=={version}\", file=f)` to the file opened in `\"w\"` mode.",
+    "After the `with` block ends, open the file again for reading, print every line (don't forget `strip()`), and count them.",
+  ]}
+  solution={`with open("requirements.txt", "w", encoding="utf-8") as f:
+    while True:
+        text = input("Library and version: ")
+        if text == "done":
+            break
+        name, version = text.split()
+        print(f"{name}=={version}", file=f)
+
+count = 0
+with open("requirements.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+        count += 1
+
+print("Libraries saved:", count)`}
+  reflect={"On your computer, `pip freeze > requirements.txt` does this for you. What's the benefit of writing the exact version, like `==3.0.3`, rather than just the library name?"}
+>
+
+You want to record the libraries for your coursework project without `pip freeze`. Write a program
+that keeps asking for a library name and its version, separated by a space (for example
+`flask 3.0.3`), until the user types `done`.
+
+Write each library to `requirements.txt` in the format `flask==3.0.3`. Then read the file back,
+print its contents line by line, and finally print `Libraries saved: 2`.
+
+</Exercise>
 
 ## Quiz
 

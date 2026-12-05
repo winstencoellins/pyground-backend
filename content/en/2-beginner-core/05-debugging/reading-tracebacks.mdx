@@ -81,6 +81,22 @@ by zero. Go up one level: that function was called from `split_bill` on line 6. 
 that called `split_bill` is line 8. Each `File ... line ...` block is one step along that path, and
 the top one is the earliest call.
 
+<CodeTrace caption="Follow the call path down into the functions, then watch the error climb back up." code={`def price_per_person(total, people):
+    return total / people
+
+def split_bill(total):
+    guests = 0
+    return price_per_person(total, guests)
+
+print(split_bill(120000))`} steps={[
+  { line: 8, say: "Before it can print, Python has to call split_bill. This is the top block of the traceback." },
+  { line: 5, say: "This is where the zero comes from, even though nothing has failed yet.", vars: { total: "120000", guests: "0" } },
+  { line: 6, say: "split_bill calls price_per_person, so the path goes down one more level." },
+  { line: 2, say: "Dividing by zero is impossible, so Python stops here. This is the bottom block.", vars: { "guests": null, people: "0" }, error: "ZeroDivisionError" },
+  { line: 6, say: "Nothing handles the error, so it climbs to the line that called price_per_person.", error: "ZeroDivisionError", vars: { "people": null } },
+  { line: 8, say: "It climbs again to the main code, then the program stops and shows the traceback.", error: "ZeroDivisionError", vars: { "total": null } },
+]} />
+
 ## The line shown isn't always the cause
 
 A traceback points to where Python **noticed** the problem. The cause is sometimes somewhere else.
@@ -110,6 +126,107 @@ trips = {"Budi": 4, "Ani": 0}
 print("Budi's fare per km:", fare_per_km(20000, trips["Budi"]))
 # TODO: remove the # on the next line, read the traceback, then fix the data
 # print("Ani's fare per km:", fare_per_km(15000, trips["Ani"]))`} />
+
+<Exercise
+  type="guided"
+  title="Study tour fees"
+  steps={[
+    "Click Run and type `10A`. The result is right: `Fee for 10A: Rp40,000 per student`.",
+    "Run it again and type `10C`. Read the traceback from the bottom: what kind of error is it, and which function did it happen in?",
+    "Move up to the block above it: who called `fee_per_student`, and where does the value of `student_count` come from?",
+    "The functions are fine. The data is wrong: class 10C has 28 students. Fix `students_per_class`, then click Check answer.",
+  ]}
+  starter={`students_per_class = {"10A": 30, "10B": 32, "10C": 0}
+
+def fee_per_student(cost, student_count):
+    return cost // student_count
+
+def print_fee(class_name):
+    fee = fee_per_student(1200000, students_per_class[class_name])
+    print(f"Fee for {class_name}: Rp{fee:,} per student")
+
+class_name = input("Class: ")
+print_fee(class_name)
+`}
+  tests={[
+    { input: ["10A"], output: "Fee for 10A: Rp40,000 per student" },
+    { input: ["10B"], output: "Fee for 10B: Rp37,500 per student" },
+    { input: ["10C"], output: "Fee for 10C: Rp42,857 per student" },
+  ]}
+  hints={[
+    "The last line of the traceback says `ZeroDivisionError`, inside `fee_per_student`.",
+    "The zero comes from `students_per_class['10C']`. Change `0` to `28`.",
+  ]}
+  solution={`students_per_class = {"10A": 30, "10B": 32, "10C": 28}
+
+def fee_per_student(cost, student_count):
+    return cost // student_count
+
+def print_fee(class_name):
+    fee = fee_per_student(1200000, students_per_class[class_name])
+    print(f"Fee for {class_name}: Rp{fee:,} per student")
+
+class_name = input("Class: ")
+print_fee(class_name)`}
+  reflect="The traceback points at `return cost // student_count`, but the fix is on the first line. What would happen if you changed only the function, not the data?"
+>
+
+A study tour costs Rp1,200,000 per class, split evenly between its students (rounded down). The
+program asks for a class, then prints, for example, `Fee for 10A: Rp40,000 per student`. Class 10A
+has 30 students, 10B has 32 and 10C has 28.
+
+It works for 10A, but for 10C the program stops with an error. Use the traceback to find the cause.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Highest score without a crash"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["78", "92", "85", "done"], output: "Highest score: 92" },
+    { input: ["done"], output: "No scores yet" },
+    { input: ["60", "done"], output: "Highest score: 60" },
+  ]}
+  hints={[
+    "Collect the scores into a list with `while` until the input is `done`.",
+    "Your friend's traceback was caused by an empty list. Check `if len(scores) == 0:` before looking for the highest.",
+    "`max(scores)` gives the largest value in a list.",
+  ]}
+  solution={`def highest_score(scores):
+    return max(scores)
+
+scores = []
+text = input("Score (or done): ")
+while text != "done":
+    scores.append(int(text))
+    text = input("Score (or done): ")
+
+if len(scores) == 0:
+    print("No scores yet")
+else:
+    print(f"Highest score: {highest_score(scores)}")`}
+  reflect="You fixed it where the data is collected, not on the line the traceback pointed at. What error do you get if you send an empty list to `max()`? Try it and read the traceback."
+>
+
+Your friend wrote a program for the class's highest score, then got this traceback when no score had
+been entered yet:
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 9, in <module>
+    print("Highest score:", get_top(scores))
+  File "main.py", line 2, in get_top
+    return scores[0]
+IndexError: list index out of range
+```
+
+Write your own version that doesn't crash. The program keeps asking for scores (whole numbers) until
+the user types `done`, then prints `Highest score: 92`. If there are no scores at all, print
+`No scores yet`.
+
+</Exercise>
 
 ## Quiz
 

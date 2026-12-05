@@ -1,0 +1,474 @@
+---
+title: Relationships Between Tables
+slug: relationships
+stage: 6
+module: Databases with Flask-SQLAlchemy
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Connect two models with a foreign key and db.relationship, for example one author who has many books.
+---
+
+# Relationships Between Tables
+
+In a bookshop, every book has an author. You *could* store the author's name as text on every
+book, but picture this: Tere Liye has written dozens of books. If one day the spelling of the
+name needs fixing, you would have to change dozens of rows. And that's before someone mistypes
+it as "Tere Lie".
+
+The tidier way: give authors their own `author` table, and have each book **point** to one
+author. That is a **relationship**.
+
+## One-to-many: one author, many books
+
+The most common relationship is **one-to-many**:
+
+- One author has **many** books.
+- One book has **one** author.
+
+In the database, this relationship is stored with a **foreign key**: a column in the `book`
+table that holds its author's `id`.
+
+| table `author` | | | table `book` | | |
+| --- | --- | --- | --- | --- | --- |
+| **id** | **name** | | **id** | **title** | **author_id** |
+| 1 | Tere Liye | | 1 | Bumi | 1 |
+| 2 | Andrea Hirata | | 2 | Hujan | 1 |
+| | | | 3 | Laskar Pelangi | 2 |
+
+The foreign key always sits on the "many" side. The book `Hujan` has `author_id = 1`, which
+means its author is Tere Liye.
+
+## Writing the relationship in your models
+
+There are two parts:
+
+1. `db.ForeignKey("author.id")`: a real column in the database. It holds the **table name**, a
+   dot, and the column name.
+2. `db.relationship("Book", back_populates="author")`: not a column, but a Python "shortcut" so
+   you can write `tere.books` or `bumi.author`. It holds the **class name**.
+
+`back_populates` links the two sides: `Author.books` and `Book.author` are two directions of the
+same relationship, so each names the other.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Author(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    books = db.relationship("Book", back_populates="author")
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey("author.id"), nullable=False)
+    author = db.relationship("Author", back_populates="books")
+
+with app.app_context():
+    db.create_all()
+
+print("author columns:", [c.name for c in Author.__table__.columns])
+print("book columns:", [c.name for c in Book.__table__.columns])`} />
+
+Notice: `books` and `author` (made with `db.relationship`) don't show up as columns. Only
+`author_id` is actually stored in the database.
+
+## Saving related data
+
+You don't fill in `author_id` yourself. Just connect the objects, and SQLAlchemy fills in the
+foreign key on `commit()`. There are two ways:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Author(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    books = db.relationship("Book", back_populates="author")
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey("author.id"), nullable=False)
+    author = db.relationship("Author", back_populates="books")
+
+with app.app_context():
+    db.create_all()
+    tere = Author(name="Tere Liye")
+    andrea = Author(name="Andrea Hirata")
+
+    # Way 1: set the author attribute when creating the book
+    bumi = Book(title="Bumi", author=tere)
+    # Way 2: append the book to the author's list
+    tere.books.append(Book(title="Hujan"))
+    andrea.books.append(Book(title="Laskar Pelangi"))
+
+    print("Before commit, Bumi's author_id:", bumi.author_id)
+    db.session.add_all([tere, andrea])
+    db.session.commit()
+    print("After commit, Bumi's author_id:", bumi.author_id)
+
+    print([b.title for b in tere.books])
+    print(bumi.author.name)`} />
+
+Only the authors were `add`ed, yet their books were saved too. SQLAlchemy also saves objects
+connected through a relationship.
+
+`back_populates` also works straight away in Python, even before `commit()`: as soon as
+`bumi.author = tere` is set, `tere.books` already contains `bumi`.
+
+## Reading through a relationship in a route
+
+Follow one request that reads a book, then "jumps" to its author through the relationship:
+
+<CodeTrace caption="book.author uses author_id to fetch the matching author row." code={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+class Author(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100))
+    books = db.relationship("Book", back_populates="author")
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100))
+    author_id = db.Column(db.Integer, db.ForeignKey("author.id"))
+    author = db.relationship("Author", back_populates="books")
+@app.get("/books/<int:id>")
+def book_detail(id):
+    book = db.get_or_404(Book, id)
+    return f"{book.title} by {book.author.name}"
+with app.app_context():
+    db.create_all()
+    tere = Author(name="Tere Liye")
+    db.session.add(Book(title="Bumi", author=tere))
+    db.session.commit()
+r = app.test_client().get("/books/1")
+print(r.get_data(as_text=True))`} steps={[
+  { line: 9, say: "Author.books: a shortcut to every book by this author." },
+  { line: 13, say: "author_id: the foreign key column that points to author.id." },
+  { line: 14, say: "Book.author: the shortcut in the other direction, linked with back_populates." },
+  { line: 20, say: "Create both tables." },
+  { line: 21, say: "A new author object, with no books yet.", vars: { "len(tere.books)": "0" } },
+  { line: 22, say: "The book is created with author=tere. Thanks to back_populates, tere.books contains it straight away.", vars: { "len(tere.books)": "1" } },
+  { line: 23, say: "commit() saves the author and the book. The author gets id 1, and the book's author_id is set to 1.", vars: { "tere.id": "1" } },
+  { line: 24, say: "The test client requests /books/1." },
+  { line: 17, say: "The view fetches the book with id 1. Its author_id column holds 1.", vars: { "book.author_id": "1" } },
+  { line: 18, say: "book.author fetches the author with id 1 from the database, and the name goes into the response.", vars: { "book.author.name": "'Tere Liye'" } },
+  { line: 25, say: "The response comes back to the main program.", vars: { "book.author_id": null, "book.author.name": null }, out: "Bumi by Tere Liye" },
+]} />
+
+## Searching with a join
+
+How do you find every book by Tere Liye when all you know is the name? Join the two tables with
+`join()`, then filter on a column from the other table:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Author(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    books = db.relationship("Book", back_populates="author")
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey("author.id"), nullable=False)
+    author = db.relationship("Author", back_populates="books")
+
+with app.app_context():
+    db.create_all()
+    tere = Author(name="Tere Liye")
+    andrea = Author(name="Andrea Hirata")
+    db.session.add_all([
+        Book(title="Bumi", author=tere),
+        Book(title="Laskar Pelangi", author=andrea),
+        Book(title="Hujan", author=tere),
+        Book(title="Sang Pemimpi", author=andrea),
+    ])
+    db.session.commit()
+
+    query = (
+        db.select(Book)
+        .join(Book.author)
+        .where(Author.name == "Tere Liye")
+        .order_by(Book.title)
+    )
+    result = db.session.execute(query).scalars().all()
+    print("Books by Tere Liye:", [b.title for b in result])
+
+    everything = db.session.execute(db.select(Book).order_by(Book.title)).scalars().all()
+    for b in everything:
+        print(b.title, "-", b.author.name)`} />
+
+The query above is written inside parentheses `( ... )` so it can be split over several lines,
+one method per line. Python reads it all as one expression, the same as
+`db.select(Book).join(Book.author).where(...).order_by(...)` on one long line.
+
+If you already have the author object, `tere.books` is still the easiest way. `join()` is useful
+when you filter on data in another table, for example from a search box.
+
+## Relationships in templates
+
+Relationships are really handy in templates. An author's profile page can loop over
+`author.books` directly:
+
+<Playground initialCode={`from flask import Flask, render_template
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Author(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    books = db.relationship("Book", back_populates="author")
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey("author.id"), nullable=False)
+    author = db.relationship("Author", back_populates="books")
+
+@app.get("/authors/<int:id>")
+def author_profile(id):
+    author = db.get_or_404(Author, id)
+    return render_template("profile.html", author=author)
+
+with app.app_context():
+    db.create_all()
+    tere = Author(name="Tere Liye")
+    tere.books.append(Book(title="Bumi"))
+    tere.books.append(Book(title="Hujan"))
+    tere.books.append(Book(title="Pulang"))
+    db.session.add(tere)
+    db.session.commit()
+
+client = app.test_client()
+print(client.get("/authors/1").get_data(as_text=True))
+print(client.get("/authors/5").status_code)`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Bookshop{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/profile.html": `{% extends "base.html" %}
+
+{% block title %}{{ author.name }}{% endblock %}
+
+{% block content %}
+  <h1>{{ author.name }}</h1>
+  <p>{{ author.books|length }} books</p>
+  <ul>
+    {% for b in author.books %}
+      <li>{{ b.title }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}` }} />
+
+The `title` block can use data from the relationship too: the browser tab shows the author's
+name.
+
+## Deleting an author along with their books
+
+What happens to the books when their author is deleted? By default, SQLAlchemy tries to empty
+the books' `author_id`. Since that column is `nullable=False`, the result is an error.
+
+If a book means nothing without its author, add `cascade="all, delete-orphan"` on the "one"
+side. Now deleting an author deletes all their books too. (In this example, the books are also
+given straight away when creating the author: `Author(name=..., books=[...])` is the same as
+calling `append()` for each one.)
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Author(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    books = db.relationship("Book", back_populates="author", cascade="all, delete-orphan")
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey("author.id"), nullable=False)
+    author = db.relationship("Author", back_populates="books")
+
+def count_books():
+    return len(db.session.execute(db.select(Book)).scalars().all())
+
+with app.app_context():
+    db.create_all()
+    tere = Author(name="Tere Liye", books=[Book(title="Bumi"), Book(title="Hujan")])
+    andrea = Author(name="Andrea Hirata", books=[Book(title="Laskar Pelangi")])
+    db.session.add_all([tere, andrea])
+    db.session.commit()
+    print("Number of books:", count_books())
+
+    db.session.delete(tere)
+    db.session.commit()
+    print("After deleting Tere Liye:", count_books())`} />
+
+Think carefully before using a cascade. For notes that belong to one user, deleting them along
+with the user makes sense. For important data like a transaction history, it may be safer to
+forbid the delete.
+
+<Callout type="info">
+  In other tutorials you will often see `db.relationship("Book", backref="author")`. `backref`
+  creates the other side (`Book.author`) automatically, so you only write it in one model. The
+  result is the same, but `back_populates` is clearer because each side is written in its own
+  model.
+</Callout>
+
+<Callout type="warning">
+  Adding a relationship means adding an `author_id` column to a table that may already exist.
+  Remember, `db.create_all()` doesn't change existing tables. In a real project, use
+  **Flask-Migrate**: `flask db migrate -m "add author"` creates a migration file from your model
+  changes, and `flask db upgrade` applies it to the database without deleting existing data.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Notes per course"
+  steps={[
+    "Import `Flask` and `SQLAlchemy`, create `app`, set `SQLALCHEMY_DATABASE_URI` to `\"sqlite://\"`, then create `db = SQLAlchemy(app)`.",
+    "Write a `Course` model with the columns `id` (primary key) and `name` (`db.String(100)`), plus `notes = db.relationship(\"Note\", back_populates=\"course\")`.",
+    "Write a `Note` model with the columns `id` (primary key), `title` (`db.String(100)`) and `course_id = db.Column(db.Integer, db.ForeignKey(\"course.id\"))`.",
+    "Still in `Note`, add `course = db.relationship(\"Course\", back_populates=\"notes\")`.",
+    "Make a `GET /courses/<int:id>` route with the view `course_detail`: fetch the course with `db.get_or_404`, then return its name followed by `: ` and its note titles joined with `, `.",
+    "Inside `with app.app_context():`, call `db.create_all()`, create `databases = Course(name=\"Databases\")`, add two notes with `course=databases`, then `commit()`.",
+    "Create the test client. Print the content of `/courses/1`, then print the status code of `/courses/2`. Click Check answer.",
+  ]}
+  tests={[
+    { output: `Databases: Table normalisation, Primary and foreign keys
+404` },
+  ]}
+  hints={[
+    "The table for the `Course` class is `course`. `db.ForeignKey` uses the table name, `db.relationship` uses the class name.",
+    "`back_populates` on one side holds the name of the relationship attribute on the other side: `Course.notes` goes with `Note.course`.",
+    "In the view: `titles = [n.title for n in course.notes]`, then `return course.name + \": \" + \", \".join(titles)`.",
+    "Starting data: `db.session.add(Note(title=\"Table normalisation\", course=databases))`, then the second note the same way.",
+  ]}
+  solution={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Course(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100))
+    notes = db.relationship("Note", back_populates="course")
+
+class Note(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100))
+    course_id = db.Column(db.Integer, db.ForeignKey("course.id"))
+    course = db.relationship("Course", back_populates="notes")
+
+@app.get("/courses/<int:id>")
+def course_detail(id):
+    course = db.get_or_404(Course, id)
+    titles = [n.title for n in course.notes]
+    return course.name + ": " + ", ".join(titles)
+
+with app.app_context():
+    db.create_all()
+    databases = Course(name="Databases")
+    db.session.add(Note(title="Table normalisation", course=databases))
+    db.session.add(Note(title="Primary and foreign keys", course=databases))
+    db.session.commit()
+
+client = app.test_client()
+print(client.get("/courses/1").get_data(as_text=True))
+print(client.get("/courses/2").status_code)`}
+  reflect="The course was never added to the session, yet it was saved and got an id. Why?"
+>
+
+Build, from scratch, a lecture notes app with two models in a one-to-many relationship: one
+`Course` (columns `id`, `name`) has many `Note`s (columns `id`, `title`, and the foreign key
+`course_id`). Link them with `back_populates`: `Course.notes` and `Note.course`.
+
+Save one course, `Databases`, with two notes, in this order: `Table normalisation` and
+`Primary and foreign keys`. The `GET /courses/<id>` route replies with the course name, `: `,
+then its note titles separated by `, `. A course that doesn't exist gets a 404.
+
+Print the content of `/courses/1`, then the status code of `/courses/2`. The output is exactly:
+
+```
+Databases: Table normalisation, Primary and foreign keys
+404
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "One class has many students. Which table gets the foreign key column?",
+      options: ["The class table (class.student_id)", "The student table (student.class_id)", "Both tables"],
+      answer: 1,
+      explanation: "The foreign key always sits on the \"many\" side: each student stores the id of their class.",
+    },
+    {
+      question: "Which one actually becomes a column in the database?",
+      options: ["author_id = db.Column(db.Integer, db.ForeignKey(\"author.id\"))", "author = db.relationship(\"Author\", back_populates=\"books\")", "Both"],
+      answer: 0,
+      explanation: "db.relationship is only a Python shortcut. What is stored in the database is the foreign key column.",
+    },
+    {
+      question: "What does this program print? (Author and Book models as in the lesson, with back_populates.)",
+      code: `with app.app_context():
+    tere = Author(name="Tere Liye")
+    bumi = Book(title="Bumi", author=tere)
+    hujan = Book(title="Hujan", author=tere)
+    print(len(tere.books))`,
+      options: ["0, because nothing was committed", "2", "An error, because there is no author_id yet"],
+      answer: 1,
+      explanation: "back_populates keeps both sides in sync in Python, even before commit. tere.books already holds two books.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A one-to-many relationship: one author has many books; the foreign key sits on the "many"
+  side.
+- `db.ForeignKey("author.id")` creates the foreign key column (it uses the **table name**).
+- `db.relationship("Author", back_populates="books")` creates a Python shortcut (it uses the
+  **class name**); `back_populates` links its two sides.
+- Connect the objects (`Book(author=tere)` or `tere.books.append(...)`); SQLAlchemy fills in the
+  foreign key on `commit()`.
+- `join()` lets you filter on columns in another table.
+- `cascade="all, delete-orphan"` deletes the child rows along with their parent.
+- In a real project, changes to table structure are managed with Flask-Migrate.

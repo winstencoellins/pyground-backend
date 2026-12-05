@@ -1,0 +1,315 @@
+---
+title: Grouping and Summarizing
+slug: groupby-and-aggregation
+stage: 7
+module: Transforming Data
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Use groupby to answer "per item", "per category" and similar questions in a single line.
+---
+
+# Grouping and Summarizing
+
+The most common question in data analysis is "**per** something": revenue *per item*, spending *per
+category*, average score *per class*. With filters, you'd have to filter one item, add it up, then
+repeat that for every item. pandas has a much shorter way: `groupby`.
+
+## Split, compute, combine
+
+`df.groupby("item")["portions"].sum()` works in three steps:
+
+1. **Split**: the rows are grouped by the value in the `item` column.
+2. **Compute**: the `portions` column in each group is added up.
+3. **Combine**: the results are put together into one Series, with the item names as the index.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.groupby("item")["portions"].sum())
+print()
+print(df.groupby("item")["portions"].mean())
+print()
+print(df.groupby("item")["portions"].count())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Look at the shape of the result. The top line (`item`) is the name of the index, and the bottom line
+(`Name: portions`) names the column that was computed. The groups are sorted alphabetically. `.mean()`
+gives decimals, and `.count()` counts the rows in each group.
+
+<Callout type="info">
+  Remember `value_counts()` from the first module? `df["item"].value_counts()` gives the same numbers
+  as `df.groupby("item")["item"].count()`, just already sorted from most to fewest. `groupby` is more
+  flexible: you choose the column and how to summarize it.
+</Callout>
+
+## A groupby result is a normal Series
+
+Because the result is a Series, everything you know still works: `sort_values`, `head`, and taking
+one value with `per_item["Es Teh"]`. To print it neatly, loop with `.items()`, exactly like a
+dictionary.
+
+<CodeTrace caption="Revenue is added up per item, sorted, then printed one line per item." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum()
+per_item = per_item.sort_values(ascending=False)
+for item, total in per_item.items():
+    print(f"{item}: {total:,}")`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "The log is read: 10 sales.", vars: { "len(df)": "10" } },
+  { line: 4, say: "The revenue column is made, as in the previous lesson.", vars: { "int(df[\"revenue\"].sum())": "347000" } },
+  { line: 5, say: "The 10 rows are split into 4 item groups. Each group's revenue is added up. The index is the item names, alphabetical.", vars: { "list(per_item.index)": "['Es Teh', 'Mie Ayam', 'Nasi Goreng', 'Soto Ayam']", "int(per_item[\"Nasi Goreng\"])": "180000" } },
+  { line: 6, say: "The groupby result is sorted from the highest revenue.", vars: { "list(per_item.index)": "['Nasi Goreng', 'Mie Ayam', 'Es Teh', 'Soto Ayam']" } },
+  { line: 7, say: ".items() gives (index, value) pairs, like a dictionary.", vars: { "item": "'Nasi Goreng'", "int(total)": "180000" } },
+  { line: 8, say: "The :, format adds thousands separators.", out: "Nasi Goreng: 180,000" },
+  { line: 7, say: "The next pair.", vars: { "item": "'Mie Ayam'", "int(total)": "65000" } },
+  { line: 8, say: "Mie Ayam sold only 5 portions, but its price is high.", out: "Mie Ayam: 65,000" },
+  { line: 7, say: "Es Teh sold the most portions (15)...", vars: { "item": "'Es Teh'", "int(total)": "60000" } },
+  { line: 8, say: "...but its revenue is lower than Mie Ayam's.", out: "Es Teh: 60,000" },
+  { line: 7, say: "The last pair.", vars: { "item": "'Soto Ayam'", "int(total)": "42000" } },
+  { line: 8, say: "Done: four items, four lines.", out: "Soto Ayam: 42,000" },
+]} />
+
+Two lines of code answer a question that used to take four filters. And if Bu Sari adds Bakso to the
+menu tomorrow, the program doesn't need to change at all.
+
+## Several summaries at once: agg()
+
+Want the number of sales, total portions and total revenue per item in one table? Use `.agg()` and
+name each result: `result_name=("column", "how")`. The "how" can be `"sum"`, `"mean"`, `"count"`,
+`"min"` or `"max"`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+
+summary = df.groupby("item").agg(
+    sales=("portions", "count"),
+    portions=("portions", "sum"),
+    revenue=("revenue", "sum"),
+)
+print(summary)
+print()
+print(summary.reset_index())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+The result of `.agg()` is a DataFrame with the item names as the index. `reset_index()` turns that
+index back into a normal column and numbers the rows 0, 1, 2, ... like any other table. That's useful
+when you want to treat the result as a new table, for example to filter it or save it.
+
+To print each row of the summary, use the pattern from the previous lesson: `for item in summary.index:`
+then `summary.loc[item, "portions"]`.
+
+<Callout type="warning">
+  Averages often have lots of digits after the decimal point, like `12333.333333`. Round them first
+  with `round(value)` or `round(value, 1)` before printing.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Best-selling item"
+  steps={[
+    "Run the program first. It still prints one line per sale, not per item.",
+    "Replace the line `per_item = ...` with `df.groupby(\"item\")[\"portions\"].sum()`.",
+    "Sort the result from largest with `.sort_values(ascending=False)`.",
+    "Replace `df[\"portions\"].items()` in the loop with `per_item.items()`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+per_item = ...
+for item, total in df["portions"].items():
+    print(f"{item}: {total} portions")
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Es Teh: 15 portions\nNasi Goreng: 12 portions\nMie Ayam: 5 portions\nSoto Ayam: 3 portions" },
+  ]}
+  hints={[
+    "The order is: group (`groupby`), pick a column (`[\"portions\"]`), then summarize (`.sum()`).",
+    "You can chain it all: `df.groupby(\"item\")[\"portions\"].sum().sort_values(ascending=False)`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+per_item = df.groupby("item")["portions"].sum().sort_values(ascending=False)
+for item, total in per_item.items():
+    print(f"{item}: {total} portions")`}
+  reflect="By portions, Es Teh sells best. By revenue, Nasi Goreng wins. If Bu Sari could stock up on only one item, which number would you show her, and why?"
+>
+
+Bu Sari wants to know which item sold the most **portions**. Print the total portions of each item,
+from most to fewest:
+
+```
+Es Teh: 15 portions
+Nasi Goreng: 12 portions
+Mie Ayam: 5 portions
+Soto Ayam: 3 portions
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Where does the money go?"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "expenses.csv": `date,category,amount
+2026-02-01,Food,25000
+2026-02-01,Transport,12000
+2026-02-02,Food,30000
+2026-02-03,Phone,50000
+2026-02-03,Food,22000
+2026-02-04,Transport,15000
+2026-02-05,Food,28000
+2026-02-06,Laundry,35000
+2026-02-07,Food,26000
+2026-02-07,Transport,10000` }}
+  solutionFiles={{ "expenses.csv": `date,category,amount
+2026-02-01,Food,25000
+2026-02-01,Transport,12000
+2026-02-02,Food,30000
+2026-02-03,Phone,50000
+2026-02-03,Food,22000
+2026-02-04,Transport,15000
+2026-02-05,Food,28000
+2026-02-06,Laundry,35000
+2026-02-07,Food,26000
+2026-02-07,Transport,10000` }}
+  tests={[
+    { output: "Food: 5x, total 131000, average 26200\nPhone: 1x, total 50000, average 50000\nTransport: 3x, total 37000, average 12333\nLaundry: 1x, total 35000, average 35000" },
+  ]}
+  hints={[
+    "One `.agg()` can give three results: `times=(\"amount\", \"count\")`, `total=(\"amount\", \"sum\")`, `avg=(\"amount\", \"mean\")`.",
+    "Sort the summary with `sort_values(\"total\", ascending=False)`, then loop with `for category in summary.index:`.",
+    "The Transport average is 12333.33... Use `round()` without a second number to get a whole number.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("expenses.csv")
+summary = df.groupby("category").agg(
+    times=("amount", "count"),
+    total=("amount", "sum"),
+    avg=("amount", "mean"),
+)
+summary = summary.sort_values("total", ascending=False)
+for category in summary.index:
+    times = summary.loc[category, "times"]
+    total = summary.loc[category, "total"]
+    avg = round(summary.loc[category, "avg"])
+    print(f"{category}: {times}x, total {total}, average {avg}")`}
+  reflect="Food has the biggest total, but each meal is fairly cheap. If Bayu wants to save money, is it easier to eat out less often or to spend less each time? Which numbers in your summary answer that?"
+>
+
+Bayu wants to know where his boarding-house money went this week. From `expenses.csv`, make a
+summary per category: how many times, the total, and the average (rounded to a whole number). Sort
+it from the largest total:
+
+```
+Food: 5x, total 131000, average 26200
+Phone: 1x, total 50000, average 50000
+Transport: 3x, total 37000, average 12333
+Laundry: 1x, total 35000, average 35000
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("sales.csv")
+result = df.groupby("item")["portions"].count()
+print(len(result))`,
+      question: "sales.csv has 10 sales of 4 different items. What gets printed?",
+      options: ["10", "4", "39", "1"],
+      answer: 1,
+      explanation: "A groupby result has one row per group. There are 4 items, so its length is 4.",
+    },
+    {
+      question: "What is the index of df.groupby(\"item\")[\"portions\"].sum()?",
+      options: ["The numbers 0, 1, 2, ...", "The item names", "The portion values"],
+      answer: 1,
+      explanation: "The column you group by becomes the index. reset_index() turns it back into a normal column.",
+    },
+    {
+      question: "You want the average portions per item. Which one is right?",
+      options: [
+        "df.groupby(\"portions\")[\"item\"].mean()",
+        "df.groupby(\"item\")[\"portions\"].mean()",
+        "df[\"portions\"].mean()",
+      ],
+      answer: 1,
+      explanation: "Group by the \"per\" column (item), then pick the column to compute (portions). df[\"portions\"].mean() gives a single average for all items.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `df.groupby("a")["b"].sum()` answers "total b per a". Swap `.sum()` for `.mean()`, `.count()`, `.min()` or `.max()`.
+- The result is a Series with the groups as its index, in alphabetical order. Sort it with `.sort_values()`.
+- Loop over it with `for key, value in result.items():`, like a dictionary.
+- `.agg(name=("column", "how"), ...)` makes several summaries at once in one table.
+- `reset_index()` turns the index back into a normal column.
+- Round averages with `round()` before printing.

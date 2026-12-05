@@ -59,6 +59,26 @@ def tutup_warung():
 buka_warung()
 tutup_warung()`} />
 
+<CodeTrace caption="Perhatikan buka_warung.__name__: setelah @catat, nama itu menunjuk ke pembungkus." code={`def catat(fungsi):
+    def pembungkus():
+        print("Mulai menjalankan", fungsi.__name__)
+        fungsi()
+        print("Selesai")
+    return pembungkus
+@catat
+def buka_warung():
+    print("Warung Bu Ani buka!")
+buka_warung()`} steps={[
+  { line: 7, say: "@catat berarti buka_warung = catat(buka_warung), jadi fungsi aslinya langsung dikirim ke catat." },
+  { line: 6, say: "catat tidak menjalankan fungsi, ia hanya mengembalikan pembungkus yang mengingat fungsi asli.", vars: { "fungsi.__name__": "'buka_warung'" } },
+  { line: 8, say: "Nama buka_warung kini menunjuk ke pembungkus, bukan ke fungsi aslinya lagi.", vars: { "fungsi.__name__": null, "buka_warung.__name__": "'pembungkus'" } },
+  { line: 10, say: "Memanggil buka_warung() sebenarnya menjalankan pembungkus." },
+  { line: 3, say: "Pembungkus menambah perilaku baru dulu: mencetak pesan sebelum fungsi asli.", out: "Mulai menjalankan buka_warung" },
+  { line: 4, say: "Baru sekarang fungsi asli dipanggil lewat nama fungsi yang diingat pembungkus." },
+  { line: 9, say: "Isi fungsi asli berjalan seperti biasa, tidak ada yang diubah.", out: "Warung Bu Ani buka!" },
+  { line: 5, say: "Setelah fungsi asli selesai, pembungkus menambah pesan penutup.", out: "Selesai" },
+]} />
+
 ## Mendukung argumen dan nilai kembali
 
 Pembungkus di atas tidak bisa dipakai untuk fungsi yang punya parameter. Solusinya adalah
@@ -142,10 +162,16 @@ dulu.
 
 ## Latihan
 
-Buat decorator `wajib_positif` yang mengecek argumen pertama. Kalau angkanya negatif atau
-nol, cetak pesan peringatan dan jangan jalankan fungsinya.
-
-<Playground initialCode={`import functools
+<Exercise
+  type="guided"
+  title="Decorator wajib positif"
+  steps={[
+    "Klik Jalankan dan ketik `-5000`. Programnya tetap \"membayar\" kos dengan jumlah negatif.",
+    "Di dalam `pembungkus`, sebelum memanggil `fungsi`, cek `if args[0] <= 0:`.",
+    "Di dalam `if` itu, cetak `Jumlah harus lebih dari 0` lalu `return None`, supaya fungsi aslinya tidak dijalankan.",
+    "Jalankan lagi dengan `900000` dan `0`, lalu klik Cek jawaban.",
+  ]}
+  starter={`import functools
 
 def wajib_positif(fungsi):
     @functools.wraps(fungsi)
@@ -158,8 +184,96 @@ def wajib_positif(fungsi):
 def bayar_kos(jumlah):
     print(f"Membayar kos Rp{jumlah:,}")
 
-bayar_kos(900000)
-bayar_kos(-5000)`} />
+jumlah = int(input("Jumlah: "))
+bayar_kos(jumlah)
+`}
+  tests={[
+    { input: ["900000"], output: "Membayar kos Rp900,000" },
+    { input: ["-5000"], output: "Jumlah harus lebih dari 0" },
+    { input: ["0"], output: "Jumlah harus lebih dari 0" },
+  ]}
+  hints={[
+    "`args` adalah tuple argumen posisi, jadi `args[0]` adalah `jumlah`.",
+    "Yang mencegah `bayar_kos` berjalan adalah `return` sebelum baris `return fungsi(*args, **kwargs)`.",
+  ]}
+  solution={`import functools
+
+def wajib_positif(fungsi):
+    @functools.wraps(fungsi)
+    def pembungkus(*args, **kwargs):
+        if args[0] <= 0:
+            print("Jumlah harus lebih dari 0")
+            return None
+        return fungsi(*args, **kwargs)
+    return pembungkus
+
+@wajib_positif
+def bayar_kos(jumlah):
+    print(f"Membayar kos Rp{jumlah:,}")
+
+jumlah = int(input("Jumlah: "))
+bayar_kos(jumlah)`}
+  reflect={"Decorator ini mengecek `args[0]`. Apa yang terjadi kalau seseorang memanggil `bayar_kos(jumlah=-5000)` dengan nama argumennya?"}
+>
+
+Buat decorator `wajib_positif` yang mengecek argumen pertama. Kalau angkanya negatif atau
+nol, cetak `Jumlah harus lebih dari 0` dan jangan jalankan fungsinya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Decorator format Rupiah"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["15000", "2"], output: "Rp30,000\nRp25,000\ntotal" },
+    { input: ["2000", "1"], output: "Rp2,000\nRp0\ntotal" },
+    { input: ["1250000", "3"], output: "Rp3,750,000\nRp3,745,000\ntotal" },
+  ]}
+  hints={[
+    "Pembungkusnya menerima `*args, **kwargs` dan meneruskannya ke fungsi asli, supaya `diskon=5000` ikut terkirim.",
+    "Simpan hasil fungsi asli di variabel, ubah jadi `0` kalau negatif, lalu `return f\"Rp{hasil:,}\"`.",
+    "Tanpa `@functools.wraps(fungsi)`, baris terakhir akan mencetak nama pembungkusnya.",
+  ]}
+  solution={`import functools
+
+def format_rupiah(fungsi):
+    @functools.wraps(fungsi)
+    def pembungkus(*args, **kwargs):
+        hasil = fungsi(*args, **kwargs)
+        if hasil < 0:
+            hasil = 0
+        return f"Rp{hasil:,}"
+    return pembungkus
+
+@format_rupiah
+def total(harga, jumlah, diskon=0):
+    return harga * jumlah - diskon
+
+harga = int(input("Harga: "))
+jumlah = int(input("Jumlah: "))
+print(total(harga, jumlah))
+print(total(harga, jumlah, diskon=5000))
+print(total.__name__)`}
+  reflect={"Fungsi `total` sekarang mengembalikan string, bukan angka. Kalau kamu ingin menjumlahkan beberapa total, apa masalahnya? Kapan decorator seperti ini cocok dipakai?"}
+>
+
+Buat decorator `format_rupiah` yang mengubah angka hasil fungsi menjadi teks Rupiah, misalnya
+`30000` menjadi `Rp30,000`. Kalau hasilnya negatif, tampilkan `Rp0`. Pakai
+`functools.wraps` supaya nama fungsinya tetap terjaga.
+
+Pasang decorator itu di fungsi ini:
+
+```python
+def total(harga, jumlah, diskon=0):
+    return harga * jumlah - diskon
+```
+
+Program meminta harga dan jumlah, lalu mencetak tiga baris: `total(harga, jumlah)`,
+`total(harga, jumlah, diskon=5000)`, dan `total.__name__`.
+
+</Exercise>
 
 ## Kuis
 

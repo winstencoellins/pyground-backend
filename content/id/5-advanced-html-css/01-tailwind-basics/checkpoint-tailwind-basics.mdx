@@ -1,0 +1,137 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-tailwind-basics
+stage: 5
+module: Dasar Tailwind
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Dasar Tailwind."
+---
+
+# Uji Kemampuan: Dasar Tailwind
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada pemeriksaan tersembunyi: semua syarat tertulis di soal dan di daftar cek.
+- Tulis halaman lengkap di `index.html`, termasuk baris CDN Tailwind di `<head>`. Semua gaya ditulis dengan class Tailwind, tanpa `style.css`.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Kartu kamar kos"
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Kos Melati`", selector: "body h1", count: 1, text: "Kos Melati" },
+    { name: "`<h1>` berukuran `text-3xl` dan tebal", selector: "h1", style: { "font-size": "var(--text-3xl)", "font-weight": "700" } },
+    { name: "Ada `<div>` berlatar `teal-50`", selector: "div", style: { "background-color": "var(--color-teal-50)" } },
+    { name: "`<div>` itu selebar maksimal 28rem dan berada di tengah", selector: "div", style: { "background-color": "var(--color-teal-50)", "max-width": "var(--container-md)", "margin-left": "auto", "margin-right": "auto" } },
+    { name: "`<div>` itu punya padding 1.5rem dan sudut `rounded-lg`", selector: "div", style: { "background-color": "var(--color-teal-50)", "padding-top": "1.5rem", "padding-left": "1.5rem", "border-top-left-radius": "var(--radius-lg)" } },
+    { name: "Ada `<p>` berwarna `teal-800`", selector: "p", style: { color: "var(--color-teal-800)" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-50 max-w-md mx-auto p-6 rounded-lg">
+      <h1 class="text-3xl font-bold">Kos Melati</h1>
+      <p class="text-teal-800">Kamar bersih dekat kampus, sudah termasuk listrik dan wifi.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="Coba hapus baris CDN di jawabanmu. Cek mana yang tetap lulus, dan kenapa?"
+>
+
+Buat kartu iklan kos-kosan dengan Tailwind. Halamannya berisi satu `<div>` kartu dengan judul
+`Kos Melati` dan satu paragraf bebas di dalamnya.
+
+- Kartu berlatar `teal-50`, selebar maksimal 28rem, berada di tengah, dengan padding 1.5rem dan
+  sudut `rounded-lg`.
+- Judul berukuran `text-3xl` dan tebal.
+- Paragraf berwarna `teal-800`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Daftar harga kantin"
+  checks={[
+    { name: "`<h1>` berhuruf kapital dengan `tracking-wide`", selector: "h1", style: { "text-transform": "uppercase", "letter-spacing": "var(--tracking-wide)" } },
+    { name: "Ada tiga `<li>` di dalam `<ul>`", selector: "ul li", count: 3 },
+    { name: "Setiap `<li>` punya padding 1rem kiri-kanan dan 0.5rem atas-bawah", selector: "ul li", style: { "padding-left": "1rem", "padding-right": "1rem", "padding-top": "0.5rem", "padding-bottom": "0.5rem" } },
+    { name: "Setiap `<li>` bergaris bawah 1px berwarna `gray-200`", selector: "ul li", style: { "border-bottom-width": "1px", "border-bottom-color": "var(--color-gray-200)" } },
+    { name: "Ada tiga harga `<span>` di dalam `<li>`", selector: "li span", count: 3 },
+    { name: "Harga `<span>` semibold dan berwarna `green-700`", selector: "li span", style: { "font-weight": "600", color: "var(--color-green-700)" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kantin Sekolah</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold uppercase tracking-wide">Kantin Sekolah</h1>
+    <ul class="max-w-sm">
+      <li class="px-4 py-2 border-b border-gray-200">Soto ayam <span class="font-semibold text-green-700">Rp12.000</span></li>
+      <li class="px-4 py-2 border-b border-gray-200">Bakso <span class="font-semibold text-green-700">Rp10.000</span></li>
+      <li class="px-4 py-2 border-b border-gray-200">Es jeruk <span class="font-semibold text-green-700">Rp5.000</span></li>
+    </ul>
+  </body>
+</html>`}
+  reflect="Tiga `<li>` memakai class yang persis sama. Bagaimana rasanya mengubah warna garisnya nanti? Simpan pertanyaan ini: modul berikutnya membahas cara mengatasinya."
+>
+
+Buat daftar harga kantin: judul `<h1>` bebas, lalu `<ul>` berisi **tiga** menu. Setiap menu
+punya harga di dalam `<span>`.
+
+- Judul berhuruf kapital semua dengan jarak huruf `tracking-wide`.
+- Setiap menu punya padding 1rem di kiri-kanan dan 0.5rem di atas-bawah, serta garis bawah 1px
+  berwarna `gray-200` (class garis bawah saja adalah `border-b`).
+- Setiap harga semibold dan berwarna `green-700`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Spanduk lomba 17 Agustus"
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Lomba 17 Agustus`", selector: "body h1", count: 1, text: "Lomba 17 Agustus" },
+    { name: "`<h1>` berukuran `text-4xl` dan tebal", selector: "h1", style: { "font-size": "var(--text-4xl)", "font-weight": "700" } },
+    { name: "Ada `<section>` berlatar `red-600` dengan teks putih", selector: "section", style: { "background-color": "var(--color-red-600)", color: "white" } },
+    { name: "`<section>` rata tengah dengan padding 2rem", selector: "section", style: { "text-align": "center", "padding-top": "2rem", "padding-left": "2rem" } },
+    { name: "`<section>` bersudut `rounded-xl` dan berbayangan `shadow-lg`", selector: "section[class~=\"shadow-lg\"]", style: { "border-top-left-radius": "var(--radius-xl)" } },
+    { name: "Ada `<p>` di dalam `<section>` berwarna `red-100`", selector: "section p", style: { color: "var(--color-red-100)" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Lomba 17 Agustus</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <section class="bg-red-600 text-white text-center p-8 rounded-xl shadow-lg">
+      <h1 class="text-4xl font-bold">Lomba 17 Agustus</h1>
+      <p class="text-red-100">Balap karung, makan kerupuk, dan tarik tambang antar-RT.</p>
+    </section>
+  </body>
+</html>`}
+  reflect="Teks `<p>` memakai `red-100`, bukan putih murni. Kenapa warna yang sangat terang itu tetap mudah dibaca di atas `red-600`?"
+>
+
+Buat spanduk lomba tujuh belasan di dalam satu `<section>` dengan judul `Lomba 17 Agustus` dan
+satu paragraf berisi daftar lomba.
+
+- Spanduk berlatar `red-600`, teks putih, rata tengah, padding 2rem, sudut `rounded-xl`, dan
+  bayangan `shadow-lg`.
+- Judul berukuran `text-4xl` dan tebal.
+- Paragraf berwarna `red-100`.
+
+</Exercise>

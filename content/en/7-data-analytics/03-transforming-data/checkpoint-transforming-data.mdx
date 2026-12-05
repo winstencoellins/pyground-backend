@@ -1,0 +1,200 @@
+---
+title: Skill Check
+slug: checkpoint-transforming-data
+stage: 7
+module: Transforming Data
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems without help to test what you know about transforming data."
+---
+
+# Skill Check: Transforming Data
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. The CSV files are already in the tabs next to `main.py`. Read each problem carefully, peek at the data, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- The output must match the example exactly, text and spaces included.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real data analysts do it all the time.
+
+<Exercise
+  type="apply"
+  title="Spending shares"
+  files={{ "expenses.csv": `date,category,amount
+2026-03-01,Food,24000
+2026-03-01,Transport,15000
+2026-03-02,Food,27000
+2026-03-02,Fun,40000
+2026-03-03,Food,23000
+2026-03-04,Transport,12000
+2026-03-04,Food,30000
+2026-03-05,Phone,50000
+2026-03-06,Food,26000
+2026-03-06,Fun,35000
+2026-03-07,Transport,18000` }}
+  solutionFiles={{ "expenses.csv": `date,category,amount
+2026-03-01,Food,24000
+2026-03-01,Transport,15000
+2026-03-02,Food,27000
+2026-03-02,Fun,40000
+2026-03-03,Food,23000
+2026-03-04,Transport,12000
+2026-03-04,Food,30000
+2026-03-05,Phone,50000
+2026-03-06,Food,26000
+2026-03-06,Fun,35000
+2026-03-07,Transport,18000` }}
+  tests={[
+    { output: "Food: 130000 (43%)\nFun: 75000 (25%)\nPhone: 50000 (17%)\nTransport: 45000 (15%)\nTotal: 300000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("expenses.csv")
+everything = df["amount"].sum()
+per_category = df.groupby("category")["amount"].sum().sort_values(ascending=False)
+for category, total in per_category.items():
+    share = round(total / everything * 100)
+    print(f"{category}: {total} ({share}%)")
+print("Total:", everything)`}
+  reflect={"The percentages are rounded, so they could add up to 99% or 101%. Here they happen to add up to exactly 100%. How would you explain it if one day they didn't?"}
+>
+
+Bayu wants to know what **percentage** of his money went to each category this month. From
+`expenses.csv`, print each category's total from largest to smallest, with its share of all spending
+(rounded to a whole number). Finally, print the overall total:
+
+```
+Food: 130000 (43%)
+Fun: 75000 (25%)
+Phone: 50000 (17%)
+Transport: 45000 (15%)
+Total: 300000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Best-selling authors"
+  files={{ "book_sales.csv": `date,title,copies
+2026-04-01,Laskar Pelangi,3
+2026-04-01,Bumi Manusia,2
+2026-04-02,Ronggeng Dukuh Paruk,1
+2026-04-02,Laskar Pelangi,2
+2026-04-03,Sang Pemimpi,4
+2026-04-03,Anak Semua Bangsa,1
+2026-04-04,Bumi Manusia,3
+2026-04-04,Sang Pemimpi,1`, "catalog.csv": `title,author,price
+Laskar Pelangi,Andrea Hirata,85000
+Sang Pemimpi,Andrea Hirata,75000
+Bumi Manusia,Pramoedya,120000
+Anak Semua Bangsa,Pramoedya,110000
+Ronggeng Dukuh Paruk,Ahmad Tohari,95000` }}
+  solutionFiles={{ "book_sales.csv": `date,title,copies
+2026-04-01,Laskar Pelangi,3
+2026-04-01,Bumi Manusia,2
+2026-04-02,Ronggeng Dukuh Paruk,1
+2026-04-02,Laskar Pelangi,2
+2026-04-03,Sang Pemimpi,4
+2026-04-03,Anak Semua Bangsa,1
+2026-04-04,Bumi Manusia,3
+2026-04-04,Sang Pemimpi,1`, "catalog.csv": `title,author,price
+Laskar Pelangi,Andrea Hirata,85000
+Sang Pemimpi,Andrea Hirata,75000
+Bumi Manusia,Pramoedya,120000
+Anak Semua Bangsa,Pramoedya,110000
+Ronggeng Dukuh Paruk,Ahmad Tohari,95000` }}
+  tests={[
+    { output: "Andrea Hirata: 10 sold, Rp800,000\nPramoedya: 6 sold, Rp710,000\nAhmad Tohari: 1 sold, Rp95,000" },
+  ]}
+  solution={`import pandas as pd
+
+sales = pd.read_csv("book_sales.csv")
+catalog = pd.read_csv("catalog.csv")
+df = pd.merge(sales, catalog, on="title")
+df["revenue"] = df["copies"] * df["price"]
+summary = df.groupby("author").agg(
+    books=("copies", "sum"),
+    revenue=("revenue", "sum"),
+)
+summary = summary.sort_values("revenue", ascending=False)
+for author in summary.index:
+    books = summary.loc[author, "books"]
+    money = summary.loc[author, "revenue"]
+    print(f"{author}: {books} sold, Rp{money:,}")`}
+  reflect={"You had to merge the tables before you could group by author. Why can't you do it the other way around?"}
+>
+
+Pak Darto runs a small bookshop. This week's sales are in `book_sales.csv`, and each title's author and
+price are in `catalog.csv`. Print the number of books sold and the revenue **per author**, from the
+highest revenue. Revenue uses thousands
+separators:
+
+```
+Andrea Hirata: 10 sold, Rp800,000
+Pramoedya: 6 sold, Rp710,000
+Ahmad Tohari: 1 sold, Rp95,000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Busiest days"
+  files={{ "week1.csv": `date,item,portions,price
+2026-03-02,Nasi Goreng,4,15000
+2026-03-02,Es Teh,6,4000
+2026-03-03,Mie Ayam,3,13000
+2026-03-04,Nasi Goreng,2,15000
+2026-03-04,Soto Ayam,3,14000
+2026-03-05,Es Teh,5,4000`, "week2.csv": `date,item,portions,price
+2026-03-09,Nasi Goreng,6,15000
+2026-03-09,Es Teh,8,4000
+2026-03-10,Mie Ayam,2,13000
+2026-03-11,Soto Ayam,4,14000
+2026-03-11,Nasi Goreng,3,15000
+2026-03-12,Es Teh,3,4000` }}
+  solutionFiles={{ "week1.csv": `date,item,portions,price
+2026-03-02,Nasi Goreng,4,15000
+2026-03-02,Es Teh,6,4000
+2026-03-03,Mie Ayam,3,13000
+2026-03-04,Nasi Goreng,2,15000
+2026-03-04,Soto Ayam,3,14000
+2026-03-05,Es Teh,5,4000`, "week2.csv": `date,item,portions,price
+2026-03-09,Nasi Goreng,6,15000
+2026-03-09,Es Teh,8,4000
+2026-03-10,Mie Ayam,2,13000
+2026-03-11,Soto Ayam,4,14000
+2026-03-11,Nasi Goreng,3,15000
+2026-03-12,Es Teh,3,4000` }}
+  tests={[
+    { output: "Total for 2 weeks: 476000\nBest days:\n2026-03-09 122000\n2026-03-11 101000\n2026-03-02 84000" },
+  ]}
+  solution={`import pandas as pd
+
+w1 = pd.read_csv("week1.csv")
+w2 = pd.read_csv("week2.csv")
+df = pd.concat([w1, w2], ignore_index=True)
+df["revenue"] = df["portions"] * df["price"]
+print("Total for 2 weeks:", df["revenue"].sum())
+print("Best days:")
+per_day = df.groupby("date")["revenue"].sum()
+for date, total in per_day.nlargest(3).items():
+    print(date, total)`}
+  reflect={"Two of the three best days are Mondays (March 2 and 9). Are two weeks of data enough to conclude that Mondays are always busy? What other data would you want to see?"}
+>
+
+Bu Sari logged two weeks of sales in two files: `week1.csv` and `week2.csv`. Put them together. Print
+the total revenue for the two weeks, then the **three dates** with the highest revenue, highest first:
+
+```
+Total for 2 weeks: 476000
+Best days:
+2026-03-09 122000
+2026-03-11 101000
+2026-03-02 84000
+```
+
+</Exercise>

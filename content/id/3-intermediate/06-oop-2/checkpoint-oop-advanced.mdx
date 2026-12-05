@@ -1,0 +1,210 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-oop-advanced
+stage: 3
+module: "OOP Bagian 2"
+order: 6
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang OOP Bagian 2."
+---
+
+# Uji Kemampuan: OOP Bagian 2
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Tabungan siswa akhir bulan"
+  tests={[
+    { input: ["3", "pelajar,Ani,50000", "reguler,Budi,20000", "reguler,Citra,3000"], output: "Ani (Pelajar): Rp50,000\nBudi (Reguler): Rp15,000\nCitra (Reguler): saldo tidak cukup" },
+    { input: ["2", "pelajar,Dodi,-1000", "reguler,Eka,5000"], output: "Dodi: saldo awal tidak valid\nEka (Reguler): Rp0" },
+    { input: ["1", "pelajar,Fajar,0"], output: "Fajar (Pelajar): Rp0" },
+  ]}
+  solution={`from abc import ABC, abstractmethod
+
+class Rekening(ABC):
+    jenis = ""
+
+    def __init__(self, nama, saldo):
+        self.nama = nama
+        self.saldo = saldo
+
+    @property
+    def saldo(self):
+        return self._saldo
+
+    @saldo.setter
+    def saldo(self, nilai):
+        if nilai < 0:
+            raise ValueError("Saldo tidak boleh negatif")
+        self._saldo = nilai
+
+    @abstractmethod
+    def biaya_admin(self):
+        pass
+
+    def tutup_bulan(self):
+        self.saldo = self.saldo - self.biaya_admin()
+        return f"{self.nama} ({self.jenis}): Rp{self.saldo:,}"
+
+class RekeningPelajar(Rekening):
+    jenis = "Pelajar"
+
+    def biaya_admin(self):
+        return 0
+
+class RekeningReguler(Rekening):
+    jenis = "Reguler"
+
+    def biaya_admin(self):
+        return 5000
+
+n = int(input("Jumlah rekening: "))
+daftar = []
+for _ in range(n):
+    jenis, nama, saldo = input("Rekening: ").split(",")
+    try:
+        if jenis == "pelajar":
+            daftar.append(RekeningPelajar(nama, int(saldo)))
+        else:
+            daftar.append(RekeningReguler(nama, int(saldo)))
+    except ValueError:
+        print(f"{nama}: saldo awal tidak valid")
+
+for rekening in daftar:
+    try:
+        print(rekening.tutup_bulan())
+    except ValueError:
+        print(f"{rekening.nama} ({rekening.jenis}): saldo tidak cukup")`}
+  reflect={"Coba tunjuk di jawabanmu bagian mana yang termasuk enkapsulasi, pewarisan, polimorfisme, dan abstraksi. Pilar mana yang mencegah saldo Citra menjadi negatif?"}
+>
+
+Koperasi sekolah punya dua jenis tabungan. Setiap akhir bulan, biaya admin dipotong dari saldo: `Rp0` untuk rekening pelajar dan `Rp5,000` untuk rekening reguler. Saldo **tidak boleh negatif**.
+
+Pakai keempat pilar OOP:
+
+- class abstrak `Rekening` dengan method abstrak `biaya_admin()` dan method biasa `tutup_bulan()` yang memotong biaya admin lalu mengembalikan teks seperti `Budi (Reguler): Rp15,000`,
+- property `saldo` yang melempar `ValueError` kalau diisi angka negatif,
+- turunan `RekeningPelajar` dan `RekeningReguler`,
+- satu loop yang memanggil `tutup_bulan()` untuk semua rekening.
+
+Program meminta jumlah rekening, lalu setiap rekening dalam satu baris `jenis,nama,saldo` (`pelajar` atau `reguler`). Kalau saldo awalnya negatif, langsung cetak `Dodi: saldo awal tidak valid` dan jangan simpan rekeningnya. Setelah semua rekening dibaca, tutup bulan untuk setiap rekening. Kalau saldonya tidak cukup untuk biaya admin, cetak `Citra (Reguler): saldo tidak cukup` dan biarkan saldonya.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Gabung keranjang belanja"
+  tests={[
+    { input: ["Kopi:5000:2,Gula:15000", "Teh:3000:3"], output: "Kopi x2 = Rp10,000\nGula x1 = Rp15,000\nTeh x3 = Rp9,000\nJumlah barang: 6\nTotal: Rp34,000" },
+    { input: ["Beras:12000:5", ""], output: "Beras x5 = Rp60,000\nJumlah barang: 5\nTotal: Rp60,000" },
+    { input: ["", "Roti:8000"], output: "Roti x1 = Rp8,000\nJumlah barang: 1\nTotal: Rp8,000" },
+  ]}
+  solution={`from dataclasses import dataclass, field
+
+@dataclass
+class Item:
+    nama: str
+    harga: int
+    jumlah: int = 1
+
+    def subtotal(self):
+        return self.harga * self.jumlah
+
+@dataclass
+class Keranjang:
+    isi: list = field(default_factory=list)
+
+    def __len__(self):
+        return sum([item.jumlah for item in self.isi])
+
+    def __add__(self, lain):
+        return Keranjang(self.isi + lain.isi)
+
+    def total(self):
+        return sum([item.subtotal() for item in self.isi])
+
+def baca_keranjang(baris):
+    keranjang = Keranjang()
+    if baris:
+        for bagian in baris.split(","):
+            data = bagian.split(":")
+            if len(data) == 3:
+                keranjang.isi.append(Item(data[0], int(data[1]), int(data[2])))
+            else:
+                keranjang.isi.append(Item(data[0], int(data[1])))
+    return keranjang
+
+punya_budi = baca_keranjang(input("Keranjang Budi: "))
+punya_ani = baca_keranjang(input("Keranjang Ani: "))
+
+gabungan = punya_budi + punya_ani
+for item in gabungan.isi:
+    print(f"{item.nama} x{item.jumlah} = Rp{item.subtotal():,}")
+print("Jumlah barang:", len(gabungan))
+print(f"Total: Rp{gabungan.total():,}")`}
+  reflect={"Kalau Budi dan Ani sama-sama membeli `Kopi`, gabungannya punya dua baris Kopi. Bagaimana kamu menggabungkannya menjadi satu baris dengan jumlah yang dijumlahkan?"}
+>
+
+Budi dan Ani belanja bersama di warung dan ingin membayar sekali. Setiap keranjang ditulis dalam satu baris, barang dipisah koma, dan setiap barang ditulis `nama:harga:jumlah`. Kalau jumlahnya 1, cukup `nama:harga`. Keranjang yang kosong ditulis sebagai baris kosong.
+
+Buat dataclass `Item` (jumlah default `1`) dan class `Keranjang` yang punya `__add__` (menggabungkan dua keranjang menjadi keranjang baru) dan `__len__` (jumlah semua barang, bukan jumlah baris).
+
+Program meminta keranjang Budi lalu keranjang Ani. Gabungkan dengan `+`, lalu cetak:
+
+```
+Kopi x2 = Rp10,000
+Gula x1 = Rp15,000
+Teh x3 = Rp9,000
+Jumlah barang: 6
+Total: Rp34,000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pesan kursi bioskop"
+  tests={[
+    { input: ["4", "Budi A5", "Ani B2", "Citra a5", "Dodi B3"], output: "Budi: A5 berhasil\nAni: B2 berhasil\nCitra: A5 sudah dipesan\nDodi: B3 berhasil\nTerisi: 3 kursi" },
+    { input: ["2", "Eka C10", "Fajar c010"], output: "Eka: C10 berhasil\nFajar: C10 sudah dipesan\nTerisi: 1 kursi" },
+    { input: ["1", "Gita d7"], output: "Gita: D7 berhasil\nTerisi: 1 kursi" },
+  ]}
+  solution={`from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Kursi:
+    baris: str
+    nomor: int
+
+    def __str__(self):
+        return f"{self.baris}{self.nomor}"
+
+terisi = set()
+n = int(input("Jumlah pemesan: "))
+for _ in range(n):
+    nama, kode = input("Pesanan: ").split()
+    kursi = Kursi(kode[0].upper(), int(kode[1:]))
+    if kursi in terisi:
+        print(f"{nama}: {kursi} sudah dipesan")
+    else:
+        terisi.add(kursi)
+        print(f"{nama}: {kursi} berhasil")
+print("Terisi:", len(terisi), "kursi")`}
+  reflect={"Kenapa `Kursi` harus `frozen=True` supaya bisa dimasukkan ke `set`? Apa yang bisa kacau kalau kursi yang sudah ada di set masih bisa diubah?"}
+>
+
+Bioskop kecil di dekat kampus mencatat pemesanan kursi. Setiap pesanan ditulis `nama kode`, misalnya `Budi A5`: huruf barisnya, lalu nomor kursinya.
+
+Orang mengetik kode dengan cara yang berbeda: `a5`, `A5`, dan `A05` adalah kursi yang **sama**. Buat dataclass `Kursi` yang frozen dengan field `baris` (huruf besar) dan `nomor` (`int`), yang dicetak seperti `A5`, lalu simpan kursi yang sudah terisi di sebuah `set`.
+
+Program meminta jumlah pemesan, lalu setiap pesanan. Cetak `Budi: A5 berhasil` atau `Citra: A5 sudah dipesan`, lalu di akhir `Terisi: 3 kursi`.
+
+</Exercise>

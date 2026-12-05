@@ -56,6 +56,25 @@ class Car(Vehicle):
 ani_car = Car("B 5678 CD", "Ani", 7)
 print(ani_car.plate, ani_car.owner, ani_car.seats)`} />
 
+<CodeTrace caption="Watch super().__init__ set plate on the same object before Car adds its own data." code={`class Vehicle:
+    def __init__(self, plate):
+        self.plate = plate
+
+class Car(Vehicle):
+    def __init__(self, plate, seats):
+        super().__init__(plate)
+        self.seats = seats
+ani_car = Car("B 5678 CD", 7)
+print(ani_car.plate, ani_car.seats)`} steps={[
+  { line: 9, say: "Car(...) creates a new object and runs Car's own __init__, because Car defines one." },
+  { line: 7, say: "super().__init__(plate) asks the parent to fill in its part, using the same self." },
+  { line: 3, say: "Inside Vehicle's __init__, plate is stored on the object being built.", vars: { "self.plate": "'B 5678 CD'" } },
+  { line: 7, say: "Back in Car's __init__: the object already has plate from its parent.", vars: { "self.plate": "'B 5678 CD'" } },
+  { line: 8, say: "Then Car adds its own data.", vars: { "self.seats": "7" } },
+  { line: 9, say: "The complete object is stored in ani_car.", vars: { "self.seats": null, "self.plate": null, "ani_car.plate": "'B 5678 CD'", "ani_car.seats": "7" } },
+  { line: 10, say: "Attributes from the parent and the child are read the same way.", out: "B 5678 CD 7" },
+]} />
+
 <Callout type="warning">
   If you forget to call `super().__init__(...)`, the parent's `__init__` never runs. Attributes
   like `plate` are never created, and you'll get an `AttributeError` when you read them.
@@ -175,11 +194,16 @@ print("Total income: Rp", total)`} />
 
 ## Exercise
 
-Create a parent class `Employee` with `name` and `base_salary` attributes and a `salary()`
-method that returns the base salary. Then create `Manager`, which adds an `allowance`
-attribute and overrides `salary()` to return base salary plus allowance.
-
-<Playground initialCode={`class Employee:
+<Exercise
+  type="guided"
+  title="A manager's salary"
+  steps={[
+    "Click Run and type `2000000`. Budi's line is already right, but Ani hasn't been created yet.",
+    "In the `Manager` class, write `__init__(self, name, base_salary, allowance)`. Call `super().__init__(name, base_salary)`, then store `self.allowance = allowance`.",
+    "Override `salary()` in `Manager` so it returns `super().salary() + self.allowance`.",
+    "At the bottom, create `ani = Manager(\"Ani\", 8000000, allowance)` and print `ani.name` and `ani.salary()` like Budi's line. Run it again, then click Check answer.",
+  ]}
+  starter={`class Employee:
     def __init__(self, name, base_salary):
         self.name = name
         self.base_salary = base_salary
@@ -192,8 +216,118 @@ class Manager(Employee):
     # TODO: override salary()
     pass
 
+allowance = int(input("Ani's allowance: "))
+
 budi = Employee("Budi", 5000000)
-print(budi.name, budi.salary())`} />
+print(budi.name, budi.salary())
+
+# TODO: create Manager Ani with a base salary of 8000000, then print her name and salary
+`}
+  tests={[
+    { input: ["2000000"], output: "Budi 5000000\nAni 10000000" },
+    { input: ["500000"], output: "Budi 5000000\nAni 8500000" },
+    { input: ["0"], output: "Budi 5000000\nAni 8000000" },
+  ]}
+  hints={[
+    "Without `super().__init__(...)`, the `name` and `base_salary` attributes are never created for Ani.",
+    "`super().salary()` runs `Employee`'s `salary()`, so you don't need to write `self.base_salary` again.",
+  ]}
+  solution={`class Employee:
+    def __init__(self, name, base_salary):
+        self.name = name
+        self.base_salary = base_salary
+
+    def salary(self):
+        return self.base_salary
+
+class Manager(Employee):
+    def __init__(self, name, base_salary, allowance):
+        super().__init__(name, base_salary)
+        self.allowance = allowance
+
+    def salary(self):
+        return super().salary() + self.allowance
+
+allowance = int(input("Ani's allowance: "))
+
+budi = Employee("Budi", 5000000)
+print(budi.name, budi.salary())
+
+ani = Manager("Ani", 8000000, allowance)
+print(ani.name, ani.salary())`}
+  reflect={"If one day the way `Employee` works out the base salary changes, does `Manager` change too? What's the difference if you write `self.base_salary + self.allowance` in `Manager`?"}
+>
+
+Create a parent class `Employee` with `name` and `base_salary` attributes and a `salary()`
+method that returns the base salary. Then complete `Manager`, which adds an `allowance`
+attribute and overrides `salary()` to return base salary plus allowance.
+
+The program asks for Ani's allowance, then prints Budi's name and salary, then Ani's name and
+salary (base salary `8000000`), each on its own line, for example `Ani 10000000`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Delivery orders"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["Nasi goreng", "15000", "2", "delivery"], output: "Nasi goreng x2: Rp40,000 (delivery included)" },
+    { input: ["Es teh", "5000", "3", "eat in"], output: "Es teh x3: Rp15,000" },
+    { input: ["Soto", "12000", "1", "DELIVERY"], output: "Soto x1: Rp22,000 (delivery included)" },
+  ]}
+  hints={[
+    "`Order` needs `menu`, `price` and `quantity`. `DeliveryOrder` doesn't need its own `__init__`, because the data is the same.",
+    "In `DeliveryOrder`, override `total()` with `super().total() + 10000`, and `info()` with `super().info() + \" (delivery included)\"`.",
+    "`info()` in `Order` calls `self.total()`. For a `DeliveryOrder` object, Python uses the subclass's `total()`.",
+    "Tidy the answer with `.strip().lower()` before comparing it with `\"delivery\"`.",
+  ]}
+  solution={`class Order:
+    def __init__(self, menu, price, quantity):
+        self.menu = menu
+        self.price = price
+        self.quantity = quantity
+
+    def total(self):
+        return self.price * self.quantity
+
+    def info(self):
+        return f"{self.menu} x{self.quantity}: Rp{self.total():,}"
+
+class DeliveryOrder(Order):
+    def total(self):
+        return super().total() + 10000
+
+    def info(self):
+        return super().info() + " (delivery included)"
+
+menu = input("Menu: ")
+price = int(input("Price: "))
+quantity = int(input("Quantity: "))
+method = input("Delivery or eat in? ").strip().lower()
+
+if method == "delivery":
+    order = DeliveryOrder(menu, price, quantity)
+else:
+    order = Order(menu, price, quantity)
+print(order.info())`}
+  reflect={"`info()` in `Order` calls `self.total()`, yet for a delivery order the result already includes the delivery fee. How does Python know which `total()` to use?"}
+>
+
+Warung Bu Ani takes eat-in orders and delivery orders. Delivery orders cost an extra
+`Rp10,000`.
+
+- Create a class `Order` with `menu`, `price` and `quantity` attributes, a `total()` method
+  (price times quantity), and an `info()` method that returns text like `Es teh x3: Rp15,000`.
+- Create a subclass `DeliveryOrder` that overrides `total()` (plus `10000`) and `info()` (with
+  ` (delivery included)` added at the end). Use `super()`; don't rewrite the formulas.
+
+The program asks for the menu item, price, quantity and order type (`delivery` or `eat in`, in
+any mix of upper and lower case), then prints the order's `info()`, for example
+`Nasi goreng x2: Rp40,000 (delivery included)`.
+
+</Exercise>
 
 ## Quiz
 
@@ -227,3 +361,5 @@ print(budi.name, budi.salary())`} />
 - Overriding means rewriting a parent method; `super().method_name()` calls the parent's version.
 - `isinstance(obj, Class)` is also `True` for parent classes.
 - Inheritance for "is a" relationships, composition for "has a" relationships.
+
+In the next lesson you'll see that overriding is part of another OOP pillar, **polymorphism**: one loop calling the same method on different kinds of object.

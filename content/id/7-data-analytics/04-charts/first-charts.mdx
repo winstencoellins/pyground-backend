@@ -1,0 +1,368 @@
+---
+title: Grafik Pertamamu
+slug: first-charts
+stage: 7
+module: Visualisasi Data
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Menggambar grafik batang dan grafik garis dengan matplotlib, dan tahu kapan memakai masing-masing.
+---
+
+# Grafik Pertamamu
+
+Bu Sari bertanya, "Menu apa yang paling banyak terjual?" Kamu bisa menjawab dengan deretan angka.
+Tapi kalau kamu menunjukkan **grafik**, Bu Sari langsung melihat jawabannya dalam satu detik:
+batang yang paling tinggi.
+
+Grafik adalah langkah terakhir analisis data: **menyampaikan**. Di Python, library grafik yang
+paling banyak dipakai adalah **matplotlib**. Kamu sudah melihatnya sekilas di modul pertama.
+Sekarang kita pelajari dengan benar.
+
+## Grafik batang dengan plt.bar
+
+Bagian matplotlib yang dipakai sehari-hari adalah `pyplot`, dan semua orang memberinya nama
+pendek `plt`. Grafik batang butuh dua hal: label untuk setiap batang, dan tinggi batangnya.
+
+<Playground initialCode={`import matplotlib.pyplot as plt
+
+menu = ["Es Teh", "Mie Ayam", "Nasi Goreng", "Soto Ayam"]
+porsi = [15, 5, 12, 3]
+
+plt.bar(menu, porsi)
+plt.title("Porsi terjual per menu")
+plt.xlabel("Menu")
+plt.ylabel("Porsi")
+plt.show()`} />
+
+Setiap baris punya tugas sendiri:
+
+- `plt.bar(x, y)` menggambar batangnya: `x` labelnya, `y` tingginya.
+- `plt.title()` memberi judul, `plt.xlabel()` dan `plt.ylabel()` menamai sumbu bawah dan sumbu kiri.
+- `plt.show()` menampilkan grafiknya. Tanpa baris ini, grafiknya tidak muncul.
+
+Coba ganti `plt.bar` menjadi `plt.barh` (batang mendatar), lalu jalankan lagi. Label yang panjang
+lebih mudah dibaca dengan batang mendatar.
+
+## Dari data ke grafik
+
+Tentu saja angka `[15, 5, 12, 3]` tidak kamu ketik sendiri. Angka itu dihitung dari
+`penjualan.csv` dengan `groupby` yang sudah kamu kenal. Perhatikan bagaimana hasilnya dipecah
+menjadi label dan angka:
+
+<CodeTrace caption="Hasil groupby punya index (label batang) dan nilai (tinggi batang)." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+porsi = df.groupby("menu")["porsi"].sum()
+print(list(porsi.index))
+print(porsi.tolist())
+for menu, jumlah in porsi.items():
+    print(f"{menu}: {jumlah}")`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "Catatan penjualan dibaca: 10 transaksi.", vars: { "len(df)": "10" } },
+  { line: 4, say: "groupby menjumlahkan porsi per menu. Hasilnya Series dengan 4 baris, diurutkan menurut nama menu.", vars: { "len(porsi)": "4" } },
+  { line: 5, say: "Index Series-nya adalah nama menu. Inilah label batang.", out: "['Es Teh', 'Mie Ayam', 'Nasi Goreng', 'Soto Ayam']" },
+  { line: 6, say: ".tolist() mengambil nilainya sebagai list biasa. Inilah tinggi batang.", out: "[15, 5, 12, 3]" },
+  { line: 7, say: ".items() memberi pasangan (label, nilai) satu per satu, seperti .items() pada dictionary.", vars: { menu: "'Es Teh'", jumlah: "15" } },
+  { line: 8, say: "Angkanya dicetak.", out: "Es Teh: 15" },
+  { line: 7, say: "Pasangan berikutnya.", vars: { menu: "'Mie Ayam'", jumlah: "5" } },
+  { line: 8, out: "Mie Ayam: 5", say: "Dicetak." },
+  { line: 7, say: "Pasangan berikutnya.", vars: { menu: "'Nasi Goreng'", jumlah: "12" } },
+  { line: 8, out: "Nasi Goreng: 12", say: "Dicetak." },
+  { line: 7, say: "Pasangan terakhir.", vars: { menu: "'Soto Ayam'", jumlah: "3" } },
+  { line: 8, out: "Soto Ayam: 3", say: "Dicetak. Tidak ada pasangan lagi, programnya selesai." },
+]} />
+
+Jadi `plt.bar(list(porsi.index), porsi.tolist())` akan menggambar grafik yang sama persis dengan
+contoh sebelumnya. Ada cara yang lebih pendek lagi.
+
+## Cara pandas: .plot()
+
+Setiap Series dan DataFrame punya method `.plot()`. Ia memanggil matplotlib untukmu, dan memakai
+index sebagai label secara otomatis:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+porsi = df.groupby("menu")["porsi"].sum()
+
+plt.figure(figsize=(6, 3.5))
+porsi.plot(kind="bar", rot=0)
+plt.title("Porsi terjual per menu")
+plt.xlabel("Menu")
+plt.ylabel("Porsi")
+plt.tight_layout()
+plt.show()`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Tiga hal baru di sini:
+
+- `plt.figure(figsize=(6, 3.5))` menentukan ukuran grafik: lebar 6, tinggi 3,5 (dalam inci).
+  Tulis sebelum menggambar.
+- `kind="bar"` memilih jenis grafik. `rot=0` membuat label di bawah tegak, tidak miring.
+- `plt.tight_layout()` merapikan jarak supaya judul dan label tidak terpotong. Tulis tepat
+  sebelum `plt.show()`.
+
+`plt.title()` dan kawan-kawan tetap bekerja, karena grafik dari pandas tetap grafik matplotlib.
+
+## Grafik garis dengan plt.plot
+
+Pertanyaan lain dari Bu Sari: "Bagaimana pendapatan dari hari ke hari?" Kali ini sumbu bawahnya
+**waktu**. Untuk data yang berurutan seperti ini, pakai **grafik garis**:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+harian = df.groupby("tanggal")["pendapatan"].sum()
+print(harian)
+
+plt.figure(figsize=(6, 3.5))
+plt.plot(list(harian.index), harian.tolist(), marker="o")
+plt.title("Pendapatan harian")
+plt.xlabel("Tanggal")
+plt.ylabel("Pendapatan (Rp)")
+plt.tight_layout()
+plt.show()`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`plt.plot(x, y)` menghubungkan titik-titiknya dengan garis. `marker="o"` menandai setiap titik
+dengan bulatan, supaya terlihat di mana data aslinya. Versi pandas-nya: `harian.plot(kind="line", marker="o")`.
+
+## Garis atau batang?
+
+Aturan sederhananya:
+
+- **Grafik garis** kalau sumbu bawahnya **berurutan**, biasanya waktu: hari, bulan, tahun.
+  Garis di antara dua titik berarti "dari sini ke sana", dan itu masuk akal untuk waktu.
+- **Grafik batang** kalau kamu **membandingkan kelompok** yang terpisah: menu, kategori, kota.
+
+Ubah `kind="bar"` di contoh `.plot()` tadi menjadi `kind="line"`, lalu jalankan. Garis dari
+"Es Teh" ke "Mie Ayam" tidak berarti apa-apa: tidak ada yang "naik" atau "turun" di antara dua
+menu. Untuk kelompok, batang yang jujur.
+
+<Callout type="info">
+  Grafik tidak bisa dicek otomatis. Karena itu, setiap latihan di modul ini meminta kamu juga
+  **mencetak angka** yang digambar. Tombol Cek jawaban hanya memeriksa baris yang dicetak.
+  Grafiknya untukmu: lihat apakah gambarnya cocok dengan angkanya.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Porsi per menu"
+  steps={[
+    "Jalankan programnya dulu. Grafiknya muncul, tapi belum ada angka yang dicetak dan belum ada judul.",
+    "Di bawah komentar `# cetak angkanya`, tulis loop `for menu, jumlah in porsi.items():`.",
+    "Di dalam loop, cetak `f\"{menu}: {jumlah} porsi\"`.",
+    "Sebelum `plt.show()`, tambahkan `plt.title(\"Porsi terjual per menu\")` dan `plt.ylabel(\"Porsi\")`.",
+    "Jalankan, cocokkan grafik dengan angkanya, lalu klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+porsi = df.groupby("menu")["porsi"].sum()
+
+# cetak angkanya
+
+porsi.plot(kind="bar", rot=0)
+plt.show()
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Es Teh: 15 porsi\nMie Ayam: 5 porsi\nNasi Goreng: 12 porsi\nSoto Ayam: 3 porsi" },
+  ]}
+  hints={[
+    "`porsi.items()` memberi pasangan nama menu dan jumlahnya, persis seperti di CodeTrace.",
+    "Judul dan label sumbu tidak dicek, tapi grafik tanpa judul membuat pembacanya menebak-nebak.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+porsi = df.groupby("menu")["porsi"].sum()
+
+# cetak angkanya
+for menu, jumlah in porsi.items():
+    print(f"{menu}: {jumlah} porsi")
+
+porsi.plot(kind="bar", rot=0)
+plt.title("Porsi terjual per menu")
+plt.ylabel("Porsi")
+plt.show()`}
+  reflect="Dari angkanya saja, butuh berapa lama kamu menemukan menu terlaris? Dan dari grafiknya?"
+>
+
+Bu Sari ingin melihat porsi yang terjual untuk setiap menu, sebagai grafik batang **dan** sebagai
+angka. Angka yang dicetak:
+
+```
+Es Teh: 15 porsi
+Mie Ayam: 5 porsi
+Nasi Goreng: 12 porsi
+Soto Ayam: 3 porsi
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pendapatan harian"
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+# Tulis programmu di sini
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "2026-01-05: 65000\n2026-01-06: 86000\n2026-01-07: 52000\n2026-01-08: 55000\n2026-01-09: 89000\nHari terbaik: 2026-01-09 (89000)" },
+  ]}
+  hints={[
+    "Buat kolom `pendapatan` dulu (porsi kali harga), lalu `groupby(\"tanggal\")` dan jumlahkan.",
+    "Pendapatan berubah dari hari ke hari, jadi pakai grafik garis: `kind=\"line\"` atau `plt.plot()`.",
+    "`.idxmax()` memberi **label** baris yang nilainya terbesar, dan `.max()` nilainya.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+harian = df.groupby("tanggal")["pendapatan"].sum()
+
+for tanggal, total in harian.items():
+    print(f"{tanggal}: {total}")
+print(f"Hari terbaik: {harian.idxmax()} ({harian.max()})")
+
+harian.plot(kind="line", marker="o")
+plt.title("Pendapatan harian")
+plt.ylabel("Pendapatan (Rp)")
+plt.tight_layout()
+plt.show()`}
+  reflect="Hari terbaik bisa kamu temukan dari angka atau dari titik tertinggi di grafik. Mana yang lebih cepat kalau datanya setahun penuh?"
+>
+
+Gambar grafik garis pendapatan harian Bu Sari (porsi kali harga, dijumlahkan per tanggal). Cetak
+juga pendapatan setiap tanggal dan hari dengan pendapatan terbesar:
+
+```
+2026-01-05: 65000
+2026-01-06: 86000
+2026-01-07: 52000
+2026-01-08: 55000
+2026-01-09: 89000
+Hari terbaik: 2026-01-09 (89000)
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Bu Sari ingin melihat jumlah pembeli setiap bulan selama setahun. Grafik apa yang paling cocok?",
+      options: ["Grafik batang", "Grafik garis", "Tidak perlu grafik"],
+      answer: 1,
+      explanation: "Bulan adalah waktu yang berurutan. Grafik garis menunjukkan naik turunnya dari bulan ke bulan.",
+    },
+    {
+      question: "Programmu memanggil plt.bar() dan plt.title(), tapi tidak ada grafik yang muncul. Apa yang kurang?",
+      options: ["plt.figure()", "plt.show()", "plt.tight_layout()"],
+      answer: 1,
+      explanation: "plt.show() yang menampilkan grafik. figure() dan tight_layout() hanya mengatur ukuran dan jarak.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.DataFrame({"menu": ["Es Teh", "Soto", "Es Teh"], "porsi": [4, 2, 3]})
+porsi = df.groupby("menu")["porsi"].sum()
+print(porsi.tolist())`,
+      question: "Apa yang dicetak?",
+      options: ["[4, 2, 3]", "[7, 2]", "['Es Teh', 'Soto']"],
+      answer: 1,
+      explanation: "groupby menjumlahkan porsi per menu: Es Teh 4 + 3 = 7, Soto 2. .tolist() mengambil nilainya, bukan labelnya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `import matplotlib.pyplot as plt`, lalu `plt.bar(x, y)` untuk batang dan `plt.plot(x, y)` untuk garis.
+- Beri judul dan nama sumbu: `plt.title()`, `plt.xlabel()`, `plt.ylabel()`. Akhiri dengan `plt.show()`.
+- Cara pandas: `series.plot(kind="bar")` atau `kind="line"`; index menjadi label otomatis.
+- `plt.figure(figsize=(6, 3.5))` sebelum menggambar, `plt.tight_layout()` sebelum `plt.show()`.
+- **Garis** untuk data berurutan (waktu), **batang** untuk membandingkan kelompok.
+- Cetak juga angka yang kamu gambar: grafik untuk mata, angka untuk pengecekan.

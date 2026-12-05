@@ -62,6 +62,20 @@ del menu_prices["mie ayam"]        # deleted
 
 print(menu_prices)`} />
 
+<CodeTrace caption="Watch the key and value pairs in menu_prices get added, changed, and removed." code={`menu_prices = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
+print(menu_prices["mie ayam"])
+menu_prices["soto"] = 13000
+menu_prices["es teh"] = 5000
+del menu_prices["mie ayam"]
+print(menu_prices)`} steps={[
+  { line: 1, say: "Each dish is stored as a key and value pair.", vars: { menu_prices: "{'nasi goreng': 15000, 'mie ayam': 12000, 'es teh': 4000}" } },
+  { line: 2, say: "Python looks it up by key, not by position, and gives back the value.", out: "12000" },
+  { line: 3, say: "The key soto doesn't exist yet, so a new pair is added.", vars: { menu_prices: "{'nasi goreng': 15000, 'mie ayam': 12000, 'es teh': 4000, 'soto': 13000}" } },
+  { line: 4, say: "The key es teh already exists, so only its value is replaced.", vars: { menu_prices: "{'nasi goreng': 15000, 'mie ayam': 12000, 'es teh': 5000, 'soto': 13000}" } },
+  { line: 5, say: "del removes the key mie ayam together with its value.", vars: { menu_prices: "{'nasi goreng': 15000, 'es teh': 5000, 'soto': 13000}" } },
+  { line: 6, say: "print shows the dictionary as it is now.", out: "{'nasi goreng': 15000, 'es teh': 5000, 'soto': 13000}" },
+]} />
+
 ## KeyError and checking for a key
 
 If you read a key that doesn't exist, Python stops with a `KeyError`:
@@ -102,18 +116,88 @@ print(f"Stock of {item}: {stock.get(item, 0)}")`} />
 
 ## Exercise
 
-Build the data for Budi's kos room. Add a `"wifi"` key, raise the rent, then print the room
-number with `get()` (with a default in case it's missing).
+<Exercise
+  type="guided"
+  title="Menu price check"
+  steps={[
+    "Add a new dish by writing a new key: `menu_prices['soto'] = 13000`.",
+    "Run it and type `bakso`. The program stops with a `KeyError`, because that key doesn't exist.",
+    "Before reading the price, check with `if order in menu_prices:`. If it isn't there, print `Sorry, bakso is not on the menu` (with the dish that was typed).",
+    "Click Check answer.",
+  ]}
+  starter={`menu_prices = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
 
-<Playground initialCode={`kos = {"name": "Budi", "room": "A3", "rent": 800000}
+# Add soto for 13000 here
 
-# 1. Add the key "wifi" with the value True
+order = input("What would you like? ")
+print(f"Price of {order}: Rp{menu_prices[order]:,}")
+`}
+  tests={[
+    { input: ["mie ayam"], output: "Price of mie ayam: Rp12,000" },
+    { input: ["soto"], output: "Price of soto: Rp13,000" },
+    { input: ["bakso"], output: "Sorry, bakso is not on the menu" },
+  ]}
+  hints={[
+    "`in` on a dictionary checks keys, so `'bakso' in menu_prices` is `False`.",
+    "Move the price `print` inside the `if`, then add an `else` with `print(f'Sorry, {order} is not on the menu')`.",
+  ]}
+  solution={`menu_prices = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
 
-# 2. Raise the rent to 850000
+menu_prices["soto"] = 13000
 
-# 3. Print the room number with get(), default "not set"
+order = input("What would you like? ")
+if order in menu_prices:
+    print(f"Price of {order}: Rp{menu_prices[order]:,}")
+else:
+    print(f"Sorry, {order} is not on the menu")`}
+  reflect="This program could also be written with `get()`. When would you choose `in`, and when `get()`?"
+>
 
-print(kos)`} />
+A customer types a dish name and the program shows its price, e.g. `Price of mie ayam: Rp12,000`.
+The warung just added `soto` for Rp13,000, and the program crashes when a dish isn't on the menu.
+Fix both. For a dish that isn't on the menu, print e.g. `Sorry, bakso is not on the menu`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Warung stock"
+  starter={`# Write your program here
+stock = {"rice": 10, "eggs": 30, "oil": 5}
+`}
+  tests={[
+    { input: ["eggs", "3"], output: "Sold 3 eggs, 27 left" },
+    { input: ["rice", "15"], output: "Not enough rice, 10 left" },
+    { input: ["rice", "10"], output: "Sold 10 rice, 0 left" },
+    { input: ["sugar", "1"], output: "Not enough sugar, 0 left" },
+  ]}
+  hints={[
+    "`stock.get(item, 0)` gives 0 for an item that isn't there, with no `KeyError`.",
+    "Compare the stock with the amount bought. Exactly equal still counts as enough.",
+    "Reduce the stock with `stock[item] = stock[item] - amount`, then print what's left.",
+  ]}
+  solution={`stock = {"rice": 10, "eggs": 30, "oil": 5}
+
+item = input("Item: ")
+amount = int(input("Amount: "))
+
+if stock.get(item, 0) >= amount:
+    stock[item] = stock[item] - amount
+    print(f"Sold {amount} {item}, {stock[item]} left")
+else:
+    print(f"Not enough {item}, {stock.get(item, 0)} left")`}
+  reflect="What if a customer types the amount `-5`? What happens to the stock, and how could you prevent it?"
+>
+
+The warung's stock is stored in a dictionary that's already in the editor. Ask for an item, then
+the amount bought.
+
+- If there's enough, reduce the stock and print `Sold 3 eggs, 27 left`.
+- If not, print `Not enough rice, 10 left`.
+
+An item that isn't in the stock counts as 0 left.
+
+</Exercise>
 
 ## Quiz
 

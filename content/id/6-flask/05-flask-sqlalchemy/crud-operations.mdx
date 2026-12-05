@@ -1,0 +1,438 @@
+---
+title: CRUD dengan SQLAlchemy
+slug: crud-operations
+stage: 6
+module: Database dengan Flask-SQLAlchemy
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Tambah, baca, ubah, dan hapus data lewat db.session, lalu pakai semuanya di dalam route Flask.
+---
+
+# CRUD dengan SQLAlchemy
+
+Hampir semua aplikasi web melakukan empat hal yang sama pada datanya. Singkatannya **CRUD**:
+
+| Huruf | Arti | Contoh di daftar tugas |
+| --- | --- | --- |
+| **C**reate | tambah | menambah tugas baru |
+| **R**ead | baca | menampilkan semua tugas |
+| **U**pdate | ubah | menandai tugas selesai |
+| **D**elete | hapus | menghapus tugas |
+
+Di lesson ini kamu memakai model `Tugas` untuk keempatnya. Semua contoh dimulai dengan setup
+yang sama seperti lesson sebelumnya.
+
+## Session: keranjang perubahan
+
+Semua perubahan lewat `db.session`. Bayangkan session sebagai **keranjang belanja**:
+
+- `db.session.add(obj)` memasukkan perubahan ke keranjang.
+- `db.session.commit()` membayar di kasir: semua isi keranjang ditulis ke database sekaligus.
+- `db.session.rollback()` mengosongkan keranjang tanpa menyimpan apa pun.
+
+Selama belum `commit()`, belum ada yang benar-benar tersimpan.
+
+## Create: menambah data
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    selesai = db.Column(db.Boolean, default=False)
+
+with app.app_context():
+    db.create_all()
+    pr = Tugas(judul="PR fisika")
+    db.session.add(pr)
+    db.session.add_all([
+        Tugas(judul="Laporan praktikum kimia"),
+        Tugas(judul="Baca bab 3 sejarah"),
+    ])
+    print("Sebelum commit:", pr.id)
+    db.session.commit()
+    print("Sesudah commit:", pr.id)`} />
+
+`add_all()` menerima list, praktis untuk menambah banyak data sekaligus.
+
+## Read: membaca data
+
+Ada dua cara utama membaca data:
+
+- `db.session.get(Tugas, 2)` mengambil **satu** baris berdasarkan primary key. Kalau tidak ada,
+  hasilnya `None`.
+- `db.select(Tugas)` menyusun **query**. Jalankan dengan
+  `db.session.execute(query).scalars()`, lalu `.all()` untuk mendapat list objek, atau
+  `.first()` untuk objek pertama saja.
+
+Kenapa ada `.scalars()`? `execute()` mengembalikan hasil berupa **baris**, dan setiap baris bisa
+berisi beberapa nilai. Dengan `db.select(Tugas)`, setiap baris hanya berisi satu objek `Tugas`.
+`.scalars()` mengambil nilai pertama dari setiap baris itu, jadi yang kamu dapat langsung
+objek-objek `Tugas`.
+
+Query bisa disaring dan diurutkan sebelum dijalankan:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    selesai = db.Column(db.Boolean, default=False)
+
+    def __repr__(self):
+        return f"<Tugas {self.judul}>"
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([
+        Tugas(judul="PR fisika"),
+        Tugas(judul="Laporan praktikum kimia", selesai=True),
+        Tugas(judul="Baca bab 3 sejarah"),
+    ])
+    db.session.commit()
+
+    print("id 2:", db.session.get(Tugas, 2))
+    print("id 99:", db.session.get(Tugas, 99))
+
+    semua = db.session.execute(db.select(Tugas)).scalars().all()
+    print("Semua:", semua)
+
+    belum = db.session.execute(db.select(Tugas).filter_by(selesai=False)).scalars().all()
+    print("Belum selesai:", belum)
+
+    urut = db.session.execute(db.select(Tugas).order_by(Tugas.judul)).scalars().all()
+    print("Urut judul:", urut)
+
+    query = db.select(Tugas).where(Tugas.judul.contains("bab"))
+    print("Cari 'bab':", db.session.execute(query).scalars().first())`} />
+
+- `filter_by(selesai=False)` menyaring dengan kesamaan, mirip argumen keyword.
+- `where(Tugas.judul.contains("bab"))` bisa memakai perbandingan apa pun, misalnya
+  `Tugas.id > 1`.
+- `order_by(Tugas.judul)` mengurutkan; `order_by(Tugas.judul.desc())` membalik urutannya.
+
+<Callout type="info">
+  Di tutorial lama kamu akan sering melihat gaya `Tugas.query.all()`,
+  `Tugas.query.get(2)`, atau `Tugas.query.filter_by(selesai=False).all()`. Gaya ini masih
+  jalan di Flask-SQLAlchemy 3.1, tapi sudah dianggap gaya lama. Gaya baru yang kamu pelajari
+  di sini (`db.session.get` dan `db.select`) adalah gaya SQLAlchemy 2.0 dan dianjurkan untuk
+  kode baru. Kalau bertemu gaya lama, artinya tetap sama.
+</Callout>
+
+## Update: mengubah data
+
+Untuk mengubah data, ambil objeknya, ubah atributnya seperti objek Python biasa, lalu
+`commit()`. Tidak perlu `add()` lagi, karena objek itu sudah dipantau session.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    selesai = db.Column(db.Boolean, default=False)
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Tugas(judul="PR fisika"))
+    db.session.commit()
+
+    tugas = db.session.get(Tugas, 1)
+    print("Sebelum:", tugas.judul, tugas.selesai)
+    tugas.judul = "PR fisika bab 4"
+    tugas.selesai = True
+    db.session.commit()
+
+    lagi = db.session.get(Tugas, 1)
+    print("Sesudah:", lagi.judul, lagi.selesai)`} />
+
+## Delete: menghapus data
+
+`db.session.delete(obj)` menandai objek untuk dihapus, lalu `commit()` menghapusnya dari
+database.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([Tugas(judul="PR fisika"), Tugas(judul="Laporan praktikum kimia")])
+    db.session.commit()
+
+    tugas = db.session.get(Tugas, 1)
+    db.session.delete(tugas)
+    db.session.commit()
+
+    sisa = db.session.execute(db.select(Tugas)).scalars().all()
+    print("Sisa:", [t.judul for t in sisa])
+    print("id 1 sekarang:", db.session.get(Tugas, 1))`} />
+
+<Callout type="warning">
+  Lupa `commit()` adalah bug paling umum. Program tidak error, tapi perubahannya tidak pernah
+  tersimpan. Kalau datamu "hilang" setelah request berikutnya, cek dulu apakah `commit()`
+  sudah dipanggil.
+</Callout>
+
+## CRUD di dalam route
+
+Sekarang gabungkan dengan Flask. Di dalam view tidak perlu `with app.app_context()`, karena
+setiap request sudah membawa context-nya sendiri.
+
+Satu fungsi baru yang sangat berguna: `db.get_or_404(Tugas, id)`. Ia seperti
+`db.session.get`, tapi kalau data tidak ada, ia langsung membalas **404** untukmu.
+
+<CodeTrace caption="Mengubah data lewat route: ambil, ubah atribut, commit." code={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    selesai = db.Column(db.Boolean, default=False)
+@app.post("/tugas/<int:id>/selesai")
+def tandai_selesai(id):
+    tugas = db.get_or_404(Tugas, id)
+    tugas.selesai = True
+    db.session.commit()
+    return f"{tugas.judul}: selesai"
+with app.app_context():
+    db.create_all()
+    db.session.add(Tugas(judul="PR fisika"))
+    db.session.commit()
+r = app.test_client().post("/tugas/1/selesai")
+print(r.status_code, r.get_data(as_text=True))`} steps={[
+  { line: 9, say: "Kolom selesai bernilai False kalau tidak diisi." },
+  { line: 17, say: "Buat tabel tugas." },
+  { line: 18, say: "Masukkan satu tugas ke session." },
+  { line: 19, say: "commit() menyimpannya. Tugas ini mendapat id 1." },
+  { line: 20, say: "Test client mengirim POST ke /tugas/1/selesai." },
+  { line: 12, say: "get_or_404 mengambil tugas dengan id 1 dari database.", vars: { "tugas.judul": "'PR fisika'", "tugas.selesai": "False" } },
+  { line: 13, say: "Ubah atributnya seperti objek Python biasa. Database belum berubah.", vars: { "tugas.selesai": "True" } },
+  { line: 14, say: "commit() menulis perubahan ke database. Tidak perlu add() lagi." },
+  { line: 15, say: "View membalas dengan judul tugas." },
+  { line: 21, say: "Response 200 kembali ke program utama.", vars: { "tugas.judul": null, "tugas.selesai": null }, out: "200 PR fisika: selesai" },
+]} />
+
+Berikut aplikasi daftar tugas lengkap dengan keempat operasi CRUD. Perhatikan bahwa operasi
+yang mengubah data (tambah, selesai, hapus) memakai POST dan diakhiri redirect, sesuai pola
+Post/Redirect/Get dari modul formulir.
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    selesai = db.Column(db.Boolean, default=False)
+
+@app.get("/tugas")
+def daftar_tugas():
+    semua = db.session.execute(db.select(Tugas).order_by(Tugas.id)).scalars().all()
+    if not semua:
+        return "Belum ada tugas"
+    baris = []
+    for t in semua:
+        tanda = "x" if t.selesai else " "
+        baris.append(f"{t.id}. [{tanda}] {t.judul}")
+    return " | ".join(baris)
+
+@app.post("/tugas")
+def tambah_tugas():
+    judul = request.form.get("judul", "").strip()
+    if not judul:
+        return "Judul wajib diisi", 400
+    db.session.add(Tugas(judul=judul))
+    db.session.commit()
+    return redirect(url_for("daftar_tugas"))
+
+@app.post("/tugas/<int:id>/selesai")
+def tandai_selesai(id):
+    tugas = db.get_or_404(Tugas, id)
+    tugas.selesai = True
+    db.session.commit()
+    return redirect(url_for("daftar_tugas"))
+
+@app.post("/tugas/<int:id>/hapus")
+def hapus_tugas(id):
+    tugas = db.get_or_404(Tugas, id)
+    db.session.delete(tugas)
+    db.session.commit()
+    return redirect(url_for("daftar_tugas"))
+
+with app.app_context():
+    db.create_all()
+
+client = app.test_client()
+print(client.get("/tugas").get_data(as_text=True))
+client.post("/tugas", data={"judul": "PR fisika"})
+client.post("/tugas", data={"judul": "Laporan praktikum kimia"})
+client.post("/tugas", data={"judul": "Baca bab 3 sejarah"})
+client.post("/tugas/1/selesai")
+client.post("/tugas/2/hapus")
+print(client.get("/tugas").get_data(as_text=True))
+print(client.post("/tugas/2/hapus").status_code)`} />
+
+Hapus tugas id 2 untuk kedua kalinya membalas 404, karena datanya sudah tidak ada.
+
+<Callout type="tip">
+  Kenapa hapus memakai POST, bukan link GET biasa? GET seharusnya hanya *membaca*. Browser,
+  mesin pencari, dan fitur pratinjau link bisa membuka link GET sendiri tanpa diklik. Kalau
+  menghapus lewat GET, datamu bisa terhapus tanpa sengaja. Di HTML, tombol hapus biasanya
+  berupa formulir kecil: `<form method="post" action="/tugas/2/hapus"><button>Hapus</button></form>`.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="challenge"
+  title="Tombol hapus tugas"
+  tests={[
+    { input: ["2"], output: `200
+Daftar: PR fisika, Baca bab 3 sejarah` },
+    { input: ["1"], output: `200
+Daftar: Laporan praktikum kimia, Baca bab 3 sejarah` },
+    { input: ["9"], output: `404
+Daftar: PR fisika, Laporan praktikum kimia, Baca bab 3 sejarah` },
+  ]}
+  hints={[
+    "Kerangkanya: import, `app`, config database, `db`, model `Tugas`, dua view, `create_all` dan data awal di dalam `with app.app_context():`, lalu test client.",
+    "Daftar tugas: `db.session.execute(db.select(Tugas).order_by(Tugas.id)).scalars().all()`, lalu gabungkan judulnya dengan `\", \".join(...)`.",
+    "Hapus: `tugas = db.get_or_404(Tugas, id)`, `db.session.delete(tugas)`, `db.session.commit()`, lalu return sebuah teks. Untuk id yang tidak ada, `get_or_404` sudah membalas 404.",
+    "Tiga data awal: `db.session.add_all([Tugas(judul=\"PR fisika\"), ...])` lalu `db.session.commit()`. Urutannya menentukan id-nya.",
+  ]}
+  solution={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+
+@app.get("/tugas")
+def daftar_tugas():
+    semua = db.session.execute(db.select(Tugas).order_by(Tugas.id)).scalars().all()
+    return "Daftar: " + ", ".join([t.judul for t in semua])
+
+@app.post("/tugas/<int:id>/hapus")
+def hapus_tugas(id):
+    tugas = db.get_or_404(Tugas, id)
+    db.session.delete(tugas)
+    db.session.commit()
+    return "Terhapus"
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([
+        Tugas(judul="PR fisika"),
+        Tugas(judul="Laporan praktikum kimia"),
+        Tugas(judul="Baca bab 3 sejarah"),
+    ])
+    db.session.commit()
+
+client = app.test_client()
+id_hapus = int(input("id yang dihapus: "))
+r = client.post(f"/tugas/{id_hapus}/hapus")
+print(r.status_code)
+print(client.get("/tugas").get_data(as_text=True))`}
+  reflect="Apa yang terjadi kalau kamu memakai db.session.get lalu langsung db.session.delete, tanpa get_or_404, untuk id yang tidak ada?"
+>
+
+Tulis dari nol aplikasi daftar tugas dengan database SQLite di memori:
+
+- Model `Tugas` dengan kolom `id` dan `judul` (wajib diisi).
+- Saat program mulai, buat tabelnya dan simpan tiga tugas, berurutan: `PR fisika`,
+  `Laporan praktikum kimia`, `Baca bab 3 sejarah` (jadi id-nya 1, 2, 3).
+- `GET /tugas` membalas `Daftar: ` diikuti judul semua tugas urut id, dipisah `, `.
+- `POST /tugas/<id>/hapus` menghapus tugas dengan id itu dan membalas status 200. Kalau id-nya
+  tidak ada, balas 404 dan jangan ubah apa pun.
+
+Program-mu lalu membaca id dengan `int(input("id yang dihapus: "))`, mengirim POST hapus untuk
+id itu lewat test client, mencetak status code-nya, lalu mencetak isi halaman `/tugas`. Untuk
+id `2`, output-nya:
+
+```
+200
+Daftar: PR fisika, Baca bab 3 sejarah
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kamu mengubah tugas.judul di dalam view, tapi setelah request berikutnya judulnya kembali seperti semula. Apa yang paling mungkin terlupa?",
+      options: ["db.session.add(tugas)", "db.session.commit()", "db.create_all()"],
+      answer: 1,
+      explanation: "Perubahan baru tersimpan ke database setelah commit(). Objek yang diambil dari database tidak perlu add() lagi.",
+    },
+    {
+      question: "Apa hasil db.session.get(Tugas, 99) kalau tidak ada tugas dengan id 99?",
+      options: ["None", "Error 404", "List kosong"],
+      answer: 0,
+      explanation: "db.session.get mengembalikan None. Yang otomatis membalas 404 adalah db.get_or_404.",
+    },
+    {
+      question: "Apa yang dicetak program ini?",
+      code: `with app.app_context():
+    db.create_all()
+    db.session.add_all([Tugas(judul="Kuis"), Tugas(judul="Esai"), Tugas(judul="Arsip")])
+    db.session.commit()
+    query = db.select(Tugas).order_by(Tugas.judul)
+    hasil = db.session.execute(query).scalars().all()
+    print([t.judul for t in hasil])`,
+      options: ["['Kuis', 'Esai', 'Arsip']", "['Arsip', 'Esai', 'Kuis']", "['Kuis', 'Arsip', 'Esai']"],
+      answer: 1,
+      explanation: "order_by(Tugas.judul) mengurutkan judul secara alfabet: Arsip, Esai, Kuis.",
+    },
+    {
+      question: "Kenapa route hapus sebaiknya memakai method POST?",
+      options: ["POST lebih cepat dari GET", "GET seharusnya hanya membaca; link GET bisa terbuka tanpa sengaja", "Flask tidak mengizinkan delete di route GET"],
+      answer: 1,
+      explanation: "Browser dan bot bisa membuka link GET sendiri. Operasi yang mengubah data memakai POST.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **C**reate: `db.session.add(obj)` atau `add_all([...])`, lalu `commit()`.
+- **R**ead: `db.session.get(Model, id)` untuk satu baris; `db.session.execute(db.select(Model))`
+  `.scalars().all()` untuk banyak, dengan `filter_by`, `where`, dan `order_by`.
+- **U**pdate: ambil objek, ubah atributnya, `commit()`.
+- **D**elete: `db.session.delete(obj)`, lalu `commit()`.
+- Di dalam view, `db.get_or_404(Model, id)` membalas 404 kalau data tidak ada.
+- Operasi yang mengubah data memakai POST dan diakhiri redirect.
+- `Model.query...` adalah gaya lama yang masih sering muncul di tutorial.

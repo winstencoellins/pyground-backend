@@ -1,0 +1,137 @@
+---
+title: Skill Check
+slug: checkpoint-tailwind-basics
+stage: 5
+module: Tailwind Basics
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems on your own to test what you learned in Tailwind Basics."
+---
+
+# Skill Check: Tailwind Basics
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, plan first, then write your own page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden checks: every requirement is in the problem and in the checklist.
+- Write the full page in `index.html`, including Tailwind's CDN line in `<head>`. All styling is done with Tailwind classes, no `style.css`.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real programmers do it too.
+
+<Exercise
+  type="apply"
+  title="Boarding house room card"
+  checks={[
+    { name: "There is one `<h1>` reading `Kos Melati`", selector: "body h1", count: 1, text: "Kos Melati" },
+    { name: "The `<h1>` is `text-3xl` and bold", selector: "h1", style: { "font-size": "var(--text-3xl)", "font-weight": "700" } },
+    { name: "There is a `<div>` with a `teal-50` background", selector: "div", style: { "background-color": "var(--color-teal-50)" } },
+    { name: "That `<div>` is at most 28rem wide and centered", selector: "div", style: { "background-color": "var(--color-teal-50)", "max-width": "var(--container-md)", "margin-left": "auto", "margin-right": "auto" } },
+    { name: "That `<div>` has 1.5rem of padding and `rounded-lg` corners", selector: "div", style: { "background-color": "var(--color-teal-50)", "padding-top": "1.5rem", "padding-left": "1.5rem", "border-top-left-radius": "var(--radius-lg)" } },
+    { name: "There is a `<p>` in `teal-800`", selector: "p", style: { color: "var(--color-teal-800)" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="bg-teal-50 max-w-md mx-auto p-6 rounded-lg">
+      <h1 class="text-3xl font-bold">Kos Melati</h1>
+      <p class="text-teal-800">Clean rooms near campus, electricity and wifi included.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="Try deleting the CDN line from your answer. Which checks still pass, and why?"
+>
+
+Build a boarding house ad card with Tailwind. The page has one `<div>` card with the heading
+`Kos Melati` and one paragraph of your choice inside it.
+
+- The card has a `teal-50` background, is at most 28rem wide, centered, with 1.5rem of padding
+  and `rounded-lg` corners.
+- The heading is `text-3xl` and bold.
+- The paragraph is `teal-800`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Canteen price list"
+  checks={[
+    { name: "The `<h1>` is all caps with `tracking-wide`", selector: "h1", style: { "text-transform": "uppercase", "letter-spacing": "var(--tracking-wide)" } },
+    { name: "There are three `<li>` inside a `<ul>`", selector: "ul li", count: 3 },
+    { name: "Each `<li>` has 1rem of padding left and right and 0.5rem top and bottom", selector: "ul li", style: { "padding-left": "1rem", "padding-right": "1rem", "padding-top": "0.5rem", "padding-bottom": "0.5rem" } },
+    { name: "Each `<li>` has a 1px `gray-200` bottom border", selector: "ul li", style: { "border-bottom-width": "1px", "border-bottom-color": "var(--color-gray-200)" } },
+    { name: "There are three `<span>` prices inside the `<li>` items", selector: "li span", count: 3 },
+    { name: "The `<span>` prices are semibold and `green-700`", selector: "li span", style: { "font-weight": "600", color: "var(--color-green-700)" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>School Canteen</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold uppercase tracking-wide">School Canteen</h1>
+    <ul class="max-w-sm">
+      <li class="px-4 py-2 border-b border-gray-200">Chicken soto <span class="font-semibold text-green-700">Rp12,000</span></li>
+      <li class="px-4 py-2 border-b border-gray-200">Meatballs <span class="font-semibold text-green-700">Rp10,000</span></li>
+      <li class="px-4 py-2 border-b border-gray-200">Orange juice <span class="font-semibold text-green-700">Rp5,000</span></li>
+    </ul>
+  </body>
+</html>`}
+  reflect="All three `<li>` items use exactly the same classes. How would it feel to change the border color later? Keep that question in mind: the next module covers how to handle it."
+>
+
+Build a canteen price list: an `<h1>` of your choice, then a `<ul>` with **three** menu items.
+Each item has its price inside a `<span>`.
+
+- The heading is all caps with `tracking-wide` letter spacing.
+- Each item has 1rem of padding left and right and 0.5rem top and bottom, plus a 1px `gray-200`
+  bottom border (the class for a bottom-only border is `border-b`).
+- Each price is semibold and `green-700`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Independence Day contest banner"
+  checks={[
+    { name: "There is one `<h1>` reading `Lomba 17 Agustus`", selector: "body h1", count: 1, text: "Lomba 17 Agustus" },
+    { name: "The `<h1>` is `text-4xl` and bold", selector: "h1", style: { "font-size": "var(--text-4xl)", "font-weight": "700" } },
+    { name: "There is a `<section>` with a `red-600` background and white text", selector: "section", style: { "background-color": "var(--color-red-600)", color: "white" } },
+    { name: "The `<section>` is centered with 2rem of padding", selector: "section", style: { "text-align": "center", "padding-top": "2rem", "padding-left": "2rem" } },
+    { name: "The `<section>` has `rounded-xl` corners and a `shadow-lg` shadow", selector: "section[class~=\"shadow-lg\"]", style: { "border-top-left-radius": "var(--radius-xl)" } },
+    { name: "There is a `<p>` inside the `<section>` in `red-100`", selector: "section p", style: { color: "var(--color-red-100)" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Lomba 17 Agustus</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <section class="bg-red-600 text-white text-center p-8 rounded-xl shadow-lg">
+      <h1 class="text-4xl font-bold">Lomba 17 Agustus</h1>
+      <p class="text-red-100">Sack races, cracker eating and tug of war between neighborhoods.</p>
+    </section>
+  </body>
+</html>`}
+  reflect="The `<p>` uses `red-100`, not pure white. Why is such a light color still easy to read on `red-600`?"
+>
+
+Build a banner for the Independence Day contests inside one `<section>`, with the heading
+`Lomba 17 Agustus` and one paragraph listing the contests.
+
+- The banner has a `red-600` background, white text, centered text, 2rem of padding, `rounded-xl`
+  corners and a `shadow-lg` shadow.
+- The heading is `text-4xl` and bold.
+- The paragraph is `red-100`.
+
+</Exercise>

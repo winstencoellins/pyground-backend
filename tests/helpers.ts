@@ -1,3 +1,4 @@
+import { afterAll, beforeAll } from "bun:test";
 import { app } from "../src/app";
 import { auth } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
@@ -40,10 +41,28 @@ export async function cleanupUsers() {
   const where = { email: { startsWith: "test-" } };
   // AccessGrant.grantedBy is onDelete: Restrict (audit trail), so grants by test admins go first.
   await prisma.accessGrant.deleteMany({ where: { grantedBy: where } });
+  await prisma.flagReview.deleteMany({ where: { reviewedBy: where } });
   // Marketer history is Restrict too: orders credited to test marketers, payouts, then the marketers.
   const marketers = { marketer: { user: where } };
+  await prisma.commission.deleteMany({ where: marketers });
   await prisma.order.deleteMany({ where: marketers });
   await prisma.payout.deleteMany({ where: { OR: [marketers, { createdBy: where }] } });
   await prisma.marketer.deleteMany({ where: { user: where } });
   await prisma.user.deleteMany({ where });
+}
+
+/**
+ * For tests that price from ACCESS_PASS_PRICE_IDR: set aside the admin-saved pricing row (tests share the dev
+ * database) and put it back afterwards. Call at the top level of a test file.
+ */
+export function withoutSavedPricing() {
+  let saved: Awaited<ReturnType<typeof prisma.pricingSettings.findUnique>> = null;
+  beforeAll(async () => {
+    saved = await prisma.pricingSettings.findUnique({ where: { id: 1 } });
+    await prisma.pricingSettings.deleteMany();
+  });
+  afterAll(async () => {
+    if (saved)
+      await prisma.pricingSettings.upsert({ where: { id: 1 }, create: saved, update: saved });
+  });
 }

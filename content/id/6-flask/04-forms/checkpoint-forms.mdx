@@ -1,0 +1,312 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-forms
+stage: 6
+module: Formulir
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Formulir.
+---
+
+# Uji Kemampuan: Formulir
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Pesan es teh"
+  tests={[
+    { input: ["Sari", "boba,keju"], output: `200
+Es teh Sari: boba, keju (Rp9000)` },
+    { input: ["  Budi ", ""], output: `200
+Es teh Budi: tanpa topping (Rp5000)` },
+    { input: ["   ", "jeli"], output: `400
+Nama wajib diisi` },
+    { input: ["Rina", "jeli,cokelat"], output: `400
+Topping cokelat tidak tersedia` },
+  ]}
+  solution={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/pesan")
+def pesan():
+    nama = request.form.get("nama", "").strip()
+    topping = request.form.getlist("topping")
+    if not nama:
+        return "Nama wajib diisi", 400
+    for t in topping:
+        if t not in ["boba", "jeli", "keju"]:
+            return f"Topping {t} tidak tersedia", 400
+    total = 5000 + 2000 * len(topping)
+    daftar = "tanpa topping"
+    if topping:
+        daftar = ", ".join(topping)
+    return f"Es teh {nama}: {daftar} (Rp{total})"
+
+client = app.test_client()
+nama = input("Nama: ")
+teks = input("Topping: ")
+topping = [t for t in teks.split(",") if t]
+r = client.post("/pesan", data={"nama": nama, "topping": topping})
+print(r.status_code)
+print(r.get_data(as_text=True))`}
+  reflect="Formulir di browser hanya menampilkan checkbox boba, jeli, dan keju. Kenapa server tetap perlu menolak topping lain?"
+>
+
+Kedai es teh di depan sekolah menerima pesanan lewat formulir. Es teh harganya Rp5000, dan
+setiap topping menambah Rp2000. Topping yang tersedia hanya `boba`, `jeli`, dan `keju`, dan
+dipilih lewat checkbox yang semuanya bernama `topping`.
+
+Tulis route `POST /pesan` yang membaca isian `nama` dan semua `topping`:
+
+- Nama dibersihkan dengan `.strip()`. Kalau kosong, balas `Nama wajib diisi` dengan status 400.
+- Kalau ada topping yang tidak tersedia, balas misalnya `Topping cokelat tidak tersedia` dengan
+  status 400.
+- Kalau semuanya benar, balas `Es teh <nama>: <topping dipisah ", "> (Rp<total>)`. Tanpa topping,
+  tulis `tanpa topping` sebagai pengganti daftarnya.
+
+Di bagian bawah, baca nama dengan `input("Nama: ")` dan topping dengan `input("Topping: ")`
+(dipisah koma, boleh kosong). Kirim formulirnya lewat test client dengan topping sebagai list,
+lalu cetak status code dan isi response-nya. Untuk input `Sari` dan `boba,keju`, output-nya:
+
+```
+200
+Es teh Sari: boba, keju (Rp9000)
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kas kelas"
+  tests={[
+    { input: ["Sari", "10000"], output: `200 /
+Kas: Rp60000 | sukses: Sari membayar Rp10000
+Kas: Rp60000` },
+    { input: ["Budi", "50000"], output: `200 /
+Kas: Rp100000 | sukses: Budi membayar Rp50000 | info: Target kas tercapai!
+Kas: Rp100000` },
+    { input: ["Rina", "abc"], output: `400 /bayar
+Jumlah tidak valid
+Kas: Rp50000` },
+    { input: ["Dewi", "0"], output: `400 /bayar
+Jumlah tidak valid
+Kas: Rp50000` },
+    { input: ["  ", "5000"], output: `400 /bayar
+Nama wajib diisi
+Kas: Rp50000` },
+  ]}
+  solution={`from flask import Flask, request, redirect, url_for, flash, get_flashed_messages
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "rahasia-kas"
+kas = {"total": 50000}
+
+@app.get("/")
+def beranda():
+    teks = f"Kas: Rp{kas['total']}"
+    for kategori, pesan in get_flashed_messages(with_categories=True):
+        teks += f" | {kategori}: {pesan}"
+    return teks
+
+@app.post("/bayar")
+def bayar():
+    nama = request.form.get("nama", "").strip()
+    jumlah = request.form.get("jumlah", "")
+    if not nama:
+        return "Nama wajib diisi", 400
+    if not jumlah.isdigit() or int(jumlah) == 0:
+        return "Jumlah tidak valid", 400
+    kas["total"] += int(jumlah)
+    flash(f"{nama} membayar Rp{jumlah}", "sukses")
+    if kas["total"] >= 100000:
+        flash("Target kas tercapai!", "info")
+    return redirect(url_for("beranda"))
+
+client = app.test_client()
+nama = input("Nama: ")
+jumlah = input("Jumlah: ")
+r = client.post("/bayar", data={"nama": nama, "jumlah": jumlah}, follow_redirects=True)
+print(r.status_code, r.request.path)
+print(r.get_data(as_text=True))
+print(client.get("/").get_data(as_text=True))`}
+  reflect="Baris terakhir output tidak lagi menampilkan pesan sukses. Apa yang terjadi kalau bendahara menekan refresh setelah membayar, seandainya /bayar tidak memakai redirect?"
+>
+
+Bendahara kelas mencatat uang kas lewat aplikasi. Kas awalnya Rp50000, disimpan di dictionary
+`kas = {"total": 50000}`. Tulis aplikasi dengan `SECRET_KEY` dan dua route:
+
+- `GET /` (view `beranda`) membalas `Kas: Rp<total>`, lalu untuk setiap flash message yang
+  menunggu, tambahkan ` | <kategori>: <pesan>`.
+- `POST /bayar` membaca isian `nama` dan `jumlah`:
+  - Nama dibersihkan dengan `.strip()`. Kalau kosong, balas `Nama wajib diisi` dengan status 400.
+  - Kalau jumlah bukan angka bulat positif, balas `Jumlah tidak valid` dengan status 400.
+  - Kalau benar, tambahkan ke kas, flash `<nama> membayar Rp<jumlah>` dengan kategori `sukses`,
+    lalu redirect ke `beranda`. Kalau kas sekarang Rp100000 atau lebih, flash juga
+    `Target kas tercapai!` dengan kategori `info` sebelum redirect.
+
+Di bagian bawah, baca nama dengan `input("Nama: ")` dan jumlah dengan `input("Jumlah: ")`, lalu
+kirim ke `/bayar` dengan `follow_redirects=True`. Cetak status code dan path halaman terakhir
+(`r.request.path`) di satu baris, lalu isi halamannya. Terakhir, buka `/` sekali lagi dan cetak
+isinya. Untuk input `Sari` dan `10000`, output-nya:
+
+```
+200 /
+Kas: Rp60000 | sukses: Sari membayar Rp10000
+Kas: Rp60000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pendaftaran lomba"
+  files={{ "templates/base.html": "", "templates/daftar.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["Rina", "20"], output: `400
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Daftar Lomba</title>
+</head>
+<body>
+<h1>Lomba Cerdas Cermat</h1>
+<p class="error">Umur harus 12 sampai 18</p>
+<form method="post">
+<input name="nama" value="Rina">
+<input name="umur" value="20">
+<button>Daftar</button>
+</form>
+</body>
+</html>` },
+    { input: ["", "abc"], output: `400
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Daftar Lomba</title>
+</head>
+<body>
+<h1>Lomba Cerdas Cermat</h1>
+<p class="error">Nama wajib diisi</p>
+<p class="error">Umur harus 12 sampai 18</p>
+<form method="post">
+<input name="nama" value="">
+<input name="umur" value="abc">
+<button>Daftar</button>
+</form>
+</body>
+</html>` },
+    { input: ["Sari", "15"], output: `200
+Sari terdaftar di lomba cerdas cermat` },
+    { input: ["  Budi ", "12"], output: `200
+Budi terdaftar di lomba cerdas cermat` },
+  ]}
+  solution={`from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/daftar", methods=["GET", "POST"])
+def daftar():
+    nama = request.form.get("nama", "").strip()
+    umur = request.form.get("umur", "")
+    errors = []
+    if request.method == "POST":
+        if not nama:
+            errors.append("Nama wajib diisi")
+        if not umur.isdigit() or int(umur) < 12 or int(umur) > 18:
+            errors.append("Umur harus 12 sampai 18")
+        if not errors:
+            return f"{nama} terdaftar di lomba cerdas cermat"
+    status = 400 if errors else 200
+    return render_template("daftar.html", errors=errors, nama=nama, umur=umur), status
+
+client = app.test_client()
+nama = input("Nama: ")
+umur = input("Umur: ")
+r = client.post("/daftar", data={"nama": nama, "umur": umur})
+print(r.status_code)
+print(r.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}OSIS SMA 3{% endblock %}</title>
+  </head>
+  <body>
+    {% block isi %}{% endblock %}
+  </body>
+</html>`, "templates/daftar.html": `{% extends "base.html" %}
+
+{% block judul %}Daftar Lomba{% endblock %}
+
+{% block isi %}
+  <h1>Lomba Cerdas Cermat</h1>
+  {% for e in errors %}
+  <p class="error">{{ e }}</p>
+  {% endfor %}
+  <form method="post">
+    <input name="nama" value="{{ nama }}">
+    <input name="umur" value="{{ umur }}">
+    <button>Daftar</button>
+  </form>
+{% endblock %}` }}
+  reflect="Kenapa nama dan umur yang sudah diketik dikirim balik ke formulir? Bayangkan formulirnya punya sepuluh isian dan hanya satu yang salah."
+>
+
+OSIS membuka pendaftaran lomba cerdas cermat untuk peserta berumur 12 sampai 18 tahun. Tulis
+satu route `/daftar` untuk `GET` dan `POST` yang membaca isian `nama` (dibersihkan dengan
+`.strip()`) dan `umur`.
+
+- Saat `POST`, kumpulkan semua error, berurutan: `Nama wajib diisi` kalau nama kosong, dan
+  `Umur harus 12 sampai 18` kalau umur bukan angka bulat atau di luar 12 sampai 18.
+- Kalau tidak ada error, balas `<nama> terdaftar di lomba cerdas cermat`.
+- Kalau ada error (dan saat `GET`), render `daftar.html` berisi semua error dan isian yang sudah
+  diketik. Status-nya 400 kalau ada error, 200 kalau tidak.
+
+Template-nya:
+
+- **`templates/base.html`**: halaman HTML lengkap (`lang="id"`, `<meta charset="utf-8">`) dengan
+  block `judul` (default `OSIS SMA 3`) di dalam `<title>`, dan block `isi` sebagai
+  satu-satunya isi `<body>`.
+- **`templates/daftar.html`** mewarisi `base.html`, dengan judul `Daftar Lomba`. Isinya
+  `<h1>Lomba Cerdas Cermat</h1>`, satu `<p class="error">` per error, lalu formulir
+  `<form method="post">` berisi `<input name="nama" value="...">`,
+  `<input name="umur" value="...">`, dan `<button>Daftar</button>`, masing-masing di barisnya
+  sendiri.
+
+Di bagian bawah, baca nama dengan `input("Nama: ")` dan umur dengan `input("Umur: ")`, kirim
+`POST /daftar` lewat test client, lalu cetak status code dan isi response-nya. Untuk input `Rina`
+dan `20`, output-nya:
+
+```
+400
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Daftar Lomba</title>
+</head>
+<body>
+<h1>Lomba Cerdas Cermat</h1>
+<p class="error">Umur harus 12 sampai 18</p>
+<form method="post">
+<input name="nama" value="Rina">
+<input name="umur" value="20">
+<button>Daftar</button>
+</form>
+</body>
+</html>
+```
+
+</Exercise>

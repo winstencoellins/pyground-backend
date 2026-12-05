@@ -61,12 +61,21 @@ model User {
   orders         Order[]
   lessonProgress LessonProgress[]
   quizAttempts   QuizAttempt[]
-  accessGrants   AccessGrant[]    @relation("GrantRecipient")
-  grantsGiven    AccessGrant[]    @relation("GrantAdmin")
+  accessGrants   AccessGrant[]     @relation("GrantRecipient")
+  grantsGiven    AccessGrant[]     @relation("GrantAdmin")
   reminderEmails ReminderEmail[]
-  marketer       Marketer?
-  payoutsMade    Payout[]         @relation("PayoutAdmin")
+  marketer       Marketer?         @relation("MarketerAccount")
+  payoutsMade    Payout[]          @relation("PayoutAdmin")
+  pricingEdits   PricingSettings[]
 
+  // The marketer who brought this student (sign-up via their link, or a first purchase with their code). Set once,
+  // never overwritten; earns them commission on this student's payments (see marketing/commission.ts).
+  referredByMarketerId String?      @map("referred_by_marketer_id")
+  referredBy           Marketer?    @relation("Referrals", fields: [referredByMarketerId], references: [id], onDelete: SetNull)
+  referredAt           DateTime?    @map("referred_at")
+  flagReviews          FlagReview[] @relation("FlagReviews")
+
+  @@index([referredByMarketerId])
   @@map("users")
 }
 
@@ -133,43 +142,67 @@ model Order {
   rawNotification       Json?       @map("raw_notification")
   createdAt             DateTime    @default(now()) @map("created_at")
   paidAt                DateTime?   @map("paid_at")
+  refundedAt            DateTime?   @map("refunded_at")
 
   // Marketer code (null on orders without one). amount = listPrice - discountAmount.
-  listPrice        Int?              @map("list_price")
-  discountAmount   Int               @default(0) @map("discount_amount")
-  marketerId       String?           @map("marketer_id")
-  marketer         Marketer?         @relation(fields: [marketerId], references: [id], onDelete: Restrict)
-  marketerCode     String?           @map("marketer_code") // the code as entered, for support
-  commissionAmount Int?              @map("commission_amount")
-  commissionStatus CommissionStatus? @map("commission_status")
-  payoutId         String?           @map("payout_id")
-  payout           Payout?           @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+  listPrice      Int?        @map("list_price")
+  discountAmount Int         @default(0) @map("discount_amount")
+  marketerId     String?     @map("marketer_id")
+  marketer       Marketer?   @relation(fields: [marketerId], references: [id], onDelete: Restrict)
+  marketerCode   String?     @map("marketer_code") // the code as entered, for support
+  commission     Commission?
 
   @@index([userId])
-  @@index([marketerId, commissionStatus])
+  @@index([marketerId])
   @@map("orders")
 }
 
-/// A freelance marketer: an ordinary user with a handle. Their discount code is HANDLE-XXXXX, where XXXXX
-/// changes every Jakarta day (src/modules/marketing/codes.ts). Deleting a user who is a marketer with
+/// A freelance marketer: an ordinary user with a handle (their /r/HANDLE link). Their discount code is promoCode, or
+/// PROMOCODE-XXXXX where XXXXX changes every Jakarta day (src/modules/marketing/codes.ts). Deleting a user who is a marketer with
 /// orders is refused (Restrict), so commission history is never lost.
 model Marketer {
-  id                String   @id @default(cuid())
-  userId            String   @unique @map("user_id")
-  user              User     @relation(fields: [userId], references: [id], onDelete: Restrict)
-  handle            String   @unique // uppercase A-Z0-9, 3-12 chars
-  codeSecret        String   @map("code_secret") // per-marketer HMAC key; replacing it revokes every code
-  active            Boolean  @default(true)
-  bankName          String?  @map("bank_name")
-  bankAccountNumber String?  @map("bank_account_number")
-  bankAccountName   String?  @map("bank_account_name")
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
+  id            String   @id @default(cuid())
+  userId        String   @unique @map("user_id")
+  user          User     @relation("MarketerAccount", fields: [userId], references: [id], onDelete: Restrict)
+  handle        String   @unique // uppercase A-Z0-9, 3-12 chars
+  codeSecret    String   @map("code_secret") // per-marketer HMAC key; replacing it revokes every code
+  // What buyers type: 6 random characters, with no hint of who the marketer is. Today's code is PROMO-XXXXX.
+  promoCode     String   @unique @default(dbgenerated("pyground_promo_code()")) @map("promo_code")
+  active        Boolean  @default(true)
+  // Bank account and tax IDs (NIK/NPWP), AES-GCM encrypted JSON (src/lib/sealed.ts). Never stored in plain text.
+  payoutDetails String?  @map("payout_details")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
-  orders  Order[]
-  payouts Payout[]
+  orders         Order[]
+  payouts        Payout[]
+  commissions    Commission[]
+  referred       User[]              @relation("Referrals")
+  // Renewal commission rate band (marketing/tiers.ts recalculates it daily). tierNote: an admin's override reason;
+  // while it is set the daily job leaves the tier alone.
+  tier           MarketerTier        @default(STARTER)
+  tierNote       String?             @map("tier_note")
+  // Gold marketers who opted in are listed on the public Partners page.
+  showOnPartners Boolean             @default(false) @map("show_on_partners")
+  clicks         ReferralClick[]
+  statements     MarketerStatement[]
 
   @@map("marketers")
+}
+
+/// One visit to a marketer's /r/HANDLE link. No raw IP: a salted hash, enough to spot repeats.
+model ReferralClick {
+  id         String   @id @default(cuid())
+  marketerId String   @map("marketer_id")
+  marketer   Marketer @relation(fields: [marketerId], references: [id], onDelete: Cascade)
+  ipHash     String   @map("ip_hash")
+  userAgent  String?  @map("user_agent")
+  locale     String?
+  bot        Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([marketerId, createdAt])
+  @@map("referral_clicks")
 }
 
 /// One manual bank transfer to a marketer, covering the PAYABLE commissions it was created with.
@@ -177,16 +210,33 @@ model Payout {
   id          String   @id @default(cuid())
   marketerId  String   @map("marketer_id")
   marketer    Marketer @relation(fields: [marketerId], references: [id], onDelete: Restrict)
-  amount      Int // Rupiah, the sum of its orders' commissionAmount
+  amount      Int // Rupiah, gross: the sum of its commissions
+  taxPercent  Int      @default(0) @map("tax_percent") // withholding rate in force when it was paid
+  taxAmount   Int      @default(0) @map("tax_amount")
+  netAmount   Int      @map("net_amount") // what was transferred: amount - taxAmount
   reference   String // bank transfer reference
   paidAt      DateTime @default(now()) @map("paid_at")
   createdById String   @map("created_by_id")
   createdBy   User     @relation("PayoutAdmin", fields: [createdById], references: [id], onDelete: Restrict)
 
-  orders Order[]
+  commissions Commission[]
 
   @@index([marketerId])
   @@map("payouts")
+}
+
+/// Prices set by admins at /admin/pricing. One row (id 1); until an admin saves, the API uses the env defaults
+/// (ACCESS_PASS_PRICE_IDR, MARKETING_DISCOUNT_PERCENT, MARKETING_COMMISSION_PERCENT).
+model PricingSettings {
+  id                Int      @id @default(1)
+  passPrice         Int      @map("pass_price") // Rupiah, 30-day pass
+  discountPercent   Int      @map("discount_percent") // off the list price, first-time buyer with a marketer code
+  commissionPercent Int      @map("commission_percent") // of what the buyer paid
+  updatedAt         DateTime @updatedAt @map("updated_at")
+  updatedById       String?  @map("updated_by_id")
+  updatedBy         User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("pricing_settings")
 }
 
 model LessonProgress {
@@ -243,4 +293,65 @@ model ReminderEmail {
   // Also serves as the userId index (leading column).
   @@unique([userId, kind, accessUntil])
   @@map("reminder_emails")
+}
+
+enum MarketerTier {
+  STARTER
+  SILVER
+  GOLD
+}
+
+enum CommissionKind {
+  FIRST // a referred student's first payment
+  RENEWAL // a later payment within the renewal window
+  BONUS // a fixed bonus (first sale, monthly target)
+}
+
+/// What a marketer earned, one row per paid order (or bonus). The rate used is stored, so changing the rates never
+/// alters past commission. PENDING (refund window) -> PAYABLE (release job) -> PAID (in a payout); VOID on refund.
+model Commission {
+  id          String           @id @default(cuid())
+  marketerId  String           @map("marketer_id")
+  marketer    Marketer         @relation(fields: [marketerId], references: [id], onDelete: Restrict)
+  // Cascade: only when the buyer's account itself is deleted.
+  orderId     String?          @unique @map("order_id")
+  order       Order?           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind        CommissionKind
+  ratePercent Int?             @map("rate_percent")
+  baseAmount  Int?             @map("base_amount") // Rupiah the rate applied to (what the buyer paid)
+  amount      Int // Rupiah
+  status      CommissionStatus @default(PENDING)
+  payableAt   DateTime         @map("payable_at") // end of the refund window
+  note        String? // bonus description, or why it was voided
+  // A bonus's identity ("<marketerId>:first-sale", "<marketerId>:month-sales:2026-12"), so it's paid once.
+  bonusKey    String?          @unique @map("bonus_key")
+  payoutId    String?          @map("payout_id")
+  payout      Payout?          @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  @@index([marketerId, status])
+  @@index([status, payableAt])
+  @@map("commissions")
+}
+
+/// A monthly statement email, claimed before sending so re-runs never send twice (src/cron/marketer-statements.ts).
+model MarketerStatement {
+  marketerId String   @map("marketer_id")
+  marketer   Marketer @relation(fields: [marketerId], references: [id], onDelete: Cascade)
+  month      String // Jakarta calendar month covered, "2026-11"
+  sentAt     DateTime @default(now()) @map("sent_at")
+
+  @@id([marketerId, month])
+  @@map("marketer_statements")
+}
+
+/// An admin's review of a fraud flag (src/modules/marketing/health.ts computes the flags; `key` names one).
+model FlagReview {
+  key          String   @id // e.g. "shared-ip:<marketerId>:<ipHash>"
+  note         String
+  reviewedById String   @map("reviewed_by_id")
+  reviewedBy   User     @relation("FlagReviews", fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewedAt   DateTime @default(now()) @map("reviewed_at")
+
+  @@map("flag_reviews")
 }

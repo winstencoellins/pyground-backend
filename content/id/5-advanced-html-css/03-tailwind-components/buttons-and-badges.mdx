@@ -1,0 +1,386 @@
+---
+title: Tombol dan Badge
+slug: buttons-and-badges
+stage: 5
+module: Komponen Tailwind
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Rakit tombol yang konsisten dengan varian, ukuran, dan state, lalu buat badge kecil berbentuk pil.
+---
+
+# Tombol dan Badge
+
+Kamu sudah bisa mewarnai, memberi jarak, dan menata letak dengan Tailwind. Sekarang kita mulai
+membuat **komponen**: potongan antarmuka kecil yang dipakai berulang kali di banyak halaman.
+Komponen pertama yang hampir pasti ada di setiap situs adalah **tombol**.
+
+## Resep tombol yang konsisten
+
+Tombol yang rapi selalu diatur dari lima bagian yang sama:
+
+| Bagian | Class | Kenapa |
+| --- | --- | --- |
+| Padding | `px-4 py-2` | Lebih lebar ke samping supaya teksnya lega |
+| Sudut | `rounded-lg` | Sudut lembut, tidak tajam dan tidak bulat penuh |
+| Ketebalan huruf | `font-semibold` | Teks tombol harus mudah ditemukan mata |
+| Warna | `bg-teal-600 text-white` | Latar gelap, teks putih, kontras tinggi |
+| State | `hover:bg-teal-700` | Tombol bereaksi saat disentuh kursor |
+
+Kuncinya **konsisten**: semua tombol di situsmu memakai padding, sudut, dan ketebalan yang sama.
+Yang berubah hanya warna (varian) dan, kadang, ukurannya.
+
+Lihat tombol itu dirakit satu class demi satu class:
+
+<PageTrace
+  caption="Tombol polos berubah menjadi tombol utama yang rapi, lalu disalin menjadi varian sekunder dan bahaya."
+  steps={[
+    {
+      say: "Tombol setelah preflight Tailwind: tanpa latar, tanpa garis, hanya teks. Belum terlihat seperti tombol.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button>Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "Padding px-4 py-2 memberi ruang di sekitar teks, dan bg-teal-600 text-white memberi warna dengan kontras tinggi.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button class="px-4 py-2 bg-teal-600 text-white">Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "rounded-lg melembutkan sudut, font-semibold menebalkan teks. Sekarang ia jelas sebuah tombol.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "State: hover:bg-teal-700 menggelapkan tombol saat kursor di atasnya, dan focus-visible:outline-* memberi cincin saat dipilih dengan Tab. Di gambar ini tidak berubah, karena tidak ada kursor.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "Varian: salin class yang sama, ganti warnanya saja. Sekunder memakai garis tepi tanpa latar, bahaya memakai merah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 flex gap-3">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">Pesan sekarang</button>
+    <button class="px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">Lihat menu</button>
+    <button class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Hapus</button>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Varian: utama, sekunder, bahaya
+
+Satu halaman biasanya punya beberapa jenis tombol. Masing-masing memberi tahu pengguna seberapa
+penting tindakannya:
+
+- **Utama** (*primary*): latar penuh, `bg-teal-600 text-white`. Tindakan terpenting di layar,
+  misalnya `Pesan sekarang`. Usahakan hanya satu per bagian.
+- **Sekunder** (*secondary*, *outline*): garis tepi tanpa latar, `border border-teal-600
+  text-teal-700`. Tindakan lain yang kurang penting, misalnya `Lihat menu`.
+- **Bahaya** (*danger*): merah, `bg-red-600 text-white`. Tindakan yang menghapus atau
+  membatalkan sesuatu.
+
+Padding, sudut, dan ketebalan tetap sama di ketiganya. Itu yang membuat tombolnya terlihat
+satu keluarga.
+
+## Ukuran
+
+Kadang kamu butuh tombol kecil di tabel atau tombol besar di bagian utama halaman. Ubah padding
+dan ukuran teksnya bersama-sama:
+
+| Ukuran | Class |
+| --- | --- |
+| Kecil | `px-3 py-1.5 text-sm` |
+| Sedang (bawaan) | `px-4 py-2` |
+| Besar | `px-6 py-3 text-lg` |
+
+## State: hover, fokus, dan nonaktif
+
+Tombol yang baik bereaksi terhadap apa yang dilakukan pengguna. Awalan state dari modul
+sebelumnya bekerja di sini:
+
+| Awalan | Kapan berlaku | Contoh |
+| --- | --- | --- |
+| `hover:` | Kursor di atas tombol | `hover:bg-teal-700` |
+| `focus-visible:` | Tombol dipilih dengan keyboard (tombol Tab) | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600` |
+| `disabled:` | Tombol punya atribut `disabled` | `disabled:opacity-50 disabled:cursor-not-allowed` |
+
+`focus-visible:` hanya muncul saat pengguna memakai keyboard, jadi tidak mengganggu pengguna
+mouse, tapi orang yang tidak bisa memakai mouse tetap tahu tombol mana yang sedang dipilih.
+Kita bahas lebih dalam di modul Aksesibilitas.
+
+`disabled:` berlaku kalau elemennya benar-benar nonaktif: `<button disabled>`. Tombol itu tidak
+bisa diklik, dan `opacity-50` membuatnya terlihat pudar supaya pengguna paham.
+
+<Callout type="warning">
+  Pakai `<button>` untuk tindakan (kirim, hapus, buka) dan `<a href>` untuk pindah halaman.
+  Keduanya bisa diberi class yang sama persis, jadi tampilannya tidak perlu menentukan pilihanmu.
+  Atribut `disabled` hanya ada di `<button>` (dan elemen form lain), tidak di `<a>`.
+</Callout>
+
+## Badge: label kecil berbentuk pil
+
+**Badge** (atau *pill*) adalah label kecil seperti `Baru`, `Habis`, atau `Diskon 20%`. Resepnya:
+
+```html
+<span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">Baru</span>
+```
+
+- `rounded-full` membuat ujungnya bulat penuh, seperti pil.
+- `px-2.5 py-0.5 text-xs` membuatnya kecil, jauh lebih kecil dari tombol, supaya tidak dikira
+  bisa diklik.
+- Warna latar terang (tingkat 100) dengan teks gelap (tingkat 800) dari warna yang sama.
+
+Coba ubah varian, ukuran, dan badge di editor ini. Hapus atribut `disabled` dan lihat tombol
+terakhir kembali normal:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol dan badge</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <button class="px-3 py-1.5 text-sm rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Kecil</button>
+      <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Sedang</button>
+      <button class="px-6 py-3 text-lg rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Besar</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <button class="px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50">Sekunder</button>
+      <button class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700">Hapus</button>
+      <button disabled class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white disabled:opacity-50 disabled:cursor-not-allowed">Stok habis</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">Baru</span>
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-100 text-amber-800">Diskon 20%</span>
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700">Habis</span>
+    </div>
+  </body>
+</html>`} />
+
+## Class yang sama berulang? Itu komponen
+
+Lihat lagi tombol-tombol di atas. `px-4 py-2 rounded-lg font-semibold` muncul di setiap tombol.
+Sekilas terasa boros, tapi pengulangan itu justru **tanda**: kamu sudah menemukan sebuah
+komponen. Semua tombol mengikuti resep yang sama.
+
+Di HTML biasa, cara paling sederhana adalah **menyalin** tombol yang sudah jadi setiap kali
+butuh tombol baru, lalu mengganti teks dan warnanya. Editor kode modern juga membantu: kamu bisa
+mengganti beberapa tempat sekaligus.
+
+Nanti, di Tahap Flask, kamu akan menulis tombol ini **sekali saja** di *template* Jinja (lewat
+*macro* atau *include*), lalu memanggilnya di mana saja. Ubah satu tempat, semua tombol ikut
+berubah. Jadi biasakan dari sekarang: satu resep, dipakai berulang, tidak ditulis ulang dengan
+angka yang beda-beda.
+
+<Callout type="tip">
+  Simpan resep komponenmu di satu tempat yang mudah dicari, misalnya catatan atau file
+  `komponen.html`. Saat butuh tombol, salin dari sana, bukan dari halaman lain yang mungkin
+  sudah sedikit berubah.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Tiga tombol Warung Bu Sari"
+  steps={[
+    "Beri tombol `Pesan sekarang` class `px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700`.",
+    "Beri tombol `Lihat menu` class `px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50`.",
+    "Beri tombol `Batalkan pesanan` class `px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 flex gap-3">
+    <button>Pesan sekarang</button>
+    <button>Lihat menu</button>
+    <button>Batalkan pesanan</button>
+  </body>
+</html>`}
+  checks={[
+    { name: "`Pesan sekarang` berlatar `teal-600` dengan teks putih", selector: "button", text: "Pesan sekarang", style: { "background-color": "var(--color-teal-600)", color: "white" } },
+    { name: "`Pesan sekarang` menggelap jadi `teal-700` saat hover", selector: "button[class~=\"hover:bg-teal-700\"]", text: "Pesan sekarang" },
+    { name: "`Lihat menu` bergaris tepi 1px `teal-600` dengan teks `teal-700`", selector: "button", text: "Lihat menu", style: { "border-top-width": "1px", "border-top-color": "var(--color-teal-600)", color: "var(--color-teal-700)" } },
+    { name: "`Batalkan pesanan` berlatar `red-600` dengan teks putih", selector: "button", text: "Batalkan pesanan", style: { "background-color": "var(--color-red-600)", color: "white" } },
+    { name: "Ketiga tombol punya padding `px-4 py-2`", selector: "button:not([class~=\"px-4\"]), button:not([class~=\"py-2\"])", count: 0 },
+    { name: "Ketiga tombol bersudut `rounded-lg` dan semibold", selector: "button:not([class~=\"rounded-lg\"]), button:not([class~=\"font-semibold\"])", count: 0 },
+  ]}
+  hints={[
+    "Ketiga tombol memulai class-nya dengan bagian yang sama: `px-4 py-2 rounded-lg font-semibold`. Tulis sekali, lalu salin.",
+    "Tombol sekunder tidak punya `bg-`: ia memakai `border border-teal-600` dan teks `text-teal-700`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 flex gap-3">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Pesan sekarang</button>
+    <button class="px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50">Lihat menu</button>
+    <button class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700">Batalkan pesanan</button>
+  </body>
+</html>`}
+  reflect="Kalau Bu Sari ingin semua tombolnya sedikit lebih besar, berapa tempat yang harus kamu ubah? Apa artinya untuk situs dengan 20 halaman?"
+>
+
+Bu Sari butuh tiga tombol di halaman pesanannya: satu tombol utama untuk memesan, satu tombol
+sekunder untuk melihat menu, dan satu tombol bahaya untuk membatalkan pesanan. Ketiganya harus
+terlihat satu keluarga.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kartu produk dengan badge"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-2xl font-bold">Bolu Pandan</h1>
+    <div class="flex gap-2">
+      <span>Baru</span>
+      <span>Habis</span>
+    </div>
+    <div class="flex gap-3">
+      <button>Pesan untuk besok</button>
+      <button disabled>Beli sekarang</button>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "Badge `Baru` bulat penuh (`rounded-full`)", selector: "span[class~=\"rounded-full\"]", text: "Baru" },
+    { name: "Badge `Baru` kecil: `text-xs`, padding `px-2.5`", selector: "span", text: "Baru", style: { "font-size": "var(--text-xs)", "padding-left": "0.625rem", "padding-right": "0.625rem" } },
+    { name: "Badge `Baru` berlatar `green-100` dengan teks `green-800`", selector: "span", text: "Baru", style: { "background-color": "var(--color-green-100)", color: "var(--color-green-800)" } },
+    { name: "Badge `Habis` bulat penuh, berlatar `gray-100` dengan teks `gray-700`", selector: "span[class~=\"rounded-full\"]", text: "Habis", style: { "background-color": "var(--color-gray-100)", color: "var(--color-gray-700)" } },
+    { name: "`Pesan untuk besok` tombol besar: `px-6 py-3 text-lg`, berlatar `teal-600`", selector: "button", text: "Pesan untuk besok", style: { "padding-left": "1.5rem", "padding-top": "0.75rem", "font-size": "var(--text-lg)", "background-color": "var(--color-teal-600)" } },
+    { name: "Tombol nonaktif pudar (`opacity-50`) dengan kursor `not-allowed`", selector: "button[disabled]", style: { opacity: "0.5", cursor: "not-allowed" } },
+  ]}
+  hints={[
+    "Resep badge: `rounded-full px-2.5 py-0.5 text-xs font-medium`, lalu tambahkan warnanya.",
+    "Ukuran besar mengubah padding dan teks bersama-sama: `px-6 py-3 text-lg`.",
+    "Tombol kedua sudah punya atribut `disabled`. Gaya untuknya ditulis dengan awalan `disabled:`, misalnya `disabled:opacity-50`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-2xl font-bold">Bolu Pandan</h1>
+    <div class="flex gap-2">
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">Baru</span>
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700">Habis</span>
+    </div>
+    <div class="flex gap-3">
+      <button class="px-6 py-3 text-lg rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Pesan untuk besok</button>
+      <button disabled class="px-6 py-3 text-lg rounded-lg font-semibold bg-teal-600 text-white disabled:opacity-50 disabled:cursor-not-allowed">Beli sekarang</button>
+    </div>
+  </body>
+</html>`}
+  reflect="Badge memakai `text-xs` dan padding kecil, tombol memakai `text-lg` dan padding besar. Kenapa penting bahwa badge tidak terlihat seperti tombol?"
+>
+
+Toko Kue Mawar menampilkan bolu pandan yang baru keluar, tapi stok hari ini sudah habis.
+
+- Ubah `Baru` dan `Habis` menjadi badge berbentuk pil (`rounded-full`), kecil (`text-xs`,
+  padding `px-2.5`). `Baru` berwarna `green-100` dengan teks `green-800`, `Habis` berwarna
+  `gray-100` dengan teks `gray-700`.
+- Jadikan `Pesan untuk besok` tombol utama ukuran besar (`px-6 py-3 text-lg`) berlatar
+  `teal-600`.
+- Tombol `Beli sekarang` sudah nonaktif. Buat ia terlihat pudar (`opacity-50`) dengan kursor
+  `not-allowed`, hanya saat nonaktif.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Tombol utama dan tombol sekunder di satu situs sebaiknya berbeda di bagian mana?",
+      options: ["Padding dan sudutnya", "Warnanya saja", "Ukuran huruf dan ketebalannya"],
+      answer: 1,
+      explanation: "Padding, sudut, dan ketebalan sama supaya tombolnya terlihat satu keluarga. Varian dibedakan lewat warna: latar penuh untuk utama, garis tepi untuk sekunder.",
+    },
+    {
+      question: "Kapan class disabled:opacity-50 berlaku?",
+      options: ["Saat kursor di atas tombol", "Saat tombol punya atribut disabled", "Selalu, di semua tombol"],
+      answer: 1,
+      explanation: "Awalan disabled: hanya berlaku pada elemen yang benar-benar nonaktif, misalnya <button disabled>.",
+    },
+    {
+      question: "Kamu melihat px-4 py-2 rounded-lg font-semibold di setiap tombol. Apa artinya?",
+      options: ["Kodenya salah dan harus dihapus", "Itu sebuah komponen: satu resep yang dipakai berulang", "Tailwind tidak cocok untuk tombol"],
+      answer: 1,
+      explanation: "Class yang sama berulang menandakan komponen. Di HTML biasa kamu menyalinnya; di Flask nanti kamu menulisnya sekali di template Jinja.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Tombol yang konsisten: `px-4 py-2 rounded-lg font-semibold` plus warna dan `hover:`.
+- Varian dibedakan lewat warna: utama `bg-teal-600 text-white`, sekunder `border` tanpa latar,
+  bahaya `bg-red-600`.
+- Ukuran mengubah padding dan teks bersama-sama: `px-3 py-1.5 text-sm` sampai `px-6 py-3 text-lg`.
+- `hover:`, `focus-visible:`, dan `disabled:` membuat tombol bereaksi terhadap pengguna.
+- Badge: `rounded-full px-2.5 py-0.5 text-xs` dengan latar terang dan teks gelap.
+- Class yang sama berulang berarti komponen: salin resepnya sekarang, tulis sekali di Jinja nanti.

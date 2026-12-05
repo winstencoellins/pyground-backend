@@ -1,0 +1,245 @@
+---
+title: Loop Bersarang
+slug: nested-loops
+stage: 2
+module: Perulangan
+order: 4
+isFree: false
+estimatedMinutes: 15
+description: Taruh loop di dalam loop untuk membuat tabel, denah, dan pola, lalu pahami cara kerja break di loop dalam.
+---
+
+# Loop Bersarang
+
+Isi sebuah loop boleh berupa loop lain. Ini disebut **loop bersarang** (*nested loop*). Bentuk
+ini cocok untuk data yang punya **baris dan kolom**, misalnya tabel perkalian atau denah kursi
+kelas.
+
+<Playground initialCode={`for baris in range(1, 4):
+    for kolom in range(1, 4):
+        print(f"{baris} x {kolom} = {baris * kolom}")
+    print("---")`} />
+
+## Loop dalam berjalan penuh di setiap putaran luar
+
+Aturannya sederhana: untuk **setiap** putaran loop luar, loop dalam berjalan **dari awal sampai
+habis**. Setelah itu baru loop luar maju ke putaran berikutnya.
+
+<CodeTrace caption="Perhatikan kolom kembali ke 1 setiap kali baris berganti: loop dalam mulai lagi dari awal." code={`for baris in range(1, 3):
+    for kolom in range(1, 4):
+        print(baris, kolom)
+    print("Baris", baris, "selesai")
+print("Semua selesai")`} steps={[
+  { line: 1, say: "Putaran pertama loop luar: baris berisi 1.", vars: { baris: "1" } },
+  { line: 2, say: "Loop dalam mulai: kolom berisi 1.", vars: { kolom: "1" } },
+  { line: 3, say: "Cetak baris dan kolom sekarang.", out: "1 1" },
+  { line: 3, say: "Loop dalam lanjut: kolom 2, baris masih 1.", vars: { kolom: "2" }, out: "1 2" },
+  { line: 3, say: "Kolom 3. Ini putaran terakhir loop dalam.", vars: { kolom: "3" }, out: "1 3" },
+  { line: 4, say: "Loop dalam sudah habis, jadi Python menjalankan baris setelahnya, yang masih di dalam loop luar.", out: "Baris 1 selesai" },
+  { line: 1, say: "Loop luar maju ke putaran kedua: baris berisi 2.", vars: { baris: "2" } },
+  { line: 2, say: "Loop dalam mulai lagi dari awal, jadi kolom kembali ke 1.", vars: { kolom: "1" } },
+  { line: 3, say: "Baris 2, kolom 1.", out: "2 1" },
+  { line: 3, say: "Kolom 2.", vars: { kolom: "2" }, out: "2 2" },
+  { line: 3, say: "Kolom 3, putaran terakhir loop dalam.", vars: { kolom: "3" }, out: "2 3" },
+  { line: 4, say: "Loop dalam habis lagi.", out: "Baris 2 selesai" },
+  { line: 5, say: "range(1, 3) juga sudah habis, jadi loop luar selesai.", out: "Semua selesai" },
+]} />
+
+Karena itu, jumlah total putaran loop dalam adalah **putaran luar × putaran dalam**. Loop luar 3
+kali dan loop dalam 4 kali berarti isi loop dalam dijalankan 3 × 4 = 12 kali:
+
+<Playground initialCode={`jumlah = 0
+for baris in range(3):
+    for kolom in range(4):
+        jumlah += 1
+print("Isi loop dalam dijalankan", jumlah, "kali")`} />
+
+## Membuat tabel dan denah
+
+Pola yang paling sering: loop luar membuat **baris**, loop dalam mengisi **kolom** dari baris
+itu. Siapkan teks kosong di awal setiap baris, tambahkan isinya di loop dalam, lalu cetak setelah
+loop dalam selesai. Contohnya denah kursi kelas dengan 3 baris dan 4 kursi per baris:
+
+<Playground initialCode={`for baris in range(1, 4):
+    teks = ""
+    for kursi in range(1, 5):
+        teks = teks + f" {baris}-{kursi}"
+    print("Baris", baris, ":" + teks)`} />
+
+<Callout type="warning">
+  Perhatikan `teks = ""` ditulis **di dalam** loop luar. Kalau ditulis sebelum loop luar, teksnya
+  tidak pernah dikosongkan, dan setiap baris ikut membawa isi baris-baris sebelumnya.
+</Callout>
+
+Loop bersarang juga bisa berjalan di atas teks. Misalnya membuat kode kursi dari huruf baris dan
+nomor kursi:
+
+<Playground initialCode={`for huruf in "ABC":
+    for nomor in "123":
+        print(huruf + nomor, end=" ")
+    print()`} />
+
+`end=" "` membuat `print()` diakhiri spasi, bukan baris baru, sehingga satu baris berisi beberapa
+kode. `print()` kosong di akhir pindah ke baris berikutnya.
+
+## Memakai variabel luar di loop dalam
+
+Loop dalam boleh memakai variabel loop luar, misalnya untuk menentukan **berapa kali** loop dalam
+berjalan. Di segitiga ini, baris ke-1 berisi 1 bintang, baris ke-2 berisi 2 bintang, dan
+seterusnya:
+
+<Playground initialCode={`tinggi = 5
+for baris in range(1, tinggi + 1):
+    teks = ""
+    for i in range(baris):
+        teks = teks + "*"
+    print(teks)`} />
+
+Ubah `range(baris)` menjadi `range(tinggi - baris + 1)` dan lihat segitiganya terbalik.
+
+## `break` di loop dalam
+
+`break` hanya menghentikan loop **tempat ia berada**. Kalau ada di loop dalam, hanya loop dalam
+yang berhenti. Loop luar tetap lanjut ke putaran berikutnya:
+
+<Playground initialCode={`for baris in range(1, 4):
+    for kolom in range(1, 6):
+        if kolom == 3:
+            break
+        print(baris, kolom)
+    print("Baris", baris, "selesai")`} />
+
+Setiap baris berhenti di kolom 3, tapi ketiga baris tetap dicetak.
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Denah kursi kelas"
+  steps={[
+    "Jalankan dengan `2` baris dan `3` kursi. Baris 2 ikut membawa kursi baris 1.",
+    "Lihat di mana `teks = ''` ditulis. Teks itu hanya dikosongkan sekali, sebelum loop luar.",
+    "Pindahkan baris itu ke dalam loop luar, tepat sebelum loop dalam, supaya setiap baris mulai dari teks kosong.",
+    "Jalankan lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`baris = int(input("Jumlah baris: "))
+kursi = int(input("Kursi per baris: "))
+
+teks = ""
+for b in range(1, baris + 1):
+    for k in range(1, kursi + 1):
+        teks = teks + f" {b}-{k}"
+    print(f"Baris {b}:{teks}")
+`}
+  tests={[
+    { input: ["2", "3"], output: "Baris 1: 1-1 1-2 1-3\nBaris 2: 2-1 2-2 2-3" },
+    { input: ["3", "1"], output: "Baris 1: 1-1\nBaris 2: 2-1\nBaris 3: 3-1" },
+    { input: ["1", "4"], output: "Baris 1: 1-1 1-2 1-3 1-4" },
+  ]}
+  hints={[
+    "Kalau hanya ada satu baris, programnya sudah benar. Kesalahannya baru terlihat mulai baris kedua.",
+    "Isi loop luar dimulai dengan `teks = ''`, lalu loop dalam, lalu `print`.",
+  ]}
+  solution={`baris = int(input("Jumlah baris: "))
+kursi = int(input("Kursi per baris: "))
+
+for b in range(1, baris + 1):
+    teks = ""
+    for k in range(1, kursi + 1):
+        teks = teks + f" {b}-{k}"
+    print(f"Baris {b}:{teks}")`}
+  reflect="Tes ketiga hanya punya satu baris, dan program awalnya sudah lulus tes itu. Kenapa tes dengan lebih dari satu baris penting untuk loop bersarang?"
+>
+
+Wali kelas ingin mencetak denah kursi. Program meminta jumlah baris dan jumlah kursi per baris,
+lalu mencetak setiap baris dengan kode kursi `baris-kursi`. Untuk 2 baris dan 3 kursi:
+
+```
+Baris 1: 1-1 1-2 1-3
+Baris 2: 2-1 2-2 2-3
+```
+
+Program di bawah hasilnya salah mulai baris kedua. Perbaiki.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Segitiga angka"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3"], output: "1\n1 2\n1 2 3\nTotal angka: 6" },
+    { input: ["4"], output: "1\n1 2\n1 2 3\n1 2 3 4\nTotal angka: 10" },
+    { input: ["1"], output: "1\nTotal angka: 1" },
+  ]}
+  hints={[
+    "Loop luar untuk baris 1 sampai tinggi. Loop dalam berjalan dari 1 sampai nomor baris itu.",
+    "Bangun teks setiap baris dengan `teks = teks + f'{angka} '`, lalu cetak dengan `teks.strip()` supaya spasi di akhir hilang.",
+    "Untuk total, siapkan penghitung sebelum loop luar dan tambah 1 di loop dalam.",
+  ]}
+  solution={`tinggi = int(input("Tinggi: "))
+total = 0
+
+for baris in range(1, tinggi + 1):
+    teks = ""
+    for angka in range(1, baris + 1):
+        teks = teks + f"{angka} "
+        total += 1
+    print(teks.strip())
+
+print("Total angka:", total)`}
+  reflect="Dengan tinggi 100, berapa total angkanya? Bisakah kamu menghitungnya tanpa menjalankan program?"
+>
+
+Adikmu sedang belajar berhitung. Minta tinggi segitiga, lalu cetak segitiga angka: baris ke-1
+berisi `1`, baris ke-2 berisi `1 2`, dan seterusnya (angka dipisah satu spasi). Terakhir, cetak
+berapa banyak angka yang tercetak. Untuk tinggi `3`:
+
+```
+1
+1 2
+1 2 3
+Total angka: 6
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Loop luar berjalan 4 kali dan loop dalam 5 kali. Berapa kali isi loop dalam dijalankan?",
+      options: ["9", "20", "5"],
+      answer: 1,
+      explanation: "Loop dalam berjalan penuh (5 kali) untuk setiap putaran luar: 4 x 5 = 20.",
+    },
+    {
+      question: "Di dalam loop bersarang, nilai variabel loop dalam saat loop luar masuk ke putaran berikutnya adalah...",
+      options: ["Lanjut dari nilai terakhir", "Mulai lagi dari awal", "Tidak berubah"],
+      answer: 1,
+      explanation: "Loop dalam dijalankan ulang dari awal di setiap putaran luar.",
+    },
+    {
+      question: "break ditulis di dalam loop dalam. Apa yang terjadi saat break dijalankan?",
+      options: ["Kedua loop berhenti", "Hanya loop dalam yang berhenti", "Program berhenti"],
+      answer: 1,
+      explanation: "break hanya keluar dari loop tempat ia berada. Loop luar lanjut ke putaran berikutnya.",
+    },
+    {
+      question: "for b in range(1, 4): for i in range(b): ... Berapa kali isi loop dalam dijalankan?",
+      options: ["6", "9", "3"],
+      answer: 0,
+      explanation: "Loop dalam berjalan 1, 2, lalu 3 kali, karena bergantung pada b: 1 + 2 + 3 = 6.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Loop bersarang adalah loop di dalam loop. Loop dalam berjalan penuh untuk setiap putaran loop luar.
+- Total putaran isi loop dalam = putaran luar × putaran dalam.
+- Pola tabel: loop luar untuk baris, loop dalam untuk kolom, dan kosongkan teks di awal setiap baris.
+- Loop dalam boleh memakai variabel loop luar, misalnya untuk segitiga.
+- `break` di loop dalam hanya menghentikan loop dalam.

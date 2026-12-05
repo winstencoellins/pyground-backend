@@ -1,0 +1,297 @@
+---
+title: Skill Check
+slug: checkpoint-auth
+stage: 6
+module: Authentication with Flask-Login
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Solve 3 problems without help to test what you know about authentication with Flask-Login.
+---
+
+# Skill Check: Authentication with Flask-Login
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Account sign-up"
+  tests={[
+    { input: ["budi", "secret123"], output: `201 Account created
+200 Welcome, budi` },
+    { input: ["sari", "teh12345"], output: `400 Username already taken
+401 Wrong username or password` },
+    { input: ["rina", "short"], output: `400 Password must be at least 8 characters
+401 Wrong username or password` },
+    { input: ["sari", "kopi12345"], output: `400 Username already taken
+200 Welcome, sari` },
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+
+def find_user(username):
+    return db.session.execute(db.select(User).filter_by(username=username)).scalars().first()
+
+@app.post("/signup")
+def signup():
+    username = request.form["username"]
+    password = request.form["password"]
+    if find_user(username):
+        return "Username already taken", 400
+    if len(password) < 8:
+        return "Password must be at least 8 characters", 400
+    db.session.add(User(username=username, password_hash=generate_password_hash(password)))
+    db.session.commit()
+    return "Account created", 201
+
+@app.post("/login")
+def login():
+    user = find_user(request.form["username"])
+    if user is None or not check_password_hash(user.password_hash, request.form["password"]):
+        return "Wrong username or password", 401
+    return "Welcome, " + user.username
+
+with app.app_context():
+    db.create_all()
+    db.session.add(User(username="sari", password_hash=generate_password_hash("kopi12345")))
+    db.session.commit()
+
+client = app.test_client()
+data = {"username": input("Username: "), "password": input("Password: ")}
+r = client.post("/signup", data=data)
+print(r.status_code, r.get_data(as_text=True))
+r = client.post("/login", data=data)
+print(r.status_code, r.get_data(as_text=True))`}
+  reflect="Sari's sign-up is refused, yet logging in with her real password still works. Why check for a duplicate username before saving, when the column is already unique?"
+>
+
+Write, from scratch, a sign-up and login app that keeps accounts in an in-memory SQLite database.
+
+- The `User` model has the columns `id`, `username` (required, no duplicates) and
+  `password_hash`. When the program starts, save the user `sari` with the password `kopi12345`
+  (store its hash).
+- `POST /signup` reads `username` and `password` from the form, in this order:
+  - a username that already exists gets `Username already taken` with status 400;
+  - a password shorter than 8 characters gets `Password must be at least 8 characters` with
+    status 400;
+  - otherwise save the new user with the hash of their password and reply with
+    `Account created` and status 201.
+- `POST /login` replies with `Welcome, <username>` if the username and password match. If not,
+  or the username doesn't exist, reply with `Wrong username or password` and status 401.
+
+At the bottom, read the username with `input("Username: ")`, then the password with
+`input("Password: ")`. Send both to `/signup`, then to `/login`. For each response, print
+`print(r.status_code, r.get_data(as_text=True))`. For the input `budi` and `secret123`, the
+output is:
+
+```
+201 Account created
+200 Welcome, budi
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Only your own report card"
+  tests={[
+    { input: ["sari", "kopi12345", "sari"], output: `Login: 200
+200
+Report sari: average 90.0` },
+    { input: ["sari", "kopi12345", "budi"], output: `Login: 200
+403` },
+    { input: ["budi", "teh12345", "budi"], output: `Login: 200
+200
+Report budi: average 67.5` },
+    { input: ["budi", "kopi12345", "budi"], output: `Login: 401
+401` },
+    { input: ["andi", "kopi12345", "sari"], output: `Login: 401
+401` },
+  ]}
+  solution={`from flask import Flask, request, abort
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "report-secret"
+login_manager = LoginManager(app)
+
+accounts = {"sari": generate_password_hash("kopi12345"), "budi": generate_password_hash("teh12345")}
+scores = {"sari": [88, 92], "budi": [70, 65]}
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User(user_id)
+
+@app.post("/login")
+def login():
+    username = request.form["username"]
+    if username not in accounts or not check_password_hash(accounts[username], request.form["password"]):
+        return "Wrong username or password", 401
+    login_user(User(username))
+    return "Logged in"
+
+@app.get("/report/<username>")
+@login_required
+def report(username):
+    if username != current_user.id:
+        abort(403)
+    s = scores[username]
+    return f"Report {username}: average {sum(s) / len(s)}"
+
+username = input("Username: ")
+password = input("Password: ")
+owner = input("Report of: ")
+client = app.test_client()
+r = client.post("/login", data={"username": username, "password": password})
+print("Login:", r.status_code)
+r = client.get("/report/" + owner)
+print(r.status_code)
+if r.status_code == 200:
+    print(r.get_data(as_text=True))`}
+  reflect="Not logged in gets 401, while logged in but opening someone else's report gets 403. What's the difference between those two answers for the user?"
+>
+
+A school puts report cards online. Each student may only see their own. Without a database,
+accounts are kept in the dict `accounts` (username to password hash): `sari` with the password
+`kopi12345` and `budi` with the password `teh12345`. The scores are in the dict
+`scores = {"sari": [88, 92], "budi": [70, 65]}`.
+
+- Use Flask-Login. The `User` class only needs to inherit from `UserMixin` and have an `id`
+  attribute holding the username.
+- `POST /login` checks the username and password from the form. If they're right, log in and
+  reply with `Logged in`. If they're wrong, or the username doesn't exist, reply with
+  `Wrong username or password` and status 401.
+- `GET /report/<username>` is only for logged-in users. If the username in the path isn't the
+  user who is logged in, reply with `403` using `abort`. Otherwise reply with e.g.
+  `Report sari: average 90.0` (the average of all their scores).
+
+At the bottom, read the username, the password and whose report to open with three `input()`
+calls. Log in, then print `print("Login:", r.status_code)`. Open `/report/<owner>`, print its
+status code, and if the status is 200, also print its content. For the input `sari`,
+`kopi12345` and `sari`, the output is:
+
+```
+Login: 200
+200
+Report sari: average 90.0
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Back to where you were"
+  tests={[
+    { input: ["kopi12345", "/schedule"], output: `302 /login?next=%2Fnotes
+302 /schedule
+Lecture notes of sari` },
+    { input: ["kopi12345", "https://fake-site.com"], output: `302 /login?next=%2Fnotes
+302 /notes
+Lecture notes of sari` },
+    { input: ["kopi12345", "//fake-site.com"], output: `302 /login?next=%2Fnotes
+302 /notes
+Lecture notes of sari` },
+    { input: ["teh12345", "/schedule"], output: `302 /login?next=%2Fnotes
+401 Wrong username or password
+Login form` },
+  ]}
+  solution={`from flask import Flask, request, redirect, url_for
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "notes-secret"
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+accounts = {"sari": generate_password_hash("kopi12345")}
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return "Login form"
+    username = request.form["username"]
+    if username not in accounts or not check_password_hash(accounts[username], request.form["password"]):
+        return "Wrong username or password", 401
+    login_user(User(username))
+    target = request.args.get("next", "")
+    if not target.startswith("/") or target.startswith("//"):
+        target = url_for("notes")
+    return redirect(target)
+
+@app.get("/notes")
+@login_required
+def notes():
+    return "Lecture notes of " + current_user.id
+
+password = input("Password: ")
+target = input("next: ")
+client = app.test_client()
+r = client.get("/notes")
+print(r.status_code, r.headers["Location"])
+r = client.post("/login", query_string={"next": target}, data={"username": "sari", "password": password})
+if r.status_code == 302:
+    print(r.status_code, r.headers["Location"])
+else:
+    print(r.status_code, r.get_data(as_text=True))
+print(client.get("/notes", follow_redirects=True).get_data(as_text=True))`}
+  reflect="Without the next check, a login link made by a prankster could send sari to a fake site right after she types her password. Why is that the moment she's easiest to fool?"
+>
+
+A lecture-notes app wants to send users back to the page they were trying to open once they log
+in, without letting anyone abuse that to send people to another site. Accounts are kept in the
+dict `accounts`, holding one user `sari` with the password `kopi12345` (store its hash). The
+`User` class only needs to inherit from `UserMixin` and have an `id` attribute holding the
+username.
+
+- Set `login_view` to the login view, so visitors who aren't logged in are redirected there.
+- `GET /login` replies with `Login form`. `POST /login` checks the username and password. If
+  they're wrong, reply with `Wrong username or password` and status 401. If they're right, log in
+  and redirect to the `next` query string, **as long as** it starts with `/` but not `//`.
+  Otherwise (including when there's no `next`), redirect to the notes page.
+- `GET /notes` is only for logged-in users, and replies with `Lecture notes of <username>`.
+
+At the bottom, read the password with `input("Password: ")` and the `next` value with
+`input("next: ")`. With the test client:
+
+1. Open `/notes`, then print its status code and its `Location` header.
+2. Send `POST /login` with `query_string={"next": ...}` and a form holding the username `sari`
+   and the password from the input. If the status is 302, print the status code and its
+   `Location`. If not, print the status code and its content.
+3. Open `/notes` with `follow_redirects=True` and print its content.
+
+For the input `kopi12345` and `/schedule`, the output is:
+
+```
+302 /login?next=%2Fnotes
+302 /schedule
+Lecture notes of sari
+```
+
+</Exercise>

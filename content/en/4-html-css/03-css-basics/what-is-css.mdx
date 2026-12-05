@@ -1,0 +1,321 @@
+---
+title: What Is CSS?
+slug: what-is-css
+stage: 4
+module: CSS Basics
+order: 1
+isFree: true
+estimatedMinutes: 15
+description: Learn how a CSS rule is built and how to connect a style.css file to your HTML page.
+---
+
+# What Is CSS?
+
+HTML marks up content: this is a heading, this is a paragraph. But HTML doesn't decide how things
+**look**: colors, font sizes, spacing. That's the job of **CSS** (*Cascading Style Sheets*). If
+HTML is the frame and the furniture of a house, CSS is the paint and the decoration.
+
+The editor below has two tabs: `index.html` and `style.css`. Open the `style.css` tab, change
+`teal` to `crimson`, and watch the heading change color.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>The best fried rice in the village.</p>
+  </body>
+</html>`} css={`h1 {
+  color: teal;
+}`} />
+
+## Anatomy of a CSS rule
+
+A CSS file is made of **rules**. Every rule has two parts:
+
+```css
+h1 {
+  color: teal;
+  font-size: 40px;
+}
+```
+
+- The **selector** (`h1`) picks which elements the rule applies to. Here: every `<h1>`.
+- Inside the curly braces are **declarations**, each one `property: value;`.
+- `color` and `font-size` are **properties**; `teal` and `40px` are their **values**.
+- Every declaration ends with a **semicolon** `;`.
+
+| Part | Example | Meaning |
+| --- | --- | --- |
+| Selector | `h1` | Which elements |
+| Property | `color` | What to change |
+| Value | `teal` | What to change it to |
+
+<Callout type="warning">
+  Forgot a semicolon or misspelled a property? Just like HTML, CSS shows no error. The browser
+  quietly skips any declaration it doesn't understand. If a style doesn't show up, check the
+  spelling and the semicolons.
+</Callout>
+
+## Connecting style.css to the page
+
+A `style.css` file isn't used automatically. The HTML page has to **ask for it** with a
+`<link>` tag inside `<head>`:
+
+```html
+<link rel="stylesheet" href="style.css">
+```
+
+- `rel="stylesheet"` means: this file holds styles for the page.
+- `href="style.css"` is the file name, just like the `href` of a link.
+
+Watch this page being built step by step:
+
+<PageTrace
+  caption="index.html asks for style.css with a <link>, and then every rule in style.css changes how the page looks."
+  steps={[
+    {
+      say: "A plain HTML page. There's no CSS yet, so the browser uses its default look: black on white, nothing fancy.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Open every day from 7 a.m.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Add <link rel=\"stylesheet\" href=\"style.css\"> inside <head>. Nothing changes yet, because style.css is still empty.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Open every day from 7 a.m.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Now write the first rule in style.css: every <h1> is teal. The page that links it changes right away.",
+      css: `h1 {
+  color: teal;
+}`,
+    },
+    {
+      say: "A second rule, for body, gives the whole page a cream background.",
+      css: `h1 {
+  color: teal;
+}
+
+body {
+  background-color: cornsilk;
+}`,
+    },
+  ]}
+/>
+
+Try deleting the `<link>` line in this editor. Every style disappears, even though `style.css`
+is still there.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Open every day from 7 a.m.</p>
+  </body>
+</html>`} css={`/* The warung's main color */
+h1 {
+  color: teal;
+}
+
+body {
+  background-color: cornsilk;
+}`} />
+
+## Why a separate file?
+
+You could write styles right on a tag, like `<h1 style="color: teal">`. But imagine Bu Sari's
+warung has 10 pages. To change the color you'd have to edit 10 files. With one `style.css` that
+every page links, you change one line.
+
+Keeping content (HTML) and looks (CSS) apart also makes both easier to read. Later in Flask,
+`style.css` lives in the `static/` folder and is linked with the very same `<link>`.
+
+## Comments
+
+Text between `/*` and `*/` is a **comment**: a note for humans that the browser ignores. It does
+the same job as `#` in Python.
+
+```css
+/* The warung's main color */
+h1 {
+  color: teal;
+}
+```
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Connect the warung's styles"
+  steps={[
+    "In `index.html`, inside `<head>`, add `<link rel=\"stylesheet\" href=\"style.css\">`.",
+    "Open the `style.css` tab. The `h1` rule is already there. Add a new rule for `p` with `color: gray;`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>The best fried rice in the village.</p>
+  </body>
+</html>`}
+  files={{ "style.css": `h1 {
+  color: teal;
+}
+` }}
+  checks={[
+    { name: "`<h1>` is `teal` (so `style.css` is connected)", selector: "h1", style: { color: "teal" } },
+    { name: "`<p>` is `gray`", selector: "p", style: { color: "gray" } },
+  ]}
+  hints={[
+    "The `<link>` tag goes inside `<head>`, for example right below `<title>`.",
+    "Write the new rule below the `h1` rule: `p { color: gray; }`, with the curly braces and the semicolon.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>The best fried rice in the village.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `h1 {
+  color: teal;
+}
+
+p {
+  color: gray;
+}` }}
+  reflect="The `h1` rule was in `style.css` before you added the `<link>`. Why wasn't the heading teal yet?"
+>
+
+Bu Sari already has a page and a `style.css` file, but the colors don't show. Connect the two,
+then make the paragraph gray.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="School canteen notice board"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>School Canteen</title>
+  </head>
+  <body>
+    <h1>School Canteen</h1>
+    <p>Chicken soto is on today.</p>
+  </body>
+</html>`}
+  files={{ "style.css": `` }}
+  checks={[
+    { name: "The `body` background is `lightyellow`", selector: "body", style: { "background-color": "lightyellow" } },
+    { name: "`<h1>` is `darkgreen`", selector: "h1", style: { color: "darkgreen" } },
+    { name: "`<p>` is `brown`", selector: "p", style: { color: "brown" } },
+  ]}
+  hints={[
+    "Remember: without `<link rel=\"stylesheet\" href=\"style.css\">` in `<head>`, no rule applies.",
+    "You need three rules: one for `body`, one for `h1`, one for `p`.",
+    "Background color uses the `background-color` property; text color uses `color`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>School Canteen</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>School Canteen</h1>
+    <p>Chicken soto is on today.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  background-color: lightyellow;
+}
+
+h1 {
+  color: darkgreen;
+}
+
+p {
+  color: brown;
+}` }}
+  reflect="You wrote three separate rules. If the canteen wants a different heading color tomorrow, how many lines need to change?"
+>
+
+Brighten up the canteen's notice board. Write the styles in `style.css` (still empty) and
+connect it to the page: the whole page's background `lightyellow`, the heading `darkgreen`, the
+paragraph `brown`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "In the rule h1 { color: teal; }, which part is the property?",
+      options: ["h1", "color", "teal"],
+      answer: 1,
+      explanation: "h1 is the selector, color is the property, teal is the value.",
+    },
+    {
+      question: "style.css has correct rules, but the page doesn't change. What's the most likely cause?",
+      options: ["The browser doesn't support CSS", "index.html has no <link rel=\"stylesheet\" href=\"style.css\">", "CSS rules must be written inside <body>"],
+      answer: 1,
+      explanation: "A CSS file is only used when the page asks for it with a <link> inside <head>.",
+    },
+    {
+      question: "How do you write a comment in CSS?",
+      options: ["# note", "<!-- note -->", "/* note */"],
+      answer: 2,
+      explanation: "CSS uses /* ... */. # is Python, <!-- --> is HTML.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **CSS** controls how a page looks; HTML holds the content.
+- A CSS rule: a `selector`, then curly braces holding `property: value;` declarations.
+- `style.css` only applies when `<head>` contains `<link rel="stylesheet" href="style.css">`.
+- One CSS file can serve many pages, so a style changes in one place.
+- CSS comments go between `/*` and `*/`.

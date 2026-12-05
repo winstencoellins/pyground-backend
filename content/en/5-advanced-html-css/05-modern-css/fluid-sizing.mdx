@@ -1,0 +1,435 @@
+---
+title: Fluid Sizing and Container Queries
+slug: fluid-sizing
+stage: 5
+module: Modern CSS
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Make font sizes and spacing adapt to the screen with clamp(), min(), and max(), keep image shapes with aspect-ratio, and use container queries.
+---
+
+# Fluid Sizing and Container Queries
+
+In Stage 4 you made pages responsive with media queries: "from 600px wide, the heading becomes
+48px". It works, but the size **jumps**. At 599px the heading is small, at 600px it's
+suddenly big.
+
+Modern CSS has a smoother way: sizes that **flow** with the screen width, without a single
+media query.
+
+## `clamp()`: small, ideal, large
+
+`clamp()` takes three values:
+
+```css
+h1 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+}
+```
+
+- **minimum** `1.75rem`: however small the screen, never smaller than this,
+- **ideal** `5vw`: 5% of the screen width, so it grows with the screen,
+- **maximum** `3rem`: however big the screen, it stops here.
+
+The `vw` unit means percent of the screen width (viewport width): `1vw` = 1% of the screen
+width. On a 400px screen, `5vw` = 20px, so the minimum wins: 28px. On a 900px screen,
+`5vw` = 45px, which is between the limits, so 45px it is. On a 1400px screen, `5vw` = 70px,
+too big, so the maximum wins: 48px.
+
+Switch the preview below between the monitor icon (960px) and the phone icon (375px). The heading
+and its spacing resize gently with the screen width instead of jumping:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <section class="hero">
+      <h1>Bu Sari's Warung</h1>
+      <p>Home cooking since 1998.</p>
+    </section>
+  </body>
+</html>`} css={`.hero {
+  background-color: #ccfbf1;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  margin: 0;
+}`} />
+
+## `min()` and `max()`
+
+Sometimes you only need one limit:
+
+- `min(100%, 40rem)` picks the **smaller** one. `width: min(100%, 40rem)` means "as wide as
+  the container, but at most 40rem". This one line replaces `width: 100%` plus
+  `max-width: 40rem`.
+- `max(1rem, 3vw)` picks the **larger** one: "3% of the screen width, but at least 1rem".
+
+## `aspect-ratio`: shapes that hold
+
+`aspect-ratio: 16 / 9` keeps an element at 16 by 9, whatever its width. An image at `100%`
+width no longer looks squashed or too tall. Add `object-fit: cover` so the image is cropped
+neatly instead of stretched.
+
+```css
+.photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+```
+
+## Container queries: adapting to the container, not the screen
+
+A media query asks: "how wide is the **screen**?" But a card can sit in a wide main column or
+a narrow sidebar, on the same screen. What matters to that card is the width of its
+**container**.
+
+That's a **container query**. It takes two steps:
+
+1. Mark the container with `container-type: inline-size;`.
+2. Write `@container (min-width: 30rem) { ... }`. Its rules apply when the **nearest** marked
+   container is at least 30rem wide.
+
+Watch the same card in two different containers:
+
+<PageTrace
+  caption="A media query looks at the screen. A container query looks at the container, so the same card can look different in a wide column and in a sidebar."
+  steps={[
+    {
+      say: "A wide main column and a narrow sidebar, each holding the same card. Image on top, text below.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="layout">
+      <main class="wrap">
+        <div class="card">
+          <img src="https://placehold.co/64x48" alt="Fried rice" width="64" height="48">
+          <p>Special fried rice with a fried egg.</p>
+        </div>
+      </main>
+      <aside class="wrap">
+        <div class="card">
+          <img src="https://placehold.co/64x48" alt="Iced tea" width="64" height="48">
+          <p>Fresh sweet iced tea.</p>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>`,
+      css: `.layout {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 16px;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "container-type: inline-size marks both columns as containers whose width can be queried. Nothing looks different yet.",
+      css: `.layout {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 16px;
+}
+
+.wrap {
+  container-type: inline-size;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "@container (min-width: 10rem): the card in the main column is wide enough, so its image and text sit side by side. The sidebar card stays stacked.",
+      css: `.layout {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 16px;
+}
+
+.wrap {
+  container-type: inline-size;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}
+
+@container (min-width: 10rem) {
+  .card {
+    display: flex;
+    gap: 12px;
+  }
+}`,
+    },
+  ]}
+/>
+
+With a media query, both cards would change together, because the screen is the same. With a
+container query, each card adapts to its own spot.
+
+| | Media query | Container query |
+| --- | --- | --- |
+| Asks about | The screen width | The nearest container's width |
+| Good for | Page layout (columns, navbar) | Components used in many places (cards) |
+| Setup | None | `container-type: inline-size` on the container |
+
+<Callout type="info">
+  Check answer looks at your page in a frame about 900px wide. At that width, `5vw` = 45px. You
+  don't need to work that out yourself: just write the values the problem asks for.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A fluid hero"
+  steps={[
+    "In `h1`, change `font-size: 2rem;` to `font-size: clamp(1.75rem, 5vw, 3rem);`.",
+    "In `.hero`, change `padding: 16px;` to `padding: clamp(1rem, 4vw, 3rem);`.",
+    "In `.photo`, add `aspect-ratio: 16 / 9;` and `object-fit: cover;`.",
+    "In `.content`, add `width: min(100%, 40rem);` so the text doesn't get too wide.",
+    "Click Check answer, then switch the preview to the phone view to watch everything flow.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <section class="hero">
+      <div class="content">
+        <h1>Bu Sari's Warung</h1>
+        <p>Home cooking since 1998. Order in the app or drop by.</p>
+      </div>
+      <img class="photo" src="https://placehold.co/800x600" alt="The front of Bu Sari's warung">
+    </section>
+  </body>
+</html>`}
+  files={{ "style.css": `.hero {
+  background-color: #ccfbf1;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+.photo {
+  width: 100%;
+}
+
+.content {
+}` }}
+  checks={[
+    { name: "`h1` uses `font-size: clamp(1.75rem, 5vw, 3rem)`", selector: "h1", style: { "font-size": "clamp(1.75rem, 5vw, 3rem)" } },
+    { name: "`.hero` uses `padding: clamp(1rem, 4vw, 3rem)`", selector: ".hero", style: { "padding-top": "clamp(1rem, 4vw, 3rem)", "padding-left": "clamp(1rem, 4vw, 3rem)" } },
+    { name: "`.photo` is shaped `16 / 9`", selector: ".photo", style: { "aspect-ratio": "16 / 9", "object-fit": "cover" } },
+    { name: "`.content` uses `width: min(100%, 40rem)`", selector: ".content", style: { width: "min(100%, 40rem)" } },
+  ]}
+  hints={[
+    "The order in `clamp()` is always: minimum, ideal, maximum.",
+    "`aspect-ratio` is written with a slash: `16 / 9`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <section class="hero">
+      <div class="content">
+        <h1>Bu Sari's Warung</h1>
+        <p>Home cooking since 1998. Order in the app or drop by.</p>
+      </div>
+      <img class="photo" src="https://placehold.co/800x600" alt="The front of Bu Sari's warung">
+    </section>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.hero {
+  background-color: #ccfbf1;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+}
+
+.photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.content {
+  width: min(100%, 40rem);
+}` }}
+  reflect="The original image is 800x600 (4 by 3), but it shows as 16 by 9. Which part disappears, and which property decides that?"
+>
+
+The hero section of Bu Sari's page looks good on a laptop, but the heading is too big on a
+phone and the photo is too tall. Make the sizes fluid.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A card that knows its place"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="layout">
+      <main class="wrap">
+        <div class="card">
+          <img src="https://placehold.co/64x48" alt="Green pandan sponge cake" width="64" height="48">
+          <p>Soft pandan sponge cake, great for arisan.</p>
+        </div>
+      </main>
+      <aside class="wrap">
+        <div class="card">
+          <img src="https://placehold.co/64x48" alt="Klepon rolled in grated coconut" width="64" height="48">
+          <p>Klepon filled with palm sugar.</p>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.layout {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 16px;
+}
+
+.card {
+  background-color: #fce7f3;
+  padding: 12px;
+}` }}
+  checks={[
+    { name: "Both `.wrap` elements use `container-type: inline-size`", selector: ".wrap", count: 2, style: { "container-type": "inline-size" } },
+    { name: "The card in the main column is side by side (`display: flex`)", selector: "main .card", style: { display: "flex" } },
+    { name: "The gap between image and text in the main column is `12px`", selector: "main .card", style: { "column-gap": "12px" } },
+    { name: "The sidebar card stays stacked (`display: block`)", selector: "aside .card", style: { display: "block" } },
+  ]}
+  hints={[
+    "A media query won't work here: the screen is the same for both cards.",
+    "Mark `.wrap` with `container-type: inline-size;`, then put the `.card` rule inside `@container (min-width: 10rem) { }`.",
+    "In the preview, the main column is about 180px wide (more than 10rem = 160px); the sidebar is only 120px.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="layout">
+      <main class="wrap">
+        <div class="card">
+          <img src="https://placehold.co/64x48" alt="Green pandan sponge cake" width="64" height="48">
+          <p>Soft pandan sponge cake, great for arisan.</p>
+        </div>
+      </main>
+      <aside class="wrap">
+        <div class="card">
+          <img src="https://placehold.co/64x48" alt="Klepon rolled in grated coconut" width="64" height="48">
+          <p>Klepon filled with palm sugar.</p>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.layout {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 16px;
+}
+
+.wrap {
+  container-type: inline-size;
+}
+
+.card {
+  background-color: #fce7f3;
+  padding: 12px;
+}
+
+@container (min-width: 10rem) {
+  .card {
+    display: flex;
+    gap: 12px;
+  }
+}` }}
+  reflect="Try replacing `@container` with `@media (min-width: 10rem)`. Why does the sidebar card go side by side too, and get cramped?"
+>
+
+Bu Rina uses the same cake card in the main column and in the sidebar. In a container at least
+`10rem` wide, the card's image and text sit side by side with a `12px` gap. In a narrower
+container, the card stays stacked. Both columns are on the same screen, so you need a container
+query.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What font size does font-size: clamp(1rem, 5vw, 2rem) give on a 1000px-wide screen? (1rem = 16px)",
+      options: ["16px", "32px", "50px"],
+      answer: 1,
+      explanation: "5vw on a 1000px screen is 50px. That's above the 2rem (32px) maximum, so 32px is used.",
+    },
+    {
+      question: "What does width: min(100%, 40rem) mean?",
+      options: ["Always 40rem", "As wide as the container, but at most 40rem", "At least 40rem"],
+      answer: 1,
+      explanation: "min() picks the smaller value. In a narrow container 100% is smaller, in a wide one 40rem is.",
+    },
+    {
+      question: "The same card is used in a wide column and a narrow sidebar. You want it to adapt to where it sits. What do you use?",
+      options: ["A media query", "A container query", "aspect-ratio"],
+      answer: 1,
+      explanation: "A media query looks at the screen, which is the same for both cards. A container query looks at each container's width.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `clamp(min, ideal, max)` makes a size flow with the screen, with a lower and upper limit.
+- `min()` picks the smallest value, `max()` the largest. `width: min(100%, 40rem)` is very common.
+- `aspect-ratio: 16 / 9` keeps an element's shape; `object-fit: cover` crops the image neatly.
+- Container queries: `container-type: inline-size` on the container, then `@container (min-width: ...)`.
+- Media queries for page layout, container queries for components used in many places.

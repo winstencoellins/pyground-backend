@@ -54,6 +54,22 @@ for kata in kalimat.split():
     hitung_kata[kata] = hitung_kata.get(kata, 0) + 1
 print(hitung_kata)`} />
 
+<CodeTrace caption="Perhatikan dictionary jumlah bertambah setiap putaran loop." code={`pesanan = ["es teh", "kopi", "es teh"]
+jumlah = {}
+for minuman in pesanan:
+    jumlah[minuman] = jumlah.get(minuman, 0) + 1
+print(jumlah)`} steps={[
+  { line: 1, say: "Ada tiga pesanan, dan es teh muncul dua kali.", vars: { pesanan: "['es teh', 'kopi', 'es teh']" } },
+  { line: 2, say: "Penghitung dimulai kosong karena belum ada yang dihitung.", vars: { jumlah: "{}" } },
+  { line: 3, say: "Loop mengambil pesanan pertama.", vars: { minuman: "'es teh'" } },
+  { line: 4, say: "es teh belum jadi kunci, jadi get memberi 0, lalu 0 + 1 disimpan.", vars: { jumlah: "{'es teh': 1}" } },
+  { line: 3, say: "Loop mengambil pesanan kedua.", vars: { minuman: "'kopi'" } },
+  { line: 4, say: "kopi juga baru, jadi mulai dari 0 + 1.", vars: { jumlah: "{'es teh': 1, 'kopi': 1}" } },
+  { line: 3, say: "Loop mengambil pesanan ketiga, es teh lagi.", vars: { minuman: "'es teh'" } },
+  { line: 4, say: "Kali ini es teh sudah ada, jadi get memberi 1, dan 1 + 1 = 2 disimpan.", vars: { jumlah: "{'es teh': 2, 'kopi': 1}" } },
+  { line: 5, say: "Pesanan habis, jadi loop selesai dan hasil hitungannya ditampilkan.", out: "{'es teh': 2, 'kopi': 1}" },
+]} />
+
 ## List berisi dictionary
 
 Data dunia nyata sering berbentuk **list berisi dictionary**: setiap dictionary adalah satu
@@ -114,16 +130,107 @@ print(f"{'Total':<24}Rp{total:>8}")`} />
 
 ## Latihan
 
-Hitung berapa siswa yang memilih setiap ekskul, lalu tampilkan hasilnya satu per baris.
-
-<Playground initialCode={`pilihan = ["futsal", "musik", "futsal", "pramuka", "musik", "futsal"]
+<Exercise
+  type="guided"
+  title="Rekap pilihan ekskul"
+  steps={[
+    "Jalankan dengan `futsal musik futsal pramuka musik futsal`. Setiap ekskul tertulis 1, karena nilainya selalu ditimpa dengan 1.",
+    "Pakai pola penghitung: ambil hitungan lama dengan `jumlah.get(ekskul, 0)`, lalu tambah 1.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`pilihan = input("Pilihan siswa: ").split()
 jumlah = {}
 
-# 1. Loop pilihan dan hitung dengan jumlah.get(ekskul, 0) + 1
+for ekskul in pilihan:
+    jumlah[ekskul] = 1
 
-# 2. Loop jumlah.items() dan cetak "futsal: 3" dan seterusnya
+for ekskul, total in jumlah.items():
+    print(f"{ekskul}: {total}")
+`}
+  tests={[
+    { input: ["futsal musik futsal pramuka musik futsal"], output: "futsal: 3\nmusik: 2\npramuka: 1" },
+    { input: ["pramuka pramuka"], output: "pramuka: 2" },
+    { input: ["musik"], output: "musik: 1" },
+  ]}
+  hints={[
+    "`jumlah[ekskul] + 1` akan `KeyError` saat ekskul itu pertama kali muncul. `get()` dengan nilai bawaan 0 mencegahnya.",
+    "`jumlah[ekskul] = jumlah.get(ekskul, 0) + 1`",
+  ]}
+  solution={`pilihan = input("Pilihan siswa: ").split()
+jumlah = {}
 
-print(jumlah)`} />
+for ekskul in pilihan:
+    jumlah[ekskul] = jumlah.get(ekskul, 0) + 1
+
+for ekskul, total in jumlah.items():
+    print(f"{ekskul}: {total}")`}
+  reflect="Urutan hasilnya sama dengan urutan ekskul pertama kali muncul. Bagaimana cara mencetaknya sesuai abjad?"
+>
+
+Ketua OSIS mengetik pilihan ekskul semua siswa dalam satu baris, dipisah spasi. `split()` memecah
+baris itu menjadi list. Program seharusnya mencetak berapa siswa yang memilih setiap ekskul:
+
+```
+futsal: 3
+musik: 2
+pramuka: 1
+```
+
+Tapi semua hitungannya 1. Perbaiki.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Rekap penjualan warung"
+  starter={`# Tulis programmu di sini
+harga = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
+`}
+  tests={[
+    { input: ["nasi goreng", "es teh", "nasi goreng", "selesai"], output: "nasi goreng: 2 porsi, Rp30,000\nes teh: 1 porsi, Rp4,000\nTotal: Rp34,000" },
+    { input: ["mie ayam", "bakso", "mie ayam", "selesai"], output: "bakso tidak ada di menu\nmie ayam: 2 porsi, Rp24,000\nTotal: Rp24,000" },
+    { input: ["selesai"], output: "Total: Rp0" },
+  ]}
+  hints={[
+    "Hitung porsi setiap menu dengan pola penghitung: `porsi[menu] = porsi.get(menu, 0) + 1`.",
+    "Cek dulu `menu in harga` sebelum menghitung. Kalau tidak ada, cetak pesannya lalu `continue`.",
+    "Setelah loop, telusuri `porsi.items()`, hitung pendapatan setiap menu, dan jumlahkan untuk total.",
+  ]}
+  solution={`harga = {"nasi goreng": 15000, "mie ayam": 12000, "es teh": 4000}
+porsi = {}
+
+while True:
+    menu = input("Pesanan: ")
+    if menu == "selesai":
+        break
+    if menu not in harga:
+        print(menu, "tidak ada di menu")
+        continue
+    porsi[menu] = porsi.get(menu, 0) + 1
+
+total = 0
+for menu, jumlah in porsi.items():
+    pendapatan = jumlah * harga[menu]
+    total = total + pendapatan
+    print(f"{menu}: {jumlah} porsi, Rp{pendapatan:,}")
+print(f"Total: Rp{total:,}")`}
+  reflect="Kenapa ada dua dictionary, `harga` dan `porsi`? Bisakah keduanya digabung, dan apakah hasilnya lebih mudah dibaca?"
+>
+
+Harga menu sudah tersedia di editor. Program terus meminta pesanan (satu porsi setiap kali)
+sampai diketik `selesai`. Pesanan yang tidak ada di menu langsung dijawab misalnya
+`bakso tidak ada di menu` dan tidak dihitung.
+
+Setelah itu cetak rekap setiap menu yang terjual, sesuai urutan pertama kali dipesan, lalu
+totalnya:
+
+```
+nasi goreng: 2 porsi, Rp30,000
+es teh: 1 porsi, Rp4,000
+Total: Rp34,000
+```
+
+</Exercise>
 
 ## Kuis
 

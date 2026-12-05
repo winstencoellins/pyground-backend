@@ -1,0 +1,166 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-box-model
+stage: 4
+module: Box Model
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Box Model."
+---
+
+# Uji Kemampuan: Box Model
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada pemeriksaan tersembunyi: semua syarat tertulis di soal dan di daftar cek.
+- Tulis halaman lengkap di `index.html` dan gayanya di tab `style.css`. Jangan lupa `<link>` yang menyambungkan keduanya.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Kartu anggota arisan"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada elemen dengan `class=\"kartu\"`", selector: ".kartu" },
+    { name: "`.kartu` memakai `box-sizing: border-box`", selector: ".kartu", style: { "box-sizing": "border-box" } },
+    { name: "`.kartu` punya padding `16px` di semua sisi", selector: ".kartu", style: { "padding-top": "16px", "padding-right": "16px", "padding-bottom": "16px", "padding-left": "16px" } },
+    { name: "Border atas `.kartu` bergaris penuh (`solid`) dan berwarna `purple`", selector: ".kartu", style: { "border-top-style": "solid", "border-top-color": "purple" } },
+    { name: "Border bawah `.kartu` juga `solid` dan `purple`", selector: ".kartu", style: { "border-bottom-style": "solid", "border-bottom-color": "purple" } },
+    { name: "Sudut `.kartu` membulat `10px`", selector: ".kartu", style: { "border-top-left-radius": "10px" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kartu Arisan</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="kartu">
+      <h1>Bu Sari</h1>
+      <p>Anggota arisan RT 05, nomor 12.</p>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `* {
+  box-sizing: border-box;
+}
+
+.kartu {
+  padding: 16px;
+  border: 2px solid purple;
+  border-radius: 10px;
+}` }}
+  reflect="Kalau kartunya diberi `width: 300px`, berapa lebar yang terlihat di layar dengan `border-box`, dan berapa tanpa `border-box`?"
+>
+
+Buat kartu anggota arisan: sebuah elemen dengan class `kartu` berisi nama anggota dan satu
+keterangan (isinya bebas).
+
+- Kartu memakai `box-sizing: border-box`.
+- Padding `16px` di semua sisi.
+- Border di semua sisi: tebal `2px`, garis penuh, warna `purple`.
+- Sudut membulat `10px`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pengumuman RT di tengah"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada `<main>` dengan `max-width: 480px`", selector: "main", style: { "max-width": "480px" } },
+    { name: "`<main>` punya padding atas-bawah `12px` dan kiri-kanan `24px`", selector: "main", style: { "padding-top": "12px", "padding-bottom": "12px", "padding-left": "24px", "padding-right": "24px" } },
+    { name: "Ada dua paragraf `<p>` di dalam `<main>`", selector: "main p", count: 2 },
+    { name: "Paragraf di dalam `<main>` punya `margin-bottom: 20px`", selector: "main p", style: { "margin-bottom": "20px" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pengumuman RT</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>Pengumuman RT 05</h1>
+      <p>Kerja bakti hari Minggu pukul 07.00.</p>
+      <p>Bawa sapu dan kantong sampah masing-masing.</p>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+main p {
+  margin-bottom: 20px;
+}` }}
+  reflect="Kamu menulis `margin: 0 auto`. Nilai `0` dipakai untuk sisi mana, dan `auto` untuk sisi mana?"
+>
+
+Buat pengumuman kerja bakti RT. Isinya dibungkus `<main>` yang berupa kolom di tengah
+halaman, dengan judul dan **dua** paragraf.
+
+- `<main>` selebar paling besar `480px`, dan berada di tengah halaman.
+- Padding `<main>` `12px` atas-bawah dan `24px` kiri-kanan.
+- Setiap paragraf di dalam `<main>` punya jarak bawah `20px`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Deretan tombol kategori"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada `<nav>` berisi empat tautan `<a>`", selector: "nav a", count: 4 },
+    { name: "Tautan di `nav` selebar `100px` (butuh `display: inline-block`)", selector: "nav a", style: { width: "100px" } },
+    { name: "Tautan di `nav` punya `margin-right: 8px`", selector: "nav a", style: { "margin-right": "8px" } },
+    { name: "Ada satu tautan dengan `class=\"sembunyi\"`", selector: "nav a.sembunyi", count: 1 },
+    { name: "`.sembunyi` tidak tampil", selector: ".sembunyi", style: { display: "none" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kategori</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <nav>
+      <a href="#">Makanan</a>
+      <a href="#">Minuman</a>
+      <a href="#">Camilan</a>
+      <a class="sembunyi" href="#">Promo</a>
+    </nav>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `nav a {
+  display: inline-block;
+  width: 100px;
+  margin-right: 8px;
+  padding: 8px;
+  background-color: teal;
+  color: white;
+  text-align: center;
+}
+
+.sembunyi {
+  display: none;
+}` }}
+  reflect="`nav a` terdiri dari dua selektor elemen, `.sembunyi` dari satu class. Mana yang lebih kuat? Apakah Promo tetap tersembunyi kalau aturan `.sembunyi` ditulis sebelum `nav a`?"
+>
+
+Buat deretan tombol kategori untuk warung: `<nav>` berisi **empat** tautan `<a>`.
+
+- Setiap tautan berjajar ke samping dan selebar `100px`.
+- Setiap tautan punya jarak kanan `8px`.
+- Kategori `Promo` belum dibuka: beri tautannya class `sembunyi` dan sembunyikan.
+
+</Exercise>

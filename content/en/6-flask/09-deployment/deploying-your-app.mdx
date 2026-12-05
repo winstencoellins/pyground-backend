@@ -1,0 +1,322 @@
+---
+title: Deploying Your App
+slug: deploying-your-app
+stage: 6
+module: Deployment
+order: 2
+isFree: false
+estimatedMinutes: 15
+description: Push your code to GitHub, connect it to a hosting platform, set environment variables and a start command, then read the logs when something goes wrong.
+---
+
+# Deploying Your App
+
+Your app is ready for production. Now it's time to make it reachable from the internet, with an
+address you can share with your friends.
+
+The easiest way for beginners is a **PaaS** (Platform as a Service), such as Render or Railway.
+You don't have to manage a server yourself. You just tell the platform:
+
+1. **where the code is**: a GitHub repository;
+2. **how to install packages**: usually `pip install -r requirements.txt`;
+3. **how to run the app** (the start command): `gunicorn "app:create_app()"`;
+4. **environment variables**: `SECRET_KEY`, `DATABASE_URL`, and so on.
+
+The platform then installs the packages, runs the start command, and gives you a web address.
+Every time you push new code, the platform usually redeploys automatically.
+
+<Callout type="info">
+  Every platform has its own screens and menu names, and they can change at any time. The steps
+  in this lesson are deliberately generic. For the details, follow the Flask (or Python) deploy
+  guide in your chosen platform's official documentation, including its pricing and usage limits.
+</Callout>
+
+## A deploy-ready project layout
+
+<FileTree>
+{`mynotes/
+├── app.py              # holds create_app()
+├── templates/
+│   ├── base.html
+│   └── notes.html
+├── static/
+│   └── style.css
+├── requirements.txt    # includes gunicorn and psycopg2-binary
+├── .gitignore          # .venv/, .env, __pycache__/, *.db
+└── .env                # only on your laptop, never pushed`}
+</FileTree>
+
+## Step 1: test before you deploy
+
+Finding bugs on your laptop is much easier than on a server. Before deploying, check that the
+main page opens. Many people also add a small `/health` route that always answers "ok". Some
+platforms can be set up to call a route like this regularly to check that your app is still
+alive.
+
+<CodeTrace caption="A request to /health goes into the view, and its JSON comes back to the test client." code={`from flask import Flask
+app = Flask(__name__)
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+client = app.test_client()
+response = client.get("/health")
+print(response.status_code)
+print(response.get_json())`} steps={[
+  { line: 3, say: "The /health route is registered. The function doesn't run yet." },
+  { line: 6, say: "The test client plays the platform checking on your app." },
+  { line: 7, say: "GET /health is sent. Flask matches the path and calls health()." },
+  { line: 5, say: "The view returns a dictionary. Flask turns it into a JSON response." },
+  { line: 8, say: "The response is back in the test client. Status 200 means the app is healthy.", vars: { "response.status_code": "200" }, out: "200" },
+  { line: 9, say: "The JSON body is read back into a dictionary.", out: "{'status': 'ok'}" },
+]} />
+
+Test several pages at once with a loop. This is called a **smoke test**: a quick test to make
+sure nothing is "smoking" before you switch the app on for everyone.
+
+<Playground initialCode={`from flask import Flask
+
+def create_app():
+    app = Flask(__name__)
+
+    @app.get("/")
+    def index():
+        return "MyNotes"
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    return app
+
+client = create_app().test_client()
+for path in ["/", "/health", "/page-that-does-not-exist"]:
+    print(path, client.get(path).status_code)`} />
+
+Then run it with gunicorn on your laptop (Linux or macOS), exactly as it will run on the server:
+
+<TerminalBlock command={`gunicorn "app:create_app()"`} />
+
+If you see `Listening at: http://127.0.0.1:8000`, open that address in your browser. If it fails
+here, it will fail on the server too.
+
+## Step 2: push to GitHub
+
+Make sure `.gitignore` already lists `.env`, `.venv/`, and your local database file, then:
+
+<TerminalBlock command="git init" />
+
+<TerminalBlock command="git add ." />
+
+<TerminalBlock command="git status" />
+
+Read the `git status` output carefully. If `.env` or `.venv/` is in the list, stop and fix
+`.gitignore` first.
+
+<TerminalBlock command={`git commit -m "MyNotes ready to deploy"`} />
+
+Create a new repository on GitHub, then connect it and push (replace the address with yours):
+
+<TerminalBlock command="git remote add origin https://github.com/your-username/mynotes.git" />
+
+<TerminalBlock command="git push -u origin main" />
+
+<Callout type="warning">
+  If you accidentally push your `SECRET_KEY` or database password, deleting the file isn't
+  enough, because its contents are still in the Git history. Treat the secret as leaked: create
+  a new key and change the database password.
+</Callout>
+
+## Step 3: connect the repository to the platform
+
+On the platform of your choice, create a new web app (often called a *web service*), then pick
+the GitHub repository from before. Fill in the settings:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn --bind 0.0.0.0:$PORT "app:create_app()"` |
+
+Many platforms tell your app which port to use through a `PORT` environment variable, and
+`0.0.0.0` means accepting connections from outside the machine, not just from the machine
+itself. Check your platform's documentation for the recommended start command. Some platforms
+can also read the start command from a file named `Procfile`:
+
+```
+web: gunicorn "app:create_app()"
+```
+
+You can also choose the Python version on the server. How you do that differs per platform, so
+check its documentation and pick the same version you use on your laptop.
+
+## Step 4: set environment variables
+
+In the app's settings page, find the *environment variables* section and fill in:
+
+| Name | Value |
+| --- | --- |
+| `SECRET_KEY` | the output of `secrets.token_hex(32)` |
+| `DATABASE_URL` | the connection URL of a PostgreSQL database |
+
+You can create the PostgreSQL database on the same platform or with a separate database
+provider. Once it's created, you get a connection URL you can copy into `DATABASE_URL`.
+
+One small trap: some providers give a URL that starts with `postgres://`, while recent versions
+of SQLAlchemy only accept `postgresql://`. Fix it in code to be safe:
+
+<Playground initialCode={`def fix_url(url):
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql://", 1)
+    return url
+
+print(fix_url("postgres://rina:secret@db.example.com:5432/mynotes"))
+print(fix_url("postgresql://rina:secret@db.example.com:5432/mynotes"))
+print(fix_url("sqlite:///mynotes.db"))`} />
+
+The `1` in `replace` means only the first occurrence is replaced.
+
+The tables in a new database don't exist yet. A simple way to create them is to call
+`db.create_all()` inside `create_app()`, as in the Application Factory lesson. It only creates
+tables that don't exist yet, so it's safe to call every time the app starts.
+
+This isn't a complete program but the shape of `create_app()` in your `app.py`. That file already
+has `import os`, `from flask import Flask`, `db = SQLAlchemy()`, your models, and the `fix_url`
+function above. Your routes stay inside the factory, before `return app`:
+
+```python
+def create_app():
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+    app.config["SQLALCHEMY_DATABASE_URI"] = fix_url(
+        os.environ.get("DATABASE_URL", "sqlite:///mynotes.db")
+    )
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+    return app
+```
+
+`os.environ["SECRET_KEY"]` is written without `.get()` on purpose: if you forget to set it, the
+app fails to start right away with a `KeyError` instead of quietly running with a weak key. On
+your laptop, set `SECRET_KEY` with `export` in the terminal (as in the Structuring Your App
+module) or in a `.env` file.
+
+Try the difference yourself:
+
+<Playground initialCode={`import os
+from flask import Flask
+
+def create_app():
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+    return app
+
+os.environ.pop("SECRET_KEY", None)  # pretend we forgot to set SECRET_KEY
+try:
+    create_app()
+except KeyError as error:
+    print("The app failed to start, environment variable not set:", error)
+
+os.environ["SECRET_KEY"] = "long-key-from-the-server"
+app = create_app()
+print("Started. Debug:", app.debug)`} />
+
+## Step 5: deploy and read the logs
+
+Once the settings are saved, the platform starts building and running your app. You can follow
+along on the **logs** page. There are two kinds of logs that matter:
+
+- **Build log**: the output of `pip install`. If it fails here, usually a package name is
+  misspelled or a version isn't available.
+- **Runtime log**: everything your app prints while it runs, including error tracebacks.
+
+Whatever your app writes to its output (with `print` or the `logging` module) shows up in the
+runtime log. Flask's `app.logger` uses the `logging` module:
+
+<Playground initialCode={`import logging
+import sys
+from flask import Flask, request
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+
+app = Flask(__name__)
+
+@app.post("/login")
+def login():
+    username = request.form.get("username", "")
+    if username != "rina":
+        app.logger.warning("Failed login for %s", username)
+        return "Failed", 401
+    app.logger.info("Successful login for %s", username)
+    return "OK"
+
+client = app.test_client()
+client.post("/login", data={"username": "rina"})
+client.post("/login", data={"username": "dodi"})`} />
+
+`logging.basicConfig` sets where log messages are written (`stream=sys.stdout`, the normal
+output), the minimum level, and their format: `%(levelname)s` is replaced by the level name and
+`%(message)s` by the message. Inside a message, `%s` is filled with the next argument, so
+`app.logger.warning("Failed login for %s", username)` writes `Failed login for dodi`.
+
+Without `logging.basicConfig(level=logging.INFO)`, Python only shows messages at `WARNING` level
+and above, so the `info` message wouldn't appear.
+
+Some errors that often show up on a first deploy:
+
+| Message in the log | Likely cause |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'gunicorn'` | `gunicorn` isn't in `requirements.txt` |
+| `Failed to find attribute` | The module or function name in the start command is wrong |
+| `KeyError: 'SECRET_KEY'` | The environment variable isn't set |
+| `Can't load plugin: sqlalchemy.dialects:postgres` | The database URL starts with `postgres://` |
+| A 500 page in the browser | Read the traceback in the runtime log to find the failing line |
+
+<Callout type="tip">
+  If the app works on your laptop but fails on the server, compare three things: the packages in
+  `requirements.txt`, the environment variables, and the start command. Almost every first-deploy
+  problem is in one of those three.
+</Callout>
+
+## Once it's online
+
+Open the address the platform gives you, then try logging in and adding a note. Platforms
+usually provide HTTPS for that address already. Whenever you fix something, just commit and
+push, and the platform deploys the new version.
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does a PaaS do with the start command?",
+      options: ["Runs it to start your app", "Stores it as documentation", "Runs it once when the repository is created"],
+      answer: 0,
+      explanation: "After the packages are installed, the platform runs the start command, for example gunicorn, to start the app.",
+    },
+    {
+      question: "The log shows KeyError: 'SECRET_KEY'. What's the right fix?",
+      options: ["Write SECRET_KEY directly in app.py", "Set the SECRET_KEY environment variable in the platform's settings", "Turn on debug mode"],
+      answer: 1,
+      explanation: "The app reads the key from the environment. Set its value on the platform, not in the code.",
+    },
+    {
+      question: "You accidentally pushed a .env file with your database password. What should you do?",
+      options: ["Just delete .env and push again", "Change the database password and the key, because the contents are still in the Git history", "Nothing, if the repository is new"],
+      answer: 1,
+      explanation: "Git history keeps the old version of the file. A secret that has been pushed must be treated as leaked and replaced.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A PaaS such as Render or Railway needs four things: a repository, a build command, a start
+  command, and environment variables.
+- Test the app on your laptop first: a smoke test with the test client, then run it with gunicorn.
+- Check `git status` before committing so `.env` and `.venv/` don't get pushed.
+- The start command is usually `gunicorn --bind 0.0.0.0:$PORT "app:create_app()"`, but check
+  your platform's documentation.
+- Set `SECRET_KEY` and `DATABASE_URL` in the platform's settings, and change `postgres://` to
+  `postgresql://` if needed.
+- When something goes wrong, read the build log and the runtime log. The answer is almost always
+  there.

@@ -88,6 +88,23 @@ else:
 diskon = subtotal * persen_diskon // 100
 print(f"Diskon {persen_diskon}%: Rp{diskon:,}")`} />
 
+<CodeTrace caption="Perhatikan syarat mana yang True, dan bagaimana persen_diskon menentukan besar diskon." code={`subtotal = 69000
+if subtotal >= 100000:
+    persen_diskon = 10
+elif subtotal >= 50000:
+    persen_diskon = 5
+else:
+    persen_diskon = 0
+diskon = subtotal * persen_diskon // 100
+print(f"Diskon {persen_diskon}%: Rp{diskon:,}")`} steps={[
+  { line: 1, say: "Belanjaannya Rp69.000.", vars: { subtotal: "69000" } },
+  { line: 2, say: "69.000 belum sampai 100.000, jadi syaratnya False dan diskon 10% dilewati.", vars: { "subtotal >= 100000": "False" } },
+  { line: 4, say: "69.000 sudah lebih dari 50.000, jadi syarat ini True.", vars: { "subtotal >= 50000": "True" } },
+  { line: 5, say: "Pembeli dapat diskon 5%. Blok else tidak dijalankan.", vars: { persen_diskon: "5" } },
+  { line: 8, say: "69000 * 5 = 345000, lalu // 100 memberi 3450. Pembagian bulat supaya tidak ada sen.", vars: { diskon: "3450" } },
+  { line: 9, say: "f-string memasukkan persen dan diskon, dan :, menambah pemisah ribuan.", out: "Diskon 5%: Rp3,450" },
+]} />
+
 Kenapa `// 100` dan bukan `/ 100`? Supaya hasilnya tetap bilangan bulat. Rupiah tidak punya sen.
 
 ## Langkah 4: kartu member

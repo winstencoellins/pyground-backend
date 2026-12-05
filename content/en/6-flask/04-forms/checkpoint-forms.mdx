@@ -1,0 +1,312 @@
+---
+title: Skill Check
+slug: checkpoint-forms
+stage: 6
+module: Forms
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Solve 3 problems without help to test what you know about forms.
+---
+
+# Skill Check: Forms
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Order an iced tea"
+  tests={[
+    { input: ["Sari", "boba,cheese"], output: `200
+Iced tea for Sari: boba, cheese (Rp9000)` },
+    { input: ["  Budi ", ""], output: `200
+Iced tea for Budi: no toppings (Rp5000)` },
+    { input: ["   ", "jelly"], output: `400
+Name is required` },
+    { input: ["Rina", "jelly,chocolate"], output: `400
+Topping chocolate is not available` },
+  ]}
+  solution={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/order")
+def order():
+    name = request.form.get("name", "").strip()
+    toppings = request.form.getlist("topping")
+    if not name:
+        return "Name is required", 400
+    for t in toppings:
+        if t not in ["boba", "jelly", "cheese"]:
+            return f"Topping {t} is not available", 400
+    total = 5000 + 2000 * len(toppings)
+    listed = "no toppings"
+    if toppings:
+        listed = ", ".join(toppings)
+    return f"Iced tea for {name}: {listed} (Rp{total})"
+
+client = app.test_client()
+name = input("Name: ")
+text = input("Toppings: ")
+toppings = [t for t in text.split(",") if t]
+r = client.post("/order", data={"name": name, "topping": toppings})
+print(r.status_code)
+print(r.get_data(as_text=True))`}
+  reflect="The form in the browser only shows the boba, jelly and cheese checkboxes. Why does the server still need to reject other toppings?"
+>
+
+The iced tea stall outside school takes orders through a form. An iced tea costs Rp5000, and
+each topping adds Rp2000. The only toppings are `boba`, `jelly` and `cheese`, picked with
+checkboxes that are all named `topping`.
+
+Write a `POST /order` route that reads the `name` field and every `topping`:
+
+- Clean the name with `.strip()`. If it's empty, reply with `Name is required` and status 400.
+- If a topping isn't available, reply with e.g. `Topping chocolate is not available` and
+  status 400.
+- If everything is fine, reply with `Iced tea for <name>: <toppings separated by ", "> (Rp<total>)`.
+  With no toppings, write `no toppings` in place of the list.
+
+At the bottom, read the name with `input("Name: ")` and the toppings with `input("Toppings: ")`
+(comma-separated, may be empty). Send the form with the test client, with the toppings as a
+list, then print the status code and the response content. For the input `Sari` and
+`boba,cheese`, the output is:
+
+```
+200
+Iced tea for Sari: boba, cheese (Rp9000)
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Class fund"
+  tests={[
+    { input: ["Sari", "10000"], output: `200 /
+Fund: Rp60000 | success: Sari paid Rp10000
+Fund: Rp60000` },
+    { input: ["Budi", "50000"], output: `200 /
+Fund: Rp100000 | success: Budi paid Rp50000 | info: Fund target reached!
+Fund: Rp100000` },
+    { input: ["Rina", "abc"], output: `400 /pay
+Invalid amount
+Fund: Rp50000` },
+    { input: ["Dewi", "0"], output: `400 /pay
+Invalid amount
+Fund: Rp50000` },
+    { input: ["  ", "5000"], output: `400 /pay
+Name is required
+Fund: Rp50000` },
+  ]}
+  solution={`from flask import Flask, request, redirect, url_for, flash, get_flashed_messages
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "fund-secret"
+fund = {"total": 50000}
+
+@app.get("/")
+def home():
+    text = f"Fund: Rp{fund['total']}"
+    for category, message in get_flashed_messages(with_categories=True):
+        text += f" | {category}: {message}"
+    return text
+
+@app.post("/pay")
+def pay():
+    name = request.form.get("name", "").strip()
+    amount = request.form.get("amount", "")
+    if not name:
+        return "Name is required", 400
+    if not amount.isdigit() or int(amount) == 0:
+        return "Invalid amount", 400
+    fund["total"] += int(amount)
+    flash(f"{name} paid Rp{amount}", "success")
+    if fund["total"] >= 100000:
+        flash("Fund target reached!", "info")
+    return redirect(url_for("home"))
+
+client = app.test_client()
+name = input("Name: ")
+amount = input("Amount: ")
+r = client.post("/pay", data={"name": name, "amount": amount}, follow_redirects=True)
+print(r.status_code, r.request.path)
+print(r.get_data(as_text=True))
+print(client.get("/").get_data(as_text=True))`}
+  reflect="The last line of the output no longer shows the success message. What would happen if the treasurer pressed refresh after paying, if /pay didn't use a redirect?"
+>
+
+The class treasurer records the class fund with an app. The fund starts at Rp50000, stored in
+the dictionary `fund = {"total": 50000}`. Write an app with a `SECRET_KEY` and two routes:
+
+- `GET /` (view `home`) replies with `Fund: Rp<total>`, then for every flash message waiting, adds
+  ` | <category>: <message>`.
+- `POST /pay` reads the `name` and `amount` fields:
+  - Clean the name with `.strip()`. If it's empty, reply with `Name is required` and status 400.
+  - If the amount isn't a positive whole number, reply with `Invalid amount` and status 400.
+  - If everything is fine, add it to the fund, flash `<name> paid Rp<amount>` with the category
+    `success`, then redirect to `home`. If the fund is now Rp100000 or more, also flash
+    `Fund target reached!` with the category `info` before redirecting.
+
+At the bottom, read the name with `input("Name: ")` and the amount with `input("Amount: ")`, then
+send them to `/pay` with `follow_redirects=True`. Print the status code and the path of the last
+page (`r.request.path`) on one line, then the page content. Finally, open `/` once more and print
+its content. For the input `Sari` and `10000`, the output is:
+
+```
+200 /
+Fund: Rp60000 | success: Sari paid Rp10000
+Fund: Rp60000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Competition sign-up"
+  files={{ "templates/base.html": "", "templates/signup.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["Rina", "20"], output: `400
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign Up</title>
+</head>
+<body>
+<h1>Quiz Competition</h1>
+<p class="error">Age must be 12 to 18</p>
+<form method="post">
+<input name="name" value="Rina">
+<input name="age" value="20">
+<button>Sign up</button>
+</form>
+</body>
+</html>` },
+    { input: ["", "abc"], output: `400
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign Up</title>
+</head>
+<body>
+<h1>Quiz Competition</h1>
+<p class="error">Name is required</p>
+<p class="error">Age must be 12 to 18</p>
+<form method="post">
+<input name="name" value="">
+<input name="age" value="abc">
+<button>Sign up</button>
+</form>
+</body>
+</html>` },
+    { input: ["Sari", "15"], output: `200
+Sari is registered for the quiz competition` },
+    { input: ["  Budi ", "12"], output: `200
+Budi is registered for the quiz competition` },
+  ]}
+  solution={`from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    name = request.form.get("name", "").strip()
+    age = request.form.get("age", "")
+    errors = []
+    if request.method == "POST":
+        if not name:
+            errors.append("Name is required")
+        if not age.isdigit() or int(age) < 12 or int(age) > 18:
+            errors.append("Age must be 12 to 18")
+        if not errors:
+            return f"{name} is registered for the quiz competition"
+    status = 400 if errors else 200
+    return render_template("signup.html", errors=errors, name=name, age=age), status
+
+client = app.test_client()
+name = input("Name: ")
+age = input("Age: ")
+r = client.post("/signup", data={"name": name, "age": age})
+print(r.status_code)
+print(r.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}SMA 3 Student Council{% endblock %}</title>
+  </head>
+  <body>
+    {% block content %}{% endblock %}
+  </body>
+</html>`, "templates/signup.html": `{% extends "base.html" %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+  <h1>Quiz Competition</h1>
+  {% for e in errors %}
+  <p class="error">{{ e }}</p>
+  {% endfor %}
+  <form method="post">
+    <input name="name" value="{{ name }}">
+    <input name="age" value="{{ age }}">
+    <button>Sign up</button>
+  </form>
+{% endblock %}` }}
+  reflect="Why are the name and age the user already typed sent back to the form? Imagine the form had ten fields and only one was wrong."
+>
+
+The student council opens sign-ups for a quiz competition for students aged 12 to 18. Write one
+`/signup` route for `GET` and `POST` that reads the `name` field (cleaned with `.strip()`) and
+the `age` field.
+
+- On `POST`, collect every error, in this order: `Name is required` if the name is empty, and
+  `Age must be 12 to 18` if the age isn't a whole number or is outside 12 to 18.
+- If there are no errors, reply with `<name> is registered for the quiz competition`.
+- If there are errors (and on `GET`), render `signup.html` with every error and the values typed
+  so far. The status is 400 if there are errors, 200 if not.
+
+The templates:
+
+- **`templates/base.html`**: a complete HTML page (`lang="en"`, `<meta charset="utf-8">`) with a
+  `title` block (default `SMA 3 Student Council`) inside `<title>`, and a `content` block as the
+  only thing in `<body>`.
+- **`templates/signup.html`** extends `base.html`, with the title `Sign Up`. It holds
+  `<h1>Quiz Competition</h1>`, one `<p class="error">` per error, then a `<form method="post">`
+  with `<input name="name" value="...">`, `<input name="age" value="...">` and
+  `<button>Sign up</button>`, each on its own line.
+
+At the bottom, read the name with `input("Name: ")` and the age with `input("Age: ")`, send
+`POST /signup` with the test client, then print the status code and the response content. For
+the input `Rina` and `20`, the output is:
+
+```
+400
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign Up</title>
+</head>
+<body>
+<h1>Quiz Competition</h1>
+<p class="error">Age must be 12 to 18</p>
+<form method="post">
+<input name="name" value="Rina">
+<input name="age" value="20">
+<button>Sign up</button>
+</form>
+</body>
+</html>
+```
+
+</Exercise>

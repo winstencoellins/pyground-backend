@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { render } from "@react-email/render";
-import { authEmail, receiptEmail } from "../src/emails";
+import { authEmail, expiryEmail, receiptEmail } from "../src/emails";
 import { sendEmail } from "../src/emails/send";
 
 const realFetch = globalThis.fetch;
@@ -69,6 +69,13 @@ describe("templates (both languages)", () => {
     expect(en).toContain("Payments are processed by Trixync.");
     expect(en).toContain("23 December 2026");
     expect(en).toContain("Supported by Trixync");
+  });
+
+  it("expiry: the renew button opens the billing page (there is no /pricing route)", async () => {
+    for (const kind of ["expiresSoon", "expiresToday"] as const) {
+      const html = await render(expiryEmail(kind, user("ID"), new Date()).react);
+      expect(html).toContain(`href="${process.env.WEB_URL}/billing"`);
+    }
   });
 
   it("unknown user locale falls back to Indonesian", () => {

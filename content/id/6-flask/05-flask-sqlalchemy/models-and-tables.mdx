@@ -1,0 +1,433 @@
+---
+title: Model dan Tabel
+slug: models-and-tables
+stage: 6
+module: Database dengan Flask-SQLAlchemy
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Simpan data aplikasi Flask di database dengan mendefinisikan model sebagai class Python.
+---
+
+# Model dan Tabel
+
+Daftar tugas di modul formulir disimpan di list biasa. Begitu aplikasi dimulai ulang, semua
+isinya hilang. Aplikasi sungguhan menyimpan data di **database**, supaya data tetap ada dan
+bisa dicari dengan cepat.
+
+Database relasional menyimpan data dalam **tabel**: setiap baris adalah satu data (satu buku),
+setiap kolom adalah satu atribut (judul, penulis, harga). Untuk berbicara dengannya, biasanya
+dipakai bahasa SQL. Kabar baiknya, dengan **Flask-SQLAlchemy** kamu cukup menulis class Python.
+
+## ORM: class menjadi tabel
+
+Flask-SQLAlchemy adalah sebuah **ORM** (Object-Relational Mapper). Ia menerjemahkan:
+
+| Python | Database |
+| --- | --- |
+| class `Buku` | tabel `buku` |
+| atribut `judul = db.Column(...)` | kolom `judul` |
+| objek `Buku(judul="Bumi")` | satu baris di tabel |
+
+Kamu sudah kenal class dan objek dari Stage 3, jadi bagian paling sulitnya sudah kamu kuasai.
+
+## Menyiapkan Flask-SQLAlchemy
+
+Flask-SQLAlchemy adalah paket terpisah dari Flask. Di komputermu, buka terminal di folder
+proyek Flask-mu, aktifkan dulu virtual environment-nya (seperti di lesson Aplikasi Flask
+Pertama), lalu pasang paketnya. SQLAlchemy ikut terpasang otomatis:
+
+<TerminalBlock command="pip install flask-sqlalchemy" />
+
+Di playground, paket ini sudah tersedia. Lalu tiga langkah: atur alamat database, buat objek `db`, dan definisikan model.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis = db.Column(db.String(100))
+
+with app.app_context():
+    db.create_all()
+    print("Tabel sudah dibuat")
+
+print("Nama tabel:", Buku.__tablename__)
+print("Kolom:", [kolom.name for kolom in Buku.__table__.columns])`} />
+
+Baris demi baris:
+
+- `SQLALCHEMY_DATABASE_URI` adalah alamat database. `"sqlite://"` berarti database SQLite
+  **di memori**: cepat dan cocok untuk playground, tapi hilang saat program selesai.
+- `db = SQLAlchemy(app)` menghubungkan SQLAlchemy dengan aplikasimu.
+- Setiap model mewarisi `db.Model`. Nama tabel dibuat otomatis dari nama class: `Buku`
+  menjadi `buku`.
+- `db.create_all()` membuat semua tabel yang belum ada. Ia butuh **app context**, karena
+  harus tahu aplikasi (dan database) mana yang dimaksud. Di dalam request, Flask sudah
+  menyiapkan context itu, jadi `with app.app_context():` hanya perlu di luar view.
+- `Buku.__table__` adalah tabel yang dibuat SQLAlchemy dari class-mu, dan `.columns` berisi
+  kolom-kolomnya. Kita memakainya hanya untuk mengintip hasilnya.
+
+### Di komputermu: database di file
+
+Di komputermu, pakai file SQLite supaya data tetap tersimpan setelah server dimatikan. Ini
+`app.py` lengkap yang bisa kamu jalankan:
+
+```python
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///toko.db"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+
+with app.app_context():
+    db.create_all()
+
+@app.get("/")
+def beranda():
+    return "Database toko buku siap!"
+```
+
+<TerminalBlock command="flask --app app run --debug" output={` * Running on http://127.0.0.1:5000`} />
+
+`sqlite:///toko.db` (tiga garis miring) berarti file bernama `toko.db`. Flask-SQLAlchemy
+menaruhnya di folder `instance/` proyekmu dan membuat folder itu kalau belum ada. Untuk
+produksi, alamat ini bisa diganti ke PostgreSQL atau MySQL tanpa mengubah model.
+
+<FileTree>
+{`toko-buku/
+├── app.py
+└── instance/
+    └── toko.db`}
+</FileTree>
+
+## Tipe kolom
+
+Setiap kolom punya tipe. Yang paling sering dipakai:
+
+| Tipe | Isi | Contoh |
+| --- | --- | --- |
+| `db.Integer` | bilangan bulat | id, harga, stok |
+| `db.String(n)` | teks pendek, maksimal n karakter | judul, nama, email |
+| `db.Text` | teks panjang | sinopsis, isi catatan |
+| `db.Float` | bilangan desimal | rating |
+| `db.Boolean` | `True`/`False` | tersedia, selesai |
+
+Di SQLite, batas panjang `db.String(100)` tidak benar-benar dipaksakan; database lain seperti
+PostgreSQL dan MySQL memaksakannya. Tetap tulis batasnya, supaya model-mu siap dipindah ke
+database lain.
+
+`default=` memberi nilai otomatis kalau kolom itu tidak diisi saat data disimpan.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis = db.Column(db.String(100))
+    harga = db.Column(db.Integer, default=0)
+    rating = db.Column(db.Float)
+    sinopsis = db.Column(db.Text)
+    tersedia = db.Column(db.Boolean, default=True)
+
+with app.app_context():
+    db.create_all()
+    buku = Buku(judul="Laskar Pelangi", penulis="Andrea Hirata", harga=85000)
+    db.session.add(buku)
+    db.session.commit()
+    print(buku.id, buku.judul, buku.harga, buku.tersedia, buku.rating)`} />
+
+`id` terisi `1` sendiri, `tersedia` mengambil default `True`, dan `rating` yang tidak diisi
+menjadi `None` (di database: `NULL`).
+
+`db.session.add()` dan `db.session.commit()` dibahas lengkap di lesson berikutnya. Untuk
+sekarang, cukup tahu bahwa `commit()` adalah saat data benar-benar ditulis ke database.
+
+## Primary key
+
+Kolom dengan `primary_key=True` adalah **identitas unik** setiap baris, seperti NIM mahasiswa.
+Untuk kolom `db.Integer`, database mengisinya otomatis: 1, 2, 3, dan seterusnya. Hampir setiap
+model punya kolom `id` seperti ini.
+
+Ikuti satu request yang menyimpan buku baru, lalu perhatikan kapan `buku.id` terisi:
+
+<CodeTrace caption="id baru terisi setelah commit, karena database yang memberikannya." code={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+@app.post("/buku/<judul>")
+def tambah_buku(judul):
+    buku = Buku(judul=judul)
+    db.session.add(buku)
+    db.session.commit()
+    return f"Buku #{buku.id}: {buku.judul}"
+with app.app_context():
+    db.create_all()
+r = app.test_client().post("/buku/Bumi")
+print(r.get_data(as_text=True))`} steps={[
+  { line: 5, say: "db menghubungkan SQLAlchemy dengan aplikasi Flask." },
+  { line: 7, say: "Di dalam class Buku: kolom id adalah primary key berupa bilangan bulat." },
+  { line: 8, say: "Kolom judul berupa teks maksimal 100 karakter dan tidak boleh kosong." },
+  { line: 16, say: "Tabel buku dibuat di database, di dalam app context." },
+  { line: 17, say: "Test client mengirim POST ke /buku/Bumi." },
+  { line: 11, say: "View membuat objek Buku. Ini baru objek Python, belum ada di database, jadi id-nya masih None.", vars: { "buku.judul": "'Bumi'", "buku.id": "None" } },
+  { line: 12, say: "add() memasukkan objek ke session, semacam keranjang perubahan. id masih None.", vars: { "buku.id": "None" } },
+  { line: 13, say: "commit() menulis isi keranjang ke database. Database memberi id 1.", vars: { "buku.id": "1" } },
+  { line: 14, say: "View membalas dengan id dan judul buku yang baru tersimpan." },
+  { line: 18, say: "Kembali di program utama: variabel buku milik view sudah hilang.", vars: { "buku.judul": null, "buku.id": null }, out: "Buku #1: Bumi" },
+]} />
+
+## `nullable` dan `unique`: aturan di database
+
+`nullable=False` artinya kolom **wajib diisi**. `unique=True` artinya **tidak boleh ada dua
+baris** dengan nilai yang sama, cocok untuk ISBN, email, atau username.
+
+Aturan ini dijaga oleh database sendiri. Kalau dilanggar, `commit()` gagal dengan
+`IntegrityError`. Setelah gagal, panggil `db.session.rollback()` untuk membatalkan perubahan
+supaya session bisa dipakai lagi. Di contoh ini, `e.orig` adalah pesan error asli dari
+database, yang menyebut aturan dan kolom yang dilanggar.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import IntegrityError
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    isbn = db.Column(db.String(13), unique=True)
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Buku(judul="Bumi", isbn="9786020332956"))
+    db.session.commit()
+    print("Buku pertama tersimpan")
+
+    try:
+        db.session.add(Buku(isbn="9786020000000"))
+        db.session.commit()
+    except IntegrityError as e:
+        db.session.rollback()
+        print("Gagal:", e.orig)
+
+    try:
+        db.session.add(Buku(judul="Bumi (cetakan kedua)", isbn="9786020332956"))
+        db.session.commit()
+    except IntegrityError as e:
+        db.session.rollback()
+        print("Gagal:", e.orig)`} />
+
+<Callout type="tip">
+  Aturan database adalah lapis pengaman terakhir. Validasi formulir dari modul sebelumnya
+  tetap perlu, supaya pengguna mendapat pesan yang ramah, bukan error.
+</Callout>
+
+## Nama tabel dan `__repr__`
+
+Nama class dengan dua kata seperti `KategoriBuku` menjadi tabel `kategori_buku`. Kalau ingin
+nama lain, tulis `__tablename__` sendiri. Tambahkan juga `__repr__` supaya objek mudah dibaca
+saat di-`print`.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class KategoriBuku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nama = db.Column(db.String(50), unique=True, nullable=False)
+
+class Buku(db.Model):
+    __tablename__ = "daftar_buku"
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+
+    def __repr__(self):
+        return f"<Buku {self.judul}>"
+
+print(KategoriBuku.__tablename__)
+print(Buku.__tablename__)
+
+with app.app_context():
+    db.create_all()
+    buku = Buku(judul="Hujan")
+    print(buku)`} />
+
+## Di balik layar: SQL
+
+ORM tetap berbicara dengan database memakai SQL. Kamu bisa melihat perintah `CREATE TABLE`
+yang dibuat SQLAlchemy dari model-mu:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.schema import CreateTable
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    isbn = db.Column(db.String(13), unique=True)
+    tersedia = db.Column(db.Boolean, default=True)
+
+with app.app_context():
+    print(CreateTable(Buku.__table__).compile(db.engine))`} />
+
+Kamu tidak perlu menulis SQL ini sendiri, tapi ada baiknya tahu bentuknya. Suatu hari kamu
+pasti bertemu SQL saat membaca error atau mengecek database langsung.
+
+<Callout type="warning">
+  `db.create_all()` hanya membuat tabel yang **belum ada**. Kalau kamu menambah kolom ke model
+  yang tabelnya sudah ada di `toko.db`, tabel lama tidak ikut berubah. Di proyek sungguhan,
+  perubahan struktur tabel dikelola dengan **migration** memakai ekstensi **Flask-Migrate**
+  (`flask db migrate` lalu `flask db upgrade`). Saat belajar, cara paling gampang adalah
+  menghapus file database lalu menjalankan `create_all()` lagi.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Model tugas kuliah"
+  steps={[
+    "Import `Flask` dan `request` dari `flask`, dan `SQLAlchemy` dari `flask_sqlalchemy`. Buat `app = Flask(__name__)`.",
+    "Atur `app.config[\"SQLALCHEMY_DATABASE_URI\"] = \"sqlite://\"`, lalu buat `db = SQLAlchemy(app)`.",
+    "Buat class `Tugas(db.Model)` dengan tiga kolom: `id` (`db.Integer`, `primary_key=True`), `judul` (`db.String(100)`, `nullable=False`), dan `selesai` (`db.Boolean`, `default=False`).",
+    "Buat route `POST /tugas` dengan view `tambah_tugas`: buat `Tugas(judul=request.form[\"judul\"])`, lalu `db.session.add(...)` dan `db.session.commit()`.",
+    "View mengembalikan f-string `Tugas #{tugas.id}: {tugas.judul} (selesai: {tugas.selesai})`.",
+    "Di bawah view, buat tabelnya: `with app.app_context():` lalu `db.create_all()` di dalamnya.",
+    "Buat `client = app.test_client()`. Kirim POST dengan judul `Kerjakan PR matematika`, cetak isi response-nya, lalu lakukan hal yang sama untuk `Baca bab 3`. Klik Cek jawaban.",
+  ]}
+  tests={[
+    { output: `Tugas #1: Kerjakan PR matematika (selesai: False)
+Tugas #2: Baca bab 3 (selesai: False)` },
+  ]}
+  hints={[
+    "Satu kolom ditulis `nama = db.Column(tipe, aturan...)` di dalam class, dengan indentasi.",
+    "Urutan di view sama seperti di CodeTrace lesson ini: buat objek, `add`, `commit`, baru `return`. `id` baru terisi setelah `commit()`.",
+    "Mengirim formulir: `r = client.post(\"/tugas\", data={\"judul\": \"Kerjakan PR matematika\"})`, lalu `print(r.get_data(as_text=True))`.",
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    selesai = db.Column(db.Boolean, default=False)
+
+@app.post("/tugas")
+def tambah_tugas():
+    tugas = Tugas(judul=request.form["judul"])
+    db.session.add(tugas)
+    db.session.commit()
+    return f"Tugas #{tugas.id}: {tugas.judul} (selesai: {tugas.selesai})"
+
+with app.app_context():
+    db.create_all()
+
+client = app.test_client()
+r = client.post("/tugas", data={"judul": "Kerjakan PR matematika"})
+print(r.get_data(as_text=True))
+r = client.post("/tugas", data={"judul": "Baca bab 3"})
+print(r.get_data(as_text=True))`}
+  reflect="Kedua tugas tidak pernah diberi nilai selesai, tapi hasilnya False. Dari mana nilai itu datang, dan apa yang terjadi kalau default-nya tidak ditulis?"
+>
+
+Buat dari nol aplikasi daftar tugas kuliah yang menyimpan tugas di database (SQLite di
+memori). Model `Tugas` punya kolom `id`, `judul` (teks maksimal 100 karakter, wajib diisi), dan
+`selesai` (benar/salah, default `False`).
+
+Route `POST /tugas` menerima isian `judul`, menyimpan tugas baru, lalu membalas
+`Tugas #<id>: <judul> (selesai: <selesai>)`. Kirim dua tugas lewat test client dan cetak kedua
+response. Output-nya persis:
+
+```
+Tugas #1: Kerjakan PR matematika (selesai: False)
+Tugas #2: Baca bab 3 (selesai: False)
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Dalam ORM, satu objek Buku(judul=\"Bumi\") yang sudah disimpan sama dengan apa di database?",
+      options: ["Satu tabel", "Satu kolom", "Satu baris"],
+      answer: 2,
+      explanation: "Class menjadi tabel, atribut menjadi kolom, dan setiap objek menjadi satu baris.",
+    },
+    {
+      question: "Kolom email memakai unique=True. Apa yang terjadi saat menyimpan email yang sudah ada?",
+      options: ["Data lama tertimpa", "commit() gagal dengan IntegrityError", "Data baru disimpan dengan email kosong"],
+      answer: 1,
+      explanation: "Database menolak nilai kembar di kolom unique, sehingga commit() melempar IntegrityError.",
+    },
+    {
+      question: "Apa yang dicetak program ini?",
+      code: `class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100))
+
+with app.app_context():
+    db.create_all()
+    buku = Buku(judul="Hujan")
+    print(buku.id)
+    db.session.add(buku)
+    db.session.commit()
+    print(buku.id)`,
+      options: ["1 lalu 1", "None lalu 1", "0 lalu 1"],
+      answer: 1,
+      explanation: "Sebelum disimpan, objek belum punya id. Database memberi id 1 saat commit().",
+    },
+    {
+      question: "Kamu menambah kolom baru ke model, padahal tabelnya sudah ada di file database. Apa yang dilakukan db.create_all()?",
+      options: ["Menambah kolom baru ke tabel lama", "Tidak mengubah tabel yang sudah ada", "Menghapus tabel lalu membuat ulang"],
+      answer: 1,
+      explanation: "create_all() hanya membuat tabel yang belum ada. Perubahan struktur tabel ditangani migration, misalnya dengan Flask-Migrate.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Flask-SQLAlchemy adalah ORM: class menjadi tabel, atribut menjadi kolom, objek menjadi baris.
+- Atur `SQLALCHEMY_DATABASE_URI` (`"sqlite://"` di memori, `"sqlite:///toko.db"` di file), lalu
+  buat `db = SQLAlchemy(app)`.
+- Model mewarisi `db.Model`; kolom ditulis dengan `db.Column(tipe, ...)`.
+- `primary_key=True` untuk identitas unik, `nullable=False` untuk wajib diisi,
+  `unique=True` untuk melarang nilai kembar, `default=` untuk nilai otomatis.
+- `db.create_all()` di dalam `app.app_context()` membuat tabel yang belum ada.
+- Pelanggaran aturan membuat `commit()` gagal dengan `IntegrityError`; panggil
+  `db.session.rollback()` setelahnya.

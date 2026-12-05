@@ -76,6 +76,22 @@ day = "sunday"
 weekend = day == "saturday" or day == "sunday"
 print("Weekend?", weekend)`} />
 
+<CodeTrace caption="Watch the variable panel: each comparison becomes True or False first, then and/or combines them." code={`height = 125
+age = 6
+can_ride = height >= 120 and age >= 7
+print("Can go on the ride?", can_ride)
+day = "sunday"
+weekend = day == "saturday" or day == "sunday"
+print("Weekend?", weekend)`} steps={[
+  { line: 1, say: "Python stores the height, 125.", vars: { height: "125" } },
+  { line: 2, say: "Python stores the age, 6.", vars: { age: "6" } },
+  { line: 3, say: "125 >= 120 is True, but 6 >= 7 is False. and needs both to be True, so the result is False.", vars: { "height >= 120": "True", "age >= 7": "False", can_ride: "False" } },
+  { line: 4, say: "print shows what can_ride holds: False.", out: "Can go on the ride? False" },
+  { line: 5, say: "Python stores the text 'sunday' in day.", vars: { day: "'sunday'" } },
+  { line: 6, say: "'sunday' isn't 'saturday', so the left side is False. But the right side is True, and or only needs one.", vars: { "day == 'saturday'": "False", "day == 'sunday'": "True", weekend: "True" } },
+  { line: 7, say: "print shows what weekend holds: True.", out: "Weekend? True" },
+]} />
+
 ## Ranges
 
 Python allows chained comparisons, just like in maths:

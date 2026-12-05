@@ -65,6 +65,21 @@ book_ojek("Citra", "school", "warung", fare=12000, helmet="bring own")`} />
 `fare=12000` fills the default parameter, and any unknown named argument (`helmet`) goes
 into `notes`.
 
+<CodeTrace caption="Watch where each argument ends up when the function is called." code={`def book_ojek(name, *stops, fare=10000, **notes):
+    print("Passenger:", name)
+    print("Stops:", stops)
+    print("Notes:", notes)
+    print("Total:", fare * len(stops))
+
+book_ojek("Citra", "school", "warung", fare=12000, helmet="bring own")`} steps={[
+  { line: 1, say: "def only stores the function; its body doesn't run yet." },
+  { line: 7, say: "On the call, Python sorts the arguments: the first positional one to name, the rest to stops, fare by name, and the leftovers to notes." },
+  { line: 2, say: "Every parameter is filled before the function's first line runs.", vars: { name: "'Citra'", stops: "('school', 'warung')", fare: "12000", notes: "{'helmet': 'bring own'}" }, out: "Passenger: Citra" },
+  { line: 3, say: "*stops collects the leftover positional arguments into a tuple.", out: "Stops: ('school', 'warung')" },
+  { line: 4, say: "**notes collects the unknown named arguments into a dict.", out: "Notes: {'helmet': 'bring own'}" },
+  { line: 5, say: "stops holds 2 places, so 12000 x 2 = 24000.", out: "Total: 24000" },
+]} />
+
 ## The parameter order rule
 
 When writing function parameters, use this order:
@@ -88,16 +103,98 @@ Python refuses straight away:
 
 ## Exercise
 
-Complete the `receipt` function so it prints the buyer's name, the total of all prices, and
-every extra note.
-
-<Playground initialCode={`def receipt(buyer, *prices, **notes):
+<Exercise
+  type="guided"
+  title="A receipt with notes"
+  steps={[
+    "Click Run. Only the buyer's name is printed so far.",
+    "`prices` is a tuple holding every price. Print the total with `print(f\"Total: Rp{sum(prices):,}\")`.",
+    "`notes` is a dict. Use `for key, value in notes.items():` to print each note in the format `key: value`.",
+    "Remove `pass`, run it again, then click Check answer. Look at the call for Ani, which has no notes.",
+  ]}
+  starter={`def receipt(buyer, *prices, **notes):
     print("Buyer:", buyer)
     # TODO: print the total of all prices
     # TODO: print each note in the format "key: value"
     pass
 
-receipt("Budi", 5000, 12000, 3500, table=4, takeaway="no")`} />
+receipt("Budi", 5000, 12000, 3500, table=4, takeaway="no")
+receipt("Ani", 15000)
+`}
+  tests={[
+    { output: "Buyer: Budi\nTotal: Rp20,500\ntable: 4\ntakeaway: no\nBuyer: Ani\nTotal: Rp15,000" },
+  ]}
+  hints={[
+    "Inside the function, `prices` is already a tuple, so `sum(prices)` works straight away.",
+    "For Ani, `notes` is an empty dict. Looping over an empty dict prints nothing, so you don't need an `if`.",
+  ]}
+  solution={`def receipt(buyer, *prices, **notes):
+    print("Buyer:", buyer)
+    print(f"Total: Rp{sum(prices):,}")
+    for key, value in notes.items():
+        print(f"{key}: {value}")
+
+receipt("Budi", 5000, 12000, 3500, table=4, takeaway="no")
+receipt("Ani", 15000)`}
+  reflect={"What if someone calls `receipt(\"Dodi\")` with no prices at all? Guess the result, then run it."}
+>
+
+Complete the `receipt` function so it prints the buyer's name, the total of all prices in the
+format `Total: Rp20,500`, then every extra note on its own line in the format `table: 4`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A short report card"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["Budi", "80", "90", "85", "good"], output: "Report for Budi\nAverage: 85.0\n- attitude: good\nReport for Dodi\nAverage: -" },
+    { input: ["Ani", "80", "85", "86", "very good"], output: "Report for Ani\nAverage: 83.7\n- attitude: very good\nReport for Dodi\nAverage: -" },
+  ]}
+  hints={[
+    "The function header: `def report(name, *scores, **notes):`.",
+    "If `scores` is empty, `len(scores)` is `0` and dividing fails. Check first with `if scores:`.",
+    "One decimal place: `f\"Average: {average:.1f}\"`.",
+  ]}
+  solution={`def report(name, *scores, **notes):
+    print("Report for", name)
+    if scores:
+        average = sum(scores) / len(scores)
+        print(f"Average: {average:.1f}")
+    else:
+        print("Average: -")
+    for key, value in notes.items():
+        print(f"- {key}: {value}")
+
+name = input("Name: ")
+s1 = int(input("Score 1: "))
+s2 = int(input("Score 2: "))
+s3 = int(input("Score 3: "))
+attitude = input("Attitude: ")
+
+report(name, s1, s2, s3, attitude=attitude)
+report("Dodi")`}
+  reflect={"`report` now accepts any number of scores and notes. How would you add the note `present=20` for Budi without changing the function?"}
+>
+
+Write a function `report(name, *scores, **notes)` that prints:
+
+```
+Report for Budi
+Average: 85.0
+- attitude: good
+```
+
+The average has one decimal place. If there are no scores at all, print `Average: -`. Each
+note goes on its own line like `- attitude: good`.
+
+The program asks for a name, three scores and an attitude, then calls
+`report(name, s1, s2, s3, attitude=attitude)`. After that, call `report("Dodi")` for Dodi, who
+missed the exam.
+
+</Exercise>
 
 ## Quiz
 

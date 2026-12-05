@@ -1,0 +1,344 @@
+---
+title: Tables
+slug: tables
+stage: 4
+module: Page Structure
+order: 2
+isFree: true
+estimatedMinutes: 15
+description: Show data in rows and columns, like a price list or a schedule, with table, tr, th, and td.
+---
+
+# Tables
+
+Price lists, cleaning rotas, report cards: all of them are data with **rows** and **columns**.
+For data like that, HTML has `<table>`.
+
+<WebPlayground html={`<table>
+  <tr>
+    <th>Dish</th>
+    <th>Price</th>
+  </tr>
+  <tr>
+    <td>Fried rice</td>
+    <td>Rp15.000</td>
+  </tr>
+  <tr>
+    <td>Iced tea</td>
+    <td>Rp4.000</td>
+  </tr>
+</table>`} />
+
+The table has no lines yet. That's normal: borders and colors come later with CSS. For now we
+focus on structure.
+
+## Parts of a table
+
+| Tag | Meaning |
+| --- | --- |
+| `<table>` | Wraps the whole table |
+| `<tr>` | One row (*table row*) |
+| `<th>` | A column heading cell (*table header*), usually bold and centered |
+| `<td>` | A regular data cell (*table data*) |
+| `<caption>` | The table's title, written right after `<table>` |
+| `<thead>` | Wraps the heading row |
+| `<tbody>` | Wraps the data rows |
+
+A table is read **row by row**: each `<tr>` holds its cells from left to right. There's no tag
+for columns. Columns appear on their own because every row has the same number of cells.
+
+## Building a table
+
+Watch how Warung Bu Sari's price list is built:
+
+<PageTrace
+  caption="A table is built from its title, then the heading row, then the data rows."
+  steps={[
+    {
+      say: "<table> wraps everything. <caption> gives the table a title.",
+      html: `<table>
+  <caption>Price List</caption>
+</table>`,
+    },
+    {
+      say: "<thead> holds one <tr> with two heading cells <th>. Two cells = two columns.",
+      html: `<table>
+  <caption>Price List</caption>
+  <thead>
+    <tr>
+      <th>Dish</th>
+      <th>Price</th>
+    </tr>
+  </thead>
+</table>`,
+    },
+    {
+      say: "<tbody> holds the data. First row: two <td> cells, one for each column.",
+      html: `<table>
+  <caption>Price List</caption>
+  <thead>
+    <tr>
+      <th>Dish</th>
+      <th>Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fried rice</td>
+      <td>Rp15.000</td>
+    </tr>
+  </tbody>
+</table>`,
+    },
+    {
+      say: "Every new data row is a new <tr> with the same number of cells.",
+      html: `<table>
+  <caption>Price List</caption>
+  <thead>
+    <tr>
+      <th>Dish</th>
+      <th>Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fried rice</td>
+      <td>Rp15.000</td>
+    </tr>
+    <tr>
+      <td>Fried noodles</td>
+      <td>Rp13.000</td>
+    </tr>
+    <tr>
+      <td>Iced tea</td>
+      <td>Rp4.000</td>
+    </tr>
+  </tbody>
+</table>`,
+    },
+  ]}
+/>
+
+<Callout type="info">
+  `<thead>` and `<tbody>` don't change the look, just like the semantic tags in the previous
+  lesson. But screen readers now know which cells are column headings, and later in Flask you'll
+  repeat the rows inside `<tbody>` with a `for` loop.
+</Callout>
+
+## Try it
+
+Add a row for `Sweet tea` at `Rp5.000`. Then delete one `<td>` from any row and see what happens
+to the columns.
+
+<WebPlayground html={`<table>
+  <caption>Price List</caption>
+  <thead>
+    <tr>
+      <th>Dish</th>
+      <th>Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fried rice</td>
+      <td>Rp15.000</td>
+    </tr>
+    <tr>
+      <td>Iced tea</td>
+      <td>Rp4.000</td>
+    </tr>
+  </tbody>
+</table>`} />
+
+<Callout type="warning">
+  Tables are for **data** only. People used to lay out whole pages with tables (menu on the left,
+  content on the right). Don't: screen readers will read your page out as a confusing table.
+  Layout is done with CSS, which you'll learn soon.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The stall's price list"
+  steps={[
+    "Inside `<table>`, write a `<caption>` saying `Price List`.",
+    "Add a `<thead>` with one `<tr>` holding two `<th>`: `Dish` and `Price`.",
+    "Add a `<tbody>` with three `<tr>` rows. Each row has two `<td>`: the dish and its price. First row: `Fried rice` and `Rp15.000`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Price List</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <table>
+
+    </table>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<caption>` says `Price List`", selector: "table > caption", count: 1, text: "Price List" },
+    { name: "`<thead>` has two `<th>`", selector: "table thead tr th", count: 2 },
+    { name: "The second `<th>` says `Price`", selector: "thead th:nth-child(2)", text: "Price" },
+    { name: "`<tbody>` has three `<tr>` rows", selector: "table tbody tr", count: 3 },
+    { name: "Each data row has two `<td>`", selector: "tbody td", count: 6 },
+    { name: "The first row starts with `Fried rice`", selector: "tbody tr:first-child td:first-child", text: "Fried rice" },
+    { name: "The price in the first row is `Rp15.000`", selector: "tbody tr:first-child td:last-child", text: "Rp15.000" },
+  ]}
+  hints={[
+    "`<caption>` comes first, right after `<table>`.",
+    "One data row: `<tr><td>Fried rice</td><td>Rp15.000</td></tr>`. Repeat for two more dishes.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Price List</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <table>
+      <caption>Price List</caption>
+      <thead>
+        <tr>
+          <th>Dish</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Fried rice</td>
+          <td>Rp15.000</td>
+        </tr>
+        <tr>
+          <td>Fried noodles</td>
+          <td>Rp13.000</td>
+        </tr>
+        <tr>
+          <td>Iced tea</td>
+          <td>Rp4.000</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>`}
+  reflect="If Bu Sari adds a new dish, which part do you change, and what do you add?"
+>
+
+Bu Sari wants customers to see the prices before they come. Build her price list table.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Boarding house cleaning rota"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cleaning Rota</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "One `<table>` with the `<caption>` `Kos Cleaning Rota`", selector: "table > caption", count: 1, text: "Kos Cleaning Rota" },
+    { name: "`<thead>` has three `<th>`", selector: "thead tr th", count: 3 },
+    { name: "The first column is titled `Day`", selector: "thead th:first-child", text: "Day" },
+    { name: "The last column is titled `Chore`", selector: "thead th:last-child", text: "Chore" },
+    { name: "`<tbody>` has four rows", selector: "tbody tr", count: 4 },
+    { name: "Each data row has three `<td>`", selector: "tbody td", count: 12 },
+    { name: "The first row starts with `Monday`", selector: "tbody tr:first-child td:first-child", text: "Monday" },
+  ]}
+  hints={[
+    "The structure: `<table>`, `<caption>`, a `<thead>` with one heading row, then a `<tbody>` with four rows.",
+    "Three columns means every `<tr>` has three cells, both in `<thead>` and in `<tbody>`.",
+    "Fill the cells however you like, as long as the first row starts with `Monday`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cleaning Rota</title>
+  </head>
+  <body>
+    <table>
+      <caption>Kos Cleaning Rota</caption>
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>Name</th>
+          <th>Chore</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Monday</td>
+          <td>Dina</td>
+          <td>Sweep the kitchen</td>
+        </tr>
+        <tr>
+          <td>Tuesday</td>
+          <td>Raka</td>
+          <td>Take out the trash</td>
+        </tr>
+        <tr>
+          <td>Wednesday</td>
+          <td>Putri</td>
+          <td>Mop the floor</td>
+        </tr>
+        <tr>
+          <td>Thursday</td>
+          <td>Bayu</td>
+          <td>Wash the dishes</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>`}
+  reflect="How does the browser know your table has three columns when there's no tag for columns?"
+>
+
+The kos (boarding house) residents want a tidy cleaning rota. Build a table titled
+`Kos Cleaning Rota` with three columns: `Day`, `Name`, `Chore`. Add **four data rows** (Monday to
+Thursday). Names and chores are up to you.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which tag makes one table row?",
+      options: ["<td>", "<tr>", "<th>"],
+      answer: 1,
+      explanation: "<tr> is a table row. <td> and <th> are cells inside a row.",
+    },
+    {
+      question: "A table has 3 columns. How many <td> go in each data row?",
+      options: ["1", "3", "Any number"],
+      answer: 1,
+      explanation: "Columns come from the number of cells per row. Three columns = three cells in every row.",
+    },
+    {
+      question: "You want a menu on the left and the page content on the right. What should you use?",
+      options: ["A two-column table", "CSS", "Two <tbody> elements"],
+      answer: 1,
+      explanation: "Tables are only for data. Page layout is done with CSS.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `<table>` is for data in rows and columns. `<tr>` is a row, `<th>` a heading cell, `<td>` a
+  data cell.
+- Columns come from the number of cells per row, so every row needs the same number of cells.
+- `<caption>` gives a title; `<thead>` wraps the heading row, `<tbody>` wraps the data.
+- Tables are for data, **not** for page layout.

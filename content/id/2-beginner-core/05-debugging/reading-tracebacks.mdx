@@ -82,6 +82,22 @@ nol. Naik satu tingkat: fungsi itu dipanggil dari `bagi_tagihan` baris 6. Naik l
 memanggil `bagi_tagihan` adalah baris 8. Setiap blok `File ... line ...` adalah satu langkah
 di jalur itu, dan yang paling atas adalah yang paling awal dipanggil.
 
+<CodeTrace caption="Ikuti jalur panggilannya turun ke dalam fungsi, lalu lihat error naik kembali ke atas." code={`def harga_per_orang(total, jumlah_orang):
+    return total / jumlah_orang
+
+def bagi_tagihan(total):
+    peserta = 0
+    return harga_per_orang(total, peserta)
+
+print(bagi_tagihan(120000))`} steps={[
+  { line: 8, say: "Sebelum bisa mencetak, Python harus memanggil bagi_tagihan dulu. Ini blok paling atas di traceback." },
+  { line: 5, say: "Di sinilah nilai nol berasal, walau belum ada yang error.", vars: { total: "120000", peserta: "0" } },
+  { line: 6, say: "bagi_tagihan memanggil harga_per_orang, jadi jalurnya turun satu tingkat lagi." },
+  { line: 2, say: "Membagi dengan nol tidak mungkin, jadi Python berhenti di sini. Ini blok paling bawah.", vars: { "peserta": null, jumlah_orang: "0" }, error: "ZeroDivisionError" },
+  { line: 6, say: "Error tidak ditangani, jadi ia naik ke baris yang memanggil harga_per_orang.", error: "ZeroDivisionError", vars: { "jumlah_orang": null } },
+  { line: 8, say: "Error naik lagi sampai kode utama, lalu program berhenti dan traceback ditampilkan.", error: "ZeroDivisionError", vars: { "total": null } },
+]} />
+
 ## Baris yang ditunjuk belum tentu sumber masalah
 
 Traceback menunjuk tempat Python **menyadari** ada masalah. Penyebabnya kadang ada di
@@ -112,6 +128,108 @@ perjalanan = {"Budi": 4, "Ani": 0}
 print("Ongkos Budi per km:", ongkos_per_km(20000, perjalanan["Budi"]))
 # TODO: hapus tanda # di baris berikut, baca tracebacknya, lalu perbaiki datanya
 # print("Ongkos Ani per km:", ongkos_per_km(15000, perjalanan["Ani"]))`} />
+
+<Exercise
+  type="guided"
+  title="Iuran study tour"
+  steps={[
+    "Klik Jalankan dan ketik `10A`. Hasilnya benar: `Iuran 10A: Rp40,000 per siswa`.",
+    "Jalankan lagi dan ketik `10C`. Baca tracebacknya dari bawah: jenis errornya apa, dan di fungsi mana terjadinya?",
+    "Naik ke blok di atasnya: siapa yang memanggil `iuran_per_siswa`, dan dari mana nilai `jumlah_siswa` berasal?",
+    "Fungsinya benar. Yang salah adalah datanya: kelas 10C punya 28 siswa. Perbaiki isi `siswa_per_kelas`, lalu klik Cek jawaban.",
+  ]}
+  starter={`siswa_per_kelas = {"10A": 30, "10B": 32, "10C": 0}
+
+def iuran_per_siswa(biaya, jumlah_siswa):
+    return biaya // jumlah_siswa
+
+def cetak_iuran(kelas):
+    iuran = iuran_per_siswa(1200000, siswa_per_kelas[kelas])
+    print(f"Iuran {kelas}: Rp{iuran:,} per siswa")
+
+kelas = input("Kelas: ")
+cetak_iuran(kelas)
+`}
+  tests={[
+    { input: ["10A"], output: "Iuran 10A: Rp40,000 per siswa" },
+    { input: ["10B"], output: "Iuran 10B: Rp37,500 per siswa" },
+    { input: ["10C"], output: "Iuran 10C: Rp42,857 per siswa" },
+  ]}
+  hints={[
+    "Baris paling bawah traceback berbunyi `ZeroDivisionError`, di dalam `iuran_per_siswa`.",
+    "Nilai nol itu datang dari `siswa_per_kelas['10C']`. Ganti `0` dengan `28`.",
+  ]}
+  solution={`siswa_per_kelas = {"10A": 30, "10B": 32, "10C": 28}
+
+def iuran_per_siswa(biaya, jumlah_siswa):
+    return biaya // jumlah_siswa
+
+def cetak_iuran(kelas):
+    iuran = iuran_per_siswa(1200000, siswa_per_kelas[kelas])
+    print(f"Iuran {kelas}: Rp{iuran:,} per siswa")
+
+kelas = input("Kelas: ")
+cetak_iuran(kelas)`}
+  reflect="Traceback menunjuk baris `return biaya // jumlah_siswa`, tapi perbaikannya ada di baris pertama. Apa yang akan terjadi kalau kamu mengubah fungsinya saja, bukan datanya?"
+>
+
+Biaya study tour Rp1,200,000 per kelas dibagi rata ke semua siswanya (dibulatkan ke bawah).
+Program meminta nama kelas, lalu mencetak misalnya `Iuran 10A: Rp40,000 per siswa`. Kelas 10A punya
+30 siswa, 10B punya 32, dan 10C punya 28.
+
+Untuk 10A programnya jalan, tapi untuk 10C programnya berhenti dengan error. Pakai tracebacknya untuk
+menemukan penyebabnya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Nilai tertinggi tanpa crash"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["78", "92", "85", "selesai"], output: "Nilai tertinggi: 92" },
+    { input: ["selesai"], output: "Belum ada nilai" },
+    { input: ["60", "selesai"], output: "Nilai tertinggi: 60" },
+  ]}
+  hints={[
+    "Kumpulkan nilainya ke list dengan `while` sampai input `selesai`.",
+    "Penyebab traceback temanmu adalah list kosong. Cek dulu `if len(nilai) == 0:` sebelum mencari yang tertinggi.",
+    "`max(nilai)` memberi nilai terbesar dalam list.",
+  ]}
+  solution={`def nilai_tertinggi(daftar):
+    return max(daftar)
+
+nilai = []
+teks = input("Nilai (atau selesai): ")
+while teks != "selesai":
+    nilai.append(int(teks))
+    teks = input("Nilai (atau selesai): ")
+
+if len(nilai) == 0:
+    print("Belum ada nilai")
+else:
+    print(f"Nilai tertinggi: {nilai_tertinggi(nilai)}")`}
+  reflect="Kamu memperbaikinya di tempat data dikumpulkan, bukan di baris yang ditunjuk traceback. Kalau list kosong dikirim ke `max()`, error apa yang muncul? Coba dan baca tracebacknya."
+>
+
+Temanmu menulis program nilai tertinggi kelas, lalu mendapat traceback ini saat belum ada satu
+pun nilai yang dimasukkan:
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 9, in <module>
+    print("Nilai tertinggi:", ambil_juara(nilai))
+  File "main.py", line 2, in ambil_juara
+    return daftar[0]
+IndexError: list index out of range
+```
+
+Tulis versimu sendiri yang tidak crash. Program terus meminta nilai (bilangan bulat) sampai
+pengguna mengetik `selesai`, lalu mencetak `Nilai tertinggi: 92`. Kalau tidak ada nilai sama
+sekali, cetak `Belum ada nilai`.
+
+</Exercise>
 
 ## Kuis
 

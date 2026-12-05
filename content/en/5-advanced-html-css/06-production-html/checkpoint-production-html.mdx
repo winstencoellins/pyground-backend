@@ -1,0 +1,151 @@
+---
+title: Skill Check
+slug: checkpoint-production-html
+stage: 5
+module: Production-Ready HTML
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems on your own to test what you learned in Production-Ready HTML."
+---
+
+# Skill Check: Production-Ready HTML
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, plan first, then write your own page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden checks: every requirement is in the problem and in the checklist.
+- Write the full page in `index.html`. You can use Tailwind for the looks; what's checked here is mostly `<head>` and attributes.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real programmers do it too.
+
+<Exercise
+  type="apply"
+  title="A chips product page"
+  checks={[
+    { name: "`<title>` reads `Spicy Chips | Dapur Mak Ijah`", selector: "head title", count: 1, text: "Spicy Chips | Dapur Mak Ijah" },
+    { name: "There's a viewport meta `width=device-width, initial-scale=1`", selector: "meta[name=\"viewport\"]", attr: { content: "width=device-width, initial-scale=1" } },
+    { name: "There's one `meta name=\"description\"` with a sentence in it", selector: "meta[name=\"description\"]:not([content=\"\"])", count: 1 },
+    { name: "The canonical points to `https://dapurmakijah.example/spicy-chips`", selector: "link[rel=\"canonical\"]", attr: { href: "https://dapurmakijah.example/spicy-chips" } },
+    { name: "There's an `og:title` and an `og:description`", selector: "head:has(meta[property=\"og:title\"][content]) meta[property=\"og:description\"][content]" },
+    { name: "`og:image` is a full address (`https://...`)", selector: "meta[property=\"og:image\"][content^=\"https://\"]" },
+    { name: "`og:url` matches the canonical and `og:type` is `website`", selector: "head:has(meta[property=\"og:type\"][content=\"website\"]) meta[property=\"og:url\"]", attr: { content: "https://dapurmakijah.example/spicy-chips" } },
+    { name: "There's one `<h1>` reading `Spicy Chips`", selector: "body h1", count: 1, text: "Spicy Chips" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spicy Chips | Dapur Mak Ijah</title>
+    <meta name="description" content="Spicy cassava chips made by Mak Ijah, fried fresh every morning. Rp20.000 a pack.">
+    <link rel="canonical" href="https://dapurmakijah.example/spicy-chips">
+    <meta property="og:title" content="Spicy Chips | Dapur Mak Ijah">
+    <meta property="og:description" content="Spicy cassava chips, fried fresh every morning.">
+    <meta property="og:image" content="https://dapurmakijah.example/img/spicy-chips.jpg">
+    <meta property="og:url" content="https://dapurmakijah.example/spicy-chips">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Spicy Chips</h1>
+    <p>Spicy cassava chips, fried fresh every morning. Rp20.000 a pack.</p>
+  </body>
+</html>`}
+  reflect="If Mak Ijah adds a second page for original chips, which parts of the head must be different, and which can stay the same?"
+>
+
+Mak Ijah sells chips over WhatsApp and wants her product links to look good. Build a product page
+with an `<h1>` reading `Spicy Chips` and one paragraph of your choice.
+
+- The tab title `Spicy Chips | Dapur Mak Ijah`, the viewport meta, and a one-sentence description.
+- The page's real address is `https://dapurmakijah.example/spicy-chips`: use it as the canonical and as `og:url`.
+- Open Graph: `og:title`, `og:description`, `og:image` (a full address), and `og:type` `website`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Independence Day contest gallery"
+  checks={[
+    { name: "There are three `<img>`", selector: "img", count: 3 },
+    { name: "All three `<img>` have a non-empty `alt`", selector: "img[alt]:not([alt=\"\"])", count: 3 },
+    { name: "All three `<img>` have a `width` and `height`", selector: "img[width][height]", count: 3 },
+    { name: "The main photo is in a `<picture>` with a `<source type=\"image/webp\">` before the `<img>`", selector: "picture > source[type=\"image/webp\"][srcset] ~ img" },
+    { name: "The main photo has a `srcset` with `400w` and `800w`, plus `sizes`", selector: "picture > img[srcset*=\"400w\"][srcset*=\"800w\"][sizes]:not([sizes=\"\"])" },
+    { name: "The main photo isn't lazy", selector: "picture > img:not([loading=\"lazy\"])", count: 1 },
+    { name: "The other two photos use `loading=\"lazy\"`", selector: "img[loading=\"lazy\"]", count: 2 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>17 August Contest Gallery</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-2xl mx-auto space-y-3">
+    <h1 class="text-3xl font-bold">17 August Contests</h1>
+    <picture>
+      <source type="image/webp" srcset="pole-climb-400.webp 400w, pole-climb-800.webp 800w" sizes="100vw">
+      <img src="pole-climb-800.jpg" srcset="pole-climb-400.jpg 400w, pole-climb-800.jpg 800w" sizes="100vw" alt="Neighbors climbing a greased pole hung with prizes" width="800" height="533" class="w-full h-auto bg-red-100 rounded-lg">
+    </picture>
+    <img src="sack-race.jpg" alt="Kids in a sack race" width="600" height="400" loading="lazy" decoding="async" class="w-full h-auto bg-red-100 rounded-lg">
+    <img src="cracker-eating.jpg" alt="A cracker-eating contest with crackers hanging on a string" width="600" height="400" loading="lazy" decoding="async" class="w-full h-auto bg-red-100 rounded-lg">
+  </body>
+</html>`}
+  reflect="The main photo isn't lazy, the other two are. If the gallery were reordered and the sack race photo moved to the top, which attribute would move with it?"
+>
+
+Build a photo gallery of Independence Day (17 August) contests with **three** photos (any file
+names; in the playground only the `alt` shows).
+
+- Every photo has an `alt` describing it, plus `width` and `height`.
+- The main photo at the top uses `<picture>`: one `<source type="image/webp">` with a `srcset`, then
+  an `<img>` with a `srcset` (at least `400w` and `800w`) and `sizes`. This photo isn't lazy.
+- The other two photos use `loading="lazy"`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="A snappy bakery head"
+  checks={[
+    { name: "`app.js` doesn't block (`defer` or `type=\"module\"`)", selector: "script[src=\"app.js\"]:is([defer], [type=\"module\"])", count: 1 },
+    { name: "There's a `preconnect` to `https://fonts.rotiibu.example` with `crossorigin`", selector: "link[rel=\"preconnect\"][crossorigin]", attr: { href: "https://fonts.rotiibu.example" } },
+    { name: "One font from that server is preloaded with `as=\"font\"`, `type=\"font/woff2\"` and `crossorigin`", selector: "link[rel=\"preload\"][as=\"font\"][type=\"font/woff2\"][crossorigin][href^=\"https://fonts.rotiibu.example/\"]", count: 1 },
+    { name: "There's a favicon `link rel=\"icon\"`", selector: "link[rel=\"icon\"][href]", count: 1 },
+    { name: "There's a `link rel=\"apple-touch-icon\"`", selector: "link[rel=\"apple-touch-icon\"][href]", count: 1 },
+    { name: "`theme-color` is `#b45309`", selector: "meta[name=\"theme-color\"]", attr: { content: "#b45309" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Roti Ibu</title>
+    <link rel="preconnect" href="https://fonts.rotiibu.example" crossorigin>
+    <link rel="preload" href="https://fonts.rotiibu.example/lora-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#b45309">
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-amber-50 p-6">
+    <h1 class="text-3xl font-bold text-amber-800">Roti Ibu</h1>
+    <p>Pull-apart bread and pandan sponge cake, fresh from the oven every day at 6am.</p>
+  </body>
+</html>`}
+  reflect={"Lighthouse suggests \"eliminate render-blocking resources\". Which line in your answer deals with that?"}
+>
+
+The Roti Ibu bakery loads the bold (700) Lora font from `https://fonts.rotiibu.example` and has an
+`app.js` script. Build its page (any `<body>` content) with a snappy head:
+
+- `app.js` loads without blocking the page from being built.
+- A `preconnect` to the font server (with `crossorigin`), then a preload of **one** `.woff2` font
+  file from that server with the right attributes.
+- A favicon, an iPhone home screen icon, and `theme-color` `#b45309`.
+
+</Exercise>

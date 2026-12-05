@@ -1,0 +1,238 @@
+---
+title: Python on Your Computer
+slug: python-setup
+stage: 2
+module: Setup
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Install Python on your laptop or PC, check that it works, and run your first program from the terminal.
+---
+
+# Python on Your Computer
+
+Throughout Stage 1 you wrote code in the browser without installing anything. That still
+holds: **the playground in every lesson keeps working**, including here in Stage 2.
+
+But real programs usually run on a laptop or PC. Later lessons, projects, and real work will
+need Python installed on your computer. In this lesson we set it up, just once.
+
+<Callout type="info">
+  You can't do this part on a phone. If you're learning on your phone right now, keep going
+  with the other lessons in the playground, and come back here when you're at a laptop or PC.
+</Callout>
+
+## What you need
+
+- A laptop or PC running Windows, macOS, or Linux.
+- About 15 minutes.
+- An internet connection to download the installer.
+
+Pick the section for your operating system, then continue to "Check that it works".
+
+## Windows
+
+1. Go to **python.org**, click **Downloads**, and download the latest **Python 3**.
+2. Run the installer you just downloaded.
+3. On the installer's first screen, tick **"Add python.exe to PATH"**, then click
+   **Install Now**.
+
+<Callout type="warning">
+  Don't skip the **"Add python.exe to PATH"** box. It's the most common beginner trap: if it's
+  not ticked, Python is installed but the terminal can't find the `python` command.
+</Callout>
+
+On Windows, the python.org installer also adds the **`py`** command. It works even if you
+forgot the PATH box, so it makes a good fallback:
+
+<TerminalBlock command="py --version" output={`Python 3.13.1`} />
+
+Python from the **Microsoft Store** is fine too. Just pick one (python.org or the Microsoft
+Store) and stick with it, so you don't end up with two Pythons getting mixed up.
+
+## macOS
+
+1. Go to **python.org**, click **Downloads**, and download the latest **Python 3** installer
+   for macOS.
+2. Open the `.pkg` file and follow the installer to the end.
+
+On macOS the command is **`python3`**, not `python`. Plain `python` may not exist at all.
+
+If you already use Homebrew, `brew install python` works too.
+
+## Linux
+
+Most Linux distros already come with Python. Check first:
+
+<TerminalBlock command="python3 --version" output={`Python 3.12.3`} />
+
+If it's missing, on Ubuntu or Debian install it with:
+
+<TerminalBlock command="sudo apt install python3 python3-venv" />
+
+## Opening a terminal
+
+The terminal is the window where you type commands.
+
+- **Windows:** press the Windows key, type **Terminal** (or **PowerShell**), and open it.
+- **macOS:** press `Cmd + Space`, type **Terminal**, and press Enter.
+- **Linux:** open the applications menu and look for **Terminal** (on Ubuntu, `Ctrl + Alt + T`
+  also works).
+
+## Check that it works
+
+Open a **new** terminal and type the version command for your operating system:
+
+| Operating system | Command |
+| --- | --- |
+| Windows | `python --version` (or `py --version`) |
+| macOS | `python3 --version` |
+| Linux | `python3 --version` |
+
+If it worked, you'll see the Python version. Your number may differ; what matters is that it
+starts with `Python 3`:
+
+<TerminalBlock command="python --version" output={`Python 3.13.1`} />
+
+### If you get an error
+
+On Windows you might see:
+
+```text
+'python' is not recognized as an internal or external command
+```
+
+On macOS or Linux the message is `command not found`. Both mean the same thing: the terminal
+can't find a program called `python`. Either Python isn't installed yet, or it's installed but
+not on the PATH (the list of folders where the terminal looks for commands).
+
+How to fix it:
+
+- **Windows:** run the installer again and tick **"Add python.exe to PATH"**, or use `py`
+  instead of `python`.
+- **macOS and Linux:** use `python3`, not `python`.
+- Afterwards, **close the terminal and open a new window**. A terminal that's already open
+  doesn't know anything changed.
+
+## A code editor
+
+To write Python files you need an editor. A popular choice is **VS Code** (download it from
+code.visualstudio.com). Once it's installed, open **Extensions** and install the **"Python"**
+extension from Microsoft.
+
+Any other editor works too, even Notepad, as long as you save the file with a `.py` ending.
+
+## Your first program on your computer
+
+Make a folder called `learn-python`, and inside it create a file `hello.py`:
+
+<FileTree>
+{`learn-python/
+└── hello.py`}
+</FileTree>
+
+Put this program in `hello.py` and save it:
+
+```python
+name = input("What's your name? ")
+print("Hello,", name + "!")
+print("Welcome to Python.")
+```
+
+<CodeTrace caption="Here's how hello.py runs when you type Rina." input={["Rina"]} code={`name = input("What's your name? ")
+print("Hello,", name + "!")
+print("Welcome to Python.")`} steps={[
+  { line: 1, say: "input() shows the question, waits for you to type, and stores your answer in name.", out: "What's your name? Rina", vars: { name: "'Rina'" } },
+  { line: 2, say: 'name + "!" sticks an exclamation mark on, and print() prints it after "Hello,".', out: "Hello, Rina!" },
+  { line: 3, say: "The last line prints, and the program ends.", out: "Welcome to Python." },
+]} />
+
+Now run it from the terminal. First, move the terminal into the `learn-python` folder with
+`cd` (short for *change directory*):
+
+<TerminalBlock command="cd learn-python" />
+
+If the folder is somewhere else, say in Documents, write the path: `cd Documents/learn-python`.
+Then run the program:
+
+<TerminalBlock command="python hello.py" output={`What's your name? Rina
+Hello, Rina!
+Welcome to Python.`} />
+
+On macOS and Linux, type `python3 hello.py`.
+
+Compare it with running the same code in the playground. The result is exactly the same:
+
+<Playground initialCode={`name = input("What's your name? ")
+print("Hello,", name + "!")
+print("Welcome to Python.")`} />
+
+## The interactive shell
+
+If you type just `python` (or `python3`), with no file name, Python opens the **interactive
+shell**. Its sign is `>>>`. Each line runs right away, which is handy for trying something
+quickly:
+
+```text
+>>> 2 + 3
+5
+>>> exit()
+```
+
+Type `exit()` and press Enter to leave and get back to the normal terminal.
+
+## Going forward
+
+From now on, when a lesson has an **"On your computer"** section, this is the setup you use:
+save the code in a `.py` file and run it with `python filename.py`.
+
+<Callout type="tip">
+  Pyground lessons write `python`. If you're on macOS or Linux, type `python3` there instead.
+</Callout>
+
+Later, in Stage 3 (the pip and Virtual Environment lesson), you'll learn to install extra
+libraries with pip and use a venv.
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "When installing Python on Windows, which box must you tick?",
+      options: ["Install for all users", "Add python.exe to PATH", "Disable path length limit"],
+      answer: 1,
+      explanation: 'Without "Add python.exe to PATH", the terminal cannot find the python command.',
+    },
+    {
+      question: "On macOS, which command runs hello.py?",
+      options: ["python hello.py", "python3 hello.py", "run hello.py"],
+      answer: 1,
+      explanation: "On macOS the command is python3. Plain python may not exist.",
+    },
+    {
+      question: "What does the message 'python' is not recognized as an internal or external command mean?",
+      options: [
+        "There's an error inside hello.py",
+        "The terminal can't find the python command",
+        "Your Python version is too new",
+      ],
+      answer: 1,
+      explanation: "Python isn't installed or isn't on the PATH. Reinstall with the PATH box ticked, or use py, then open a new terminal.",
+    },
+    {
+      question: "How do you leave the >>> interactive shell?",
+      options: ["Type exit()", "Type stop", "Type cd .."],
+      answer: 0,
+      explanation: "exit() closes the interactive shell and takes you back to the normal terminal.",
+    },
+  ]}
+/>
+
+## Summary
+
+- The browser playground still works; Python on your computer is for projects and real work.
+- Windows: install from python.org and tick **"Add python.exe to PATH"**. `py` is the fallback.
+- macOS and Linux: the command is `python3`.
+- Check with `python --version`, then run a program with `python hello.py` after you `cd` into its folder.
+- "Not recognized" or "command not found" means the terminal can't find Python: fix the PATH or use `py` / `python3`, then open a new terminal.
+- `python` with no file name opens the `>>>` shell; leave it with `exit()`.

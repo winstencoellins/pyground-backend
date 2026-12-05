@@ -30,6 +30,17 @@ info_kos(*data)                      # cara singkat`} />
 `info_kos(*data)` sama dengan `info_kos("Melati", "Yogyakarta", 850000)`. Isi list dibongkar
 dan dikirim sebagai argumen posisi. Ini juga berlaku untuk tuple dan bahkan `print()`:
 
+<CodeTrace caption="Perhatikan isi list data dibagi ke tiga parameter fungsi." code={`def info_kos(nama, kota, harga):
+    print(f"Kos {nama} di {kota}, Rp{harga:,} per bulan")
+
+data = ["Melati", "Yogyakarta", 850000]
+info_kos(*data)`} steps={[
+  { line: 1, say: "def menyimpan fungsi yang meminta tiga argumen terpisah." },
+  { line: 4, say: "Datanya ada di satu list, bukan tiga variabel.", vars: { data: "['Melati', 'Yogyakarta', 850000]" } },
+  { line: 5, say: "Tanda * membongkar list menjadi tiga argumen, seolah kamu menulis info_kos('Melati', 'Yogyakarta', 850000)." },
+  { line: 2, say: "Isi list masuk ke parameter sesuai urutannya.", vars: { nama: "'Melati'", kota: "'Yogyakarta'", harga: "850000" }, out: "Kos Melati di Yogyakarta, Rp850,000 per bulan" },
+]} />
+
 <Playground initialCode={`menu = ["nasi goreng", "mie ayam", "soto"]
 print(menu)
 print(*menu)
@@ -102,10 +113,16 @@ transfer(50000, "Ani")`} />
 
 ## Latihan
 
-Gabungkan pengaturan bawaan dan pilihan Citra, lalu kirim hasilnya ke fungsi `pesan` dengan
-`**`. Setelah itu, bongkar `nilai` menjadi nilai tertinggi dan sisanya.
-
-<Playground initialCode={`def pesan(menu, ukuran, pedas):
+<Exercise
+  type="guided"
+  title="Pesanan Citra dan nilai tertinggi"
+  steps={[
+    "Gabungkan dua dict dengan `final = {**bawaan, **pilihan_citra}`. Dict yang ditulis belakangan menang.",
+    "Panggil `pesan(**final)`. Kunci dict akan dicocokkan dengan nama parameter `menu`, `ukuran`, dan `pedas`.",
+    "Bongkar nilai dengan `tertinggi, *sisa = nilai`.",
+    "Cetak `Tertinggi: 98` dan `Sisa: [85, 80, 72]`. Hapus `pass`, jalankan, lalu klik Cek jawaban.",
+  ]}
+  starter={`def pesan(menu, ukuran, pedas):
     print(f"{menu} ukuran {ukuran}, pedas: {pedas}")
 
 bawaan = {"menu": "mie ayam", "ukuran": "sedang", "pedas": False}
@@ -115,7 +132,72 @@ pilihan_citra = {"pedas": True}
 
 nilai = [98, 85, 80, 72]
 # TODO: tertinggi, *sisa = ...
-pass`} />
+pass
+`}
+  tests={[
+    { output: "mie ayam ukuran sedang, pedas: True\nTertinggi: 98\nSisa: [85, 80, 72]" },
+  ]}
+  hints={[
+    "Kalau ditulis `{**pilihan_citra, **bawaan}`, nilai `pedas` dari bawaan yang menang. Urutannya penting.",
+    "Variabel bertanda `*` selalu berisi list, jadi `print(\"Sisa:\", sisa)` mencetak `[85, 80, 72]`.",
+  ]}
+  solution={`def pesan(menu, ukuran, pedas):
+    print(f"{menu} ukuran {ukuran}, pedas: {pedas}")
+
+bawaan = {"menu": "mie ayam", "ukuran": "sedang", "pedas": False}
+pilihan_citra = {"pedas": True}
+
+final = {**bawaan, **pilihan_citra}
+pesan(**final)
+
+nilai = [98, 85, 80, 72]
+tertinggi, *sisa = nilai
+print("Tertinggi:", tertinggi)
+print("Sisa:", sisa)`}
+  reflect={"Apa yang terjadi kalau `pilihan_citra` berisi kunci `\"es\": True`? Coba, lalu baca pesan error-nya. Bagaimana cara mencegahnya?"}
+>
+
+Gabungkan pengaturan bawaan dan pilihan Citra, lalu kirim hasilnya ke fungsi `pesan` dengan
+`**`. Setelah itu, bongkar `nilai` menjadi nilai tertinggi dan sisanya, lalu cetak
+`Tertinggi: 98` dan `Sisa: [85, 80, 72]`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Antrean fotokopi"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["Budi,Ani,Citra,Dodi"], output: "Antrean: Budi | Ani | Citra | Dodi\nDilayani: Budi\nMenunggu: 3 orang" },
+    { input: ["Eka"], output: "Antrean: Eka\nDilayani: Eka\nMenunggu: 0 orang" },
+  ]}
+  hints={[
+    "`input().split(\",\")` memberi list nama.",
+    "`print(\"Antrean:\", \" | \".join(antrean))` atau `print(\"Antrean: \" + ...)`. Hati-hati, `sep` di `print(*antrean, sep=...)` juga dipakai setelah teks `Antrean:`.",
+    "`pertama, *sisa = antrean` tetap jalan untuk satu nama. `sisa` menjadi list kosong.",
+  ]}
+  solution={`antrean = input("Antrean: ").split(",")
+
+pertama, *sisa = antrean
+print("Antrean:", " | ".join(antrean))
+print("Dilayani:", pertama)
+print("Menunggu:", len(sisa), "orang")`}
+  reflect={"Apa yang terjadi pada `pertama, *sisa = antrean` kalau list-nya benar-benar kosong? Kapan itu bisa terjadi di program ini?"}
+>
+
+Tukang fotokopi di depan sekolah mencatat antrean dalam satu baris, nama dipisah koma tanpa
+spasi, misalnya `Budi,Ani,Citra,Dodi`. Orang pertama sedang dilayani, sisanya menunggu.
+
+Pakai `pertama, *sisa = ...`, lalu cetak:
+
+```
+Antrean: Budi | Ani | Citra | Dodi
+Dilayani: Budi
+Menunggu: 3 orang
+```
+
+</Exercise>
 
 ## Kuis
 

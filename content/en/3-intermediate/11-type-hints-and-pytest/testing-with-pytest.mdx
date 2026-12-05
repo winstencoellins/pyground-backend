@@ -71,6 +71,27 @@ test_no_discount()
 test_full_discount()
 print("3 tests passed")`} />
 
+<CodeTrace caption="The function has a bug. Watch which test passes and which one catches it." code={`def discounted_price(price, percent):
+    return price - percent  # bug: forgot to calculate the percentage
+
+def test_no_discount():
+    assert discounted_price(15000, 0) == 15000
+
+def test_10_percent_discount():
+    assert discounted_price(20000, 10) == 18000
+test_no_discount()
+test_10_percent_discount()`} steps={[
+  { line: 9, say: "The first test is called, just as pytest will later do for you." },
+  { line: 5, say: "assert calls discounted_price first so it can compare the result." },
+  { line: 2, say: "With percent 0, this buggy code happens to be right anyway: 15000 - 0.", vars: { price: "15000", percent: "0" } },
+  { line: 5, say: "15000 == 15000 is True, so assert stays quiet and the test passes.", vars: { "percent": null, "price": null } },
+  { line: 10, say: "The second test tries a different case." },
+  { line: 8, say: "Again assert waits for the result of discounted_price." },
+  { line: 2, say: "Here the bug shows: 20000 - 10 = 19990, not 18000.", vars: { price: "20000", percent: "10" } },
+  { line: 8, say: "19990 == 18000 is False, so assert raises an AssertionError.", error: "AssertionError", vars: { "percent": null, "price": null } },
+  { line: 10, say: "The error travels up to the calling line and the program stops; pytest would mark this test FAILED.", error: "AssertionError" },
+]} />
+
 Calling them one by one quickly gets tedious. That's **pytest**'s job: find every `test_`
 function and run it for you.
 
@@ -178,10 +199,48 @@ pytest reports these as 4 separate tests.
 
 ## Exercise
 
-Write test functions for `letter_grade()` below, then call them all. One test is already there
-as an example.
+<Exercise
+  type="guided"
+  title="A test that catches a boundary bug"
+  steps={[
+    "Click Run. There's only one test so far, and it passes.",
+    "Write `test_grade_b` (`letter_grade(75)` should be `\"B\"`), `test_grade_c` (`60` should be `\"C\"`), and `test_grade_d` (`40` should be `\"D\"`).",
+    "Write `test_boundary_a`, which checks `letter_grade(85) == \"A\"`, because 85 counts as an A.",
+    "Add the four functions to the `all_tests` list in that order, then run it. One test FAILS.",
+    "That test found a bug in `letter_grade`. Fix the function (not the test), run it again, then click Check answer.",
+  ]}
+  starter={`def letter_grade(score):
+    if score > 85:
+        return "A"
+    elif score >= 70:
+        return "B"
+    elif score >= 55:
+        return "C"
+    return "D"
 
-<Playground initialCode={`def letter_grade(score):
+def test_grade_a():
+    assert letter_grade(90) == "A"
+
+# TODO: write test_grade_b, test_grade_c, test_grade_d, and test_boundary_a
+
+all_tests = [test_grade_a]
+
+for test in all_tests:
+    try:
+        test()
+        print("PASSED", test.__name__)
+    except AssertionError:
+        print("FAILED", test.__name__)
+`}
+  tests={[
+    { output: "PASSED test_grade_a\nPASSED test_grade_b\nPASSED test_grade_c\nPASSED test_grade_d\nPASSED test_boundary_a" },
+  ]}
+  hints={[
+    "A test function doesn't return anything. One `assert` inside is enough.",
+    "Put the functions in the list without brackets: `test_grade_b`, not `test_grade_b()`.",
+    "The bug is in `score > 85`. A score of exactly 85 should be an A.",
+  ]}
+  solution={`def letter_grade(score):
     if score >= 85:
         return "A"
     elif score >= 70:
@@ -193,11 +252,89 @@ as an example.
 def test_grade_a():
     assert letter_grade(90) == "A"
 
-# TODO: write test_grade_b, test_grade_c, and test_grade_d
-# TODO: add tests for the boundaries, such as letter_grade(85) and letter_grade(70)
+def test_grade_b():
+    assert letter_grade(75) == "B"
 
-test_grade_a()
-print("Tests passed")`} />
+def test_grade_c():
+    assert letter_grade(60) == "C"
+
+def test_grade_d():
+    assert letter_grade(40) == "D"
+
+def test_boundary_a():
+    assert letter_grade(85) == "A"
+
+all_tests = [test_grade_a, test_grade_b, test_grade_c, test_grade_d, test_boundary_a]
+
+for test in all_tests:
+    try:
+        test()
+        print("PASSED", test.__name__)
+    except AssertionError:
+        print("FAILED", test.__name__)`}
+  reflect={"The first four tests passed even though the function was wrong. Besides 85, which other boundary values are worth testing here?"}
+>
+
+The `letter_grade()` function below has a bug. Write its tests, let a test find the bug, then
+fix the function. The loop at the bottom stands in for pytest: it runs each test function and
+prints `PASSED` or `FAILED` with its name. On your computer, you'd just save the `test_`
+functions in a `test_*.py` file and run `pytest`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Parametrised tests without pytest"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3", "20000,10,18000", "15000,0,15000", "5000,100,0"], output: "Case 1: PASSED\nCase 2: PASSED\nCase 3: PASSED\n3 of 3 passed" },
+    { input: ["2", "12000,25,9500", "20000,150,0"], output: "Case 1: FAILED, got 9000\nCase 2: ValueError\n0 of 2 passed" },
+    { input: ["2", "10000,-5,10000", "8000,50,4000"], output: "Case 1: ValueError\nCase 2: PASSED\n1 of 2 passed" },
+  ]}
+  hints={[
+    "`discounted_price` raises an error with `raise ValueError(\"Discount must be 0 to 100\")` if `percent` is outside 0 to 100.",
+    "Inside the loop: `try:` work out the result, then `assert result == expected`. Catch `except AssertionError:` and `except ValueError:` separately.",
+    "Count the passing cases with a counter, then print it at the end.",
+  ]}
+  solution={`def discounted_price(price, percent):
+    if percent < 0 or percent > 100:
+        raise ValueError("Discount must be 0 to 100")
+    return price - price * percent // 100
+
+n = int(input("Number of cases: "))
+passed = 0
+for i in range(1, n + 1):
+    price, percent, expected = input("Case: ").split(",")
+    try:
+        result = discounted_price(int(price), int(percent))
+        assert result == int(expected)
+        print(f"Case {i}: PASSED")
+        passed += 1
+    except AssertionError:
+        print(f"Case {i}: FAILED, got {result}")
+    except ValueError:
+        print(f"Case {i}: ValueError")
+
+print(f"{passed} of {n} passed")`}
+  reflect={"This program is like `@pytest.mark.parametrize`: one test, lots of data. In pytest, how would you write a case that is supposed to raise a `ValueError`?"}
+>
+
+Write a function `discounted_price(price, percent)` that returns
+`price - price * percent // 100`, and raises a `ValueError` if `percent` is below 0 or above 100.
+
+Then build a simple tester. The program asks for the number of cases, then each case on one
+line as `price,percent,expected`. For each case, run an `assert` inside a `try`, then print one
+of:
+
+- `Case 1: PASSED`
+- `Case 1: FAILED, got 9000` (with the result you got)
+- `Case 1: ValueError`
+
+The last line: `3 of 3 passed`. On your computer, data like this is usually written with
+`@pytest.mark.parametrize` and run with `pytest`.
+
+</Exercise>
 
 ## Quiz
 

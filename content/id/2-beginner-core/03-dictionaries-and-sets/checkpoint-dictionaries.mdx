@@ -1,0 +1,152 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-dictionaries
+stage: 2
+module: Dictionary dan Set
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Dictionary dan Set."
+---
+
+# Uji Kemampuan: Dictionary dan Set
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Penerjemah singkatan chat"
+  tests={[
+    { input: ["sy gak suka yg pedas bgt"], output: "saya tidak suka yang pedas banget\nDiganti: 4 kata" },
+    { input: ["halo semua"], output: "halo semua\nDiganti: 0 kata" },
+    { input: ["Sy GAK Mau"], output: "saya tidak mau\nDiganti: 2 kata" },
+  ]}
+  solution={`singkatan = {"sy": "saya", "gak": "tidak", "yg": "yang", "bgt": "banget", "dgn": "dengan"}
+
+kalimat = input("Pesan: ").lower()
+hasil = []
+diganti = 0
+
+for kata in kalimat.split():
+    if kata in singkatan:
+        diganti += 1
+    hasil.append(singkatan.get(kata, kata))
+
+print(" ".join(hasil))
+print(f"Diganti: {diganti} kata")`}
+  reflect={"`get(kata, kata)` memakai kata itu sendiri sebagai nilai bawaan. Apa yang terjadi kalau kamu memakai `singkatan[kata]`?"}
+>
+
+Buat penerjemah singkatan chat. Simpan singkatan ini di sebuah dictionary:
+
+| Singkatan | Arti |
+| --- | --- |
+| `sy` | `saya` |
+| `gak` | `tidak` |
+| `yg` | `yang` |
+| `bgt` | `banget` |
+| `dgn` | `dengan` |
+
+Minta satu pesan, ubah semuanya ke huruf kecil, lalu ganti setiap kata yang merupakan singkatan.
+Cetak pesan hasilnya (antar kata satu spasi), lalu berapa kata yang diganti:
+
+```
+saya tidak suka yang pedas banget
+Diganti: 4 kata
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Nilai per mata kuliah"
+  tests={[
+    { input: ["Kalkulus", "80", "Fisika", "75", "Kalkulus", "90", "selesai"], output: "Kalkulus: 2 nilai, rata-rata 85.0\nFisika: 1 nilai, rata-rata 75.0" },
+    { input: ["Kimia", "70", "Kimia", "75", "Kimia", "81", "selesai"], output: "Kimia: 3 nilai, rata-rata 75.3" },
+    { input: ["selesai"], output: "Belum ada nilai" },
+  ]}
+  solution={`nilai = {}
+
+while True:
+    matkul = input("Mata kuliah: ")
+    if matkul == "selesai":
+        break
+    angka = int(input("Nilai: "))
+    if matkul not in nilai:
+        nilai[matkul] = []
+    nilai[matkul].append(angka)
+
+if len(nilai) == 0:
+    print("Belum ada nilai")
+
+for matkul, daftar in nilai.items():
+    rata_rata = sum(daftar) / len(daftar)
+    print(f"{matkul}: {len(daftar)} nilai, rata-rata {rata_rata:.1f}")`}
+  reflect={"Setiap mata kuliah menyimpan list nilai, bukan hanya totalnya. Informasi apa lagi yang bisa kamu hitung karena list itu disimpan?"}
+>
+
+Seorang mahasiswa mencatat nilai tugasnya. Program terus meminta nama mata kuliah lalu nilainya,
+sampai nama mata kuliah diketik `selesai`. Satu mata kuliah bisa muncul berkali-kali.
+
+Cetak setiap mata kuliah sesuai urutan pertama kali muncul, dengan jumlah nilai dan rata-ratanya
+(satu angka di belakang koma):
+
+```
+Kalkulus: 2 nilai, rata-rata 85.0
+Fisika: 1 nilai, rata-rata 75.0
+```
+
+Kalau tidak ada nilai sama sekali, cetak `Belum ada nilai`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pemilihan ketua kelas"
+  tests={[
+    { input: ["Ani", "Budi", "Eka", "Citra", "Fajar", "Budi", "selesai"], output: "Budi: 2 suara\nCitra: 1 suara\nTotal suara sah: 3" },
+    { input: ["Ani", "Budi", "Ani", "Citra", "selesai"], output: "Ani sudah memilih\nBudi: 1 suara\nTotal suara sah: 1" },
+    { input: ["selesai"], output: "Total suara sah: 0" },
+  ]}
+  solution={`sudah_memilih = set()
+suara = {}
+
+while True:
+    pemilih = input("Nama pemilih: ")
+    if pemilih == "selesai":
+        break
+    pilihan = input("Pilihan: ")
+    if pemilih in sudah_memilih:
+        print(pemilih, "sudah memilih")
+        continue
+    sudah_memilih.add(pemilih)
+    suara[pilihan] = suara.get(pilihan, 0) + 1
+
+for calon in sorted(suara):
+    print(f"{calon}: {suara[calon]} suara")
+print("Total suara sah:", len(sudah_memilih))`}
+  reflect={"Kenapa nama yang sudah memilih disimpan di set, sedangkan jumlah suara disimpan di dictionary?"}
+>
+
+Kelas memilih ketua secara langsung. Setiap pemilih mengetik **namanya**, lalu **nama calon**
+pilihannya. Ketik `selesai` sebagai nama pemilih untuk menutup pemilihan.
+
+Setiap orang hanya boleh memilih sekali. Kalau ada yang mencoba lagi, pilihannya tetap diminta,
+tapi tidak dihitung: cetak `Ani sudah memilih`.
+
+Di akhir, cetak suara setiap calon yang mendapat suara, diurutkan sesuai abjad nama calon, lalu
+jumlah suara sah:
+
+```
+Budi: 2 suara
+Citra: 1 suara
+Total suara sah: 3
+```
+
+</Exercise>

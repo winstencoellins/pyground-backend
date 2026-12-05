@@ -1,0 +1,402 @@
+---
+title: Template Inheritance
+slug: template-inheritance
+stage: 6
+module: Jinja2 Templates
+order: 2
+isFree: false
+estimatedMinutes: 15
+description: Write the page layout once in base.html, then pass it on to other pages with extends and block, plus a CSS file in static/ through url_for.
+---
+
+# Template Inheritance
+
+The Pojok Baca bookshop website has a home page, a book list and an about page. In the previous
+lesson, every template rewrote the same skeleton: `<!DOCTYPE html>`, `<head>`, `<title>`,
+`<body>`. If the site has navigation and a footer, those have to be copied into every file too,
+and changing one link means editing every file.
+
+**Template inheritance** solves this: write the page skeleton once in a parent template, and
+each page only fills in the parts that differ.
+
+## The parent template: `base.html` with `{% block %}`
+
+The parent template is usually called `templates/base.html`. It holds a complete HTML page, and
+the parts that other pages may fill in are marked with `{% block name %}...{% endblock %}`.
+Whatever is inside a block is its default content.
+
+Other pages just write `{% extends "base.html" %}` on the first line, then fill in the blocks
+they want to replace. Everything they don't replace comes from the parent. Open both template
+tabs:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/books")
+def book_list():
+    return render_template("books.html", books=["Laskar Pelangi", "Bumi Manusia"])
+
+client = app.test_client()
+print(client.get("/books").get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}Pojok Baca{% endblock %}</title>
+  </head>
+  <body>
+    <nav>Home | Books | About</nav>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>`, "templates/books.html": `{% extends "base.html" %}
+
+{% block title %}Book List | Pojok Baca{% endblock %}
+
+{% block content %}
+  <h1>Book List</h1>
+  {% for b in books %}
+  <p>{{ b }}</p>
+  {% endfor %}
+{% endblock %}` }} />
+
+`books.html` only fills two blocks, yet the result is a full page: the skeleton, navigation and
+footer from `base.html`, plus the title and content from `books.html`. Things to remember:
+
+- The name in `extends` is a file name inside `templates/`, so just `"base.html"`.
+- Variables passed to `render_template` (here, `books`) can be used in the child template
+  **and** its parent.
+- The blank lines in the output come from the `{% block %}` and `{% for %}` lines, just like in
+  the previous lesson, and the block content keeps the indentation from `books.html`. Browsers
+  don't care about either.
+
+<Callout type="info">
+  In a child template, text outside `{% block %}` is ignored (that's why the blank lines
+  between the blocks in `books.html` don't show up). All the page content has to sit inside one
+  of the blocks its parent defines.
+</Callout>
+
+<CodeTrace caption="render_template loads templates/about.html, which borrows the skeleton of templates/base.html." code={`from flask import Flask, render_template
+app = Flask(__name__)
+@app.get("/about")
+def about():
+    return render_template("about.html", hours="09.00")
+client = app.test_client()
+response = client.get("/about")
+print(response.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Pojok Baca</title></head>
+<body>{% block content %}{% endblock %}</body>
+</html>`, "templates/about.html": `{% extends "base.html" %}
+{% block content %}<p>Opens {{ hours }}</p>{% endblock %}` }} steps={[
+  { line: 3, say: "The /about route is registered." },
+  { line: 6, say: "Create the test client." },
+  { line: 7, say: "Request for /about. Flask calls the view function about()." },
+  { line: 5, say: "render_template opens templates/about.html. Since it extends base.html, Jinja2 uses the skeleton of base.html and only replaces the content block, then fills {{ hours }} with 09.00." },
+  { line: 8, say: "The result: the page skeleton from base.html, the <body> content from about.html.", out: "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Pojok Baca</title></head>\n<body><p>Opens 09.00</p></body>\n</html>" },
+]} />
+
+## A CSS file in `static/` and `url_for('static', ...)`
+
+CSS files, images and JavaScript aren't produced by Python. Files like these are called
+**static files**. Flask serves them from the `static/` folder, which (like `templates/`) sits
+next to `app.py`. The file `static/style.css` can be opened at the address `/static/style.css`.
+
+In a template, that address is built with `url_for('static', filename='style.css')`. It's the
+same `url_for` from the redirect lesson: Flask has a built-in route called `static`, and
+`filename` points to a file inside the `static/` folder. Because the CSS link sits in
+`base.html`, every page that inherits from it gets the same styling automatically.
+
+This playground has a `static/style.css` tab. The navigation now uses `url_for` for each page
+too:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/")
+def home():
+    return render_template("home.html")
+
+@app.get("/books")
+def book_list():
+    return render_template("books.html", books=["Laskar Pelangi", "Bumi Manusia"])
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))
+
+css = client.get("/static/style.css")
+print(css.status_code, css.content_type)`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}Pojok Baca{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <nav>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('book_list') }}">Books</a>
+    </nav>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>`, "templates/home.html": `{% extends "base.html" %}
+
+{% block content %}
+  <h1>Welcome to Pojok Baca</h1>
+  <p class="promo">10% off for students.</p>
+{% endblock %}`, "templates/books.html": `{% extends "base.html" %}
+
+{% block title %}Book List | Pojok Baca{% endblock %}
+
+{% block content %}
+  <h1>Book List</h1>
+  {% for b in books %}
+  <p>{{ b }}</p>
+  {% endfor %}
+{% endblock %}`, "static/style.css": `body {
+  font-family: sans-serif;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+nav a {
+  margin-right: 1rem;
+}
+
+.promo {
+  color: #b45309;
+  font-weight: bold;
+}` }} />
+
+In the output, `url_for('static', filename='style.css')` becomes `/static/style.css`, and
+`url_for('book_list')` becomes `/books`. The last line shows that Flask really serves the CSS
+file: status `200` with the type `text/css; charset=utf-8`.
+
+<Callout type="tip">
+  Always use `url_for` for links in templates, not addresses typed by hand. If a route's path
+  changes, every link in every template stays correct.
+</Callout>
+
+## On your computer
+
+The bookshop project now looks like this:
+
+<FileTree>
+{`pojok-baca/
+├── .venv/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    ├── books.html
+    └── home.html`}
+</FileTree>
+
+Each tab in the playground is one file in this layout, with exactly the same content. `app.py`
+holds the code from the `main.py` tab without the test client part. Run
+`flask --app app run --debug`, open `http://127.0.0.1:5000`, and the page shows up with the
+styling from `style.css`. Click the navigation links to move to the book list.
+
+## Adding to a parent block with `super()`
+
+Sometimes you want to **add to** a block instead of replacing it. `{{ super() }}` shows the
+parent's content for that block. Look at the `<title>` line in the output:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/promo")
+def promo():
+    return render_template("promo.html")
+
+client = app.test_client()
+print(client.get("/promo").get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}Pojok Baca{% endblock %}</title>
+  </head>
+  <body>
+    {% block content %}{% endblock %}
+  </body>
+</html>`, "templates/promo.html": `{% extends "base.html" %}
+
+{% block title %}Promo | {{ super() }}{% endblock %}
+
+{% block content %}
+  <h1>This month's offers</h1>
+{% endblock %}` }} />
+
+## Exercise
+
+<Exercise
+  type="guided"
+  title="The shop's about page"
+  files={{ "templates/base.html": "", "templates/about.html": "" }}
+  htmlOutput={true}
+  steps={[
+    "In the `templates/base.html` tab, write the parent template exactly as in the task below: a complete page with a `title` block and a `content` block, plus the link to `style.css`.",
+    "In the `templates/about.html` tab, write `{% extends \"base.html\" %}` on the first line.",
+    "Still in `about.html`, fill the `title` block with `About Us | Pojok Baca`, and the `content` block with `<h1>About Us</h1>` and `<p>Open every day from {{ hours }}</p>`.",
+    "In `main.py`, import `Flask` and `render_template`, then create `app = Flask(__name__)`.",
+    "Make a route `@app.get(\"/about\")` that returns `render_template(\"about.html\", hours=\"09.00-21.00\")`.",
+    "Create a test client, send a request to `/about`, then print its status code and the page content.",
+  ]}
+  tests={[
+    { output: `200
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About Us | Pojok Baca</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>About Us</h1>
+<p>Open every day from 09.00-21.00</p>
+</main>
+<footer>Pojok Baca, Yogyakarta</footer>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "The child template doesn't write `<!DOCTYPE html>`, `<head>` or the footer. They're all in `base.html` already.",
+    "The CSS link in `base.html`: `<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='style.css') }}\">`. You don't need the CSS file itself for this exercise; the link is still built.",
+    "The end of `main.py`: `response = client.get(\"/about\")`, then `print(response.status_code)` and `print(response.get_data(as_text=True))`.",
+  ]}
+  solution={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/about")
+def about():
+    return render_template("about.html", hours="09.00-21.00")
+
+client = app.test_client()
+response = client.get("/about")
+print(response.status_code)
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}Pojok Baca{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>`, "templates/about.html": `{% extends "base.html" %}
+
+{% block title %}About Us | Pojok Baca{% endblock %}
+
+{% block content %}
+  <h1>About Us</h1>
+  <p>Open every day from {{ hours }}</p>
+{% endblock %}` }}
+  reflect="If the shop moves to Solo, how many template files do you need to change to update the footer on every page?"
+>
+
+Write, from scratch, an `/about` page for the Pojok Baca bookshop using template inheritance.
+There are three files.
+
+**`templates/base.html`** is the parent template, exactly like this:
+
+```
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}Pojok Baca{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>
+```
+
+**`templates/about.html`** inherits from `base.html`. Its `title` block holds
+`About Us | Pojok Baca`, and its `content` block holds `<h1>About Us</h1>` followed by
+`<p>Open every day from ...</p>` with the `hours` variable.
+
+**`main.py`** has an `/about` route that renders `about.html` and passes
+`hours="09.00-21.00"`, then a test client that prints the status code and the page content.
+
+Indentation and blank lines in the printed HTML don't count for the check, but each element
+should be on its own line, as in this output:
+
+```
+200
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About Us | Pojok Baca</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>About Us</h1>
+<p>Open every day from 09.00-21.00</p>
+</main>
+<footer>Pojok Baca, Yogyakarta</footer>
+</body>
+</html>
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What goes on the first line of a child template?",
+      options: ["{% block base.html %}", "{% extends \"base.html\" %}", "{% import base.html %}"],
+      answer: 1,
+      explanation: "extends tells Jinja2 that this template uses the skeleton from base.html.",
+    },
+    {
+      question: "In templates/base.html, <title> holds {% block title %}Pojok Baca{% endblock %}. templates/a.html only holds {% extends \"base.html\" %}. What is inside <title> when a.html is rendered?",
+      options: ["Nothing", "Pojok Baca", "An error, because the title block isn't filled in"],
+      answer: 1,
+      explanation: "a.html doesn't replace the title block, so the default from base.html is used.",
+    },
+    {
+      question: "What is the best way to link the file static/css/style.css in a template?",
+      options: [
+        "{{ url_for('static', filename='css/style.css') }}",
+        "{{ url_for('css/style.css') }}",
+        "{{ static/css/style.css }}",
+      ],
+      answer: 0,
+      explanation: "url_for('static', filename=...) builds the address /static/css/style.css for a file in the static/ folder.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `templates/base.html` holds a complete HTML page with `{% block title %}` and
+  `{% block content %}`, plus the link to `style.css`.
+- Page templates start with `{% extends "base.html" %}` and only fill in blocks;
+  `{{ super() }}` adds the parent's block content.
+- CSS files and images live in `static/`, next to `templates/` and `app.py`.
+  `url_for('static', filename='style.css')` builds the address `/static/style.css`.
+- Use `url_for('function_name')` for links between pages in templates.

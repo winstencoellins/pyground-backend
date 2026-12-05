@@ -1,0 +1,401 @@
+---
+title: Flexbox
+slug: flexbox
+stage: 4
+module: Tata Letak
+order: 1
+isFree: true
+estimatedMinutes: 20
+description: Susun elemen berjajar dalam satu baris atau kolom dengan display flex, lalu atur jarak dan perataannya.
+---
+
+# Flexbox
+
+Sampai sekarang, elemen blok seperti `<div>` dan `<section>` selalu bertumpuk dari atas ke
+bawah. Padahal halaman web sering butuh susunan **berjajar**: menu navigasi di kanan atas,
+kartu menu bersebelahan, tombol sejajar dengan judul.
+
+Untuk itu CSS punya **flexbox**. Cukup tulis `display: flex` pada elemen pembungkus, dan
+semua anak langsungnya berbaris ke samping.
+
+Coba ganti `display: flex` menjadi `display: block` di tab style.css, lalu kembalikan.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Es teh</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: flex;
+  gap: 12px;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`} />
+
+## Pembungkus dan anak
+
+Flexbox selalu melibatkan dua pihak:
+
+- **flex container**: elemen yang diberi `display: flex` (di sini `.menu`),
+- **flex item**: anak langsungnya (di sini setiap `.kartu`).
+
+Semua pengaturan perataan ditulis di **pembungkus**, bukan di anaknya. Perhatikan bagaimana
+deretan kartu ini berubah setiap kali satu baris CSS ditambahkan:
+
+<PageTrace
+  caption="Setiap properti flexbox ditulis di pembungkus, dan mengubah susunan semua anaknya sekaligus."
+  steps={[
+    {
+      say: "Tanpa flexbox, tiga <div> bertumpuk ke bawah, karena <div> adalah elemen blok.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Es teh</div>
+    </div>
+  </body>
+</html>`,
+      css: `.menu {
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "display: flex membuat .menu menjadi flex container. Anak-anaknya langsung berbaris ke samping.",
+      css: `.menu {
+  display: flex;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "gap memberi jarak di antara kartu, tanpa perlu margin di setiap kartu.",
+      css: `.menu {
+  display: flex;
+  gap: 12px;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "justify-content mengatur posisi di arah baris (kiri-kanan). center menaruh semua kartu di tengah.",
+      css: `.menu {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "align-items mengatur arah sebaliknya (atas-bawah). center membuat kartu tepat di tengah kotak abu-abu.",
+      css: `.menu {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+  ]}
+/>
+
+| Properti (di pembungkus) | Nilai yang sering dipakai | Artinya |
+| --- | --- | --- |
+| `justify-content` | `flex-start`, `center`, `space-between` | Posisi item di arah utama |
+| `align-items` | `stretch` (bawaan), `center`, `flex-start` | Posisi item di arah silang |
+| `gap` | `12px`, `1rem` | Jarak antar item |
+
+`space-between` sangat berguna untuk navbar: item pertama menempel di kiri, item terakhir di
+kanan, sisanya dibagi rata di tengah.
+
+## Arah, pembungkusan, dan membagi ruang
+
+Bawaan flexbox adalah **baris**. Dengan `flex-direction: column`, item kembali bertumpuk ke
+bawah, tapi kamu tetap bisa memakai `gap`, `justify-content`, dan `align-items`. Hati-hati:
+setelah arahnya kolom, `justify-content` bekerja atas-bawah dan `align-items` kiri-kanan.
+
+Kalau itemnya banyak, flexbox memaksa semuanya muat di satu baris sampai terlalu sempit.
+`flex-wrap: wrap` mengizinkan item turun ke baris baru.
+
+Terakhir, `flex: 1` ditulis di **item**, bukan di pembungkus. Artinya: ambil bagian yang sama
+dari sisa ruang. Tiga kartu dengan `flex: 1` jadi sama lebar dan memenuhi baris.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Es teh</div>
+      <div class="kartu">Es jeruk</div>
+      <div class="kartu">Kerupuk</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kartu {
+  flex: 1;
+  min-width: 150px;
+  background-color: #fef3c7;
+  padding: 12px;
+}`} />
+
+Persempit panel pratinjau atau hapus `flex-wrap: wrap` untuk melihat bedanya.
+
+<Callout type="tip">
+  Bingung properti mana yang dipakai? Tanya dulu: "aku mengatur **susunan anak-anak**, atau
+  **ukuran satu anak**?" Susunan ditulis di pembungkus (`display`, `justify-content`,
+  `align-items`, `gap`, `flex-wrap`). Ukuran satu anak ditulis di item itu (`flex: 1`).
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Navbar warung"
+  steps={[
+    "Buka tab style.css. Di aturan `.navbar`, tambahkan `display: flex;`.",
+    "Masih di `.navbar`, tambahkan `justify-content: space-between;` supaya judul di kiri dan menu di kanan.",
+    "Tambahkan juga `align-items: center;` supaya judul dan menu sejajar di tengah secara vertikal.",
+    "Di aturan `nav`, tambahkan `display: flex;` dan `gap: 16px;` supaya ketiga tautan berjarak rapi.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <h1>Warung Bu Sari</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  files={{ "style.css": `.navbar {
+  background-color: #fef3c7;
+  padding: 8px 16px;
+}
+
+nav {
+}` }}
+  checks={[
+    { name: "`.navbar` memakai `display: flex`", selector: ".navbar", style: { display: "flex" } },
+    { name: "`.navbar` memakai `justify-content: space-between`", selector: ".navbar", style: { "justify-content": "space-between" } },
+    { name: "`.navbar` memakai `align-items: center`", selector: ".navbar", style: { "align-items": "center" } },
+    { name: "`nav` memakai `display: flex`", selector: "nav", style: { display: "flex" } },
+    { name: "Tautan di `nav` berjarak `16px` (`gap`)", selector: "nav", style: { "column-gap": "16px" } },
+  ]}
+  hints={[
+    "Semua properti ini ditulis di pembungkus: `.navbar` membungkus `<h1>` dan `<nav>`, `nav` membungkus ketiga `<a>`.",
+    "Bentuk akhirnya: `.navbar { display: flex; justify-content: space-between; align-items: center; ... }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <h1>Warung Bu Sari</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#jam">Jam buka</a>
+        <a href="#pesan">Pesan</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fef3c7;
+  padding: 8px 16px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}` }}
+  reflect="Ada dua flex container di halaman ini: `.navbar` dan `nav`. Apa yang terjadi kalau kamu menghapus `display: flex` dari `.navbar` saja?"
+>
+
+Bu Sari ingin judul warung di kiri atas dan menu navigasi di kanan atas, seperti situs-situs
+toko online. HTML-nya sudah jadi, tinggal CSS-nya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Etalase toko kue"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kue hari ini</h1>
+    <div class="etalase">
+      <div class="kue">Bolu pandan</div>
+      <div class="kue">Lapis legit</div>
+      <div class="kue">Klepon</div>
+      <div class="kue">Dadar gulung</div>
+      <div class="kue">Kue lumpur</div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.etalase {
+}
+
+.kue {
+  min-width: 140px;
+  background-color: #fce7f3;
+  padding: 16px;
+}` }}
+  checks={[
+    { name: "`.etalase` memakai `display: flex`", selector: ".etalase", style: { display: "flex" } },
+    { name: "Kue boleh turun ke baris baru (`flex-wrap: wrap`)", selector: ".etalase", style: { "flex-wrap": "wrap" } },
+    { name: "Jarak antar kue `12px` (`gap`)", selector: ".etalase", style: { "column-gap": "12px", "row-gap": "12px" } },
+    { name: "Setiap `.kue` membagi sisa ruang sama rata (`flex: 1`)", selector: ".kue", count: 5, style: { "flex-grow": "1" } },
+  ]}
+  hints={[
+    "Tiga properti pertama ditulis di `.etalase`, yang terakhir di `.kue`.",
+    "`gap: 12px;` sekaligus mengatur jarak ke samping dan ke bawah.",
+    "`flex: 1;` di `.kue` membuat setiap kue mengambil bagian sisa ruang yang sama.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kue hari ini</h1>
+    <div class="etalase">
+      <div class="kue">Bolu pandan</div>
+      <div class="kue">Lapis legit</div>
+      <div class="kue">Klepon</div>
+      <div class="kue">Dadar gulung</div>
+      <div class="kue">Kue lumpur</div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.etalase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kue {
+  flex: 1;
+  min-width: 140px;
+  background-color: #fce7f3;
+  padding: 16px;
+}` }}
+  reflect="Persempit panel pratinjau. Kenapa kue yang turun ke baris baru jadi lebih lebar daripada kue di baris atas?"
+>
+
+Bu Rina menjual kue basah. Susun kelima kue berjajar ke samping dengan jarak `12px`. Kalau
+layarnya sempit, kue boleh turun ke baris berikutnya. Setiap kue mengambil bagian sisa ruang
+yang sama, sehingga satu baris selalu terisi penuh.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kamu ingin tiga <a> di dalam <nav> berjajar ke samping. Di mana display: flex ditulis?",
+      options: ["Di setiap <a>", "Di <nav>", "Di <body>"],
+      answer: 1,
+      explanation: "display: flex ditulis di pembungkus. Anak langsungnya (ketiga <a>) yang berbaris.",
+    },
+    {
+      question: "Pada flex container berarah baris, properti apa yang menaruh item di tengah secara vertikal?",
+      options: ["justify-content: center", "align-items: center", "flex-wrap: center"],
+      answer: 1,
+      explanation: "justify-content bekerja di arah utama (kiri-kanan untuk baris), align-items di arah silang (atas-bawah).",
+    },
+    {
+      question: "Apa arti flex: 1 pada sebuah item?",
+      options: ["Item hanya boleh 1 baris", "Item mengambil bagian yang sama dari sisa ruang", "Item muncul paling depan"],
+      answer: 1,
+      explanation: "flex: 1 membuat item tumbuh mengisi sisa ruang. Kalau semua item flex: 1, mereka sama lebar.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `display: flex` di pembungkus membuat anak langsungnya berjajar ke samping.
+- `justify-content` mengatur arah utama, `align-items` arah silang, `gap` jarak antar item.
+- `flex-direction: column` membuat arahnya ke bawah; `flex-wrap: wrap` mengizinkan baris baru.
+- `flex: 1` ditulis di item: item itu mengambil bagian yang sama dari sisa ruang.

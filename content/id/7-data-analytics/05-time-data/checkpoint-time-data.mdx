@@ -1,0 +1,191 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-time-data
+stage: 7
+module: Data Waktu
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Data Waktu."
+---
+
+# Uji Kemampuan: Data Waktu
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. File CSV-nya sudah tersedia di tab sebelah `main.py`. Baca soalnya baik-baik, intip datanya, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hasilnya harus persis sama dengan contoh, termasuk teks dan spasinya.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Analis data sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Kas kelas bulan Maret"
+  files={{ "kas.csv": `tanggal,nama,jumlah
+02/03/2026,Andi,10000
+02/03/2026,Bela,10000
+04/03/2026,Citra,5000
+09/03/2026,Dodi,10000
+13/03/2026,Andi,10000
+16/03/2026,Bela,10000
+20/03/2026,Eka,10000
+23/03/2026,Citra,10000
+27/03/2026,Dodi,10000
+30/03/2026,Fajar,10000` }}
+  solutionFiles={{ "kas.csv": `tanggal,nama,jumlah
+02/03/2026,Andi,10000
+02/03/2026,Bela,10000
+04/03/2026,Citra,5000
+09/03/2026,Dodi,10000
+13/03/2026,Andi,10000
+16/03/2026,Bela,10000
+20/03/2026,Eka,10000
+23/03/2026,Citra,10000
+27/03/2026,Dodi,10000
+30/03/2026,Fajar,10000` }}
+  tests={[
+    { output: "1-15 Maret: 45000\n16-31 Maret: 50000\nSetoran hari Senin: 6" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("kas.csv")
+df["tanggal"] = pd.to_datetime(df["tanggal"], format="%d/%m/%Y")
+awal = df[df["tanggal"] <= "2026-03-15"]
+akhir = df[df["tanggal"] > "2026-03-15"]
+print("1-15 Maret:", awal["jumlah"].sum())
+print("16-31 Maret:", akhir["jumlah"].sum())
+print("Setoran hari Senin:", len(df[df["tanggal"].dt.dayofweek == 0]))`}
+  reflect={"Apa yang terjadi kalau kamu lupa `format=\"%d/%m/%Y\"`? Apakah programmu error, atau diam-diam salah?"}
+>
+
+Bendahara kelas mencatat setoran kas bulan Maret di `kas.csv`, dengan tanggal gaya Indonesia
+(hari/bulan/tahun). Cetak total setoran pada 1 sampai 15 Maret, total pada 16 sampai 31 Maret, dan
+berapa setoran yang masuk pada hari Senin:
+
+```
+1-15 Maret: 45000
+16-31 Maret: 50000
+Setoran hari Senin: 6
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Token listrik per bulan"
+  files={{ "listrik.csv": `tanggal,rupiah
+2026-01-03,100000
+2026-01-21,50000
+2026-02-08,100000
+2026-02-27,20000
+2026-03-05,100000
+2026-03-17,50000
+2026-03-29,50000
+2026-04-02,100000
+2026-04-11,100000
+2026-04-25,50000` }}
+  solutionFiles={{ "listrik.csv": `tanggal,rupiah
+2026-01-03,100000
+2026-01-21,50000
+2026-02-08,100000
+2026-02-27,20000
+2026-03-05,100000
+2026-03-17,50000
+2026-03-29,50000
+2026-04-02,100000
+2026-04-11,100000
+2026-04-25,50000` }}
+  tests={[
+    { output: "Bulan 1: 150,000\nBulan 2: 120,000\nBulan 3: 200,000\nBulan 4: 250,000\nTermahal: bulan 4\nRata-rata per bulan: 180,000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("listrik.csv", parse_dates=["tanggal"])
+bulanan = df.resample("ME", on="tanggal")["rupiah"].sum()
+for tanggal, total in bulanan.items():
+    print(f"Bulan {tanggal.month}: {total:,}")
+print("Termahal: bulan", bulanan.idxmax().month)
+print(f"Rata-rata per bulan: {int(bulanan.mean()):,}")`}
+  reflect="Belanja token naik terus sejak Februari. Apa yang bisa menjelaskannya, dan data apa lagi yang kamu perlukan untuk memastikannya?"
+>
+
+Keluarga Rina membeli token listrik beberapa kali sebulan. Catatannya ada di `listrik.csv`. Cetak
+total belanja token setiap bulan (dengan koma pemisah ribuan), nomor bulan yang paling mahal, dan
+rata-rata belanja per bulan:
+
+```
+Bulan 1: 150,000
+Bulan 2: 120,000
+Bulan 3: 200,000
+Bulan 4: 250,000
+Termahal: bulan 4
+Rata-rata per bulan: 180,000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kapan narik ojek?"
+  files={{ "order.csv": `tanggal,order
+2026-04-06,11
+2026-04-07,9
+2026-04-08,12
+2026-04-09,10
+2026-04-10,17
+2026-04-11,21
+2026-04-12,14
+2026-04-13,13
+2026-04-14,8
+2026-04-15,11
+2026-04-16,12
+2026-04-17,19
+2026-04-18,20
+2026-04-19,15` }}
+  solutionFiles={{ "order.csv": `tanggal,order
+2026-04-06,11
+2026-04-07,9
+2026-04-08,12
+2026-04-09,10
+2026-04-10,17
+2026-04-11,21
+2026-04-12,14
+2026-04-13,13
+2026-04-14,8
+2026-04-15,11
+2026-04-16,12
+2026-04-17,19
+2026-04-18,20
+2026-04-19,15` }}
+  tests={[
+    { output: "Senin: 12.0\nSelasa: 8.5\nRabu: 11.5\nKamis: 11.0\nJumat: 18.0\nSabtu: 20.5\nMinggu: 14.5\nTerbaik: Sabtu" },
+  ]}
+  solution={`import pandas as pd
+
+HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+df = pd.read_csv("order.csv", parse_dates=["tanggal"])
+per_hari = df.groupby(df["tanggal"].dt.dayofweek)["order"].mean()
+for nomor, rata in per_hari.items():
+    print(f"{HARI[nomor]}: {rata}")
+print("Terbaik:", HARI[per_hari.idxmax()])`}
+  reflect="Kamu bisa mengelompokkan dengan nama hari atau dengan nomor hari. Mana yang membuat urutan Senin sampai Minggu lebih mudah?"
+>
+
+Pak Darto narik ojek online dan mencatat banyaknya order setiap hari selama dua minggu di
+`order.csv`. Cetak rata-rata order untuk setiap hari, **urut dari Senin sampai Minggu**, dengan
+nama hari dalam bahasa Indonesia, lalu hari dengan rata-rata tertinggi:
+
+```
+Senin: 12.0
+Selasa: 8.5
+Rabu: 11.5
+Kamis: 11.0
+Jumat: 18.0
+Sabtu: 20.5
+Minggu: 14.5
+Terbaik: Sabtu
+```
+
+</Exercise>

@@ -1,0 +1,434 @@
+---
+title: Models and Tables
+slug: models-and-tables
+stage: 6
+module: Databases with Flask-SQLAlchemy
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Store your Flask app's data in a database by defining models as Python classes.
+---
+
+# Models and Tables
+
+The task list in the forms module lived in an ordinary list. As soon as the app restarts,
+everything in it is gone. Real apps keep their data in a **database**, so it stays put and can
+be searched quickly.
+
+A relational database stores data in **tables**: each row is one record (one book), each
+column is one attribute (title, author, price). The usual way to talk to it is the SQL
+language. The good news: with **Flask-SQLAlchemy**, you just write Python classes.
+
+## ORM: a class becomes a table
+
+Flask-SQLAlchemy is an **ORM** (Object-Relational Mapper). It translates:
+
+| Python | Database |
+| --- | --- |
+| class `Book` | table `book` |
+| attribute `title = db.Column(...)` | column `title` |
+| object `Book(title="Bumi")` | one row in the table |
+
+You already know classes and objects from Stage 3, so you have the hardest part covered.
+
+## Setting up Flask-SQLAlchemy
+
+Flask-SQLAlchemy is a separate package from Flask. On your computer, open a terminal in your
+Flask project folder, activate its virtual environment first (as in the Your First Flask App
+lesson), then install the package. SQLAlchemy is installed along with it:
+
+<TerminalBlock command="pip install flask-sqlalchemy" />
+
+In the playground, it is already available. Then three steps: set the database address, create the `db` object, and define a model.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author = db.Column(db.String(100))
+
+with app.app_context():
+    db.create_all()
+    print("Tables created")
+
+print("Table name:", Book.__tablename__)
+print("Columns:", [column.name for column in Book.__table__.columns])`} />
+
+Line by line:
+
+- `SQLALCHEMY_DATABASE_URI` is the database address. `"sqlite://"` means an SQLite database
+  **in memory**: fast and perfect for the playground, but gone when the program ends.
+- `db = SQLAlchemy(app)` connects SQLAlchemy to your app.
+- Every model inherits from `db.Model`. The table name is made from the class name
+  automatically: `Book` becomes `book`.
+- `db.create_all()` creates every table that doesn't exist yet. It needs an **app context**,
+  because it has to know which app (and which database) you mean. Inside a request, Flask has
+  already set up that context, so `with app.app_context():` is only needed outside views.
+- `Book.__table__` is the table SQLAlchemy builds from your class, and `.columns` holds its
+  columns. We only use it to peek at the result.
+
+### On your computer: a database in a file
+
+On your computer, use an SQLite file so the data is kept after the server stops. Here is a
+complete `app.py` you can run:
+
+```python
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///bookshop.db"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+
+with app.app_context():
+    db.create_all()
+
+@app.get("/")
+def home():
+    return "The bookshop database is ready!"
+```
+
+<TerminalBlock command="flask --app app run --debug" output={` * Running on http://127.0.0.1:5000`} />
+
+`sqlite:///bookshop.db` (three slashes) means a file called `bookshop.db`. Flask-SQLAlchemy puts
+it in your project's `instance/` folder and creates that folder if it doesn't exist. For
+production, this address can point to PostgreSQL or MySQL without changing your models.
+
+<FileTree>
+{`bookshop/
+├── app.py
+└── instance/
+    └── bookshop.db`}
+</FileTree>
+
+## Column types
+
+Every column has a type. The most common ones:
+
+| Type | Holds | Example |
+| --- | --- | --- |
+| `db.Integer` | whole numbers | id, price, stock |
+| `db.String(n)` | short text, at most n characters | title, name, email |
+| `db.Text` | long text | synopsis, note body |
+| `db.Float` | decimal numbers | rating |
+| `db.Boolean` | `True`/`False` | available, done |
+
+In SQLite, the length limit of `db.String(100)` isn't actually enforced; other databases such as
+PostgreSQL and MySQL do enforce it. Write the limit anyway, so your model is ready to move to
+another database.
+
+`default=` fills in a value automatically when that column isn't given one as the data is
+saved.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    author = db.Column(db.String(100))
+    price = db.Column(db.Integer, default=0)
+    rating = db.Column(db.Float)
+    synopsis = db.Column(db.Text)
+    available = db.Column(db.Boolean, default=True)
+
+with app.app_context():
+    db.create_all()
+    book = Book(title="Laskar Pelangi", author="Andrea Hirata", price=85000)
+    db.session.add(book)
+    db.session.commit()
+    print(book.id, book.title, book.price, book.available, book.rating)`} />
+
+`id` is filled in with `1` by itself, `available` takes its default `True`, and `rating`, which
+wasn't given, becomes `None` (in the database: `NULL`).
+
+`db.session.add()` and `db.session.commit()` are covered fully in the next lesson. For now,
+just know that `commit()` is the moment the data is actually written to the database.
+
+## Primary keys
+
+The column with `primary_key=True` is each row's **unique identity**, like a student ID number.
+For a `db.Integer` column, the database fills it in automatically: 1, 2, 3 and so on. Almost
+every model has an `id` column like this.
+
+Follow one request that saves a new book, and watch when `book.id` gets its value:
+
+<CodeTrace caption="The new id only appears after commit, because the database hands it out." code={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+@app.post("/books/<title>")
+def add_book(title):
+    book = Book(title=title)
+    db.session.add(book)
+    db.session.commit()
+    return f"Book #{book.id}: {book.title}"
+with app.app_context():
+    db.create_all()
+r = app.test_client().post("/books/Bumi")
+print(r.get_data(as_text=True))`} steps={[
+  { line: 5, say: "db connects SQLAlchemy to the Flask app." },
+  { line: 7, say: "Inside the Book class: the id column is an integer primary key." },
+  { line: 8, say: "The title column is text of at most 100 characters and can't be empty." },
+  { line: 16, say: "The book table is created in the database, inside an app context." },
+  { line: 17, say: "The test client sends a POST to /books/Bumi." },
+  { line: 11, say: "The view creates a Book object. It's only a Python object, not in the database yet, so its id is still None.", vars: { "book.title": "'Bumi'", "book.id": "None" } },
+  { line: 12, say: "add() puts the object into the session, a kind of basket of changes. The id is still None.", vars: { "book.id": "None" } },
+  { line: 13, say: "commit() writes the basket to the database. The database gives it id 1.", vars: { "book.id": "1" } },
+  { line: 14, say: "The view replies with the id and title of the book it just saved." },
+  { line: 18, say: "Back in the main program: the view's book variable is gone.", vars: { "book.title": null, "book.id": null }, out: "Book #1: Bumi" },
+]} />
+
+## `nullable` and `unique`: rules in the database
+
+`nullable=False` means the column **must be filled in**. `unique=True` means **no two rows** may
+have the same value, which suits an ISBN, an email address, or a username.
+
+The database itself enforces these rules. If one is broken, `commit()` fails with an
+`IntegrityError`. After a failure, call `db.session.rollback()` to cancel the changes so the
+session can be used again. In this example, `e.orig` is the original error message from the
+database, naming the rule and the column that were broken.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import IntegrityError
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    isbn = db.Column(db.String(13), unique=True)
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Book(title="Bumi", isbn="9786020332956"))
+    db.session.commit()
+    print("First book saved")
+
+    try:
+        db.session.add(Book(isbn="9786020000000"))
+        db.session.commit()
+    except IntegrityError as e:
+        db.session.rollback()
+        print("Failed:", e.orig)
+
+    try:
+        db.session.add(Book(title="Bumi (second printing)", isbn="9786020332956"))
+        db.session.commit()
+    except IntegrityError as e:
+        db.session.rollback()
+        print("Failed:", e.orig)`} />
+
+<Callout type="tip">
+  Database rules are the last line of defence. You still need the form validation from the
+  previous module, so users get a friendly message instead of an error.
+</Callout>
+
+## Table names and `__repr__`
+
+A two-word class name like `BookCategory` becomes the table `book_category`. If you want a
+different name, set `__tablename__` yourself. Add a `__repr__` too, so objects are easy to
+read when you `print` them.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class BookCategory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), unique=True, nullable=False)
+
+class Book(db.Model):
+    __tablename__ = "book_list"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+
+    def __repr__(self):
+        return f"<Book {self.title}>"
+
+print(BookCategory.__tablename__)
+print(Book.__tablename__)
+
+with app.app_context():
+    db.create_all()
+    book = Book(title="Hujan")
+    print(book)`} />
+
+## Behind the scenes: SQL
+
+The ORM still talks to the database in SQL. You can see the `CREATE TABLE` statement that
+SQLAlchemy builds from your model:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.schema import CreateTable
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    isbn = db.Column(db.String(13), unique=True)
+    available = db.Column(db.Boolean, default=True)
+
+with app.app_context():
+    print(CreateTable(Book.__table__).compile(db.engine))`} />
+
+You don't need to write this SQL yourself, but it's good to know what it looks like. One day
+you will meet SQL when reading an error or looking inside a database directly.
+
+<Callout type="warning">
+  `db.create_all()` only creates tables that **don't exist yet**. If you add a column to a model
+  whose table already exists in `bookshop.db`, the old table doesn't change. In a real project,
+  changes to table structure are managed with **migrations** using the **Flask-Migrate**
+  extension (`flask db migrate`, then `flask db upgrade`). While learning, the easiest way is to
+  delete the database file and run `create_all()` again.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="An assignment model"
+  steps={[
+    "Import `Flask` and `request` from `flask`, and `SQLAlchemy` from `flask_sqlalchemy`. Create `app = Flask(__name__)`.",
+    "Set `app.config[\"SQLALCHEMY_DATABASE_URI\"] = \"sqlite://\"`, then create `db = SQLAlchemy(app)`.",
+    "Write a class `Task(db.Model)` with three columns: `id` (`db.Integer`, `primary_key=True`), `title` (`db.String(100)`, `nullable=False`) and `done` (`db.Boolean`, `default=False`).",
+    "Make a `POST /tasks` route with the view `add_task`: create `Task(title=request.form[\"title\"])`, then `db.session.add(...)` and `db.session.commit()`.",
+    "The view returns the f-string `Task #{task.id}: {task.title} (done: {task.done})`.",
+    "Below the view, create the table: `with app.app_context():` with `db.create_all()` inside it.",
+    "Create `client = app.test_client()`. Send a POST with the title `Do maths homework`, print the response body, then do the same for `Read chapter 3`. Click Check answer.",
+  ]}
+  tests={[
+    { output: `Task #1: Do maths homework (done: False)
+Task #2: Read chapter 3 (done: False)` },
+  ]}
+  hints={[
+    "One column is written `name = db.Column(type, rules...)` inside the class, with indentation.",
+    "The order in the view is the same as in this lesson's CodeTrace: create the object, `add`, `commit`, then `return`. The `id` only gets its value after `commit()`.",
+    "Sending a form: `r = client.post(\"/tasks\", data={\"title\": \"Do maths homework\"})`, then `print(r.get_data(as_text=True))`.",
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    done = db.Column(db.Boolean, default=False)
+
+@app.post("/tasks")
+def add_task():
+    task = Task(title=request.form["title"])
+    db.session.add(task)
+    db.session.commit()
+    return f"Task #{task.id}: {task.title} (done: {task.done})"
+
+with app.app_context():
+    db.create_all()
+
+client = app.test_client()
+r = client.post("/tasks", data={"title": "Do maths homework"})
+print(r.get_data(as_text=True))
+r = client.post("/tasks", data={"title": "Read chapter 3"})
+print(r.get_data(as_text=True))`}
+  reflect="Neither task was ever given a done value, yet both come out False. Where does that value come from, and what would happen without the default?"
+>
+
+Build, from scratch, a university assignment app that stores tasks in a database (SQLite in
+memory). The `Task` model has the columns `id`, `title` (text of at most 100 characters,
+required) and `done` (true/false, default `False`).
+
+The `POST /tasks` route receives a `title` field, saves a new task, and replies
+`Task #<id>: <title> (done: <done>)`. Send two tasks through the test client and print both
+responses. The output is exactly:
+
+```
+Task #1: Do maths homework (done: False)
+Task #2: Read chapter 3 (done: False)
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "In an ORM, what is one saved Book(title=\"Bumi\") object in the database?",
+      options: ["One table", "One column", "One row"],
+      answer: 2,
+      explanation: "A class becomes a table, an attribute becomes a column, and each object becomes one row.",
+    },
+    {
+      question: "The email column uses unique=True. What happens when you save an email that already exists?",
+      options: ["The old row is overwritten", "commit() fails with an IntegrityError", "The new row is saved with an empty email"],
+      answer: 1,
+      explanation: "The database refuses duplicate values in a unique column, so commit() raises an IntegrityError.",
+    },
+    {
+      question: "What does this program print?",
+      code: `class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100))
+
+with app.app_context():
+    db.create_all()
+    book = Book(title="Hujan")
+    print(book.id)
+    db.session.add(book)
+    db.session.commit()
+    print(book.id)`,
+      options: ["1 then 1", "None then 1", "0 then 1"],
+      answer: 1,
+      explanation: "Before it's saved, the object has no id. The database gives it id 1 on commit().",
+    },
+    {
+      question: "You add a new column to a model, but its table already exists in the database file. What does db.create_all() do?",
+      options: ["Adds the new column to the old table", "Leaves the existing table unchanged", "Drops the table and creates it again"],
+      answer: 1,
+      explanation: "create_all() only creates tables that don't exist. Changes to table structure are handled by migrations, for example with Flask-Migrate.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Flask-SQLAlchemy is an ORM: a class becomes a table, an attribute a column, an object a row.
+- Set `SQLALCHEMY_DATABASE_URI` (`"sqlite://"` in memory, `"sqlite:///bookshop.db"` in a file),
+  then create `db = SQLAlchemy(app)`.
+- Models inherit from `db.Model`; columns are written as `db.Column(type, ...)`.
+- `primary_key=True` for a unique identity, `nullable=False` for required, `unique=True` to
+  forbid duplicates, `default=` for an automatic value.
+- `db.create_all()` inside `app.app_context()` creates the tables that don't exist yet.
+- Breaking a rule makes `commit()` fail with an `IntegrityError`; call `db.session.rollback()`
+  afterwards.

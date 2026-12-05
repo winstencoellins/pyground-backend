@@ -41,6 +41,21 @@ print(type(kembali))`} />
 Perhatikan: `True` di Python menjadi `true` di JSON, dan `None` menjadi `null`. Hasil
 `dumps()` hanyalah string biasa, jadi bisa disimpan di file atau dikirim lewat internet.
 
+<CodeTrace caption="Perhatikan teks: dict berubah jadi satu string, dan True berubah jadi true." code={`import json
+
+siswa = {"nama": "Budi", "aktif": True}
+teks = json.dumps(siswa)
+print(teks)
+kembali = json.loads(teks)
+print(kembali["nama"])`} steps={[
+  { line: 1, say: "Modul json di-import untuk mengubah data Python menjadi teks dan sebaliknya." },
+  { line: 3, say: "Ini dict Python biasa, dengan True berhuruf besar.", vars: { siswa: "{'nama': 'Budi', 'aktif': True}" } },
+  { line: 4, say: "dumps() mengubah dict menjadi string JSON: kuncinya pakai tanda kutip dua dan True menjadi true.", vars: { teks: "'{\"nama\": \"Budi\", \"aktif\": true}'" } },
+  { line: 5, say: "Yang dicetak hanyalah teks, jadi bisa disimpan ke file atau dikirim.", out: "{\"nama\": \"Budi\", \"aktif\": true}" },
+  { line: 6, say: "loads() membaca teks itu dan membangun dict Python lagi, true kembali menjadi True.", vars: { kembali: "{'nama': 'Budi', 'aktif': True}" } },
+  { line: 7, say: "Karena sudah jadi dict lagi, isinya bisa diambil dengan kunci.", out: "Budi" },
+]} />
+
 ## `indent` dan `ensure_ascii=False`
 
 Secara bawaan, JSON ditulis dalam satu baris, dan huruf non-ASCII (seperti é atau emoji)
@@ -142,6 +157,129 @@ tambah_kontak("Ani", "0813-2222")
 
 with open("kontak.json", encoding="utf-8") as f:
     print(f.read())`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki daftar tugas kuliah"
+  steps={[
+    "Baca `muat_tugas()`. Kalau `tugas.json` belum ada, `except FileNotFoundError:` memberi list kosong, jadi aplikasi tetap jalan saat pertama kali dipakai.",
+    "Klik Jalankan dan ketik dua tugas. Hanya tugas kedua yang tercetak. Di dalam loop, `tugas = []` membuang semua tugas yang sudah tersimpan.",
+    "Ganti `tugas = []` dengan `tugas = muat_tugas()`, supaya polanya menjadi muat, ubah, lalu simpan.",
+    "Jalankan sekali lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`import json
+
+def muat_tugas():
+    try:
+        with open("tugas.json", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def simpan_tugas(tugas):
+    with open("tugas.json", "w", encoding="utf-8") as f:
+        json.dump(tugas, f, indent=2)
+
+for _ in range(2):
+    judul = input("Tugas baru: ")
+    tugas = []
+    tugas.append(judul)
+    simpan_tugas(tugas)
+
+for nomor, judul in enumerate(muat_tugas(), start=1):
+    print(f"{nomor}. {judul}")
+`}
+  tests={[
+    { input: ["Makalah sejarah", "Laporan praktikum"], output: "1. Makalah sejarah\n2. Laporan praktikum" },
+    { input: ["PR fisika", "Presentasi kelompok"], output: "1. PR fisika\n2. Presentasi kelompok" },
+  ]}
+  hints={[
+    "Program menyimpan list yang hanya berisi satu tugas, jadi isi file lama tertimpa.",
+    "Muat dulu isi file sebelum menambah: `tugas = muat_tugas()`.",
+  ]}
+  solution={`import json
+
+def muat_tugas():
+    try:
+        with open("tugas.json", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def simpan_tugas(tugas):
+    with open("tugas.json", "w", encoding="utf-8") as f:
+        json.dump(tugas, f, indent=2)
+
+for _ in range(2):
+    judul = input("Tugas baru: ")
+    tugas = muat_tugas()
+    tugas.append(judul)
+    simpan_tugas(tugas)
+
+for nomor, judul in enumerate(muat_tugas(), start=1):
+    print(f"{nomor}. {judul}")`}
+  reflect={"Tugas kedua ditambahkan setelah file dimuat ulang dari disk. Apa yang akan hilang kalau `simpan_tugas()` dipanggil dengan list kosong `[]`?"}
+>
+
+Program di bawah menyimpan tugas kuliah di `tugas.json`. Setiap tugas baru dimuat, ditambahkan,
+lalu disimpan lagi, dan akhirnya semua tugas dicetak bernomor. Tapi hanya tugas terakhir
+yang tersimpan. Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Rekap tabungan siswa"
+  files={{ "tabungan.json": `{
+  "Budi": [5000, 10000, 2000],
+  "Ani": [20000],
+  "Citra": []
+}` }}
+  solutionFiles={{ "tabungan.json": `{
+  "Budi": [5000, 10000, 2000],
+  "Ani": [20000],
+  "Citra": []
+}` }}
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["Budi"], output: "Budi menabung 3 kali, total Rp17000" },
+    { input: ["Ani"], output: "Ani menabung 1 kali, total Rp20000" },
+    { input: ["Citra"], output: "Citra belum pernah menabung" },
+    { input: ["Dodi"], output: "Dodi tidak terdaftar" },
+  ]}
+  hints={[
+    "`json.load(f)` memberi dict: kuncinya nama siswa, nilainya list setoran.",
+    "Cek dulu `if nama not in data:`. Setelah itu, list kosong berarti belum pernah menabung.",
+    "`len()` memberi berapa kali menabung, `sum()` memberi totalnya.",
+  ]}
+  solution={`import json
+
+with open("tabungan.json", encoding="utf-8") as f:
+    data = json.load(f)
+
+nama = input("Nama: ")
+if nama not in data:
+    print(nama, "tidak terdaftar")
+elif len(data[nama]) == 0:
+    print(nama, "belum pernah menabung")
+else:
+    setoran = data[nama]
+    print(f"{nama} menabung {len(setoran)} kali, total Rp{sum(setoran)}")`}
+  reflect={"Urutan pengecekanmu penting. Apa yang terjadi kalau kamu mengecek `len(data[nama]) == 0` sebelum mengecek apakah namanya ada?"}
+>
+
+Bendahara kelas menyimpan setoran tabungan setiap siswa di `tabungan.json` (lihat tabnya). Buat
+program yang meminta nama siswa, lalu mencetak:
+
+```
+Budi menabung 3 kali, total Rp17000
+```
+
+Kalau siswa itu terdaftar tapi belum punya setoran, cetak `Citra belum pernah menabung`. Kalau
+namanya tidak ada di file, cetak `Dodi tidak terdaftar`.
+
+</Exercise>
 
 ## Kuis
 

@@ -1,0 +1,431 @@
+---
+title: Responsive Design
+slug: responsive-design
+stage: 4
+module: Layout
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: Make one page that looks right on phones and laptops with meta viewport, mobile-first CSS, and media queries.
+---
+
+# Responsive Design
+
+Most of Bu Sari's customers open the warung's page on a **phone**, not a laptop. Three menu
+cards side by side look great on a wide screen, but on a 375px screen the cards get very
+narrow and the text gets cut off.
+
+A **responsive** page adapts its layout to the screen width: stacked on phones, side by side
+on laptops. One HTML file, one CSS file, every screen size.
+
+<Callout type="info">
+  The preview panel has a **phone view** button that shrinks the page to 375px, the width of a
+  typical phone. Use it on every example in this lesson, then switch back to the wide view to
+  compare.
+</Callout>
+
+## Step one: meta viewport
+
+Without any hint, a phone browser pretends its screen is as wide as a laptop's (about 980px)
+and then shrinks the whole page. The result: tiny text, and visitors have to pinch to zoom.
+This line inside `<head>` prevents that:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+It means: "page width = the device's screen width, don't shrink it". Put this line on **every**
+page you make from now on.
+
+## Media queries
+
+A **media query** is a CSS rule that only applies when its condition is met:
+
+```css
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}
+```
+
+The rules inside only apply when the screen is **at least 600px** wide. On narrower screens
+the browser skips them as if they weren't there.
+
+This is called **mobile-first**: write the phone styles first (usually the simplest, everything
+stacked), then add `min-width` media queries for wider screens. Follow the steps:
+
+<PageTrace
+  caption="Mobile-first: base styles for phones, then a media query adds the wide-screen layout."
+  steps={[
+    {
+      say: "Base styles for phones: the cards stack in one column (flex-direction: column).",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Iced tea</div>
+    </div>
+  </body>
+</html>`,
+      css: `.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "The meta viewport in <head> makes phones use their real width. Nothing changes here yet.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Iced tea</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "The media query: from 600px up, the cards sit in a row. The wide preview shows a row; the phone view stays stacked.",
+      css: `.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}`,
+    },
+    {
+      say: "A flexible width: at most 720px, but it may shrink on a small screen.",
+      css: `.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.card {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}`,
+    },
+  ]}
+/>
+
+Try it yourself. Switch the preview to the phone view and watch the cards stack, then switch
+back to the wide view:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Iced tea</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}`} />
+
+## Flexible widths
+
+A fixed width like `width: 800px` is a phone's worst enemy: the page is wider than the screen
+and visitors have to scroll sideways. Choose flexible values:
+
+| Instead of | Use | Why |
+| --- | --- | --- |
+| `width: 800px` | `max-width: 800px` | Never wider than 800px, but allowed to shrink |
+| `width: 500px` | `width: 90%` | Always adapts to its container |
+| images with no rule | `img { max-width: 100%; }` | Images never overflow their container |
+
+<Callout type="warning">
+  The **Check answer** button checks your page on a **wide screen** (about 900px). So in these
+  exercises the checks confirm the wide layout. Check the phone version yourself with the phone
+  view button.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The warung menu on phones and laptops"
+  steps={[
+    "Inside `<head>`, below `<meta charset=\"utf-8\">`, add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.",
+    "Open style.css. The base `.menu` style already stacks (mobile-first). At the bottom, add a media query `@media (min-width: 600px) { ... }`.",
+    "Inside that media query, write the rule `.menu { flex-direction: row; }`.",
+    "In the `.page` rule, add `max-width: 800px;` so the page doesn't get too wide on laptops.",
+    "Look at the result in the phone view and the wide view, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="page">
+      <h1>Warung Bu Sari</h1>
+      <div class="menu">
+        <div class="card">Fried rice<br>Rp15.000</div>
+        <div class="card">Chicken noodles<br>Rp12.000</div>
+        <div class="card">Iced tea<br>Rp4.000</div>
+      </div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.page {
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+` }}
+  checks={[
+    { name: "There is a `<meta name=\"viewport\">` with `width=device-width`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "On a wide screen, `.menu` is a row (`flex-direction: row`)", selector: ".menu", style: { display: "flex", "flex-direction": "row" } },
+    { name: "The cards are still `12px` apart", selector: ".menu", style: { "column-gap": "12px" } },
+    { name: "`.page` is at most `800px` wide (`max-width`)", selector: ".page", style: { "max-width": "800px" } },
+  ]}
+  hints={[
+    "A media query wraps an ordinary rule: `@media (min-width: 600px) { .menu { flex-direction: row; } }`. Note the two pairs of curly braces.",
+    "Put the media query **below** the ordinary `.menu` rule. When two rules are equally strong, the later one wins.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="page">
+      <h1>Warung Bu Sari</h1>
+      <div class="menu">
+        <div class="card">Fried rice<br>Rp15.000</div>
+        <div class="card">Chicken noodles<br>Rp12.000</div>
+        <div class="card">Iced tea<br>Rp4.000</div>
+      </div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.page {
+  max-width: 800px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}` }}
+  reflect="Why must the media query come below the ordinary `.menu` rule? What happens if you move it to the very top?"
+>
+
+Bu Sari's menu page already stacks nicely on phones. Now make the cards sit side by side on
+screens at least 600px wide, and keep the page from growing wider than 800px.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="The school canteen header"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>SMP 3 Canteen</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="top">
+      <h1>SMP 3 Canteen</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#prices">Prices</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  files={{ "style.css": `.top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #dcfce7;
+  padding: 8px 16px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+` }}
+  checks={[
+    { name: "There is a `<meta name=\"viewport\">` with `width=device-width`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "On a wide screen, `.top` is a row (`flex-direction: row`)", selector: ".top", style: { display: "flex", "flex-direction": "row" } },
+    { name: "On a wide screen, the title is left and the menu right (`justify-content: space-between`)", selector: ".top", style: { "justify-content": "space-between" } },
+    { name: "Title and menu stay vertically centered (`align-items: center`)", selector: ".top", style: { "align-items": "center" } },
+  ]}
+  hints={[
+    "Don't change the existing `.top` rule: that's the phone style. Add a media query below it.",
+    "Pick a sensible breakpoint, for example `@media (min-width: 700px)`.",
+    "Inside the media query, `.top` needs two properties: `flex-direction` and `justify-content`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SMP 3 Canteen</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="top">
+      <h1>SMP 3 Canteen</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#prices">Prices</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #dcfce7;
+  padding: 8px 16px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+@media (min-width: 700px) {
+  .top {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}` }}
+  reflect="In the phone view, the title and the menu are stacked and centered. Which property centers them, even though the direction is a column?"
+>
+
+The school canteen's header already looks tidy on phones: title on top, menu below, all
+centered. Make the page phone-ready (meta viewport), then on wide screens put the title on
+the left and the menu on the right, in one row.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What happens if a page has no <meta name=\"viewport\">?",
+      options: ["The page doesn't show on phones", "The phone renders the page laptop-wide and then shrinks it", "The CSS doesn't apply"],
+      answer: 1,
+      explanation: "Without meta viewport, a phone browser pretends its screen is about 980px wide and shrinks the whole page.",
+    },
+    {
+      question: "When do the rules inside @media (min-width: 600px) apply?",
+      options: ["When the screen is at most 600px", "When the screen is at least 600px", "Always, on every screen"],
+      answer: 1,
+      explanation: "min-width: 600px means the screen is at least 600px wide. On narrower screens the rules are skipped.",
+    },
+    {
+      question: "Which one is safest for phone screens?",
+      options: ["width: 900px", "max-width: 900px", "min-width: 900px"],
+      answer: 1,
+      explanation: "max-width limits the width on big screens but still lets the element shrink on phones.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Always put `<meta name="viewport" content="width=device-width, initial-scale=1">` in `<head>`.
+- Mobile-first: base styles for phones, then `@media (min-width: …)` for wider screens.
+- Use flexible widths (`max-width`, `%`) instead of fixed pixel widths.
+- Check your page with the preview's phone view button, not only on a wide screen.

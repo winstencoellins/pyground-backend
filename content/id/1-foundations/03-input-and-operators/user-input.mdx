@@ -52,6 +52,16 @@ print("Tahun depan umurmu", umur + 1)`} />
 
 `int(input(...))` dibaca dari dalam ke luar: ambil input, lalu ubah menjadi `int`.
 
+<CodeTrace caption="Pengguna mengetik 17. Perhatikan umur berubah dari teks menjadi angka." input={["17"]} code={`umur = input("Berapa umurmu? ")
+print(type(umur))
+umur = int(umur)
+print("Tahun depan umurmu", umur + 1)`} steps={[
+  { line: 1, say: "input() menampilkan pertanyaan, menunggu jawaban, lalu menyimpannya sebagai teks '17'.", out: "Berapa umurmu? 17", vars: { umur: "'17'" } },
+  { line: 2, say: "Walaupun yang diketik angka, hasil input() selalu bertipe str.", out: "<class 'str'>" },
+  { line: 3, say: "int() mengubah teks '17' menjadi angka 17 supaya bisa dihitung.", vars: { umur: "17" } },
+  { line: 4, say: "Sekarang umur + 1 adalah penjumlahan angka: 17 + 1 = 18.", out: "Tahun depan umurmu 18" },
+]} />
+
 ## Program kecil: kalkulator patungan
 
 Gabungkan semua yang sudah kamu pelajari: variabel, tipe data, operator, dan input.

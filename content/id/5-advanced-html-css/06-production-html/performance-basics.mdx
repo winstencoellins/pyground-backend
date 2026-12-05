@@ -1,0 +1,396 @@
+---
+title: Dasar Performa
+slug: performance-basics
+stage: 5
+module: HTML Siap Produksi
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Kenali apa yang membuat halaman lambat, lalu pakai defer, preconnect, preload, favicon, theme-color, dan CSS yang ramping.
+---
+
+# Dasar Performa
+
+Pengunjung Warung Bu Sari membuka halaman dari ponsel, sering dengan sinyal pas-pasan. Kalau
+halamannya putih kosong terlalu lama, mereka menutupnya dan memesan di tempat lain. Halaman yang
+cepat bukan soal gaya, tapi soal pelanggan.
+
+## Apa yang membuat halaman lambat?
+
+Tiga penyebab yang paling sering:
+
+1. **Gambar besar.** Sudah kamu atasi di pelajaran sebelumnya dengan `srcset`, `<picture>`, dan
+   `loading="lazy"`.
+2. **Script yang menghalangi.** Saat browser membaca `<script src="app.js">` biasa, ia **berhenti**
+   menyusun halaman, mengunduh script itu, menjalankannya, baru lanjut lagi.
+3. **Terlalu banyak font.** Setiap ketebalan dan gaya (400, 700, miring...) adalah file terpisah
+   yang harus diunduh. Empat ketebalan berarti empat file.
+
+## `defer` dan `type="module"`
+
+```html
+<script src="app.js" defer></script>
+```
+
+Dengan `defer`, browser mengunduh script **sambil** terus menyusun halaman, lalu menjalankannya
+setelah HTML selesai dibaca. Urutan beberapa script `defer` tetap dijaga. Script modern yang
+memakai `type="module"` otomatis berperilaku seperti `defer`:
+
+```html
+<script type="module" src="main.js"></script>
+```
+
+Jadi kamu boleh menaruh script di `<head>` tanpa memperlambat tampilan, asal memakai salah satunya.
+
+## `preconnect` dan `preload` untuk font
+
+Font dari server lain (misalnya Google Fonts) butuh koneksi baru: mencari alamat server, lalu
+berjabat tangan dengan aman. `preconnect` menyuruh browser memulai koneksi itu sedini mungkin:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+```
+
+Perhatikan `wght@400;700`: hanya dua ketebalan yang diminta. `display=swap` membuat teks langsung
+tampil dengan font cadangan, lalu berganti saat Poppins selesai diunduh.
+
+Kalau file font ada di servermu sendiri, `preload` menyuruh browser mengunduhnya sekarang juga,
+sebelum CSS-nya selesai dibaca:
+
+```html
+<link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+```
+
+Untuk font, `as="font"` dan `crossorigin` wajib ada, bahkan kalau filenya dari server yang sama.
+Tanpa `crossorigin`, browser mengunduh font itu dua kali. Pakai `preload` hanya untuk satu-dua
+file yang pasti langsung dipakai: kalau semuanya di-preload, tidak ada lagi yang didahulukan.
+
+## Favicon dan `theme-color`
+
+Ikon kecil di tab browser disebut **favicon**:
+
+```html
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0d9488">
+```
+
+- `rel="icon"` tampil di tab dan bookmark. SVG tetap tajam di ukuran berapa pun.
+- `rel="apple-touch-icon"` dipakai iPhone dan iPad saat halamanmu ditambahkan ke layar utama.
+  Apple memakai gambar PNG persegi, umumnya 180 x 180 piksel.
+- `meta name="theme-color"` mewarnai bilah browser di beberapa browser ponsel supaya serasi dengan
+  warna merekmu.
+
+Perhatikan `<head>` halaman warung dirapikan langkah demi langkah. Tampilan halamannya sengaja
+tidak berubah: semua perbaikan ini terjadi saat halaman **dimuat**, bukan pada bentuknya.
+
+<PageTrace
+  caption="defer, preload, favicon, dan theme-color membuat halaman yang sama dimuat lebih cepat dan terlihat lebih rapi di browser."
+  steps={[
+    {
+      say: "Script biasa di head. Browser berhenti menyusun halaman sampai app.js selesai diunduh dan dijalankan. Di sinyal lemah, layar putih lebih lama.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh. Buka setiap hari.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">Lihat menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "defer: script diunduh sambil halaman disusun, lalu dijalankan setelah HTML selesai. Isi halaman tampil lebih dulu.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh. Buka setiap hari.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">Lihat menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "preload mengunduh satu file font yang pasti dipakai judul, sebelum CSS selesai dibaca. as=\"font\" dan crossorigin wajib.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="preload" href="/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh. Buka setiap hari.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">Lihat menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Favicon, ikon layar utama iPhone, dan theme-color teal. Halamannya kini terlihat rapi di tab, di bookmark, dan di bilah browser ponsel.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="preload" href="/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0d9488">
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh. Buka setiap hari.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">Lihat menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## CSS yang ramping: kenapa Tailwind perlu langkah build
+
+Tailwind punya ribuan class, tapi halamanmu mungkin hanya memakai beberapa puluh. Di sini kamu
+memakai baris CDN, yang membuat CSS di browser. Dokumentasi Tailwind sendiri menyebut cara itu
+untuk belajar dan mencoba, **bukan** untuk situs sungguhan: pengunjung harus mengunduh dan
+menjalankan Tailwind dulu sebelum halamannya bergaya.
+
+Di situs sungguhan, Tailwind dijalankan sekali di komputermu (*build step*), misalnya dengan
+Tailwind CLI:
+
+```bash
+npx @tailwindcss/cli -i input.css -o output.css --minify
+```
+
+Ia memindai file HTML-mu, lalu menulis `output.css` yang hanya berisi class yang benar-benar kamu
+pakai. Halamanmu cukup memanggilnya dengan `<link rel="stylesheet" href="output.css">`, tanpa
+script apa pun. Itulah kenapa CSS Tailwind di situs sungguhan biasanya kecil.
+
+## Ukur, jangan menebak
+
+Chrome punya alat pengukur bawaan bernama **Lighthouse**: buka DevTools (F12), pilih tab
+Lighthouse, lalu klik *Analyze page load*. Ia memberi nilai performa, aksesibilitas, dan SEO,
+beserta daftar saran perbaikan seperti "gambar tanpa width dan height" atau "script yang
+menghalangi". Coba jalankan di situs yang sering kamu buka.
+
+Di editor ini, tambahkan baris favicon dan `theme-color` di `<head>`, lalu ganti warna tombolnya.
+Tampilan halaman tidak berubah karena head-nya, tapi coba pikirkan: warna `theme-color` apa yang
+serasi dengan tombolnya?
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kos Melati</title>
+    <script type="module" src="main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-rose-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-rose-800">Kos Melati</h1>
+      <p class="text-gray-700">Kamar bersih dekat kampus, mulai Rp850.000 per bulan.</p>
+      <a href="#kamar" class="inline-block mt-4 bg-rose-600 text-white px-4 py-2 rounded-lg">Lihat kamar</a>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Urutan yang baik di `<head>`: `charset` dan `viewport` paling atas, lalu `title`, lalu meta SEO
+  dan Open Graph, lalu `preconnect`/`preload`, CSS, ikon, dan terakhir script `defer`.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Head warung yang gesit"
+  steps={[
+    "Tambahkan `defer` ke `<script src=\"app.js\">`.",
+    "Tambahkan favicon: `<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">`.",
+    "Tambahkan `<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">`.",
+    "Tambahkan `<meta name=\"theme-color\" content=\"#0d9488\">`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "`app.js` dimuat dengan `defer`", selector: "script[src=\"app.js\"][defer]", count: 1 },
+    { name: "Ada favicon `link rel=\"icon\"` ke `/favicon.svg`", selector: "link[rel=\"icon\"]", attr: { href: "/favicon.svg" } },
+    { name: "Ada `link rel=\"apple-touch-icon\"`", selector: "link[rel=\"apple-touch-icon\"][href]", count: 1 },
+    { name: "Ada `meta name=\"theme-color\"` bernilai `#0d9488`", selector: "meta[name=\"theme-color\"]", attr: { content: "#0d9488" } },
+  ]}
+  hints={[
+    "`defer` adalah atribut tanpa nilai: cukup tulis `<script src=\"app.js\" defer></script>`.",
+    "Ikon ditulis dengan `<link>`, warna bilah dengan `<meta>`. Semuanya di dalam `<head>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0d9488">
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Nasi goreng, soto ayam, dan es teh.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="Script dengan `defer` baru berjalan setelah HTML selesai dibaca. Kenapa itu justru menguntungkan kalau `app.js` ingin mengubah tombol di dalam `<body>`?"
+>
+
+Head halaman Bu Sari punya script yang menghalangi dan belum punya ikon. Rapikan supaya halaman
+tampil lebih cepat dan terlihat rapi di tab browser.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Font Kos Melati yang hemat"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kos Melati</title>
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-300.woff2">
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-400.woff2">
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-600.woff2">
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-800.woff2">
+    <script src="main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-rose-50 p-6">
+    <h1 class="text-3xl font-semibold text-rose-800">Kos Melati</h1>
+    <p class="text-gray-700">Kamar bersih dekat kampus, mulai Rp850.000 per bulan.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada `preconnect` ke `https://cdn.kosmelati.example`", selector: "link[rel=\"preconnect\"][crossorigin]", attr: { href: "https://cdn.kosmelati.example" } },
+    { name: "Tepat dua font di-preload", selector: "link[rel=\"preload\"]", count: 2 },
+    { name: "Yang di-preload adalah ketebalan 400 dan 600", selector: "head:has(link[rel=\"preload\"][href$=\"poppins-400.woff2\"]) link[rel=\"preload\"][href$=\"poppins-600.woff2\"]" },
+    { name: "Kedua preload punya `as=\"font\"`, `type=\"font/woff2\"`, dan `crossorigin`", selector: "link[rel=\"preload\"][as=\"font\"][type=\"font/woff2\"][crossorigin]", count: 2 },
+    { name: "`main.js` tidak menghalangi (`defer` atau `type=\"module\"`)", selector: "script[src=\"main.js\"]:is([defer], [type=\"module\"])", count: 1 },
+    { name: "Ada `meta name=\"theme-color\"`", selector: "meta[name=\"theme-color\"]:not([content=\"\"])", count: 1 },
+  ]}
+  hints={[
+    "Halaman hanya memakai teks biasa (400) dan `font-semibold` (600). Hapus preload untuk 300 dan 800.",
+    "Preload font selalu butuh tiga atribut tambahan: `as=\"font\" type=\"font/woff2\" crossorigin`.",
+    "`preconnect` ditulis dengan alamat server saja, tanpa path: `<link rel=\"preconnect\" href=\"https://cdn.kosmelati.example\" crossorigin>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kos Melati</title>
+    <link rel="preconnect" href="https://cdn.kosmelati.example" crossorigin>
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+    <meta name="theme-color" content="#e11d48">
+    <script src="main.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-rose-50 p-6">
+    <h1 class="text-3xl font-semibold text-rose-800">Kos Melati</h1>
+    <p class="text-gray-700">Kamar bersih dekat kampus, mulai Rp850.000 per bulan.</p>
+  </body>
+</html>`}
+  reflect="Kamu menghapus dua preload. Kalau suatu hari judulnya diganti menjadi `font-extrabold` (800), apa yang perlu kamu ubah di head?"
+>
+
+Kos Melati memuat font Poppins dari servernya sendiri, `https://cdn.kosmelati.example`. Halamannya
+hanya memakai ketebalan 400 (teks biasa) dan 600 (`font-semibold`), tapi head-nya mengunduh empat.
+
+- Sambungkan lebih awal ke server font dengan `preconnect` (plus `crossorigin`, karena untuk font).
+- Preload hanya dua font yang dipakai, dengan atribut yang benar untuk font.
+- Buat `main.js` tidak lagi menghalangi, dan tambahkan `theme-color` bebas.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa yang terjadi saat browser bertemu <script src=\"app.js\"> biasa di <head>?",
+      options: ["Script diunduh diam-diam di belakang", "Browser berhenti menyusun halaman sampai script diunduh dan dijalankan", "Script dilewati"],
+      answer: 1,
+      explanation: "Script biasa menghalangi. Tambahkan defer (atau pakai type=\"module\") supaya halaman terus disusun.",
+    },
+    {
+      question: "Kenapa preload font wajib memakai crossorigin?",
+      options: ["Supaya font lebih kecil", "Tanpa itu browser tidak memakai hasil preload dan mengunduh font dua kali", "Supaya font berwarna"],
+      answer: 1,
+      explanation: "Font selalu diambil dalam mode CORS. Preload tanpa crossorigin tidak cocok dengan permintaan itu, jadi terbuang.",
+    },
+    {
+      question: "Kenapa CSS Tailwind di situs sungguhan bisa kecil?",
+      options: ["Tailwind memampatkan semua class", "Langkah build hanya menulis class yang kamu pakai", "Browser menghapus class yang tidak dipakai"],
+      answer: 1,
+      explanation: "Tailwind CLI memindai file-mu dan hanya menghasilkan CSS untuk class yang muncul di sana.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Penyebab lambat yang paling sering: gambar besar, script yang menghalangi, dan terlalu banyak font.
+- `<script defer>` dan `<script type="module">` tidak menghalangi penyusunan halaman.
+- `preconnect` memulai koneksi ke server lain lebih awal; `preload` mengunduh satu-dua file penting
+  lebih awal. Preload font butuh `as="font"`, `type`, dan `crossorigin`.
+- `link rel="icon"`, `link rel="apple-touch-icon"`, dan `meta name="theme-color"` membuat halaman
+  rapi di tab, layar utama, dan bilah browser.
+- Baris CDN Tailwind untuk belajar. Situs sungguhan memakai langkah build yang hanya menghasilkan
+  class yang dipakai.
+- Ukur dengan Lighthouse di DevTools Chrome, jangan menebak.

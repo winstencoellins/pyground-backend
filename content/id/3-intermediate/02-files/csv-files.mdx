@@ -92,6 +92,25 @@ with open("nilai.csv", encoding="utf-8") as f:
 Kode jadi lebih mudah dibaca: `siswa["nilai"]` jelas maksudnya, dan tetap benar walaupun
 urutan kolom di file berubah.
 
+<CodeTrace caption="Perhatikan isi siswa di setiap putaran: semua nilainya string, sampai int() mengubahnya jadi angka." code={`import csv
+
+with open("nilai.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows([["nama", "nilai"], ["Budi", 85], ["Ani", 92]])
+
+with open("nilai.csv", encoding="utf-8") as f:
+    for siswa in csv.DictReader(f):
+        nilai = int(siswa["nilai"])
+        print(siswa["nama"], nilai)`} steps={[
+  { line: 1, say: "Modul csv di-import supaya kita tidak perlu mengurus koma dan baris sendiri." },
+  { line: 4, say: "writerows() menulis tiga baris: baris judul, lalu dua baris data." },
+  { line: 7, say: "DictReader memakai baris judul sebagai kunci, jadi baris Budi menjadi dict. Lihat, 85 terbaca sebagai string '85'.", vars: { siswa: "{'nama': 'Budi', 'nilai': '85'}" } },
+  { line: 8, say: "int() mengubah '85' menjadi angka 85 supaya bisa dihitung.", vars: { nilai: "85" } },
+  { line: 9, say: "Kolom diambil dengan namanya, bukan nomor urutnya.", out: "Budi 85" },
+  { line: 7, say: "Putaran berikutnya mengambil baris Ani.", vars: { siswa: "{'nama': 'Ani', 'nilai': '92'}" } },
+  { line: 8, say: "Lagi-lagi string '92' diubah menjadi angka.", vars: { nilai: "92" } },
+  { line: 9, say: "Baris terakhir dicetak, lalu loop selesai karena barisnya habis.", out: "Ani 92" },
+]} />
+
 ## Laporan penjualan warung
 
 Sekarang gabungkan semuanya. Warung Pak Dodi mencatat penjualan harian dalam CSV. Kita
@@ -151,6 +170,123 @@ with open("pengeluaran.csv", encoding="utf-8") as f:
         pass
 
 print("Total makan: Rp", total_makan)`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki daftar kelulusan"
+  files={{ "nilai.csv": `nama,nilai
+Budi,85
+Ani,92
+Citra,78
+Dodi,64
+Eka,100` }}
+  solutionFiles={{ "nilai.csv": `nama,nilai
+Budi,85
+Ani,92
+Citra,78
+Dodi,64
+Eka,100` }}
+  steps={[
+    "Klik Jalankan dan ketik `80`. Eka yang nilainya 100 tidak ikut lulus! `str(kkm)` membuat perbandingannya antar-string, dan string dibandingkan huruf demi huruf: `\"1\"` lebih kecil dari `\"8\"`, jadi `\"100\" >= \"80\"` bernilai `False`.",
+    "Ingat, semua isi CSV terbaca sebagai string. Bandingkan sebagai angka: ubah `baris[\"nilai\"]` dengan `int()` dan bandingkan langsung dengan `kkm`.",
+    "Jalankan lagi. Sekarang `Jumlah lulus` selalu 1. Perhatikan indentasi baris `lulus += 1`: baris itu harus ikut di dalam `if`.",
+    "Jalankan sekali lagi dengan input `80`, lalu klik Cek jawaban.",
+  ]}
+  starter={`import csv
+
+kkm = int(input("KKM: "))
+lulus = 0
+with open("nilai.csv", encoding="utf-8") as f:
+    for baris in csv.DictReader(f):
+        if baris["nilai"] >= str(kkm):
+            print(baris["nama"], "lulus")
+    lulus += 1
+
+print("Jumlah lulus:", lulus)
+`}
+  tests={[
+    { input: ["80"], output: "Budi lulus\nAni lulus\nEka lulus\nJumlah lulus: 3" },
+    { input: ["60"], output: "Budi lulus\nAni lulus\nCitra lulus\nDodi lulus\nEka lulus\nJumlah lulus: 5" },
+    { input: ["95"], output: "Eka lulus\nJumlah lulus: 1" },
+  ]}
+  hints={[
+    "`baris[\"nilai\"]` berisi `\"85\"`, bukan `85`.",
+    "Tulis `if int(baris[\"nilai\"]) >= kkm:`, lalu geser `lulus += 1` sejajar dengan `print` di atasnya.",
+  ]}
+  solution={`import csv
+
+kkm = int(input("KKM: "))
+lulus = 0
+with open("nilai.csv", encoding="utf-8") as f:
+    for baris in csv.DictReader(f):
+        if int(baris["nilai"]) >= kkm:
+            print(baris["nama"], "lulus")
+            lulus += 1
+
+print("Jumlah lulus:", lulus)`}
+  reflect={"Kalau guru menambah kolom `kelas` di tengah file, apakah programmu masih benar? Kenapa `DictReader` membuatnya aman?"}
+>
+
+Wali kelas menyimpan nilai ujian di `nilai.csv` (lihat tabnya). Program di bawah meminta KKM
+(nilai minimal lulus), lalu mencetak siswa yang lulus dan jumlahnya. Tapi hasilnya salah.
+Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Penjualan satu produk"
+  files={{ "penjualan.csv": `tanggal,produk,jumlah,harga
+2024-07-01,kopi,12,5000
+2024-07-01,es teh,8,4000
+2024-07-02,kopi,15,5000
+2024-07-02,mi instan,10,3500` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,produk,jumlah,harga
+2024-07-01,kopi,12,5000
+2024-07-01,es teh,8,4000
+2024-07-02,kopi,15,5000
+2024-07-02,mi instan,10,3500` }}
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["kopi"], output: "kopi terjual 27, pendapatan Rp135000" },
+    { input: ["  Es Teh "], output: "es teh terjual 8, pendapatan Rp32000" },
+    { input: ["bakso"], output: "bakso tidak ada di catatan" },
+  ]}
+  hints={[
+    "Baca dengan `csv.DictReader`, lalu jumlahkan hanya baris yang kolom `produk`-nya sama dengan input.",
+    "Rapikan input dengan `strip().lower()` supaya `  Es Teh ` dianggap sama dengan `es teh`.",
+    "Kalau jumlah terjualnya tetap 0 setelah loop, produknya tidak ada di catatan.",
+  ]}
+  solution={`import csv
+
+cari = input("Produk: ").strip().lower()
+terjual = 0
+pendapatan = 0
+with open("penjualan.csv", encoding="utf-8") as f:
+    for baris in csv.DictReader(f):
+        if baris["produk"] == cari:
+            terjual += int(baris["jumlah"])
+            pendapatan += int(baris["jumlah"]) * int(baris["harga"])
+
+if terjual == 0:
+    print(cari, "tidak ada di catatan")
+else:
+    print(f"{cari} terjual {terjual}, pendapatan Rp{pendapatan}")`}
+  reflect={"Programmu membuka file sekali untuk satu produk. Kalau Pak Dodi ingin laporan semua produk sekaligus, struktur data apa yang lebih cocok?"}
+>
+
+Warung Pak Dodi mencatat penjualan di `penjualan.csv` (lihat tabnya). Buat program yang meminta
+nama produk, lalu mencetak jumlah terjual dan pendapatannya dari semua tanggal, dengan format:
+
+```
+kopi terjual 27, pendapatan Rp135000
+```
+
+Kalau produknya tidak ada di file, cetak `bakso tidak ada di catatan` (dengan nama produk yang
+diketik). Pak Dodi kadang mengetik dengan huruf besar atau spasi berlebih.
+
+</Exercise>
 
 ## Kuis
 

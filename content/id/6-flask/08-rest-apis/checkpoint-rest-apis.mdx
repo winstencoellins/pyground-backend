@@ -1,0 +1,304 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-rest-apis
+stage: 6
+module: REST API
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang REST API.
+---
+
+# Uji Kemampuan: REST API
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="API menu kantin"
+  tests={[
+    { input: ["14000", "2"], output: `200 ['Es teh', 'Mie ayam']
+200 {'harga': 5000, 'id': 2, 'nama': 'Es teh'}` },
+    { input: ["", "3"], output: `200 ['Nasi goreng', 'Es teh', 'Mie ayam']
+200 {'harga': 13000, 'id': 3, 'nama': 'Mie ayam'}` },
+    { input: ["3000", "7"], output: `200 []
+404 {'error': 'Tidak ditemukan'}` },
+    { input: ["15000", "abc"], output: `200 ['Nasi goreng', 'Es teh', 'Mie ayam']
+404 {'error': 'Tidak ditemukan'}` },
+  ]}
+  solution={`from flask import Flask, request, jsonify, abort
+
+app = Flask(__name__)
+
+menu = [
+    {"id": 1, "nama": "Nasi goreng", "harga": 15000},
+    {"id": 2, "nama": "Es teh", "harga": 5000},
+    {"id": 3, "nama": "Mie ayam", "harga": 13000},
+]
+
+@app.errorhandler(404)
+def tidak_ditemukan(error):
+    return {"error": "Tidak ditemukan"}, 404
+
+@app.get("/api/menu")
+def daftar_menu():
+    maks = request.args.get("maks")
+    hasil = menu
+    if maks:
+        hasil = [m for m in menu if m["harga"] <= int(maks)]
+    return jsonify(hasil)
+
+@app.get("/api/menu/<int:id>")
+def detail_menu(id):
+    for m in menu:
+        if m["id"] == id:
+            return m
+    abort(404)
+
+client = app.test_client()
+maks = input("Harga maksimal: ")
+id_menu = input("id menu: ")
+r = client.get("/api/menu", query_string={"maks": maks})
+print(r.status_code, [m["nama"] for m in r.get_json()])
+r = client.get(f"/api/menu/{id_menu}")
+print(r.status_code, r.get_json())`}
+  reflect="Path /api/menu/abc tidak pernah sampai ke detail_menu(), tapi jawabannya tetap JSON. Siapa yang membuat jawaban itu?"
+>
+
+Aplikasi kantin di HP siswa butuh API menu. Menu disimpan di list:
+
+```
+menu = [
+    {"id": 1, "nama": "Nasi goreng", "harga": 15000},
+    {"id": 2, "nama": "Es teh", "harga": 5000},
+    {"id": 3, "nama": "Mie ayam", "harga": 13000},
+]
+```
+
+- `GET /api/menu` mengembalikan list menu dalam JSON. Kalau query string `maks` diisi, hanya
+  menu dengan harga paling banyak `maks` yang dikembalikan.
+- `GET /api/menu/<id>` (id berupa angka) mengembalikan satu menu.
+- Semua 404, termasuk id yang bukan angka, dijawab dengan JSON `{"error": "Tidak ditemukan"}`
+  lewat error handler.
+
+Di bagian bawah, baca harga maksimal dengan `input("Harga maksimal: ")` (boleh kosong) dan id
+menu dengan `input("id menu: ")`. Kirim `GET /api/menu` dengan `query_string={"maks": ...}`,
+lalu cetak status code dan list nama menunya. Setelah itu kirim `GET /api/menu/<id>` dan cetak
+status code serta JSON-nya. Untuk input `14000` dan `2`, output-nya:
+
+```
+200 ['Es teh', 'Mie ayam']
+200 {'harga': 5000, 'id': 2, 'nama': 'Es teh'}
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Ubah harga menu"
+  tests={[
+    { input: ["1", "17000"], output: `200 {'harga': 17000, 'id': 1, 'nama': 'Nasi goreng'}
+400 {'error': 'Kirim data dalam format JSON'}
+{'harga': 17000, 'id': 1, 'nama': 'Nasi goreng'}` },
+    { input: ["2", "0"], output: `400 {'error': 'harga harus lebih dari 0'}
+400 {'error': 'Kirim data dalam format JSON'}
+{'harga': 5000, 'id': 2, 'nama': 'Es teh'}` },
+    { input: ["2", "-500"], output: `400 {'error': 'harga harus lebih dari 0'}
+400 {'error': 'Kirim data dalam format JSON'}
+{'harga': 5000, 'id': 2, 'nama': 'Es teh'}` },
+    { input: ["9", "17000"], output: `404 {'error': 'Menu tidak ditemukan'}
+404 {'error': 'Menu tidak ditemukan'}
+{'error': 'Menu tidak ditemukan'}` },
+  ]}
+  solution={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+menu = {
+    1: {"id": 1, "nama": "Nasi goreng", "harga": 15000},
+    2: {"id": 2, "nama": "Es teh", "harga": 5000},
+}
+
+@app.errorhandler(400)
+def permintaan_salah(error):
+    return {"error": error.description}, 400
+
+@app.errorhandler(404)
+def tidak_ditemukan(error):
+    return {"error": "Menu tidak ditemukan"}, 404
+
+@app.get("/api/menu/<int:id>")
+def detail_menu(id):
+    if id not in menu:
+        abort(404)
+    return menu[id]
+
+@app.patch("/api/menu/<int:id>")
+def ubah_harga(id):
+    if id not in menu:
+        abort(404)
+    data = request.get_json(silent=True)
+    if data is None:
+        abort(400, description="Kirim data dalam format JSON")
+    harga = data.get("harga", 0)
+    if harga <= 0:
+        abort(400, description="harga harus lebih dari 0")
+    menu[id]["harga"] = harga
+    return menu[id]
+
+client = app.test_client()
+id_menu = input("id menu: ")
+harga = int(input("Harga baru: "))
+r = client.patch(f"/api/menu/{id_menu}", json={"harga": harga})
+print(r.status_code, r.get_json())
+r = client.patch(f"/api/menu/{id_menu}", data="harga=1000")
+print(r.status_code, r.get_json())
+print(client.get(f"/api/menu/{id_menu}").get_json())`}
+  reflect="Kedua pesan 400 dibuat oleh satu error handler yang sama. Apa untungnya bagi program pemanggil kalau semua error berbentuk {'error': ...}?"
+>
+
+Pemilik kantin ingin mengubah harga lewat API. Menu disimpan di dict (kunci = id):
+
+```
+menu = {
+    1: {"id": 1, "nama": "Nasi goreng", "harga": 15000},
+    2: {"id": 2, "nama": "Es teh", "harga": 5000},
+}
+```
+
+- `GET /api/menu/<id>` mengembalikan satu menu.
+- `PATCH /api/menu/<id>` menerima JSON `{"harga": ...}` dan hanya mengubah harganya, lalu
+  mengembalikan menu itu. Berurutan:
+  - menu yang tidak ada dijawab 404;
+  - request yang tidak membawa JSON dijawab 400 dengan pesan `Kirim data dalam format JSON`;
+  - harga yang tidak ada, nol, atau negatif dijawab 400 dengan pesan `harga harus lebih dari 0`.
+- Pakai `abort` dan error handler: 400 dijawab `{"error": <pesan>}`, dan 404 dijawab
+  `{"error": "Menu tidak ditemukan"}`.
+
+Di bagian bawah, baca id menu dengan `input("id menu: ")` dan harga baru dengan
+`int(input("Harga baru: "))`. Dengan test client:
+
+1. Kirim `PATCH` dengan `json={"harga": ...}`, lalu cetak status code dan JSON-nya.
+2. Kirim `PATCH` ke menu yang sama dengan `data="harga=1000"` (bukan JSON), lalu cetak status
+   code dan JSON-nya.
+3. Cetak JSON dari `GET` menu yang sama.
+
+Untuk input `1` dan `17000`, output-nya:
+
+```
+200 {'harga': 17000, 'id': 1, 'nama': 'Nasi goreng'}
+400 {'error': 'Kirim data dalam format JSON'}
+{'harga': 17000, 'id': 1, 'nama': 'Nasi goreng'}
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="API catatan kuliah"
+  tests={[
+    { input: ["SQL join", "Basis Data", "1"], output: `201 {'id': 3, 'judul': 'SQL join', 'matkul': 'Basis Data'}
+204
+['Limit', 'SQL join']` },
+    { input: ["Turunan", "Kalkulus", "3"], output: `201 {'id': 3, 'judul': 'Turunan', 'matkul': 'Kalkulus'}
+204
+['Normalisasi', 'Limit']` },
+    { input: ["  ", "Basis Data", "2"], output: `400 {'error': 'judul dan matkul wajib diisi'}
+204
+['Normalisasi']` },
+    { input: ["Turunan", "", "9"], output: `400 {'error': 'judul dan matkul wajib diisi'}
+404
+['Normalisasi', 'Limit']` },
+  ]}
+  solution={`from flask import Flask, request, jsonify
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Catatan(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    matkul = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "judul": self.judul, "matkul": self.matkul}
+
+@app.get("/api/catatan")
+def daftar_catatan():
+    semua = db.session.execute(db.select(Catatan).order_by(Catatan.id)).scalars()
+    return jsonify([c.to_dict() for c in semua])
+
+@app.post("/api/catatan")
+def tambah_catatan():
+    data = request.get_json()
+    judul = data.get("judul", "").strip()
+    matkul = data.get("matkul", "").strip()
+    if not judul or not matkul:
+        return {"error": "judul dan matkul wajib diisi"}, 400
+    catatan = Catatan(judul=judul, matkul=matkul)
+    db.session.add(catatan)
+    db.session.commit()
+    return catatan.to_dict(), 201
+
+@app.delete("/api/catatan/<int:id>")
+def hapus_catatan(id):
+    db.session.delete(db.get_or_404(Catatan, id))
+    db.session.commit()
+    return "", 204
+
+with app.app_context():
+    db.create_all()
+    db.session.add_all([
+        Catatan(judul="Normalisasi", matkul="Basis Data"),
+        Catatan(judul="Limit", matkul="Kalkulus"),
+    ])
+    db.session.commit()
+
+client = app.test_client()
+judul = input("Judul: ")
+matkul = input("Mata kuliah: ")
+id_hapus = input("id yang dihapus: ")
+r = client.post("/api/catatan", json={"judul": judul, "matkul": matkul})
+print(r.status_code, r.get_json())
+print(client.delete(f"/api/catatan/{id_hapus}").status_code)
+print([c["judul"] for c in client.get("/api/catatan").get_json()])`}
+  reflect="DELETE yang berhasil tidak mengirim isi apa pun, hanya status 204. Bagaimana program pemanggil tahu penghapusannya berhasil, dan bagaimana ia tahu catatannya memang tidak ada?"
+>
+
+Tulis dari nol API catatan kuliah yang menyimpan data di database SQLite di memori.
+
+- Model `Catatan` punya kolom `id`, `judul`, dan `matkul` (keduanya wajib diisi), plus method
+  `to_dict()` yang mengembalikan `{"id": ..., "judul": ..., "matkul": ...}`.
+- Saat program mulai, simpan dua catatan, berurutan: `Normalisasi` (mata kuliah `Basis Data`)
+  dan `Limit` (mata kuliah `Kalkulus`).
+- `GET /api/catatan` mengembalikan list semua catatan urut id, dalam bentuk dict.
+- `POST /api/catatan` menerima JSON `{"judul": ..., "matkul": ...}`. Kalau salah satunya kosong
+  atau hanya berisi spasi, balas `{"error": "judul dan matkul wajib diisi"}` dengan status 400.
+  Kalau benar, simpan (setelah di-`.strip()`) dan kembalikan catatan baru dengan status 201.
+- `DELETE /api/catatan/<id>` menghapus catatan dan membalas isi kosong dengan status 204, atau
+  404 kalau catatannya tidak ada.
+
+Di bagian bawah, baca judul, mata kuliah, dan id yang akan dihapus dengan tiga kali `input()`.
+Dengan test client:
+
+1. Kirim `POST` dengan judul dan mata kuliah itu, lalu cetak status code dan JSON-nya.
+2. Kirim `DELETE` untuk id itu, lalu cetak status code-nya.
+3. Cetak list judul dari `GET /api/catatan`.
+
+Untuk input `SQL join`, `Basis Data`, dan `1`, output-nya:
+
+```
+201 {'id': 3, 'judul': 'SQL join', 'matkul': 'Basis Data'}
+204
+['Limit', 'SQL join']
+```
+
+</Exercise>

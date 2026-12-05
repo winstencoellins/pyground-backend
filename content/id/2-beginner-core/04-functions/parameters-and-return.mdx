@@ -51,6 +51,22 @@ print("Ongkir Budi:", ongkir_budi)
 print("Ongkir Ani:", ongkir_ani)
 print("Total:", ongkir_budi + ongkir_ani)`} />
 
+<CodeTrace caption="Perhatikan argumen masuk menjadi parameter, lalu hasil return mendarat di variabel pemanggil." code={`def hitung_ongkir(jarak_km):
+    return 5000 + jarak_km * 2500
+
+ongkir_budi = hitung_ongkir(4)
+ongkir_ani = hitung_ongkir(10)
+print("Total:", ongkir_budi + ongkir_ani)`} steps={[
+  { line: 1, say: "def membuat fungsi dengan satu parameter, jarak_km, tapi belum menjalankannya." },
+  { line: 4, say: "Sisi kanan harus dihitung dulu, jadi Python memanggil fungsi dengan argumen 4." },
+  { line: 2, say: "Argumen 4 masuk ke parameter jarak_km, lalu return mengirim 5000 + 4 * 2500 kembali.", vars: { jarak_km: "4" } },
+  { line: 4, say: "Nilai kembalian 15000 mendarat di tempat pemanggilan, lalu disimpan ke ongkir_budi.", vars: { "jarak_km": null, ongkir_budi: "15000" } },
+  { line: 5, say: "Fungsi yang sama dipanggil lagi, kali ini dengan argumen 10." },
+  { line: 2, say: "Kali ini jarak_km berisi 10, jadi hasilnya berbeda.", vars: { jarak_km: "10" } },
+  { line: 5, say: "Hasil 30000 kembali ke pemanggil dan disimpan ke ongkir_ani.", vars: { "jarak_km": null, ongkir_ani: "30000" } },
+  { line: 6, say: "Karena keduanya angka hasil return, kita masih bisa menjumlahkannya.", out: "Total: 45000" },
+]} />
+
 ## `return` bukan `print`
 
 Ini kebingungan yang paling sering dialami pemula. `print()` hanya **menampilkan** teks ke layar.
@@ -123,6 +139,107 @@ kurang dari total belanja, kembalikan `0` lebih awal.
 
 print(hitung_kembalian(27000, 50000))  # harusnya 23000
 print(hitung_kembalian(27000, 20000))  # harusnya 0`} />
+
+<Exercise
+  type="guided"
+  title="Ganti print dengan return"
+  steps={[
+    "Klik Jalankan dan ketik `2` lalu `3`. Angkanya muncul, tapi `Nasi goreng:` dan `Es teh:` malah berisi `None`.",
+    "`hitung_total()` hanya menampilkan hasilnya, tidak mengembalikannya. Ganti `print(harga * jumlah)` dengan `return harga * jumlah`.",
+    "Sekarang `nasi` dan `teh` berisi angka. Ubah kedua `print()` di bawah memakai f-string dengan format `Rp{nasi:,}`.",
+    "Tambahkan baris terakhir yang mencetak `Total: Rp...` dari `nasi + teh`, lalu klik Cek jawaban.",
+  ]}
+  starter={`def hitung_total(harga, jumlah):
+    print(harga * jumlah)
+
+porsi = int(input("Porsi nasi goreng: "))
+gelas = int(input("Gelas es teh: "))
+
+nasi = hitung_total(15000, porsi)
+teh = hitung_total(4000, gelas)
+print("Nasi goreng:", nasi)
+print("Es teh:", teh)
+`}
+  tests={[
+    { input: ["2", "3"], output: "Nasi goreng: Rp30,000\nEs teh: Rp12,000\nTotal: Rp42,000" },
+    { input: ["1", "0"], output: "Nasi goreng: Rp15,000\nEs teh: Rp0\nTotal: Rp15,000" },
+  ]}
+  hints={[
+    "Fungsi tanpa `return` selalu mengembalikan `None`, sekalipun di dalamnya ada `print()`.",
+    "`print(f'Nasi goreng: Rp{nasi:,}')`, lalu dengan cara yang sama untuk es teh dan `nasi + teh`.",
+  ]}
+  solution={`def hitung_total(harga, jumlah):
+    return harga * jumlah
+
+porsi = int(input("Porsi nasi goreng: "))
+gelas = int(input("Gelas es teh: "))
+
+nasi = hitung_total(15000, porsi)
+teh = hitung_total(4000, gelas)
+print(f"Nasi goreng: Rp{nasi:,}")
+print(f"Es teh: Rp{teh:,}")
+print(f"Total: Rp{nasi + teh:,}")`}
+  reflect="Dengan `print()` di dalam fungsi, kamu tidak bisa menjumlahkan hasilnya. Fungsi bawaan mana yang sering kamu pakai yang juga mengembalikan nilai, bukan mencetaknya?"
+>
+
+Warung ingin menghitung tagihan nasi goreng (Rp15,000 per porsi) dan es teh (Rp4,000 per gelas),
+lalu totalnya. Program meminta jumlah porsi dan jumlah gelas, lalu mencetak:
+
+```
+Nasi goreng: Rp30,000
+Es teh: Rp12,000
+Total: Rp42,000
+```
+
+Fungsinya sudah ada, tapi hasilnya tidak bisa dipakai. Perbaiki programnya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Ringkasan nilai tugas"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["80", "90", "85"], output: "Rata-rata: 85.0\nStatus: Lulus" },
+    { input: ["60", "70", "75"], output: "Rata-rata: 68.3\nStatus: Belum lulus" },
+    { input: ["70", "70", "70"], output: "Rata-rata: 70.0\nStatus: Lulus" },
+  ]}
+  hints={[
+    "Fungsi boleh mengembalikan dua nilai sekaligus: `return rata_rata, status`.",
+    "Di dalam fungsi, tentukan status dengan `if rata_rata >= 70:`.",
+    "Bongkar hasilnya: `rata, status = ringkas_nilai(a, b, c)`, lalu cetak `f'Rata-rata: {rata:.1f}'`.",
+  ]}
+  solution={`def ringkas_nilai(a, b, c):
+    rata_rata = (a + b + c) / 3
+    if rata_rata >= 70:
+        status = "Lulus"
+    else:
+        status = "Belum lulus"
+    return rata_rata, status
+
+a = int(input("Nilai tugas 1: "))
+b = int(input("Nilai tugas 2: "))
+c = int(input("Nilai tugas 3: "))
+
+rata, status = ringkas_nilai(a, b, c)
+print(f"Rata-rata: {rata:.1f}")
+print(f"Status: {status}")`}
+  reflect="Fungsimu mengembalikan dua nilai, dan pencetakan terjadi di luar fungsi. Kalau nanti nilainya mau ditampilkan di aplikasi lain, bagian mana yang tetap bisa dipakai tanpa diubah?"
+>
+
+Buat fungsi `ringkas_nilai(a, b, c)` yang menerima tiga nilai tugas kuliah dan **mengembalikan dua
+nilai**: rata-ratanya, dan status `Lulus` (rata-rata 70 ke atas) atau `Belum lulus`.
+
+Program meminta tiga nilai (bilangan bulat), memanggil fungsinya, lalu mencetak rata-rata dengan
+satu angka di belakang koma:
+
+```
+Rata-rata: 85.0
+Status: Lulus
+```
+
+</Exercise>
 
 ## Kuis
 

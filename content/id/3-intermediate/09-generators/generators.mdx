@@ -34,6 +34,26 @@ print(next(gen))
 print(next(gen))
 print(next(gen))`} />
 
+<CodeTrace caption="Perhatikan lompatan antara baris next() dan isi generator: fungsinya berhenti di yield lalu lanjut dari sana." code={`def nomor_antrean():
+    print("Mulai")
+    yield 1
+    print("Lanjut")
+    yield 2
+
+gen = nomor_antrean()
+print(next(gen))
+print(next(gen))`} steps={[
+  { line: 7, say: "Memanggil generator belum menjalankan isinya sama sekali; gen hanya siap menunggu next()." },
+  { line: 8, say: "next(gen) meminta satu nilai, jadi isi generator mulai berjalan dari atas." },
+  { line: 2, say: "Baris pertama di dalam generator baru berjalan sekarang, bukan saat gen dibuat.", out: "Mulai" },
+  { line: 3, say: "yield memberikan 1 lalu generator berhenti sejenak di sini, sambil mengingat posisinya." },
+  { line: 8, say: "Nilai 1 sampai ke next(gen), lalu dicetak.", out: "1" },
+  { line: 9, say: "next(gen) dipanggil lagi, jadi generator dibangunkan." },
+  { line: 4, say: "Generator lanjut tepat setelah yield 1, bukan mulai dari awal.", out: "Lanjut" },
+  { line: 5, say: "yield memberikan 2 dan generator berhenti sejenak lagi." },
+  { line: 9, say: "Nilai 2 kembali ke baris ini lalu dicetak.", out: "2" },
+]} />
+
 Perhatikan bahwa memanggil `nomor_antrean()` belum menjalankan isinya sama sekali. Kode baru
 berjalan saat `next()` dipanggil. Generator adalah iterator, jadi bisa langsung dipakai di
 `for`:
@@ -146,17 +166,101 @@ yang berada di memori pada satu waktu.
 
 ## Latihan
 
-Buat generator `kelipatan(n)` yang menghasilkan kelipatan `n` tanpa batas (n, 2n, 3n, ...).
-Lalu ambil 5 nilai pertama dengan `itertools.islice` dan cetak hasilnya.
-
-<Playground initialCode={`import itertools
+<Exercise
+  type="guided"
+  title="Kelipatan tanpa batas"
+  steps={[
+    "Di dalam `kelipatan(n)`, buat variabel `nilai = n`.",
+    "Tulis `while True:` yang berisi `yield nilai` lalu `nilai += n`. Hapus `pass`.",
+    "Ambil 5 nilai pertama: `lima = itertools.islice(kelipatan(n), 5)`, lalu cetak `list(lima)`.",
+    "Jalankan dengan `7`, lalu klik Cek jawaban.",
+  ]}
+  starter={`import itertools
 
 def kelipatan(n):
     # TODO: pakai while True dan yield
     pass
 
-# TODO: ambil 5 nilai pertama dari kelipatan(7) dengan itertools.islice
-print("Selesai")`} />
+n = int(input("Kelipatan dari: "))
+# TODO: ambil 5 nilai pertama dari kelipatan(n) dengan itertools.islice
+print("Selesai")
+`}
+  tests={[
+    { input: ["7"], output: "[7, 14, 21, 28, 35]\nSelesai" },
+    { input: ["12"], output: "[12, 24, 36, 48, 60]\nSelesai" },
+  ]}
+  hints={[
+    "`while True` aman di sini, karena generator berhenti sejenak di setiap `yield` dan hanya lanjut saat diminta.",
+    "`print(list(itertools.islice(kelipatan(n), 5)))`",
+  ]}
+  solution={`import itertools
+
+def kelipatan(n):
+    nilai = n
+    while True:
+        yield nilai
+        nilai += n
+
+n = int(input("Kelipatan dari: "))
+lima = itertools.islice(kelipatan(n), 5)
+print(list(lima))
+print("Selesai")`}
+  reflect={"Kenapa `list(kelipatan(7))` tanpa `islice` tidak akan pernah selesai, padahal `kelipatan(7)` sendiri langsung selesai dipanggil?"}
+>
+
+Buat generator `kelipatan(n)` yang menghasilkan kelipatan `n` tanpa batas (n, 2n, 3n, ...).
+Program meminta `n`, lalu mengambil 5 nilai pertama dengan `itertools.islice`, mencetaknya
+sebagai list, dan mencetak `Selesai`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Cicilan laptop kuliah"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["1000000", "300000"], output: "Bulan 1: sisa Rp700,000\nBulan 2: sisa Rp400,000\nBulan 3: sisa Rp100,000\nBulan 4: sisa Rp0" },
+    { input: ["600000", "300000"], output: "Bulan 1: sisa Rp300,000\nBulan 2: sisa Rp0" },
+    { input: ["250000", "500000"], output: "Bulan 1: sisa Rp0" },
+  ]}
+  hints={[
+    "Generatornya mengulang `while sisa > 0:`, mengurangi `sisa`, lalu `yield sisa`.",
+    "Bulan terakhir bisa membuat sisa negatif. Kalau `sisa < 0`, jadikan `0` sebelum di-`yield`.",
+    "Di luar generator, pakai `for` dan variabel penghitung bulan yang bertambah 1 setiap putaran.",
+  ]}
+  solution={`def sisa_cicilan(total, per_bulan):
+    sisa = total
+    while sisa > 0:
+        sisa -= per_bulan
+        if sisa < 0:
+            sisa = 0
+        yield sisa
+
+total = int(input("Harga laptop: "))
+per_bulan = int(input("Cicilan per bulan: "))
+
+bulan = 1
+for sisa in sisa_cicilan(total, per_bulan):
+    print(f"Bulan {bulan}: sisa Rp{sisa:,}")
+    bulan += 1`}
+  reflect={"Generator ini tidak tahu berapa bulan cicilannya akan berlangsung. Bagaimana kamu mencetak jumlah bulannya saja tanpa mengubah generatornya?"}
+>
+
+Dodi mencicil laptop untuk kuliah. Buat generator `sisa_cicilan(total, per_bulan)` yang
+setiap bulan mengurangi sisa utang, lalu `yield` sisanya, sampai lunas. Sisa tidak boleh
+negatif: bulan terakhir sisanya `0`.
+
+Program meminta harga laptop dan cicilan per bulan, lalu mencetak setiap bulan:
+
+```
+Bulan 1: sisa Rp700,000
+Bulan 2: sisa Rp400,000
+Bulan 3: sisa Rp100,000
+Bulan 4: sisa Rp0
+```
+
+</Exercise>
 
 ## Kuis
 

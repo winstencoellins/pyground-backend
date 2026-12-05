@@ -99,12 +99,29 @@ expiry, OTP `112233`; VA/QRIS/e-wallets via simulator.sandbox.midtrans.com) and 
   (`src/modules/marketing/codes.ts`), so it changes every day at 00:00 WIB with nothing stored or scheduled.
   Yesterday's code still works until 06:00 WIB; codes from the last 30 days are reported as expired.
   Replacing a marketer's secret revokes all their codes; deactivating them stops the codes too.
-- Rates are the same for every marketer: `MARKETING_DISCOUNT_PERCENT` (buyer, default 10) and
-  `MARKETING_COMMISSION_PERCENT` (marketer, of the amount paid, default 20). Amounts round down. Invalid
-  values stop the API from starting in production.
-- Orders keep the list price, discount, marketer, code as entered and the commission. Commission status:
-  `PENDING` → `PAYABLE` (7 days after payment) → `PAID` (in a `payouts` row, manual bank transfer), or
-  `VOID` on refund. Marketers, their orders and payouts use `onDelete: Restrict` so history is never lost.
+- The buyer's discount is the same for every marketer: `MARKETING_DISCOUNT_PERCENT` (default 10).
+- Commission (`commissions` table, `src/modules/marketing/commissions.ts`), one row per paid order: the
+  student's first payment earns `MARKETING_COMMISSION_PERCENT` (default 30; admins can change it at
+  /admin/pricing), their renewals in the next 6 months earn the marketer's tier rate
+  (`COMMISSION_RENEWAL_{STARTER,SILVER,GOLD}_PERCENT`, 15/20/25). The rate used is stored on the row, so
+  rate changes never alter past commission. Deactivated marketers earn nothing new. Amounts round down.
+  Invalid values stop the API from starting in production.
+- Commission status: `PENDING` (held `COMMISSION_HOLD_DAYS`, default 14) → `PAYABLE` (the
+  release-commissions cron) → `PAID` (in a `payouts` row, manual bank transfer), or `VOID` on refund.
+  Marketers, their commissions and payouts use `onDelete: Restrict` so history is never lost.
+- Payouts (`src/modules/marketing/payouts.ts`): on the 5th the marketer-statements cron emails each marketer last
+  month's statement. Balances of at least `PAYOUT_MINIMUM_IDR` (default 50.000) are due; smaller ones roll over.
+  An admin transfers the net amount and records it at /admin/marketers/:id: each payout stores gross, tax withheld
+  (`PAYOUT_TAX_PERCENT`, 0 until the accountant confirms), net, the bank reference, date and admin.
+- Bank details and NIK/NPWP are AES-256-GCM encrypted in `marketers.payout_details` with `DATA_ENCRYPTION_KEY`
+  (`src/lib/sealed.ts`). Shown in full only to the marketer and on the admin detail page; masked in lists.
+- Tiers (`src/modules/marketing/tiers.ts`): Starter, Silver (`TIER_SILVER_ACTIVE_STUDENTS`, 10) and Gold
+  (`TIER_GOLD_ACTIVE_STUDENTS`, 30) by active paying referred students; the marketer-tiers cron recalculates them
+  daily, and the tier at payment time sets the renewal rate. An admin can pin a tier with a reason (`tierNote`).
+  Gold marketers who opt in are listed by `GET /api/referrals/partners`.
+- Bonuses: a marketer's first paid sale (`BONUS_FIRST_SALE_IDR`) and `BONUS_MONTHLY_TARGET_SALES` first payments
+  in a Jakarta month (`BONUS_MONTHLY_TARGET_IDR`) each create one `BONUS` commission row, held and paid out
+  like any commission.
 
 ## Emails (Resend + React Email)
 
@@ -138,11 +155,14 @@ Sending never throws, so auth and payments keep working if Resend is down.
 
 All run as separate Railway cron services from the same image (schedules are UTC):
 
-| Service          | Command                      | Schedule                      |
-| ---------------- | ---------------------------- | ----------------------------- |
-| Expiry reminders | `bun run cron:reminders`     | `0 1 * * *` (08:00 WIB)       |
-| Database backup  | `bun run cron:backup`        | e.g. `0 20 * * *` (03:00 WIB) |
-| Expire orders    | `bun run cron:expire-orders` | `15 * * * *` (hourly)         |
+| Service             | Command                            | Schedule                      |
+| ------------------- | ---------------------------------- | ----------------------------- |
+| Expiry reminders    | `bun run cron:reminders`           | `0 1 * * *` (08:00 WIB)       |
+| Database backup     | `bun run cron:backup`              | e.g. `0 20 * * *` (03:00 WIB) |
+| Expire orders       | `bun run cron:expire-orders`       | `15 * * * *` (hourly)         |
+| Release commissions | `bun run cron:release-commissions` | `45 * * * *` (hourly)         |
+| Marketer statements | `bun run cron:marketer-statements` | `0 1 5 * *` (5th, 08:00 WIB)  |
+| Marketer tiers      | `bun run cron:marketer-tiers`      | `30 17 * * *` (00:30 WIB)     |
 
 **Reminders** email STUDENTs with a verified email whose pass ends in 3 days or today (Asia/Jakarta
 calendar), in their language. Each `(user, kind, accessUntil)` is recorded in `reminder_emails`, so
@@ -182,6 +202,9 @@ docker compose --profile app run --rm api bun run db:seed   # admin from SEED_AD
 docker compose --profile app run --rm reminders      # cron: expiry reminders
 docker compose --profile app run --rm backup         # cron: needs BACKUP_S3_* in .env
 docker compose --profile app run --rm expire-orders  # cron: settles stale PENDING orders
+docker compose --profile app run --rm release-commissions  # cron: held commission -> PAYABLE
+docker compose --profile app run --rm marketer-statements  # cron: last month's statement emails
+docker compose --profile app run --rm marketer-tiers  # cron: recalculates marketer tiers
 docker compose --profile app down                    # stop (data stays in the volume)
 ```
 
@@ -189,14 +212,17 @@ docker compose --profile app down                    # stop (data stays in the v
 
 One Railway project with environments `staging` and `production`. Each environment has:
 
-| Service                       | Source                    | Config file (Settings → Config-as-code)                                                                                       |
-| ----------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Postgres                      | Railway Postgres template | —                                                                                                                             |
-| `pyground-api`                | this repo                 | `railway.json`: Dockerfile build, pre-deploy `bunx --bun prisma migrate deploy` (never `migrate dev`), health check `/health` |
-| `pyground-cron-reminders`     | this repo                 | `railway.cron-reminders.json`: `bun run cron:reminders` at `0 1 * * *` (08:00 WIB)                                            |
-| `pyground-cron-backup`        | this repo                 | `railway.cron-backup.json`: `bun run cron:backup` at `0 20 * * *` (03:00 WIB)                                                 |
-| `pyground-cron-expire-orders` | this repo                 | `railway.cron-expire-orders.json`: `bun run cron:expire-orders` at `15 * * * *` (hourly)                                      |
-| `pyground-web`                | pyground-frontend repo    | proxies `/api/*` to `pyground-api` over the private network                                                                   |
+| Service                             | Source                    | Config file (Settings → Config-as-code)                                                                                       |
+| ----------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Postgres                            | Railway Postgres template | —                                                                                                                             |
+| `pyground-api`                      | this repo                 | `railway.json`: Dockerfile build, pre-deploy `bunx --bun prisma migrate deploy` (never `migrate dev`), health check `/health` |
+| `pyground-cron-reminders`           | this repo                 | `railway.cron-reminders.json`: `bun run cron:reminders` at `0 1 * * *` (08:00 WIB)                                            |
+| `pyground-cron-backup`              | this repo                 | `railway.cron-backup.json`: `bun run cron:backup` at `0 20 * * *` (03:00 WIB)                                                 |
+| `pyground-cron-expire-orders`       | this repo                 | `railway.cron-expire-orders.json`: `bun run cron:expire-orders` at `15 * * * *` (hourly)                                      |
+| `pyground-cron-release-commissions` | this repo                 | `railway.cron-release-commissions.json`: `bun run cron:release-commissions` at `45 * * * *` (hourly)                          |
+| `pyground-cron-marketer-statements` | this repo                 | `railway.cron-marketer-statements.json`: `bun run cron:marketer-statements` at `0 1 5 * *` (5th, 08:00 WIB)                   |
+| `pyground-cron-marketer-tiers`      | this repo                 | `railway.cron-marketer-tiers.json`: `bun run cron:marketer-tiers` at `30 17 * * *` (00:30 WIB)                                |
+| `pyground-web`                      | pyground-frontend repo    | proxies `/api/*` to `pyground-api` over the private network                                                                   |
 
 **Variables** (set per environment; see `.env.example` for all of them):
 
@@ -206,7 +232,9 @@ One Railway project with environments `staging` and `production`. Each environme
   `TRUSTED_PROXY_HOPS`, optional `COOKIE_DOMAIN`. Railway sets `PORT`; the API listens on `::`.
 - `pyground-cron-backup`: `BACKUP_S3_*`.
 - `pyground-cron-expire-orders`: `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION`, `ACCESS_PASS_PRICE_IDR`
-  (same values as `pyground-api`).
+  (same values as `pyground-api`). It and `pyground-api` also need the `MARKETING_*` and `COMMISSION_*` values
+  (a payment confirmed there records commission). `pyground-api` and `pyground-cron-marketer-statements` need
+  `DATA_ENCRYPTION_KEY` (the same value) and the `PAYOUT_*` values.
 - `DATABASE_PUBLIC_URL` is only for running migrations or restores from your machine:
   `DATABASE_URL="$DATABASE_PUBLIC_URL" bun run db:deploy`.
 

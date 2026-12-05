@@ -1,0 +1,402 @@
+---
+title: Enkapsulasi
+slug: encapsulation
+stage: 3
+module: OOP Bagian 1
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: Jaga data object tetap benar dengan _nama, __nama, dan property yang punya setter untuk memeriksa nilai baru.
+---
+
+# Enkapsulasi
+
+**Enkapsulasi** artinya object menjaga datanya sendiri: data hanya boleh berubah lewat
+method object itu, dan method itu memastikan datanya tetap masuk akal. Ini salah satu dari
+empat **pilar OOP**. Tiga lainnya, yaitu *inheritance*, *polymorphism*, dan *abstraction*,
+kamu pelajari di modul berikutnya.
+
+## Masalahnya: data bisa diubah sembarangan
+
+Atribut biasa bisa diisi apa saja dari luar class. Tidak ada yang mencegah saldo menjadi minus:
+
+<Playground initialCode={`class Rekening:
+    def __init__(self, pemilik, saldo):
+        self.pemilik = pemilik
+        self.saldo = saldo
+
+rek = Rekening("Budi", 50000)
+rek.saldo = -900000
+print(rek.pemilik, rek.saldo)`} />
+
+Python menjalankannya tanpa protes. Kalau ada sepuluh tempat di programmu yang mengubah
+`saldo`, kamu harus ingat memeriksa nilainya di sepuluh tempat itu.
+
+## `_nama`: tanda "urusan dalam"
+
+Di pelajaran Atribut Class kamu sudah melihat konvensi satu garis bawah. `self._saldo` artinya
+"jangan disentuh dari luar". Python tetap mengizinkannya; garis bawah itu hanya pesan untuk
+programmer lain:
+
+<Playground initialCode={`class Rekening:
+    def __init__(self, pemilik, saldo):
+        self.pemilik = pemilik
+        self._saldo = saldo
+
+rek = Rekening("Budi", 50000)
+print(rek._saldo)  # bisa, tapi melanggar kesepakatan
+rek._saldo = -1    # juga bisa
+print(rek._saldo)`} />
+
+## `__nama`: name mangling
+
+Dua garis bawah di depan nama membuat Python **mengganti namanya** di dalam class menjadi
+`_NamaClass__nama`. Akibatnya, `rek.__saldo` dari luar tidak ditemukan:
+
+<Playground initialCode={`class Rekening:
+    def __init__(self, pemilik, saldo):
+        self.pemilik = pemilik
+        self.__saldo = saldo
+
+    def info(self):
+        print(self.pemilik, self.__saldo)
+
+rek = Rekening("Ani", 75000)
+rek.info()
+
+try:
+    print(rek.__saldo)
+except AttributeError as e:
+    print("AttributeError:", e)
+
+print(rek._Rekening__saldo)  # namanya masih ada, hanya diganti`} />
+
+Di dalam class, `self.__saldo` tetap bekerja. Dari luar, namanya `_Rekening__saldo`, dan
+kalau kamu memang mau, kamu tetap bisa mengaksesnya.
+
+<Callout type="info">
+  Python sengaja tidak punya atribut yang benar-benar *private*. Prinsipnya: programmer
+  dianggap orang dewasa yang bertanggung jawab. Pakai `_nama` untuk menandai urusan dalam
+  (ini yang paling umum), dan `__nama` hanya kalau kamu ingin mencegah bentrok nama di class
+  turunan, yang akan kamu temui di modul berikutnya.
+</Callout>
+
+## Property dengan setter yang memeriksa nilai
+
+Garis bawah hanya tanda. Untuk benar-benar menjaga data, pakai `@property` (yang sudah kamu
+kenal) ditambah **setter**: method yang dijalankan setiap kali atributnya diisi. Setter ditulis
+dengan `@nama.setter`, dan di sinilah aturannya diperiksa:
+
+<Playground initialCode={`class Siswa:
+    def __init__(self, nama, nilai):
+        self.nama = nama
+        self.nilai = nilai  # lewat setter juga
+
+    @property
+    def nilai(self):
+        return self._nilai
+
+    @nilai.setter
+    def nilai(self, baru):
+        if baru < 0 or baru > 100:
+            raise ValueError("Nilai harus 0 sampai 100")
+        self._nilai = baru
+
+citra = Siswa("Citra", 80)
+citra.nilai = 95
+print(citra.nama, citra.nilai)
+
+try:
+    citra.nilai = 150
+except ValueError as e:
+    print("Ditolak:", e)
+print(citra.nilai)`} />
+
+Dari luar, `citra.nilai = 95` terlihat seperti mengisi atribut biasa. Padahal Python
+menjalankan setter, dan nilai yang salah ditolak dengan `ValueError` sebelum sempat tersimpan.
+Nilai aslinya disimpan di `self._nilai`, jadi getter dan setter tidak saling memanggil.
+
+<CodeTrace caption="Perhatikan bahwa self.nilai = nilai tidak menyimpan langsung: setter-nya yang memeriksa, lalu menyimpan ke _nilai." code={`class Siswa:
+    def __init__(self, nilai):
+        self.nilai = nilai
+    @property
+    def nilai(self):
+        return self._nilai
+    @nilai.setter
+    def nilai(self, baru):
+        if baru < 0 or baru > 100:
+            raise ValueError("Nilai harus 0 sampai 100")
+        self._nilai = baru
+ani = Siswa(85)
+print(ani.nilai)
+ani.nilai = 120`} steps={[
+  { line: 12, say: "Membuat object Siswa menjalankan __init__ dengan nilai 85." },
+  { line: 3, say: "self.nilai = nilai terlihat seperti mengisi atribut, tapi karena nilai adalah property, Python memanggil setter-nya." },
+  { line: 9, say: "Setter memeriksa nilai baru: 85 ada di antara 0 dan 100, jadi lolos.", vars: { baru: "85" } },
+  { line: 11, say: "Nilai yang sudah diperiksa disimpan di atribut _nilai.", vars: { "self._nilai": "85" } },
+  { line: 12, say: "Object selesai dibuat dan disimpan di ani.", vars: { baru: null, "self._nilai": null, "ani._nilai": "85" } },
+  { line: 13, say: "Membaca ani.nilai tidak langsung mengambil atribut: Python menjalankan getter-nya." },
+  { line: 13, say: "Getter mengembalikan _nilai, lalu print() mencetaknya.", out: "85" },
+  { line: 9, say: "Mengisi ani.nilai = 120 menjalankan setter lagi. Kali ini 120 lebih dari 100.", vars: { baru: "120" } },
+  { line: 10, say: "Setter melempar ValueError, jadi baris penyimpanan tidak pernah dijalankan.", error: "ValueError" },
+  { line: 14, say: "Error-nya sampai ke baris yang mengisi nilai. ani._nilai tetap 85.", vars: { baru: null, "ani._nilai": "85" }, error: "ValueError" },
+]} />
+
+## Property read-only
+
+Property tanpa setter tidak bisa diisi sama sekali. Ini cocok untuk data yang tidak boleh
+berubah setelah object dibuat, seperti nomor rekening:
+
+<Playground expectError initialCode={`class Rekening:
+    def __init__(self, nomor, pemilik):
+        self._nomor = nomor
+        self.pemilik = pemilik
+
+    @property
+    def nomor(self):
+        return self._nomor
+
+rek = Rekening("1234-5678", "Dodi")
+print(rek.nomor)
+rek.nomor = "0000-0000"`} />
+
+Python memberi `AttributeError` karena `nomor` tidak punya setter.
+
+## Kenapa ini penting: aturan di satu tempat
+
+Dengan setter, aturan "saldo tidak boleh minus" hanya ditulis **sekali**. Setiap perubahan
+saldo, dari mana pun asalnya, termasuk dari method `tarik()` sendiri, melewati pemeriksaan
+yang sama:
+
+<Playground initialCode={`class Rekening:
+    def __init__(self, pemilik, saldo=0):
+        self.pemilik = pemilik
+        self.saldo = saldo
+
+    @property
+    def saldo(self):
+        return self._saldo
+
+    @saldo.setter
+    def saldo(self, baru):
+        if baru < 0:
+            raise ValueError("Saldo tidak boleh minus")
+        self._saldo = baru
+
+    def tarik(self, jumlah):
+        self.saldo = self.saldo - jumlah
+
+rek = Rekening("Eka", 40000)
+rek.tarik(15000)
+print("Saldo:", rek.saldo)
+
+for aksi in ["tarik", "isi langsung"]:
+    try:
+        if aksi == "tarik":
+            rek.tarik(100000)
+        else:
+            rek.saldo = -5
+    except ValueError as e:
+        print(aksi, "gagal:", e)
+print("Saldo:", rek.saldo)`} />
+
+Kalau suatu hari aturannya berubah, misalnya saldo minimal Rp10.000, kamu cukup mengubah
+setter-nya.
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Perbaiki setter nilai"
+  steps={[
+    "Klik Jalankan dan ketik `90 120 75`. Hasilnya terlihat benar, karena 75 menimpa nilai yang salah.",
+    "Sekarang jalankan dengan `120` saja. Nilai ditolak, tapi `Nilai akhir` tetap 120! Setter menyimpan nilai dulu, baru memeriksanya. Pindahkan `self._nilai = baru` ke paling bawah, setelah pemeriksaan.",
+    "Jalankan dengan `-5 60`. Nilai -5 diterima, karena syaratnya hanya memeriksa lebih dari 100. Tambahkan `baru < 0 or` di depannya.",
+    "Coba ketiga input itu sekali lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`class Siswa:
+    def __init__(self, nama):
+        self.nama = nama
+        self._nilai = 0
+
+    @property
+    def nilai(self):
+        return self._nilai
+
+    @nilai.setter
+    def nilai(self, baru):
+        self._nilai = baru
+        if baru > 100:
+            raise ValueError("Nilai harus 0 sampai 100")
+
+ani = Siswa("Ani")
+for teks in input("Nilai: ").split():
+    try:
+        ani.nilai = int(teks)
+        print("Tersimpan:", ani.nilai)
+    except ValueError as e:
+        print("Ditolak:", e)
+
+print(f"Nilai akhir {ani.nama}: {ani.nilai}")
+`}
+  tests={[
+    { input: ["90 120 75"], output: "Tersimpan: 90\nDitolak: Nilai harus 0 sampai 100\nTersimpan: 75\nNilai akhir Ani: 75" },
+    { input: ["120"], output: "Ditolak: Nilai harus 0 sampai 100\nNilai akhir Ani: 0" },
+    { input: ["-5 60"], output: "Ditolak: Nilai harus 0 sampai 100\nTersimpan: 60\nNilai akhir Ani: 60" },
+  ]}
+  hints={[
+    "`raise` menghentikan setter saat itu juga. Baris yang ada **sesudah** `raise` tidak dijalankan, tapi baris **sebelum**-nya sudah terlanjur jalan.",
+    "Urutannya: `if baru < 0 or baru > 100:` lalu `raise ...`, dan baru setelah itu `self._nilai = baru`.",
+  ]}
+  solution={`class Siswa:
+    def __init__(self, nama):
+        self.nama = nama
+        self._nilai = 0
+
+    @property
+    def nilai(self):
+        return self._nilai
+
+    @nilai.setter
+    def nilai(self, baru):
+        if baru < 0 or baru > 100:
+            raise ValueError("Nilai harus 0 sampai 100")
+        self._nilai = baru
+
+ani = Siswa("Ani")
+for teks in input("Nilai: ").split():
+    try:
+        ani.nilai = int(teks)
+        print("Tersimpan:", ani.nilai)
+    except ValueError as e:
+        print("Ditolak:", e)
+
+print(f"Nilai akhir {ani.nama}: {ani.nilai}")`}
+  reflect={"`__init__` menulis langsung ke `self._nilai = 0`. Apa bedanya kalau ditulis `self.nilai = 0`, dan mana yang lebih aman kalau nilai awalnya datang dari input?"}
+>
+
+Guru menyimpan nilai ujian Ani lewat property `nilai` yang seharusnya hanya menerima 0 sampai
+100. Program di bawah mencoba beberapa nilai dari input, tapi setter-nya masih bocor. Temukan
+dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Stok kopi sachet"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["harga 2000", "stok -3", "harga 0", "stok 50", "selesai"], output: "Ditolak: Stok tidak boleh negatif\nDitolak: Harga harus lebih dari 0\nKopi sachet: Rp2000 x 50 = Rp100000" },
+    { input: ["selesai"], output: "Kopi sachet: Rp1500 x 20 = Rp30000" },
+    { input: ["stok 0", "harga -100", "selesai"], output: "Ditolak: Harga harus lebih dari 0\nKopi sachet: Rp1500 x 0 = Rp0" },
+  ]}
+  hints={[
+    "Buat dua property, `harga` dan `stok`, masing-masing dengan setter yang memeriksa nilainya sebelum disimpan ke `self._harga` dan `self._stok`.",
+    "`nilai_stok` dihitung dari harga × stok dan tidak boleh diisi, jadi buat sebagai property tanpa setter.",
+    "Untuk setiap perintah, `jenis, angka = teks.split()`, lalu isi `produk.harga` atau `produk.stok` di dalam `try`.",
+  ]}
+  solution={`class Produk:
+    def __init__(self, nama, harga, stok):
+        self.nama = nama
+        self.harga = harga
+        self.stok = stok
+
+    @property
+    def harga(self):
+        return self._harga
+
+    @harga.setter
+    def harga(self, baru):
+        if baru <= 0:
+            raise ValueError("Harga harus lebih dari 0")
+        self._harga = baru
+
+    @property
+    def stok(self):
+        return self._stok
+
+    @stok.setter
+    def stok(self, baru):
+        if baru < 0:
+            raise ValueError("Stok tidak boleh negatif")
+        self._stok = baru
+
+    @property
+    def nilai_stok(self):
+        return self.harga * self.stok
+
+kopi = Produk("Kopi sachet", 1500, 20)
+while True:
+    teks = input("Perintah: ")
+    if teks == "selesai":
+        break
+    jenis, angka = teks.split()
+    try:
+        if jenis == "harga":
+            kopi.harga = int(angka)
+        else:
+            kopi.stok = int(angka)
+    except ValueError as e:
+        print("Ditolak:", e)
+
+print(f"{kopi.nama}: Rp{kopi.harga} x {kopi.stok} = Rp{kopi.nilai_stok}")`}
+  reflect={"Stok 0 diterima, tapi harga 0 ditolak. Di mana tepatnya perbedaan aturan itu ditulis di programmu, dan berapa tempat yang harus diubah kalau aturannya berganti?"}
+>
+
+Warung menjual kopi sachet: awalnya harganya Rp1500 dan stoknya 20. Buat class `Produk` dengan
+property `harga` dan `stok` yang punya setter:
+
+- harga harus lebih dari 0, kalau tidak lempar `ValueError("Harga harus lebih dari 0")`,
+- stok tidak boleh negatif (0 boleh), kalau tidak lempar `ValueError("Stok tidak boleh negatif")`,
+
+dan property read-only `nilai_stok` (harga × stok).
+
+Minta perintah satu per satu, misalnya `harga 2000` atau `stok 50`, sampai diketik `selesai`.
+Perubahan yang ditolak mencetak `Ditolak: ` diikuti pesan error-nya. Di akhir, cetak:
+
+```
+Kopi sachet: Rp2000 x 50 = Rp100000
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa arti enkapsulasi dalam OOP?",
+      options: ["Object menyimpan datanya sendiri dan hanya membiarkannya berubah lewat method-nya", "Setiap class harus disimpan di file sendiri", "Semua atribut harus diawali garis bawah"],
+      answer: 0,
+      explanation: "Enkapsulasi menjaga data object tetap benar: perubahan lewat method (atau setter) yang memeriksa aturannya.",
+    },
+    {
+      question: "Di dalam class Rekening ada self.__saldo = 0. Apa yang terjadi saat kamu menulis print(rek.__saldo) di luar class?",
+      options: ["Mencetak 0", "AttributeError, karena namanya diganti menjadi _Rekening__saldo", "SyntaxError"],
+      answer: 1,
+      explanation: "Name mangling mengganti __saldo menjadi _Rekening__saldo. Nama itu masih ada, jadi Python tidak benar-benar private.",
+    },
+    {
+      question: "Property nilai punya setter yang melempar ValueError untuk angka di atas 100. Apa yang terjadi pada siswa.nilai = 150?",
+      options: ["Nilai 150 tersimpan, lalu muncul peringatan", "Nilai otomatis diubah menjadi 100", "Setter melempar ValueError dan nilai lama tetap tersimpan"],
+      answer: 2,
+      explanation: "Setter memeriksa dulu dan berhenti di raise, jadi baris yang menyimpan nilai baru tidak pernah dijalankan.",
+    },
+    {
+      question: "Apa yang terjadi kalau kamu mengisi property yang tidak punya setter?",
+      options: ["AttributeError", "Nilainya tersimpan sebagai atribut biasa", "Property-nya terhapus"],
+      answer: 0,
+      explanation: "Property tanpa setter bersifat read-only, jadi mengisinya memberi AttributeError.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **Enkapsulasi**, salah satu dari empat pilar OOP: object menjaga datanya dan hanya membiarkannya berubah lewat method-nya.
+- `_nama` adalah kesepakatan "urusan dalam"; `__nama` diganti namanya menjadi `_Class__nama` sehingga tidak ditemukan dari luar.
+- Python sengaja tidak punya atribut yang benar-benar private.
+- `@property` ditambah `@nama.setter` memeriksa setiap nilai baru dan menolak yang salah dengan `ValueError`.
+- Property tanpa setter bersifat read-only; mengisinya memberi `AttributeError`.
+- Dengan setter, sebuah aturan ditulis di satu tempat dan berlaku untuk semua perubahan.

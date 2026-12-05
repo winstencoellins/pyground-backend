@@ -1,0 +1,196 @@
+---
+title: Bagaimana Web Bekerja
+slug: how-the-web-works
+stage: 6
+module: Bagaimana Web Bekerja
+order: 1
+isFree: false
+estimatedMinutes: 15
+description: Request, response, URL, dan status code, fondasi sebelum membangun aplikasi web dengan Flask.
+---
+
+# Bagaimana Web Bekerja
+
+Sebelum membangun aplikasi web dengan Flask, kita perlu paham apa yang terjadi saat kamu
+membuka sebuah situs.
+
+<AnimatedDiagram name="request-response" caption="Browser mengirim request, server membalas dengan response." />
+
+## Request dan response
+
+1. Kamu mengetik `https://contoh.com/produk` di browser.
+2. Browser mengirim **request** ke **server**: "Tolong berikan halaman `/produk`."
+3. Server menjalankan kode (misalnya kode Flask-mu!) dan mengirim **response**: biasanya HTML.
+4. Browser menampilkan HTML itu sebagai halaman.
+
+**Server** hanyalah komputer yang menjalankan program dan menunggu request. Selama belajar,
+server itu adalah laptopmu sendiri.
+
+## Bagian-bagian URL
+
+| Bagian | Contoh | Arti |
+| --- | --- | --- |
+| Protokol | `https://` | Cara berkomunikasi (aman) |
+| Domain | `contoh.com` | Alamat server |
+| Path | `/produk` | Halaman yang diminta |
+| Query string | `?kategori=buku` | Data tambahan, ditulis setelah `?` |
+
+Query string berisi pasangan `nama=nilai`. Kalau lebih dari satu, dipisah `&`, misalnya
+`?kategori=buku&urut=harga`. Kamu akan membacanya dari Flask di modul berikutnya.
+
+Python punya modul bawaan `urllib.parse` yang bisa memecah URL menjadi bagian-bagian ini:
+
+<Playground initialCode={`from urllib.parse import urlparse
+
+url = urlparse("https://tokobuku.id/cari?judul=laskar&urut=harga")
+print("Protokol:", url.scheme)
+print("Domain:", url.netloc)
+print("Path:", url.path)
+print("Query string:", url.query)`} />
+
+Fungsi `parse_qs` mengubah query string menjadi dictionary. Nilainya berupa list, karena satu
+nama boleh muncul lebih dari sekali:
+
+<Playground initialCode={`from urllib.parse import parse_qs
+
+data = parse_qs("judul=laskar&urut=harga")
+print(data)
+print(data["judul"][0])`} />
+
+## Method dan status code
+
+Request punya **method**: `GET` untuk mengambil data (membuka halaman), `POST` untuk mengirim
+data (misalnya mengirim formulir). Response punya **status code**, angka yang memberi tahu
+hasilnya:
+
+- `200` OK, berhasil
+- `302` Found, "pindah ke alamat lain" (redirect)
+- `404` Not Found, halaman tidak ada
+- `500` Internal Server Error, ada bug di server
+
+<Callout type="info">
+  Kamu bisa melihat semua request di browser: buka DevTools (F12), lalu tab **Network**. Setiap
+  baris adalah satu request, lengkap dengan method dan status code-nya.
+</Callout>
+
+## Server adalah fungsi: path masuk, response keluar
+
+Supaya mudah dibayangkan, kita buat **simulasi** server dengan Python biasa (belum Flask).
+Server ini adalah sebuah fungsi: ia menerima path, lalu mengembalikan status code dan isi
+halaman:
+
+<Playground initialCode={`# Simulasi sederhana: server adalah fungsi yang menerima path
+def server(path):
+    halaman = {"/": "Beranda", "/produk": "Daftar produk"}
+    if path in halaman:
+        return 200, halaman[path]
+    return 404, "Tidak ditemukan"
+
+for path in ["/", "/produk", "/rahasia"]:
+    status, isi = server(path)
+    print(path, "->", status, isi)`} />
+
+`return 200, halaman[path]` mengembalikan dua nilai sekaligus (sebuah tuple), dan
+`status, isi = server(path)` membongkarnya menjadi dua variabel.
+
+Server juga melihat method-nya. Path yang sama bisa berarti "lihat" (`GET`) atau "kirim"
+(`POST`):
+
+<Playground initialCode={`def server(method, path):
+    if path == "/pesan" and method == "GET":
+        return 200, "Formulir pesanan"
+    if path == "/pesan" and method == "POST":
+        return 200, "Pesanan diterima"
+    return 404, "Tidak ditemukan"
+
+print(server("GET", "/pesan"))
+print(server("POST", "/pesan"))
+print(server("GET", "/rahasia"))`} />
+
+Flask pada dasarnya melakukan hal yang sama: mencocokkan path dengan fungsi Python, lalu
+mengirim hasil fungsi itu sebagai response.
+
+<Callout type="tip">
+  Ingat pola ini: **path masuk, fungsi dijalankan, response keluar**. Itulah inti dari routing
+  di modul berikutnya.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="challenge"
+  title="Server warung"
+  tests={[
+    { input: ["/"], output: "200 Selamat datang di Warung Bu Ani" },
+    { input: ["/menu"], output: "200 Nasi goreng, mie ayam, es teh" },
+    { input: ["/minuman"], output: "404 Halaman tidak ditemukan" },
+  ]}
+  hints={[
+    "Mulai dari fungsi `server(path)` seperti contoh di atas, dengan dictionary berisi dua halaman.",
+    "Kalau path ada di dictionary, return `200` dan isinya. Kalau tidak, return `404` dan `\"Halaman tidak ditemukan\"`.",
+    "Di bagian bawah: `path = input()`, lalu `status, isi = server(path)`, lalu `print(status, isi)`.",
+  ]}
+  solution={`def server(path):
+    halaman = {
+        "/": "Selamat datang di Warung Bu Ani",
+        "/menu": "Nasi goreng, mie ayam, es teh",
+    }
+    if path in halaman:
+        return 200, halaman[path]
+    return 404, "Halaman tidak ditemukan"
+
+path = input()
+status, isi = server(path)
+print(status, isi)`}
+  reflect="Di simulasi ini kamu sendiri yang memanggil server(path). Menurutmu, di website sungguhan siapa yang 'memanggil' server?"
+>
+
+Tulis dari awal sebuah simulasi server untuk Warung Bu Ani. Buat fungsi `server(path)` yang
+punya dua halaman:
+
+- `/` berisi `Selamat datang di Warung Bu Ani`
+- `/menu` berisi `Nasi goreng, mie ayam, es teh`
+
+Path lain mendapat status `404` dengan isi `Halaman tidak ditemukan`.
+
+Baca path dengan `input()`, lalu cetak status code dan isinya dalam satu baris, dipisah spasi.
+Untuk input `/menu`, output-nya:
+
+```
+200 Nasi goreng, mie ayam, es teh
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Status code apa yang berarti halaman tidak ditemukan?",
+      options: ["200", "404", "500"],
+      answer: 1,
+      explanation: "404 Not Found: server tidak punya halaman di path itu.",
+    },
+    {
+      question: "Method apa yang biasa dipakai untuk mengirim formulir?",
+      options: ["GET", "PRINT", "POST"],
+      answer: 2,
+      explanation: "POST mengirim data ke server di dalam body request.",
+    },
+    {
+      question: "Pada URL https://tokobuku.id/cari?judul=laskar, bagian mana yang merupakan path?",
+      options: ["tokobuku.id", "/cari", "?judul=laskar"],
+      answer: 1,
+      explanation: "tokobuku.id adalah domain, /cari adalah path, dan ?judul=laskar adalah query string.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Browser mengirim request; server mengirim response.
+- URL terdiri dari protokol, domain, path, dan query string (`?nama=nilai`).
+- `GET`/`POST` adalah method; `200`/`302`/`404`/`500` adalah status code.
+- Server pada dasarnya mencocokkan path dengan fungsi, lalu mengirim hasilnya sebagai response.
+  Di modul berikutnya, Flask melakukannya untukmu.

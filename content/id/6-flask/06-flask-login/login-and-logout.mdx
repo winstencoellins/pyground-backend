@@ -1,0 +1,491 @@
+---
+title: Login, Logout, dan Halaman Terlindungi
+slug: login-and-logout
+stage: 6
+module: Autentikasi dengan Flask-Login
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Pakai Flask-Login untuk mengingat siapa yang sedang masuk, melindungi halaman, dan keluar dengan aman.
+---
+
+# Login, Logout, dan Halaman Terlindungi
+
+Password sudah tersimpan sebagai hash. Sekarang masalah berikutnya: HTTP itu **pelupa**. Setiap
+request berdiri sendiri, jadi setelah Sari berhasil login, request berikutnya tidak tahu lagi
+siapa dia. Flask-Login menyelesaikan ini dengan menyimpan id user di **session**, yaitu cookie
+yang ditandatangani dengan `SECRET_KEY`, lalu memuat user itu lagi di setiap request.
+
+Di komputermu, install dulu:
+
+<TerminalBlock command="pip install flask-login" output={`Successfully installed flask-login-0.6.3`} />
+
+Di playground, Flask-Login sudah tersedia.
+
+## Empat bagian Flask-Login
+
+| Bagian | Tugasnya |
+| --- | --- |
+| `LoginManager(app)` | Memasang Flask-Login ke aplikasi |
+| `UserMixin` | Memberi model `User` atribut yang dibutuhkan, misalnya `is_authenticated` dan `get_id()` |
+| `@login_manager.user_loader` | Fungsi yang mengubah id dari session kembali menjadi objek `User` |
+| `login_user`, `logout_user`, `@login_required`, `current_user` | Masuk, keluar, melindungi halaman, dan tahu siapa yang sedang masuk |
+
+## Aplikasi login pertama
+
+Ini aplikasi lengkap dengan model `User` di SQLite. Bacalah dari atas, lalu jalankan:
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-teks-acak"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+
+@login_manager.user_loader
+def muat_user(user_id):
+    return db.session.get(User, int(user_id))
+
+with app.app_context():
+    db.create_all()
+    db.session.add(User(username="sari", password_hash=generate_password_hash("kopi12345")))
+    db.session.commit()
+
+@app.post("/masuk")
+def masuk():
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalars().first()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Username atau password salah", 401
+    login_user(user)
+    return redirect(url_for("profil"))
+
+@app.get("/profil")
+@login_required
+def profil():
+    return f"Halo, {current_user.username}!"
+
+client = app.test_client()
+print(client.get("/profil").status_code)
+r = client.post("/masuk", data={"username": "sari", "password": "kopi12345"})
+print(r.status_code, r.headers["Location"])
+print(client.get("/profil").get_data(as_text=True))`} />
+
+Hasilnya tiga baris:
+
+1. `401`: `/profil` dilindungi `@login_required`, dan belum ada yang masuk.
+2. `302 /profil`: password cocok, `login_user(user)` menyimpan id Sari di session, lalu kita
+   redirect ke profil.
+3. `Halo, sari!`: test client membawa cookie session, `user_loader` memuat Sari dari database,
+   dan `current_user` adalah Sari.
+
+Perhatikan `class User(UserMixin, db.Model)`: sebuah class boleh mewarisi **dua** class
+sekaligus. Dari `db.Model`, `User` mendapat kemampuan menjadi tabel database seperti di modul
+sebelumnya. Dari `UserMixin`, ia mendapat atribut yang dibutuhkan Flask-Login, seperti
+`is_authenticated` dan `get_id()`, jadi kamu tidak perlu menulisnya sendiri.
+
+<CodeTrace caption="user_loader dipanggil di setiap request untuk mengubah id di session menjadi user." code={`from flask import Flask
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "kunci-rahasia"
+login_manager = LoginManager(app)
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+login_manager.user_loader(User)
+@app.get("/masuk/<nama>")
+def masuk(nama):
+    login_user(User(nama))
+    return "Berhasil masuk"
+@app.get("/profil")
+@login_required
+def profil():
+    return "Halo, " + current_user.id
+client = app.test_client()
+print(client.get("/profil").status_code)
+client.get("/masuk/sari")
+halaman = client.get("/profil")
+print(halaman.get_data(as_text=True))`} steps={[
+  { line: 6, say: "Agar contoh ini pendek, User bukan model database. Id-nya langsung nama user." },
+  { line: 9, say: "Ini cara lain menulis @login_manager.user_loader: Flask-Login akan memanggil User(id) untuk memuat user." },
+  { line: 19, say: "Request ke /profil tanpa login. @login_required menolaknya sebelum fungsi profil sempat berjalan.", out: "401" },
+  { line: 20, say: "Sekarang kita masuk sebagai sari." },
+  { line: 12, say: "login_user menyimpan id sari di session. Test client menyimpan cookie session itu." },
+  { line: 13, say: "View mengembalikan teks biasa. Yang penting: cookie session sudah terpasang." },
+  { line: 21, say: "Request berikutnya membawa cookie session itu." },
+  { line: 8, say: "Flask-Login membaca id dari session dan memanggil user_loader, yaitu User('sari').", vars: { "self.id": "'sari'" } },
+  { line: 17, say: "@login_required lolos, dan current_user adalah user yang baru dimuat.", vars: { "self.id": null, "current_user.id": "'sari'" } },
+  { line: 22, say: "Isi response dicetak.", vars: { "current_user.id": null }, out: "Halo, sari" },
+]} />
+
+## Kalau belum login: arahkan ke halaman login
+
+`401` cocok untuk API, tetapi di website kita ingin pengunjung diarahkan ke halaman login. Cukup
+beri tahu Flask-Login nama view login-nya dengan `login_manager.login_view`:
+
+<Playground initialCode={`from flask import Flask
+from flask_login import LoginManager, UserMixin, login_required
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-teks-acak"
+login_manager = LoginManager(app)
+login_manager.login_view = "masuk"   # nama fungsi view login
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.get("/masuk")
+def masuk():
+    return "Formulir login"
+
+@app.get("/catatan")
+@login_required
+def catatan():
+    return "Catatan kuliahmu"
+
+client = app.test_client()
+r = client.get("/catatan")
+print(r.status_code)
+print(r.headers["Location"])`} />
+
+Hasilnya `302` ke `/masuk?next=%2Fcatatan`. Parameter `next` mencatat halaman yang tadi ingin
+dibuka (`%2F` adalah `/` yang di-encode), supaya setelah login kamu bisa mengirim pengguna
+kembali ke sana. Flask-Login juga memanggil `flash` dengan pesan "Please log in to access this
+page.", yang bisa kamu tampilkan dengan `get_flashed_messages()` di template login.
+
+<Callout type="warning">
+  Kalau kamu memakai `request.args.get("next")` untuk redirect setelah login, pastikan isinya
+  path di situsmu sendiri (diawali `/`, bukan `//` atau `https://`). Kalau tidak, orang lain
+  bisa membuat link login yang mengirim korbannya ke situs palsu.
+</Callout>
+
+## Logout
+
+`logout_user()` menghapus user dari session. Route logout biasanya ikut dilindungi
+`@login_required`:
+
+<Playground initialCode={`from flask import Flask, redirect, url_for
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-teks-acak"
+login_manager = LoginManager(app)
+login_manager.login_view = "masuk"
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.get("/masuk")
+def masuk():
+    login_user(User("sari"))   # pura-pura formulir login sudah benar
+    return "Masuk"
+
+@app.get("/keluar")
+@login_required
+def keluar():
+    logout_user()
+    return redirect(url_for("masuk"))
+
+@app.get("/catatan")
+@login_required
+def catatan():
+    return "Catatan milik " + current_user.id
+
+client = app.test_client()
+client.get("/masuk")
+print(client.get("/catatan").get_data(as_text=True))
+r = client.get("/keluar")
+print(r.status_code, r.headers["Location"])
+print(client.get("/catatan").status_code)`} />
+
+## `current_user` di template
+
+Flask-Login otomatis mengirim `current_user` ke setiap template, jadi navbar bisa berubah sesuai
+status login. Untuk user yang belum masuk, `current_user` adalah user anonim dengan
+`is_authenticated` bernilai `False`. Navbar-nya ada di `templates/base.html`, dan halaman
+`templates/index.html` mewarisinya dengan `{% extends %}`, seperti di modul template. Ketiga file
+(termasuk `static/style.css`) adalah tab di sebelah `main.py`; di komputermu, folder `templates/`
+dan `static/` berada di sebelah `app.py`:
+
+<Playground initialCode={`from flask import Flask, render_template
+from flask_login import LoginManager, UserMixin, login_user
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-teks-acak"
+login_manager = LoginManager(app)
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.get("/")
+def beranda():
+    return render_template("index.html")
+
+@app.get("/masuk")
+def masuk():
+    login_user(User("sari"))
+    return "OK"
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))
+client.get("/masuk")
+print(client.get("/").get_data(as_text=True))`} files={{ "templates/base.html": `
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    {% if current_user.is_authenticated %}
+      Halo, {{ current_user.id }}
+    {% else %}
+      <a href="{{ url_for('masuk') }}">Masuk</a>
+    {% endif %}
+  </nav>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>
+`, "templates/index.html": `
+{% extends "base.html" %}
+{% block isi %}
+  <h1>Catatan Kuliah</h1>
+{% endblock %}
+`, "static/style.css": `
+body { font-family: sans-serif; margin: 2rem; }
+nav { padding-bottom: 0.5rem; border-bottom: 1px solid #ccc; }
+` }} />
+
+Program mencetak halaman yang sama dua kali. Perhatikan bagian `<nav>`: sebelum login isinya link
+`<a href="/masuk">Masuk</a>`, sesudah login isinya `Halo, sari`. Baris-baris kosong di sekitarnya
+berasal dari baris tempat tag `{% if %}`, `{% else %}`, dan `{% endif %}` berada: tag-nya hilang
+saat dirender, tetapi pindah barisnya tetap ada. Browser mengabaikan baris kosong itu.
+
+## Data milik user yang sedang masuk
+
+Gabungkan dengan relasi dari modul database: setiap tugas punya `user_id`, dan halaman tugas
+hanya menampilkan tugas milik `current_user`.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-teks-acak"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    tugas = db.relationship("Tugas", back_populates="pemilik")
+
+class Tugas(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    pemilik = db.relationship("User", back_populates="tugas")
+
+@login_manager.user_loader
+def muat_user(user_id):
+    return db.session.get(User, int(user_id))
+
+with app.app_context():
+    db.create_all()
+    sari = User(username="sari")
+    budi = User(username="budi")
+    sari.tugas.append(Tugas(judul="Laporan praktikum"))
+    sari.tugas.append(Tugas(judul="Baca bab 3"))
+    budi.tugas.append(Tugas(judul="Latihan soal kalkulus"))
+    db.session.add_all([sari, budi])
+    db.session.commit()
+
+@app.get("/masuk/<int:user_id>")
+def masuk(user_id):
+    login_user(db.session.get(User, user_id))   # contoh singkat, tanpa password
+    return "OK"
+
+@app.get("/tugas")
+@login_required
+def daftar_tugas():
+    judul = [t.judul for t in current_user.tugas]
+    return current_user.username + ": " + ", ".join(judul)
+
+client = app.test_client()
+client.get("/masuk/1")
+print(client.get("/tugas").get_data(as_text=True))
+client.get("/masuk/2")
+print(client.get("/tugas").get_data(as_text=True))`} />
+
+<Callout type="info">
+  Session bisa dibaca isinya oleh pemilik browser, tetapi tidak bisa diubah tanpa `SECRET_KEY`,
+  karena cookie-nya ditandatangani. Itulah kenapa `SECRET_KEY` harus panjang, acak, dan
+  rahasia. Di modul deployment kamu akan membacanya dari environment variable, bukan menulisnya
+  di kode.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="Daftar tugas yang terkunci"
+  steps={[
+    "Import `Flask` dan `request`, `SQLAlchemy`, lalu dari `flask_login`: `LoginManager`, `UserMixin`, `login_user`, `logout_user`, `login_required`, `current_user`. Import juga `generate_password_hash` dan `check_password_hash`.",
+    'Buat `app`, isi `app.config["SECRET_KEY"]` dan `app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"`, lalu buat `db = SQLAlchemy(app)` dan `login_manager = LoginManager(app)`.',
+    "Buat model `class User(UserMixin, db.Model)` dengan tiga kolom: `id` (primary key), `username`, dan `password_hash`.",
+    "Tulis fungsi `@login_manager.user_loader` yang mengembalikan `db.session.get(User, int(user_id))`.",
+    'Di dalam `with app.app_context():`, jalankan `db.create_all()`, tambahkan user `sari` dengan `password_hash=generate_password_hash("kopi12345")`, lalu `commit`.',
+    'Route `POST /masuk`: cari user dengan `filter_by(username=...)` dan `.scalars().first()`. Kalau user `None` atau password salah, kembalikan `"Username atau password salah", 401`. Kalau benar, `login_user(user)` lalu kembalikan `"Berhasil masuk"`.',
+    'Route `GET /keluar` dan `GET /tugas`, keduanya dengan `@login_required`. `/keluar` memanggil `logout_user()` dan mengembalikan `"Sampai jumpa"`; `/tugas` mengembalikan `"Tugas milik " + current_user.username`.',
+    "Terakhir buat test client dan cetak keempat baris persis seperti di contoh output.",
+  ]}
+  tests={[
+    { output: `Sebelum login: 401
+Login: 200
+Tugas milik sari
+Setelah keluar: 401` },
+  ]}
+  hints={[
+    'Urutan decorator penting: `@app.get("/tugas")` di atas, `@login_required` tepat di bawahnya, lalu `def`.',
+    "Tanpa `login_manager.login_view`, halaman terlindungi menjawab `401`, persis yang diminta di sini.",
+    'Baris ketiga dicetak dengan `print(client.get("/tugas").get_data(as_text=True))`.',
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "ganti-dengan-teks-acak"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+
+@login_manager.user_loader
+def muat_user(user_id):
+    return db.session.get(User, int(user_id))
+
+with app.app_context():
+    db.create_all()
+    db.session.add(User(username="sari", password_hash=generate_password_hash("kopi12345")))
+    db.session.commit()
+
+@app.post("/masuk")
+def masuk():
+    query = db.select(User).filter_by(username=request.form["username"])
+    user = db.session.execute(query).scalars().first()
+    if user is None or not check_password_hash(user.password_hash, request.form["password"]):
+        return "Username atau password salah", 401
+    login_user(user)
+    return "Berhasil masuk"
+
+@app.get("/keluar")
+@login_required
+def keluar():
+    logout_user()
+    return "Sampai jumpa"
+
+@app.get("/tugas")
+@login_required
+def tugas():
+    return "Tugas milik " + current_user.username
+
+client = app.test_client()
+print("Sebelum login:", client.get("/tugas").status_code)
+r = client.post("/masuk", data={"username": "sari", "password": "kopi12345"})
+print("Login:", r.status_code)
+print(client.get("/tugas").get_data(as_text=True))
+client.get("/keluar")
+print("Setelah keluar:", client.get("/tugas").status_code)`}
+  reflect="Username yang tidak terdaftar dan password yang salah sama-sama mendapat 401 dengan pesan yang sama. Apa yang bisa dipelajari penyerang kalau pesannya berbeda?"
+>
+
+Tulis dari nol aplikasi daftar tugas yang terkunci:
+
+- Model `User` di SQLite dengan kolom `id`, `username`, dan `password_hash`, plus satu user
+  `sari` dengan password `kopi12345` (simpan hash-nya).
+- `POST /masuk` mengecek username dan password dari formulir. Benar: login, lalu kembalikan
+  `"Berhasil masuk"`. Salah, atau username tidak ada: `"Username atau password salah"` dengan
+  status `401`.
+- `GET /tugas` hanya untuk yang sudah login, dan mengembalikan `"Tugas milik "` diikuti username.
+- `GET /keluar` hanya untuk yang sudah login, melakukan logout, dan mengembalikan `"Sampai jumpa"`.
+
+Lalu dengan test client: buka `/tugas` dan cetak status code-nya, login sebagai `sari`, buka
+`/tugas` lagi dan cetak isinya, keluar, lalu buka `/tugas` sekali lagi. Outputnya harus persis:
+
+```
+Sebelum login: 401
+Login: 200
+Tugas milik sari
+Setelah keluar: 401
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa tugas fungsi yang diberi @login_manager.user_loader?",
+      options: ["Mengecek password saat login", "Mengubah id yang tersimpan di session kembali menjadi objek User", "Menyimpan user baru ke database"],
+      answer: 1,
+      explanation: "Di setiap request, Flask-Login membaca id dari session lalu memanggil user_loader untuk mendapatkan objek User.",
+    },
+    {
+      question: "Pengunjung yang belum login membuka halaman dengan @login_required, dan login_view sudah diatur. Apa yang terjadi?",
+      options: ["Status 200 dengan halaman kosong", "Redirect 302 ke halaman login, dengan parameter next", "Error 500"],
+      answer: 1,
+      explanation: "Dengan login_view, Flask-Login me-redirect ke view login. Tanpa login_view, hasilnya 401.",
+    },
+    {
+      question: "Kenapa Flask-Login butuh SECRET_KEY?",
+      options: ["Untuk meng-hash password", "Untuk menandatangani cookie session supaya isinya tidak bisa dipalsukan", "Untuk mengenkripsi database"],
+      answer: 1,
+      explanation: "Id user disimpan di session. Tanda tangan dari SECRET_KEY mencegah orang mengganti id itu menjadi id user lain.",
+    },
+    {
+      question: "Di template, bagaimana cara mengecek apakah pengunjung sudah login?",
+      options: ["{% if current_user.is_authenticated %}", "{% if login_required %}", "{% if session.password %}"],
+      answer: 0,
+      explanation: "current_user tersedia di semua template. Untuk pengunjung anonim, is_authenticated bernilai False.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `LoginManager(app)` memasang Flask-Login; aplikasi wajib punya `SECRET_KEY`.
+- Model `User` mewarisi `UserMixin`, dan `@login_manager.user_loader` memuat user dari id di
+  session (`db.session.get(User, int(user_id))`).
+- `login_user(user)` setelah password dicek, `logout_user()` untuk keluar.
+- `@login_required` melindungi halaman: hasilnya `401`, atau `302` ke halaman login kalau
+  `login_manager.login_view` diatur.
+- `current_user` memberi tahu siapa yang sedang masuk, di view maupun di template.

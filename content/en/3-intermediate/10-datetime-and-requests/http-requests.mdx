@@ -18,7 +18,7 @@ over the internet. In this lesson you learn to do the same from Python with the
 ## What is an HTTP API?
 
 Every time a browser opens a page, it sends a **request** to a server and receives a
-**response**. (You'll dig into this in the *How the Web Works* lesson in Stage 4.) An
+**response**. (You'll dig into this in the *How the Web Works* lesson in Stage 6.) An
 **HTTP API** works the same way, except the server doesn't reply with a web page but with
 **data**, usually in **JSON** format.
 
@@ -45,6 +45,22 @@ for item in data["menu"]:
 
 `json.loads()` turns JSON text into Python dicts and lists. Notice that `true` in JSON becomes
 `True` in Python.
+
+<CodeTrace caption="Watch body turn from plain text into a dict you can look things up in." code={`import json
+
+status_code = 200
+body = '{"warung": "Warung Bu Ani", "open": true}'
+if status_code == 200:
+    data = json.loads(body)
+    print("Name:", data["warung"])
+    print("Open?", data["open"])`} steps={[
+  { line: 3, say: "Pretend this is the server's status code; 200 means the request succeeded.", vars: { status_code: "200" } },
+  { line: 4, say: "The response body arrives as text, so you can't look things up by key yet.", vars: { "type(body)": "<class 'str'>" } },
+  { line: 5, say: "Check the status code first, because a failed response's body usually isn't the data you want." },
+  { line: 6, say: "json.loads turns the JSON text into a Python dict, and true becomes True.", vars: { data: "{'warung': 'Warung Bu Ani', 'open': True}", "type(data)": "<class 'dict'>" } },
+  { line: 7, say: "Now you can look values up by key like any dict.", out: "Name: Warung Bu Ani" },
+  { line: 8, say: "The JSON true is now a Python boolean.", out: "Open? True" },
+]} />
 
 <Callout type="warning">
   Browser playgrounds can't access the internet. All the `requests` examples below are in
@@ -167,13 +183,18 @@ for body in responses:
 
 ## Exercise
 
-An exchange rate API sends the response below. Work out how many Rupiah you get for 50 US
-dollars and 20 Singapore dollars, then print the results. Don't forget to check the
-`status_code` first.
+<Exercise
+  type="guided"
+  title="Change money into Rupiah"
+  steps={[
+    "You type the status code yourself, so you can try both a successful and a failed response.",
+    "If `status_code` isn't `200`, print `Couldn't fetch rates, status 503` (using the status number typed in).",
+    "Otherwise, turn `body` into a dict with `data = json.loads(body)`. The rates are in `data[\"rates\"]`.",
+    "For each `code, amount` in `foreign_money.items()`, print for example `50 USD = Rp800,000`. Remove `pass`, then click Check answer.",
+  ]}
+  starter={`import json
 
-<Playground initialCode={`import json
-
-status_code = 200
+status_code = int(input("Status code: "))
 body = '{"base": "IDR", "rates": {"USD": 16000, "SGD": 12000, "MYR": 3500}}'
 
 foreign_money = {"USD": 50, "SGD": 20}
@@ -181,7 +202,97 @@ foreign_money = {"USD": 50, "SGD": 20}
 # TODO: if status_code isn't 200, print an error message
 # TODO: turn body into a dict with json.loads()
 # TODO: for each currency in foreign_money, work out its value in Rupiah
-pass`} />
+pass
+`}
+  tests={[
+    { input: ["200"], output: "50 USD = Rp800,000\n20 SGD = Rp240,000" },
+    { input: ["503"], output: "Couldn't fetch rates, status 503" },
+  ]}
+  hints={[
+    "`body` is still text. You can only use `data[\"rates\"]` after `json.loads(body)`.",
+    "The Rupiah value is `amount * rates[code]`.",
+    "`print(f\"{amount} {code} = Rp{amount * rates[code]:,}\")`",
+  ]}
+  solution={`import json
+
+status_code = int(input("Status code: "))
+body = '{"base": "IDR", "rates": {"USD": 16000, "SGD": 12000, "MYR": 3500}}'
+
+foreign_money = {"USD": 50, "SGD": 20}
+
+if status_code != 200:
+    print("Couldn't fetch rates, status", status_code)
+else:
+    data = json.loads(body)
+    rates = data["rates"]
+    for code, amount in foreign_money.items():
+        print(f"{amount} {code} = Rp{amount * rates[code]:,}")`}
+  reflect={"In a real program, `status_code` and `body` come from `response.status_code` and `response.text`. Which lines would you change to use `requests.get()` on your computer?"}
+>
+
+An exchange rate API sends the response below. Work out how many Rupiah you get for 50 US
+dollars and 20 Singapore dollars, then print the results like `50 USD = Rp800,000`. Don't
+forget to check the `status_code` first: if it isn't `200`, print
+`Couldn't fetch rates, status 503` with the status number you received.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Weather forecast"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["200", '{"city": "Bandung", "forecast": [{"day": "Monday", "temp": 22}, {"day": "Tuesday", "temp": 25}, {"day": "Wednesday", "temp": 21}]}'], output: "Forecast for Bandung:\n- Monday: 22 degrees\n- Tuesday: 25 degrees\n- Wednesday: 21 degrees\nHottest: Tuesday (25 degrees)" },
+    { input: ["404", "Not Found"], output: "Failed: status 404" },
+    { input: ["200", "Server under maintenance"], output: "Response isn't valid JSON" },
+  ]}
+  hints={[
+    "Check `status_code` first. Only turn the body into data with `json.loads()` when the status is `200`.",
+    "Wrap `json.loads(body)` in `try`/`except json.JSONDecodeError`.",
+    "Hottest day: `max(data[\"forecast\"], key=lambda f: f[\"temp\"])`, or an ordinary loop that keeps the highest.",
+  ]}
+  solution={`import json
+
+status_code = int(input("Status code: "))
+body = input("Body: ")
+
+if status_code != 200:
+    print("Failed: status", status_code)
+else:
+    try:
+        data = json.loads(body)
+    except json.JSONDecodeError:
+        print("Response isn't valid JSON")
+    else:
+        print(f"Forecast for {data['city']}:")
+        for f in data["forecast"]:
+            print(f"- {f['day']}: {f['temp']} degrees")
+        hottest = max(data["forecast"], key=lambda f: f["temp"])
+        print(f"Hottest: {hottest['day']} ({hottest['temp']} degrees)")`}
+  reflect={"What if the API replies with valid JSON but no `forecast` key? Which error appears, and how would you handle it?"}
+>
+
+Let's pretend we receive a response from a weather API: the program asks for the status code,
+then the body (one line of text). An example body:
+
+```json
+{"city": "Bandung", "forecast": [{"day": "Monday", "temp": 22}, {"day": "Tuesday", "temp": 25}]}
+```
+
+Print:
+
+```
+Forecast for Bandung:
+- Monday: 22 degrees
+- Tuesday: 25 degrees
+Hottest: Tuesday (25 degrees)
+```
+
+If the status code isn't `200`, print `Failed: status 404` (with the status number). If the
+body isn't valid JSON, print `Response isn't valid JSON`.
+
+</Exercise>
 
 ## Quiz
 

@@ -1,0 +1,404 @@
+---
+title: Tren dari Waktu ke Waktu
+slug: trends-over-time
+stage: 7
+module: Data Waktu
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Kelompokkan data per bulan dan per hari, ratakan naik-turunnya, lalu gambarkan trennya dengan grafik garis.
+---
+
+# Tren dari Waktu ke Waktu
+
+"Warungku makin ramai atau tidak, ya?" Pertanyaan Bu Sari ini tidak bisa dijawab dengan melihat
+satu hari. Satu hari bisa sepi karena hujan, hari lain ramai karena ada acara di balai desa. Untuk
+melihat **tren**, kamu mengelompokkan data per periode: per minggu, per bulan, atau per hari dalam
+seminggu.
+
+Bu Sari mencatat omzet setiap minggu di `omzet.csv`. Setiap baris adalah total satu minggu, dan
+`tanggal`-nya adalah hari Senin minggu itu.
+
+## Per bulan dengan groupby
+
+Kamu sudah bisa `groupby` sebuah kolom. Ternyata kamu juga bisa mengelompokkan dengan
+`df["tanggal"].dt.month`, Series berisi nomor bulan setiap baris:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("omzet.csv", parse_dates=["tanggal"])
+per_bulan = df.groupby(df["tanggal"].dt.month)["omzet"].sum()
+print(per_bulan)`} files={{ "omzet.csv": `tanggal,omzet
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} />
+
+Omzetnya naik setiap bulan. Tapi hati-hati: kalau datanya mencakup lebih dari setahun, Januari 2026
+dan Januari 2027 akan tercampur dalam kelompok `1`. Untuk itu ada cara yang lebih tepat.
+
+## resample: kelompok per periode waktu
+
+`resample("ME", on="tanggal")` memotong data menjadi potongan **per bulan kalender**, lalu kamu
+memilih kolom dan cara meringkasnya, sama seperti `groupby`. `"ME"` berarti *month end*: setiap
+kelompok diberi label tanggal terakhir bulannya.
+
+<CodeTrace caption="resample mengumpulkan minggu-minggu ke bulannya masing-masing. Labelnya adalah akhir bulan." code={`import pandas as pd
+
+df = pd.read_csv("omzet.csv", parse_dates=["tanggal"])
+bulanan = df.resample("ME", on="tanggal")["omzet"].sum()
+for tanggal, total in bulanan.items():
+    print(tanggal.month, total)
+angka = list(bulanan)
+print("Naik", angka[-1] - angka[0])`} files={{ "omzet.csv": `tanggal,omzet
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} steps={[
+  { line: 3, say: "12 minggu dibaca, dari 5 Januari sampai 23 Maret.", vars: { "len(df)": "12" } },
+  { line: 4, say: "Setiap minggu masuk ke bulannya, lalu omzetnya dijumlahkan. Hasilnya 3 baris, satu per bulan.", vars: { "len(bulanan)": "3", "list(bulanan.index.day)": "[31, 28, 31]" } },
+  { line: 5, say: ".items() memberi pasangan label dan nilai. Label pertama adalah 31 Januari.", vars: { "tanggal": "Timestamp('2026-01-31 00:00:00')", "total": "7600000" } },
+  { line: 6, say: "Timestamp punya .month, jadi yang dicetak nomor bulannya.", out: "1 7600000" },
+  { line: 5, say: "Bulan berikutnya: Februari, yang berakhir tanggal 28.", vars: { "tanggal": "Timestamp('2026-02-28 00:00:00')", "total": "8500000" } },
+  { line: 6, say: "Bulan 2, omzet Februari.", out: "2 8500000" },
+  { line: 5, say: "Lalu Maret.", vars: { "tanggal": "Timestamp('2026-03-31 00:00:00')", "total": "9700000" } },
+  { line: 6, say: "Bulan 3, omzet Maret. Loop selesai.", out: "3 9700000" },
+  { line: 7, say: "list() mengubah Series menjadi list biasa.", vars: { "angka": "[7600000, 8500000, 9700000]" } },
+  { line: 8, say: "Bulan terakhir dikurangi bulan pertama.", out: "Naik 2100000" },
+]} />
+
+Ganti `"ME"` dengan `"W"` untuk per minggu (label hari Minggu), atau `"D"` untuk per hari. Tanggal
+yang tidak punya data tetap muncul dengan nilai 0, jadi bulan yang kosong tidak diam-diam hilang.
+
+<Callout type="warning">
+  Tutorial lama memakai `resample("M")`. Di pandas 3 itu error (`'M' is no longer supported`).
+  Pakai `"ME"`.
+</Callout>
+
+## Hari apa paling ramai?
+
+Pertanyaan lain: apakah ada pola mingguan? Di `pembeli.csv`, Bu Sari menghitung pembeli setiap hari
+selama dua minggu. Kelompokkan dengan nama harinya, lalu ambil **rata-rata**, karena setiap hari
+muncul dua kali.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("pembeli.csv", parse_dates=["tanggal"])
+df["hari"] = df["tanggal"].dt.day_name()
+per_hari = df.groupby("hari")["pembeli"].mean()
+print(per_hari)
+print()
+print(per_hari.sort_values(ascending=False))
+print()
+print("Teramai:", per_hari.idxmax(), per_hari.max())`} files={{ "pembeli.csv": `tanggal,pembeli
+2026-01-05,42
+2026-01-06,38
+2026-01-07,45
+2026-01-08,40
+2026-01-09,55
+2026-01-10,68
+2026-01-11,61
+2026-01-12,40
+2026-01-13,36
+2026-01-14,47
+2026-01-15,44
+2026-01-16,59
+2026-01-17,72
+2026-01-18,57` }} />
+
+Hasil `groupby` diurutkan menurut abjad nama hari, bukan urutan Senin sampai Minggu. Untuk mencari yang
+teramai, urutkan nilainya, atau pakai `.idxmax()`: ia memberi **label** dari nilai terbesar.
+Pasangannya `.idxmin()` untuk yang terkecil.
+
+<Callout type="tip">
+  Ingin urutan Senin sampai Minggu? Kelompokkan dengan `df["tanggal"].dt.dayofweek` (0 sampai 6),
+  yang memang terurut.
+</Callout>
+
+## Meratakan naik-turun
+
+Omzet mingguan naik-turun: minggu ini ramai, minggu depan sepi. **Rata-rata bergerak**
+(*rolling average*) meratakannya: setiap baris diganti rata-rata dirinya dan dua baris sebelumnya.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("omzet.csv", parse_dates=["tanggal"])
+df["rata3"] = df["omzet"].rolling(3).mean().round(-3)
+print(df)`} files={{ "omzet.csv": `tanggal,omzet
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} />
+
+Dua baris pertama `NaN` karena belum ada tiga minggu untuk dirata-rata. `round(-3)` membulatkan ke
+ribuan terdekat supaya tabelnya mudah dibaca. Lihat kolom `rata3`: naik-turunnya lebih halus, dan
+arah naiknya lebih jelas.
+
+## Grafik garis untuk tren
+
+Tren paling mudah dilihat sebagai **grafik garis**. Gambar omzet mingguan dan rata-rata bergeraknya
+di satu grafik:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("omzet.csv", parse_dates=["tanggal"])
+df["juta"] = df["omzet"] / 1_000_000
+df["rata3"] = df["juta"].rolling(3).mean()
+
+plt.figure(figsize=(6, 3.5))
+plt.plot(df["tanggal"], df["juta"], marker="o", label="per minggu")
+plt.plot(df["tanggal"], df["rata3"], label="rata-rata 3 minggu")
+plt.title("Omzet Warung Bu Sari naik pelan-pelan")
+plt.ylabel("Juta rupiah")
+plt.legend()
+plt.tight_layout()
+plt.show()`} files={{ "omzet.csv": `tanggal,omzet
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }} />
+
+Membagi dengan 1.000.000 membuat sumbu-Y terbaca "2.0" (juta rupiah), bukan angka panjang.
+`label` dan `plt.legend()` menjelaskan garis mana yang mana.
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Omzet per bulan"
+  steps={[
+    "Ganti `...` dengan `df.resample(\"ME\", on=\"tanggal\")[\"omzet\"].sum()`.",
+    "Di bawahnya, tulis `for tanggal, total in bulanan.items():` dan cetak `f\"{BULAN[tanggal.month]}: {total:,}\"` di dalamnya.",
+    "Setelah loop, buat `angka = list(bulanan)` dan cetak kenaikannya: `f\"Naik {angka[-1] - angka[0]:,} dari Januari ke Maret\"`.",
+    "Terakhir, gambar grafiknya: `bulanan.plot(kind=\"line\", marker=\"o\")`, beri judul, lalu `plt.show()`.",
+    "Klik Cek jawaban. Yang dicek hanya teks yang dicetak; grafiknya untukmu.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+BULAN = {1: "Januari", 2: "Februari", 3: "Maret"}
+
+df = pd.read_csv("omzet.csv", parse_dates=["tanggal"])
+bulanan = ...
+`}
+  files={{ "omzet.csv": `tanggal,omzet
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }}
+  solutionFiles={{ "omzet.csv": `tanggal,omzet
+2026-01-05,1850000
+2026-01-12,2100000
+2026-01-19,1700000
+2026-01-26,1950000
+2026-02-02,2050000
+2026-02-09,2300000
+2026-02-16,1900000
+2026-02-23,2250000
+2026-03-02,2400000
+2026-03-09,2150000
+2026-03-16,2600000
+2026-03-23,2550000` }}
+  tests={[
+    { output: "Januari: 7,600,000\nFebruari: 8,500,000\nMaret: 9,700,000\nNaik 2,100,000 dari Januari ke Maret" },
+  ]}
+  hints={[
+    "Label hasil `resample` adalah Timestamp akhir bulan, jadi `tanggal.month` memberi 1, 2, atau 3. Itulah kunci untuk dictionary `BULAN`.",
+    "`{total:,}` di f-string menambahkan koma pemisah ribuan.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+BULAN = {1: "Januari", 2: "Februari", 3: "Maret"}
+
+df = pd.read_csv("omzet.csv", parse_dates=["tanggal"])
+bulanan = df.resample("ME", on="tanggal")["omzet"].sum()
+for tanggal, total in bulanan.items():
+    print(f"{BULAN[tanggal.month]}: {total:,}")
+angka = list(bulanan)
+print(f"Naik {angka[-1] - angka[0]:,} dari Januari ke Maret")
+
+bulanan.plot(kind="line", marker="o")
+plt.title("Omzet per bulan")
+plt.show()`}
+  reflect="Omzet naik 2,1 juta dalam dua bulan. Apa lagi yang perlu Bu Sari tahu sebelum menyimpulkan warungnya makin laris? (Petunjuk: apakah semua bulan punya jumlah minggu yang sama?)"
+>
+
+Bu Sari ingin laporan omzet per bulan dari `omzet.csv`, dengan nama bulan dalam bahasa Indonesia,
+ditambah berapa kenaikannya dari bulan pertama ke bulan terakhir, dan grafik garisnya:
+
+```
+Januari: 7,600,000
+Februari: 8,500,000
+Maret: 9,700,000
+Naik 2,100,000 dari Januari ke Maret
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Hari teramai"
+  starter={`import pandas as pd
+
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+
+# Tulis programmu di sini
+`}
+  files={{ "pembeli.csv": `tanggal,pembeli
+2026-01-05,42
+2026-01-06,38
+2026-01-07,45
+2026-01-08,40
+2026-01-09,55
+2026-01-10,68
+2026-01-11,61
+2026-01-12,40
+2026-01-13,36
+2026-01-14,47
+2026-01-15,44
+2026-01-16,59
+2026-01-17,72
+2026-01-18,57` }}
+  solutionFiles={{ "pembeli.csv": `tanggal,pembeli
+2026-01-05,42
+2026-01-06,38
+2026-01-07,45
+2026-01-08,40
+2026-01-09,55
+2026-01-10,68
+2026-01-11,61
+2026-01-12,40
+2026-01-13,36
+2026-01-14,47
+2026-01-15,44
+2026-01-16,59
+2026-01-17,72
+2026-01-18,57` }}
+  tests={[
+    { output: "Hari teramai: Sabtu (70 pembeli)\nHari tersepi: Selasa (37 pembeli)\nRata-rata akhir pekan: 64.5\nRata-rata hari kerja: 44.6" },
+  ]}
+  hints={[
+    "Buat kolom `hari` dengan `.dt.day_name().map(HARI)`, lalu `groupby(\"hari\")[\"pembeli\"].mean()`.",
+    "`.idxmax()` memberi nama hari teramai, `.max()` nilainya. Nilainya float (`70.0`), jadi bungkus dengan `int()`.",
+    "Akhir pekan dan hari kerja dihitung dari data aslinya, bukan dari rata-rata per hari: `dayofweek >= 5` dan `dayofweek < 5`.",
+  ]}
+  solution={`import pandas as pd
+
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+
+df = pd.read_csv("pembeli.csv", parse_dates=["tanggal"])
+df["hari"] = df["tanggal"].dt.day_name().map(HARI)
+per_hari = df.groupby("hari")["pembeli"].mean()
+print(f"Hari teramai: {per_hari.idxmax()} ({int(per_hari.max())} pembeli)")
+print(f"Hari tersepi: {per_hari.idxmin()} ({int(per_hari.min())} pembeli)")
+
+libur = df[df["tanggal"].dt.dayofweek >= 5]
+kerja = df[df["tanggal"].dt.dayofweek < 5]
+print("Rata-rata akhir pekan:", round(libur["pembeli"].mean(), 1))
+print("Rata-rata hari kerja:", round(kerja["pembeli"].mean(), 1))`}
+  reflect="Data ini hanya dua minggu. Seberapa yakin kamu bahwa Sabtu memang selalu teramai? Berapa minggu data yang menurutmu cukup?"
+>
+
+Bu Sari ingin tahu kapan ia perlu menyiapkan bahan lebih banyak. Dari `pembeli.csv`, cari hari
+dengan rata-rata pembeli terbanyak dan tersedikit (nama hari dalam bahasa Indonesia), lalu bandingkan
+rata-rata pembeli di akhir pekan dan di hari kerja, dibulatkan satu angka di belakang koma:
+
+```
+Hari teramai: Sabtu (70 pembeli)
+Hari tersepi: Selasa (37 pembeli)
+Rata-rata akhir pekan: 64.5
+Rata-rata hari kerja: 44.6
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("omzet.csv", parse_dates=["tanggal"])
+bulanan = df.resample("ME", on="tanggal")["omzet"].sum()
+print(bulanan.index[1].day)`,
+      question: "omzet.csv berisi data Januari sampai Maret 2026. Apa yang dicetak?",
+      options: ["1", "2", "28", "31"],
+      answer: 2,
+      explanation: "Label resample(\"ME\") adalah hari terakhir setiap bulan. Label kedua adalah 28 Februari 2026.",
+    },
+    {
+      question: "Kenapa df.groupby(df[\"tanggal\"].dt.month) bisa menyesatkan untuk data dua tahun?",
+      options: [
+        "Karena groupby tidak bisa dipakai pada tanggal",
+        "Karena bulan yang sama dari tahun berbeda masuk ke satu kelompok",
+        "Karena hasilnya selalu diurutkan menurut abjad",
+      ],
+      answer: 1,
+      explanation: "dt.month hanya nomor bulan. Januari 2026 dan Januari 2027 sama-sama 1. resample(\"ME\") memisahkannya.",
+    },
+    {
+      question: "Apa yang dihasilkan rolling(3).mean() pada baris pertama?",
+      options: ["Nilai baris itu sendiri", "0", "NaN, karena belum ada tiga nilai"],
+      answer: 2,
+      explanation: "Rata-rata 3 baris baru bisa dihitung mulai baris ketiga. Dua baris pertama NaN.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Tren terlihat setelah data dikelompokkan per periode, bukan dari satu hari.
+- `df.groupby(df["tanggal"].dt.month)` mengelompokkan per nomor bulan (tahun tercampur).
+- `df.resample("ME", on="tanggal")["kolom"].sum()` mengelompokkan per bulan kalender; labelnya akhir bulan. Di pandas 3 pakai `"ME"`, bukan `"M"`.
+- Untuk pola mingguan, kelompokkan dengan nama hari dan ambil rata-rata. `.idxmax()` / `.idxmin()` memberi label nilai terbesar / terkecil.
+- `rolling(3).mean()` meratakan naik-turun; dua baris pertamanya `NaN`.
+- Gambar tren dengan grafik garis, dan beri label serta judul yang menjelaskan pesannya.

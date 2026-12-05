@@ -1,0 +1,395 @@
+---
+title: Performance Basics
+slug: performance-basics
+stage: 5
+module: Production-Ready HTML
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Learn what makes a page slow, then use defer, preconnect, preload, favicons, theme-color and lean CSS.
+---
+
+# Performance Basics
+
+Warung Bu Sari's visitors open the page on their phones, often with a weak signal. If the page
+stays blank and white for too long, they close it and order somewhere else. A fast page isn't about
+style, it's about customers.
+
+## What makes a page slow?
+
+The three most common causes:
+
+1. **Big images.** You handled those in the previous lesson with `srcset`, `<picture>` and
+   `loading="lazy"`.
+2. **Blocking scripts.** When the browser reads a plain `<script src="app.js">`, it **stops**
+   building the page, downloads the script, runs it, and only then carries on.
+3. **Too many fonts.** Every weight and style (400, 700, italic...) is a separate file to download.
+   Four weights means four files.
+
+## `defer` and `type="module"`
+
+```html
+<script src="app.js" defer></script>
+```
+
+With `defer`, the browser downloads the script **while** it keeps building the page, then runs it
+once the HTML has been read. Several `defer` scripts still run in order. Modern scripts that use
+`type="module"` behave like `defer` automatically:
+
+```html
+<script type="module" src="main.js"></script>
+```
+
+So you can put scripts in `<head>` without slowing the page down, as long as you use one of the two.
+
+## `preconnect` and `preload` for fonts
+
+A font from another server (Google Fonts, say) needs a new connection: finding the server, then a
+secure handshake. `preconnect` tells the browser to start that connection as early as possible:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+```
+
+Notice `wght@400;700`: only two weights are requested. `display=swap` shows the text right away in
+a fallback font, then swaps in Poppins once it has downloaded.
+
+If the font file lives on your own server, `preload` tells the browser to download it right now,
+before the CSS has even been read:
+
+```html
+<link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+```
+
+For fonts, `as="font"` and `crossorigin` are required, even when the file is on the same server.
+Without `crossorigin`, the browser downloads the font twice. Only preload one or two files that are
+definitely used right away: if everything is preloaded, nothing gets priority.
+
+## Favicons and `theme-color`
+
+The small icon in the browser tab is called a **favicon**:
+
+```html
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0d9488">
+```
+
+- `rel="icon"` shows in the tab and in bookmarks. An SVG stays sharp at any size.
+- `rel="apple-touch-icon"` is used by iPhones and iPads when your page is added to the home screen.
+  Apple uses a square PNG, usually 180 x 180 pixels.
+- `meta name="theme-color"` tints the browser bar in some mobile browsers to match your brand color.
+
+Watch the warung page's `<head>` get tidied up step by step. The page itself deliberately doesn't
+change: all of these fixes happen while the page **loads**, not in how it looks.
+
+<PageTrace
+  caption="defer, preload, favicons and theme-color make the same page load faster and look neater in the browser."
+  steps={[
+    {
+      say: "A plain script in the head. The browser stops building the page until app.js has downloaded and run. On a weak signal, the screen stays white longer.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea. Open every day.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">See the menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "defer: the script downloads while the page is built, then runs once the HTML is done. The content shows up first.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea. Open every day.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">See the menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "preload downloads the one font file the heading definitely uses, before the CSS has been read. as=\"font\" and crossorigin are required.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="preload" href="/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea. Open every day.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">See the menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "A favicon, an iPhone home screen icon, and a teal theme-color. The page now looks neat in the tab, in bookmarks and in the phone's browser bar.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="preload" href="/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0d9488">
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea. Open every day.</p>
+      <a href="#menu" class="inline-block mt-4 bg-teal-600 text-white px-4 py-2 rounded-lg">See the menu</a>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Lean CSS: why Tailwind needs a build step
+
+Tailwind has thousands of classes, but your page might only use a few dozen. Here you use the CDN
+line, which generates CSS in the browser. Tailwind's own docs say that's for learning and trying
+things out, **not** for real sites: visitors would have to download and run Tailwind before the
+page gets its styles.
+
+On a real site, Tailwind runs once on your computer (a *build step*), for example with the
+Tailwind CLI:
+
+```bash
+npx @tailwindcss/cli -i input.css -o output.css --minify
+```
+
+It scans your HTML files, then writes an `output.css` containing only the classes you actually use.
+Your page just loads it with `<link rel="stylesheet" href="output.css">`, no script needed. That's
+why Tailwind CSS on real sites is usually small.
+
+## Measure, don't guess
+
+Chrome has a built-in measuring tool called **Lighthouse**: open DevTools (F12), choose the
+Lighthouse tab, and click *Analyze page load*. It scores performance, accessibility and SEO, with a
+list of suggested fixes such as "images without width and height" or "render-blocking resources".
+Try it on a site you visit often.
+
+In this editor, add the favicon and `theme-color` lines to `<head>`, then change the button color.
+The head won't change how the page looks, but think about it: which `theme-color` goes with the
+button?
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kos Melati</title>
+    <script type="module" src="main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-rose-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-rose-800">Kos Melati</h1>
+      <p class="text-gray-700">Clean rooms near campus, from Rp850.000 a month.</p>
+      <a href="#rooms" class="inline-block mt-4 bg-rose-600 text-white px-4 py-2 rounded-lg">See the rooms</a>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  A good order inside `<head>`: `charset` and `viewport` at the top, then `title`, then the SEO and
+  Open Graph meta, then `preconnect`/`preload`, CSS, icons, and finally `defer` scripts.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A snappy warung head"
+  steps={[
+    "Add `defer` to `<script src=\"app.js\">`.",
+    "Add a favicon: `<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">`.",
+    "Add `<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">`.",
+    "Add `<meta name=\"theme-color\" content=\"#0d9488\">`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "`app.js` loads with `defer`", selector: "script[src=\"app.js\"][defer]", count: 1 },
+    { name: "There's a favicon `link rel=\"icon\"` to `/favicon.svg`", selector: "link[rel=\"icon\"]", attr: { href: "/favicon.svg" } },
+    { name: "There's a `link rel=\"apple-touch-icon\"`", selector: "link[rel=\"apple-touch-icon\"][href]", count: 1 },
+    { name: "There's a `meta name=\"theme-color\"` set to `#0d9488`", selector: "meta[name=\"theme-color\"]", attr: { content: "#0d9488" } },
+  ]}
+  hints={[
+    "`defer` is an attribute with no value: just write `<script src=\"app.js\" defer></script>`.",
+    "Icons are written with `<link>`, the bar color with `<meta>`. All of them go inside `<head>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0d9488">
+    <script src="app.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-teal-50 p-6">
+    <div class="max-w-sm mx-auto bg-white rounded-xl p-6 shadow">
+      <h1 class="text-2xl font-bold text-teal-800">Warung Bu Sari</h1>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="A `defer` script only runs after the HTML has been read. Why is that actually an advantage if `app.js` wants to change a button inside `<body>`?"
+>
+
+Bu Sari's page head has a blocking script and no icons. Tidy it up so the page shows sooner and
+looks neat in the browser tab.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kos Melati's lean fonts"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kos Melati</title>
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-300.woff2">
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-400.woff2">
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-600.woff2">
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-800.woff2">
+    <script src="main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-rose-50 p-6">
+    <h1 class="text-3xl font-semibold text-rose-800">Kos Melati</h1>
+    <p class="text-gray-700">Clean rooms near campus, from Rp850.000 a month.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "There's a `preconnect` to `https://cdn.kosmelati.example`", selector: "link[rel=\"preconnect\"][crossorigin]", attr: { href: "https://cdn.kosmelati.example" } },
+    { name: "Exactly two fonts are preloaded", selector: "link[rel=\"preload\"]", count: 2 },
+    { name: "The preloaded weights are 400 and 600", selector: "head:has(link[rel=\"preload\"][href$=\"poppins-400.woff2\"]) link[rel=\"preload\"][href$=\"poppins-600.woff2\"]" },
+    { name: "Both preloads have `as=\"font\"`, `type=\"font/woff2\"` and `crossorigin`", selector: "link[rel=\"preload\"][as=\"font\"][type=\"font/woff2\"][crossorigin]", count: 2 },
+    { name: "`main.js` doesn't block (`defer` or `type=\"module\"`)", selector: "script[src=\"main.js\"]:is([defer], [type=\"module\"])", count: 1 },
+    { name: "There's a `meta name=\"theme-color\"`", selector: "meta[name=\"theme-color\"]:not([content=\"\"])", count: 1 },
+  ]}
+  hints={[
+    "The page only uses normal text (400) and `font-semibold` (600). Remove the preloads for 300 and 800.",
+    "A font preload always needs three extra attributes: `as=\"font\" type=\"font/woff2\" crossorigin`.",
+    "`preconnect` takes just the server address, no path: `<link rel=\"preconnect\" href=\"https://cdn.kosmelati.example\" crossorigin>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kos Melati</title>
+    <link rel="preconnect" href="https://cdn.kosmelati.example" crossorigin>
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://cdn.kosmelati.example/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+    <meta name="theme-color" content="#e11d48">
+    <script src="main.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-rose-50 p-6">
+    <h1 class="text-3xl font-semibold text-rose-800">Kos Melati</h1>
+    <p class="text-gray-700">Clean rooms near campus, from Rp850.000 a month.</p>
+  </body>
+</html>`}
+  reflect="You removed two preloads. If one day the heading changes to `font-extrabold` (800), what do you need to change in the head?"
+>
+
+Kos Melati loads the Poppins font from its own server, `https://cdn.kosmelati.example`. The page
+only uses weights 400 (normal text) and 600 (`font-semibold`), but its head downloads four.
+
+- Connect to the font server early with `preconnect` (plus `crossorigin`, since it's for fonts).
+- Preload only the two fonts that are used, with the right attributes for fonts.
+- Make `main.js` stop blocking, and add any `theme-color` you like.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What happens when the browser meets a plain <script src=\"app.js\"> in <head>?",
+      options: ["The script quietly downloads in the background", "The browser stops building the page until the script has downloaded and run", "The script is skipped"],
+      answer: 1,
+      explanation: "A plain script blocks. Add defer (or use type=\"module\") so the page keeps being built.",
+    },
+    {
+      question: "Why does a font preload need crossorigin?",
+      options: ["To make the font smaller", "Without it the browser can't reuse the preload and downloads the font twice", "To color the font"],
+      answer: 1,
+      explanation: "Fonts are always fetched in CORS mode. A preload without crossorigin doesn't match that request, so it's wasted.",
+    },
+    {
+      question: "Why can Tailwind CSS on real sites be small?",
+      options: ["Tailwind compresses every class", "The build step only writes the classes you use", "The browser deletes unused classes"],
+      answer: 1,
+      explanation: "The Tailwind CLI scans your files and only generates CSS for the classes that appear in them.",
+    },
+  ]}
+/>
+
+## Summary
+
+- The most common causes of a slow page: big images, blocking scripts, and too many fonts.
+- `<script defer>` and `<script type="module">` don't block building the page.
+- `preconnect` starts a connection to another server early; `preload` downloads one or two key files
+  early. A font preload needs `as="font"`, `type` and `crossorigin`.
+- `link rel="icon"`, `link rel="apple-touch-icon"` and `meta name="theme-color"` make the page look
+  neat in the tab, on the home screen and in the browser bar.
+- Tailwind's CDN line is for learning. Real sites use a build step that only outputs the classes
+  you use.
+- Measure with Lighthouse in Chrome DevTools, don't guess.

@@ -1,0 +1,208 @@
+---
+title: Skill Check
+slug: checkpoint-routes
+stage: 6
+module: Routes and Views
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: Solve 3 problems without help to test what you know about routes and views.
+---
+
+# Skill Check: Routes and Views
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Photocopy calculator"
+  tests={[
+    { input: ["/copy/color?sheets=4"], output: `200
+color x 4 = Rp6000` },
+    { input: ["/copy/black-white?sheets=25"], output: `200
+black-white x 25 = Rp7500` },
+    { input: ["/copy/black-white"], output: `200
+black-white x 1 = Rp300` },
+    { input: ["/copy/gold?sheets=2"], output: `404` },
+  ]}
+  solution={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+prices = {"black-white": 300, "color": 1500}
+
+@app.get("/copy/<kind>")
+def copy(kind):
+    if kind not in prices:
+        abort(404)
+    sheets = int(request.args.get("sheets", "1"))
+    return f"{kind} x {sheets} = Rp{prices[kind] * sheets}"
+
+client = app.test_client()
+path = input()
+response = client.get(path)
+print(response.status_code)
+if response.status_code == 200:
+    print(response.get_data(as_text=True))`}
+  reflect="The kind of copy is in the path, while the number of sheets is in the query string. Why does that split make sense?"
+>
+
+Pak Darto's photocopy shop near campus wants an online price calculator. The price per sheet is
+stored in the dictionary `{"black-white": 300, "color": 1500}`.
+
+- `GET /copy/<kind>` reads the number of sheets from the `sheets` query string (if it's missing,
+  assume `1`), then replies with e.g. `color x 4 = Rp6000`.
+- A kind that isn't in the dictionary gets a `404` with `abort`.
+
+Read a path with `input()`, send it with the test client, then print its status code. If the
+status is 200, also print the page content on the next line. For the input
+`/copy/color?sheets=4`, the output is:
+
+```
+200
+color x 4 = Rp6000
+```
+
+For a kind that doesn't exist, the output is a single line: `404`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Find a student"
+  tests={[
+    { input: ["Budi"], output: `302
+/students/102
+NIS 102: Budi` },
+    { input: ["rina"], output: `302
+/students/103
+NIS 103: Rina` },
+    { input: ["Andi"], output: `404` },
+    { input: [""], output: `404` },
+  ]}
+  solution={`from flask import Flask, request, abort, redirect, url_for
+
+app = Flask(__name__)
+
+students = {101: "Sari", 102: "Budi", 103: "Rina"}
+
+@app.get("/students/<int:nis>")
+def profile(nis):
+    if nis not in students:
+        abort(404)
+    return f"NIS {nis}: {students[nis]}"
+
+@app.get("/search")
+def search():
+    name = request.args.get("name", "")
+    for nis in students:
+        if students[nis].lower() == name.lower():
+            return redirect(url_for("profile", nis=nis))
+    abort(404)
+
+client = app.test_client()
+name = input("Name: ")
+response = client.get(f"/search?name={name}")
+print(response.status_code)
+if response.status_code == 302:
+    location = response.headers["Location"]
+    print(location)
+    print(client.get(location).get_data(as_text=True))`}
+  reflect="The /search page doesn't show the profile itself; it redirects to /students/<nis>. What do you gain when every student has one fixed address?"
+>
+
+A school website keeps its students in the dictionary `{101: "Sari", 102: "Budi", 103: "Rina"}`
+(key = NIS, the student number). Write two routes:
+
+- `GET /students/<nis>` (the NIS is a number) replies with e.g. `NIS 102: Budi`, or `404` if
+  that NIS doesn't exist.
+- `GET /search` reads a name from the `name` query string. If a student has that name (upper or
+  lower case doesn't matter), redirect to their profile page with `redirect` and `url_for`.
+  Otherwise reply with `404`.
+
+Read a name with `input("Name: ")`, then send `GET /search?name=...` with the test client and
+print the status code. If the status is `302`, also print its `Location` header, then open that
+address with the test client and print the page content. For the name `Budi`, the output is:
+
+```
+302
+/students/102
+NIS 102: Budi
+```
+
+If the name isn't found, the output is just `404`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Fritter stock"
+  tests={[
+    { input: ["bakwan", "3"], output: `201 Sold 3 bakwan
+200 2 portions left` },
+    { input: ["bakwan", "6"], output: `400 Not enough stock
+200 5 portions left` },
+    { input: ["bakwan", "5"], output: `201 Sold 5 bakwan
+200 0 portions left` },
+    { input: ["risol", "1"], output: `400 Not enough stock
+200 0 portions left` },
+    { input: ["bakso", "1"], output: `404 Not on the menu
+404 Not on the menu` },
+  ]}
+  solution={`from flask import Flask
+
+app = Flask(__name__)
+
+stock = {"bakwan": 5, "risol": 0, "tahu isi": 8}
+
+@app.get("/stock/<name>")
+def check_stock(name):
+    if name not in stock:
+        return "Not on the menu", 404
+    return f"{stock[name]} portions left"
+
+@app.post("/buy/<name>/<int:amount>")
+def buy(name, amount):
+    if name not in stock:
+        return "Not on the menu", 404
+    if amount > stock[name]:
+        return "Not enough stock", 400
+    stock[name] -= amount
+    return f"Sold {amount} {name}", 201
+
+client = app.test_client()
+name = input("Item: ")
+amount = input("Amount: ")
+r = client.post(f"/buy/{name}/{amount}")
+print(r.status_code, r.get_data(as_text=True))
+r = client.get(f"/stock/{name}")
+print(r.status_code, r.get_data(as_text=True))`}
+  reflect="Buying and checking stock use different methods (POST and GET). What could happen if buying also worked over GET, for example when the browser reopens the link?"
+>
+
+A fritter stall keeps its stock in the dictionary `{"bakwan": 5, "risol": 0, "tahu isi": 8}`.
+Write two routes:
+
+- `GET /stock/<name>` replies with `<stock> portions left`.
+- `POST /buy/<name>/<amount>` (the amount is a number) lowers the stock, then replies with
+  `Sold <amount> <name>` and status `201`. If the amount is more than the stock, change nothing
+  and reply with `Not enough stock` and status `400`.
+- In both routes, an item that isn't on the menu gets `Not on the menu` with status `404`.
+
+Read the item name with `input("Item: ")` and the amount with `input("Amount: ")`. Send a `POST`
+to buy, then a `GET` to check the stock of the same item. For each response, print the status
+code and its content on one line: `print(r.status_code, r.get_data(as_text=True))`. For the
+input `bakwan` and `3`, the output is:
+
+```
+201 Sold 3 bakwan
+200 2 portions left
+```
+
+</Exercise>

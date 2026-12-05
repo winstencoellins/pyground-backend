@@ -25,6 +25,22 @@ elif score >= 55:
 else:
     print("Grade: D")`} />
 
+<CodeTrace caption="Watch Python check the conditions from the top and stop at the first one that is True." input={["72"]} code={`score = int(input("Exam score (0-100): "))
+
+if score >= 85:
+    print("Grade: A")
+elif score >= 70:
+    print("Grade: B")
+elif score >= 55:
+    print("Grade: C")
+else:
+    print("Grade: D")`} steps={[
+  { line: 1, say: "You type 72, and int() turns it into a number.", out: "Exam score (0-100): 72", vars: { score: "72" } },
+  { line: 3, say: "72 is less than 85, so this condition is False. Python moves on to the next elif.", vars: { "score >= 85": "False" } },
+  { line: 5, say: "72 is greater than 70, so this condition is True. Its block will run.", vars: { "score >= 70": "True" } },
+  { line: 6, say: "Python prints B. A match was found, so every elif and else below is skipped.", out: "Grade: B" },
+]} />
+
 ## Order matters
 
 Python checks the conditions **from top to bottom** and **stops at the first one that is

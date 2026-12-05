@@ -90,6 +90,25 @@ print("Semua cek lolos")`} />
   salah, kamu langsung tahu.
 </Callout>
 
+<CodeTrace caption="Perhatikan rata_rata mengambil jalan berbeda untuk list kosong." code={`def rata_rata(daftar_skor):
+    if len(daftar_skor) == 0:
+        return 0
+    return sum(daftar_skor) / len(daftar_skor)
+
+nilai_ani = rata_rata([85, 92, 78])
+nilai_dodi = rata_rata([])
+print(nilai_ani, nilai_dodi)`} steps={[
+  { line: 6, say: "Python memanggil rata_rata dengan tiga nilai Ani." },
+  { line: 2, say: "List-nya berisi 3 nilai, jadi syarat list kosong tidak terpenuhi.", vars: { daftar_skor: "[85, 92, 78]" } },
+  { line: 4, say: "Aman membagi dengan 3, jadi return mengirim 255 / 3 kembali." },
+  { line: 6, say: "Hasilnya mendarat di pemanggil dan disimpan ke nilai_ani.", vars: { "daftar_skor": null, nilai_ani: "85.0" } },
+  { line: 7, say: "Dodi belum punya nilai, jadi fungsinya dipanggil dengan list kosong." },
+  { line: 2, say: "Panjang list 0, jadi syaratnya terpenuhi.", vars: { daftar_skor: "[]" } },
+  { line: 3, say: "return 0 menghentikan fungsi lebih awal, sehingga pembagian dengan nol tidak pernah terjadi." },
+  { line: 7, say: "Angka 0 kembali dan disimpan ke nilai_dodi tanpa ZeroDivisionError.", vars: { "daftar_skor": null, nilai_dodi: "0" } },
+  { line: 8, say: "Kedua rata-rata siap ditampilkan.", out: "85.0 0" },
+]} />
+
 ## Langkah 4: Laporan yang rapi
 
 f-string bisa mengatur lebar kolom. `:<8` artinya rata kiri selebar 8 karakter, `:>6.1f`

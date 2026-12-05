@@ -1,0 +1,401 @@
+---
+title: Accessible Forms
+slug: accessible-forms
+stage: 5
+module: Accessibility
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Build forms that are clear to everyone with labels, fieldset and legend, the right input types, autocomplete, and connected error messages.
+---
+
+# Accessible Forms
+
+Forms are where people actually *do* things: order, sign up, pay. If a form is confusing, people
+give up. The good news: almost everything you need is already in HTML. You just have to use it
+properly.
+
+## Every field needs a label
+
+In Stage 4 you used `<label for="...">`. There are two ways to connect a label to its field:
+
+```html
+<!-- 1. matching for and id -->
+<label for="name">Name</label>
+<input type="text" id="name" name="name">
+
+<!-- 2. the label wraps the field -->
+<label>
+  Name
+  <input type="text" name="name">
+</label>
+```
+
+Both make a screen reader say "Name, edit text" when the field is focused, and clicking the label
+text focuses the field too. That also helps Mbah Karti, whose hands shake: the clickable area gets
+bigger.
+
+## A placeholder is not a label
+
+Modern forms often use only a `placeholder`, the gray text inside the box:
+
+```html
+<input type="text" placeholder="Full name">
+```
+
+The problems:
+
+- The text **disappears as soon as people start typing**. Dina, who finds it hard to concentrate,
+  forgets what the box was for.
+- It's usually light gray, **hard to read** for Bu Ani.
+- Not every screen reader announces it as the field's name.
+
+Use a `<label>` that's always visible. A placeholder can stay as an **example**, like
+`placeholder="name@example.com"`.
+
+## Input types and `autocomplete`
+
+| Attribute | What it does |
+| --- | --- |
+| `type="email"` | Phone keyboards show an `@` key, and the browser checks the format |
+| `type="tel"` | Phone keyboards show digits |
+| `required` | The browser refuses to submit while it's empty, and screen readers say "required" |
+| `autocomplete="name"`, `"email"`, `"tel"` | The browser can fill it in from saved data |
+
+`autocomplete` sounds minor, but for people with motor or memory impairments, not having to retype
+a name and phone number helps a lot. WCAG asks that the purpose of personal data fields can be
+identified, and `autocomplete` is how you do it.
+
+## Groups of options: `fieldset` and `legend`
+
+Three radio buttons `S`, `M`, `L` mean nothing without the question. Wrap them in a `<fieldset>`,
+and write the question in a `<legend>`:
+
+```html
+<fieldset>
+  <legend>T-shirt size</legend>
+  <label><input type="radio" name="size" value="S"> S</label>
+  <label><input type="radio" name="size" value="M"> M</label>
+  <label><input type="radio" name="size" value="L"> L</label>
+</fieldset>
+```
+
+Now a screen reader says something like "T-shirt size, group. S, radio button, 1 of 3". Remember,
+all radios in one group share the same `name`: that's what makes only one selectable.
+
+## Connected error messages
+
+Red text under a field is obvious to the eye. A screen reader doesn't know which field it belongs
+to. Connect them:
+
+```html
+<label for="email">Email</label>
+<input type="email" id="email" name="email" aria-invalid="true" aria-describedby="email-error">
+<p id="email-error">Email is missing. Example: name@example.com</p>
+```
+
+- `aria-describedby="email-error"` points to the message's `id`. When the field is focused, the
+  screen reader reads the label **and** that message.
+- `aria-invalid="true"` says the value is wrong.
+
+A good message says **how to fix it**, not just "Invalid input". We cover other `aria-` attributes
+in the next lesson.
+
+Watch this sign-up form get fixed step by step:
+
+<PageTrace
+  caption="Visible labels, the right types and autocomplete, then an error message connected to its field."
+  steps={[
+    {
+      say: "Placeholders only. Once people type, the hint is gone, and a screen reader may only hear 'edit text'.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cooking Class Sign-up</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <input type="text" name="name" placeholder="Name" class="block w-full border border-gray-500 rounded-lg p-2">
+      <input type="text" name="email" placeholder="Email" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Sign up</button>
+    </form>
+  </body>
+</html>`,
+    },
+    {
+      say: "Each field now has an always-visible <label>, connected through for and id.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cooking Class Sign-up</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <label for="name" class="block font-semibold">Name</label>
+      <input type="text" id="name" name="name" class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="text" id="email" name="email" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Sign up</button>
+    </form>
+  </body>
+</html>`,
+    },
+    {
+      say: "type=\"email\", required, and autocomplete. The placeholder is back, but now only as an example.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cooking Class Sign-up</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <label for="name" class="block font-semibold">Name</label>
+      <input type="text" id="name" name="name" autocomplete="name" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required placeholder="name@example.com" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Sign up</button>
+    </form>
+  </body>
+</html>`,
+    },
+    {
+      say: "The email is missing. The error message has an id, and the field points to it with aria-describedby. aria-invalid marks the field as wrong.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cooking Class Sign-up</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <label for="name" class="block font-semibold">Name</label>
+      <input type="text" id="name" name="name" autocomplete="name" required value="Rina" class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required placeholder="name@example.com" aria-invalid="true" aria-describedby="email-error" class="block w-full border-2 border-red-700 rounded-lg p-2">
+      <p id="email-error" class="text-red-700">Email is missing. Example: name@example.com</p>
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Sign up</button>
+    </form>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Try it in this editor. Click the text `WhatsApp number`: the field gets focus. Then click the
+letter `S`, `M`, or `L`: the radio gets selected, because it's wrapped in a `<label>`.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Order a T-shirt</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-4">
+      <div>
+        <label for="wa" class="block font-semibold">WhatsApp number</label>
+        <input type="tel" id="wa" name="wa" autocomplete="tel" placeholder="0812..." class="block w-full border border-gray-500 rounded-lg p-2">
+      </div>
+      <fieldset class="border border-gray-500 rounded-lg p-3">
+        <legend class="font-semibold px-1">T-shirt size</legend>
+        <label class="mr-4"><input type="radio" name="size" value="S"> S</label>
+        <label class="mr-4"><input type="radio" name="size" value="M"> M</label>
+        <label><input type="radio" name="size" value="L"> L</label>
+      </fieldset>
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Order</button>
+    </form>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Mark required fields with text, not just a color or an unexplained asterisk. For example
+  `<label for="name">Name (required)</label>`, or explain above the form that `*` means required.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Cooking class sign-up form"
+  steps={[
+    "Above the name field, add `<label for=\"name\">Name</label>`. Do the same for `email` (`Email`) and `wa` (`WhatsApp number`).",
+    "Change the email field to `type=\"email\"` and the WhatsApp field to `type=\"tel\"`.",
+    "Give the three fields the matching `autocomplete`: `name`, `email`, and `tel`.",
+    "Give the name and email fields the `required` attribute, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Cooking Class</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Cooking Class Sign-up</h1>
+    <form action="/signup" method="post" class="max-w-sm space-y-3">
+      <input type="text" id="name" name="name" placeholder="Name" class="block w-full border border-gray-500 rounded-lg p-2">
+      <input type="text" id="email" name="email" placeholder="Email" class="block w-full border border-gray-500 rounded-lg p-2">
+      <input type="text" id="wa" name="wa" placeholder="WhatsApp number" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Sign up</button>
+    </form>
+  </body>
+</html>`}
+  checks={[
+    { name: "There is a `<label for=\"name\">`", selector: "label[for=\"name\"]", count: 1 },
+    { name: "There is a `<label for=\"email\">`", selector: "label[for=\"email\"]", count: 1 },
+    { name: "There is a `<label for=\"wa\">`", selector: "label[for=\"wa\"]", count: 1 },
+    { name: "The name field is required and has `autocomplete=\"name\"`", selector: "input#name[required]", attr: { autocomplete: "name" } },
+    { name: "The email field is of type `email`, required, and has `autocomplete=\"email\"`", selector: "input#email[required]", attr: { type: "email", autocomplete: "email" } },
+    { name: "The WhatsApp field is of type `tel` and has `autocomplete=\"tel\"`", selector: "input#wa", attr: { type: "tel", autocomplete: "tel" } },
+  ]}
+  hints={[
+    "The label's `for` must match the field's `id` exactly: `for=\"wa\"` for `id=\"wa\"`.",
+    "`required` needs no value. Just write the word inside the tag: `<input ... required>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Cooking Class</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Cooking Class Sign-up</h1>
+    <form action="/signup" method="post" class="max-w-sm space-y-3">
+      <label for="name" class="block font-semibold">Name</label>
+      <input type="text" id="name" name="name" autocomplete="name" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required placeholder="name@example.com" class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="wa" class="block font-semibold">WhatsApp number</label>
+      <input type="tel" id="wa" name="wa" autocomplete="tel" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Sign up</button>
+    </form>
+  </body>
+</html>`}
+  reflect="Fill in your form in the preview, then empty the name field and click Sign up. What does the browser do, even though you didn't write a single line of JavaScript?"
+>
+
+Bu Sari's cooking class form uses only placeholders. Give each field a visible label and the right
+type, and help the browser fill it in automatically.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Fun run T-shirt order"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>5K Fun Run</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form action="/shirt" method="post" class="max-w-sm space-y-4">
+      <div>
+        <p class="font-semibold">T-shirt size</p>
+        <input type="radio" name="size" value="S"> S
+        <input type="radio" name="size" value="M"> M
+        <input type="radio" name="size" value="L"> L
+      </div>
+      <div>
+        <label for="email" class="block font-semibold">Email</label>
+        <input type="email" id="email" name="email" required class="block w-full border-2 border-red-700 rounded-lg p-2">
+        <p class="text-red-700">Email is missing. Example: name@example.com</p>
+      </div>
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Order</button>
+    </form>
+  </body>
+</html>`}
+  checks={[
+    { name: "All three `size` radios are inside a `<fieldset>`", selector: "fieldset input[type=\"radio\"][name=\"size\"]", count: 3 },
+    { name: "The `<fieldset>` has a `<legend>` saying `T-shirt size`", selector: "fieldset legend", text: "T-shirt size" },
+    { name: "Each radio has its own `<label>`", selector: "fieldset label", count: 3 },
+    { name: "The error message has `id=\"email-error\"`", selector: "p#email-error", text: "Email is missing. Example: name@example.com" },
+    { name: "The email field points to the error with `aria-describedby`", selector: "input#email", attr: { "aria-describedby": "email-error" } },
+    { name: "The email field has `aria-invalid=\"true\"`", selector: "input#email", attr: { "aria-invalid": "true" } },
+  ]}
+  hints={[
+    "Replace the `<div>` around the radios with a `<fieldset>`, and the question `<p>` with a `<legend>`.",
+    "The easiest way to label a radio: wrap the radio and its letter, `<label><input type=\"radio\" ...> S</label>`.",
+    "`aria-describedby` holds the message's `id` without a `#`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>5K Fun Run</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form action="/shirt" method="post" class="max-w-sm space-y-4">
+      <fieldset>
+        <legend class="font-semibold">T-shirt size</legend>
+        <label class="mr-4"><input type="radio" name="size" value="S"> S</label>
+        <label class="mr-4"><input type="radio" name="size" value="M"> M</label>
+        <label><input type="radio" name="size" value="L"> L</label>
+      </fieldset>
+      <div>
+        <label for="email" class="block font-semibold">Email</label>
+        <input type="email" id="email" name="email" required aria-invalid="true" aria-describedby="email-error" class="block w-full border-2 border-red-700 rounded-lg p-2">
+        <p id="email-error" class="text-red-700">Email is missing. Example: name@example.com</p>
+      </div>
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Order</button>
+    </form>
+  </body>
+</html>`}
+  reflect="This error message is red. If its text were removed and only the red border stayed, who wouldn't know there's a problem?"
+>
+
+The fun run T-shirt form looks complete, but screen readers get confused. Fix it:
+
+- Group the three size radios with a `<fieldset>`, with the question `T-shirt size` as its
+  `<legend>`.
+- Each radio needs a `<label>`, so clicking the letter selects the radio.
+- Connect the error message to the email field: give the message `id="email-error"`, then mark the
+  email field with `aria-describedby` and `aria-invalid="true"`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Why can't a placeholder replace a label?",
+      options: ["Placeholders can't be colored", "Placeholders disappear when people type and are often hard to read", "Placeholders aren't sent to the server"],
+      answer: 1,
+      explanation: "Once there's a value, the placeholder is gone, so people forget what the box was for. It's also usually a low-contrast light gray.",
+    },
+    {
+      question: "Three radios for a payment method (Cash, Transfer, QRIS). Where should the question 'Payment method' go?",
+      options: ["In a <legend> inside a <fieldset> wrapping all three", "In each radio's placeholder", "In a <p> before the first radio"],
+      answer: 0,
+      explanation: "fieldset groups the options, and legend becomes the group's name. Screen readers read the legend when entering the group.",
+    },
+    {
+      question: "What does aria-describedby=\"password-hint\" on a field do?",
+      options: ["Replaces the field's label", "The screen reader also reads the text of the element with id password-hint when the field is focused", "Makes the field required"],
+      answer: 1,
+      explanation: "aria-describedby adds a description, such as a hint or an error message. The label still comes from the <label>.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Every field needs a `<label>`: use matching `for` + `id`, or wrap the field in the label.
+- A placeholder is not a label. It can be used as an example value.
+- Use `type="email"` and `type="tel"`, `required` for mandatory fields, and `autocomplete`
+  (`name`, `email`, `tel`) so the browser can fill them in.
+- Groups of radios or checkboxes go in a `<fieldset>` with the question in a `<legend>`.
+- Give an error message an `id`, then mark the field with `aria-describedby="that-id"` and
+  `aria-invalid="true"`. Say how to fix it, don't just color it red.

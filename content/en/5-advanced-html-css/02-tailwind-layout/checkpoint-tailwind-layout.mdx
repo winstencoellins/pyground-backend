@@ -1,0 +1,151 @@
+---
+title: Skill Check
+slug: checkpoint-tailwind-layout
+stage: 5
+module: Tailwind Layout
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems on your own to test what you learned in Tailwind Layout."
+---
+
+# Skill Check: Tailwind Layout
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, plan first, then write your own page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden checks: every requirement is in the problem and in the checklist.
+- Write the full page in `index.html`, including Tailwind's CDN line in `<head>`. All styling is done with Tailwind classes, no `style.css`.
+- The checker views your page in a frame about 900px wide, with no mouse, in light mode. So `md:` classes are active, `lg:` isn't yet, and `hover:`, `focus-visible:`, or `dark:` classes are checked for presence.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real programmers do it too.
+
+<Exercise
+  type="apply"
+  title="Motorbike repair shop navbar"
+  checks={[
+    { name: "There's a `<header>` holding a `<nav>` with three `<a>` links", selector: "header nav a", count: 3 },
+    { name: "`<header>` uses `flex` and stacks on phones (`flex-col`)", selector: "header[class~=\"flex-col\"]", style: { display: "flex" } },
+    { name: "From `md:`, `<header>` is a row with its content pushed to the edges", selector: "header[class~=\"md:flex-row\"][class~=\"md:justify-between\"]", style: { "flex-direction": "row", "justify-content": "space-between" } },
+    { name: "From `md:`, the `<header>` content is centered vertically (`md:items-center`)", selector: "header[class~=\"md:items-center\"]", style: { "align-items": "center" } },
+    { name: "`<nav>` puts its links in a row 1rem apart", selector: "header nav", style: { display: "flex", "column-gap": "1rem" } },
+    { name: "Every link turns `orange-600` when hovered (`hover:text-orange-600`)", selector: "nav a[class~=\"hover:text-orange-600\"]", count: 3 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pak Joko's Garage</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 bg-gray-100 p-4">
+      <span class="text-2xl font-bold">Pak Joko's Garage</span>
+      <nav class="flex gap-4">
+        <a href="#" class="hover:text-orange-600">Service</a>
+        <a href="#" class="hover:text-orange-600">Parts</a>
+        <a href="#" class="hover:text-orange-600">Contact</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  reflect="Why doesn't `md:justify-between` need to be written for phones? What does `justify-between` do in a stacked flex column?"
+>
+
+Build a navbar for a motorbike repair shop. `<header>` holds the shop name and a `<nav>` with
+**three** `<a>` links.
+
+- On phones, the shop name and `<nav>` stack (a flex column).
+- From `md`, they sit in a row: name on the left, `<nav>` on the right, centered vertically.
+- The links in `<nav>` sit in a row 1rem apart.
+- Every link turns `orange-600` when hovered.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Batik gallery"
+  checks={[
+    { name: "There's a `<section>` holding six `<div>` cards", selector: "section > div", count: 6 },
+    { name: "`<section>` uses a one-column grid on phones (`grid-cols-1`)", selector: "section[class~=\"grid-cols-1\"]", style: { display: "grid" } },
+    { name: "`<section>` has three columns from `md:`", selector: "section[class~=\"md:grid-cols-3\"]" },
+    { name: "`<section>` has 1.5rem between the cards", selector: "section", style: { "column-gap": "1.5rem", "row-gap": "1.5rem" } },
+    { name: "The first card is two columns wide from `md:` (`md:col-span-2`)", selector: "section > div:first-child[class~=\"md:col-span-2\"]", style: { "grid-column-start": "span 2" } },
+    { name: "Every card centers its content (`grid place-items-center`)", selector: "section > div[class~=\"place-items-center\"]", count: 6, style: { display: "grid", "justify-items": "center", "align-items": "center" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Batik Gallery</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="md:col-span-2 grid place-items-center h-32 bg-indigo-200 rounded-lg">Parang</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Kawung</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Mega mendung</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Truntum</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Sekar jagad</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Sidomukti</div>
+    </section>
+  </body>
+</html>`}
+  reflect="The first card uses `md:col-span-2`, not `col-span-2`. What happens in a one-column grid on phones if you write `col-span-2` without a prefix?"
+>
+
+Build a gallery of six batik patterns in one `<section>`, one `<div>` card per pattern.
+
+- One column on phones, three columns from `md`, with 1.5rem between cards.
+- The first card is two columns wide, but only from `md`.
+- Every card puts its pattern name dead center using grid.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Coffee order row"
+  checks={[
+    { name: "There's one `<article>` holding an `<img>`, a `<div>`, and a `<button>`", selector: "article > img + div + button", count: 1 },
+    { name: "`<article>` puts its content in a row, centered vertically, 1rem apart", selector: "article", style: { display: "flex", "align-items": "center", "column-gap": "1rem" } },
+    { name: "The `<img>` doesn't shrink (`shrink-0`)", selector: "article > img", style: { "flex-shrink": "0" } },
+    { name: "The `<div>` takes the leftover space (`flex-1`)", selector: "article > div", style: { "flex-grow": "1" } },
+    { name: "`<article>` has a white background, and `gray-800` in dark mode", selector: "article[class~=\"dark:bg-gray-800\"]", style: { "background-color": "var(--color-white)" } },
+    { name: "`<button>` has an `amber-700` background that turns `amber-800` when hovered", selector: "button[class~=\"hover:bg-amber-800\"]", style: { "background-color": "var(--color-amber-700)" } },
+    { name: "`<button>` has a keyboard focus outline (`focus-visible:outline-2`)", selector: "button[class~=\"focus-visible:outline-2\"]" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kopi Senja</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 bg-gray-100 dark:bg-gray-950">
+    <article class="flex items-center gap-4 bg-white dark:bg-gray-800 p-4 rounded-xl">
+      <img src="coffee.jpg" alt="A glass of iced milk coffee" class="size-16 shrink-0 rounded-lg bg-amber-200">
+      <div class="flex-1">
+        <h2 class="font-bold dark:text-white">Iced palm sugar milk coffee</h2>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Rp18.000</p>
+      </div>
+      <button class="bg-amber-700 text-white px-4 py-2 rounded-lg hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-amber-900">Add</button>
+    </article>
+  </body>
+</html>`}
+  reflect="This button changes color when hovered and shows an outline when reached with Tab. Try using your page with only the keyboard: do you always know where you are?"
+>
+
+Build one order row for a coffee shop inside an `<article>`, holding in this order: an `<img>`
+coffee photo (any `src`, with an `alt`), a `<div>` with the name and price, then an add
+`<button>`.
+
+- `<article>` puts its content in a row, centered vertically, 1rem apart.
+- The photo must not shrink, and the `<div>` takes the leftover space.
+- `<article>` has a white background, and `gray-800` in dark mode.
+- The button has an `amber-700` background, turns `amber-800` when hovered, and has a
+  `focus-visible:outline-2` focus outline for keyboard users.
+
+</Exercise>

@@ -1,0 +1,159 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-html-basics
+stage: 4
+module: Dasar HTML
+order: 4
+isFree: true
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Dasar HTML."
+---
+
+# Uji Kemampuan: Dasar HTML
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, lalu tulis halamannya sendiri, mulai dari kerangka `<!DOCTYPE html>` sampai `</html>`.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada tes tersembunyi: semua syarat sudah tertulis di soal dan di daftar cek. Pratinjaunya berubah langsung saat kamu mengetik, jadi pakai itu untuk memeriksa hasilmu.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Undangan arisan"
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Arisan RT 05`", selector: "body h1", count: 1, text: "Arisan RT 05" },
+    { name: "Ada `<p>` berisi `Arisan bulan ini hari Minggu, 12 Januari.`", selector: "body p", text: "Arisan bulan ini hari Minggu, 12 Januari." },
+    { name: "`Minggu, 12 Januari` dibungkus `<strong>`", selector: "body p strong", text: "Minggu, 12 Januari" },
+    { name: "Ada dua `<h2>`", selector: "body h2", count: 2 },
+    { name: "Ada `<h2>` berisi `Yang perlu dibawa`", selector: "body h2", text: "Yang perlu dibawa" },
+    { name: "Ada `<h2>` berisi `Susunan acara`", selector: "body h2", text: "Susunan acara" },
+    { name: "Barang bawaan ada di `<ul>` dengan tiga `<li>`", selector: "body ul > li", count: 3 },
+    { name: "Susunan acara ada di `<ol>` dengan tiga `<li>`", selector: "body ol > li", count: 3 },
+    { name: "Acara pertama adalah `Pembukaan`", selector: "body ol > li:first-child", text: "Pembukaan" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan RT 05</title>
+  </head>
+  <body>
+    <h1>Arisan RT 05</h1>
+    <p>Arisan bulan ini hari <strong>Minggu, 12 Januari</strong>.</p>
+    <h2>Yang perlu dibawa</h2>
+    <ul>
+      <li>Uang arisan</li>
+      <li>Piring</li>
+      <li>Gelas</li>
+    </ul>
+    <h2>Susunan acara</h2>
+    <ol>
+      <li>Pembukaan</li>
+      <li>Kocok arisan</li>
+      <li>Makan bersama</li>
+    </ol>
+  </body>
+</html>`}
+  reflect="Barang bawaan memakai `<ul>`, susunan acara memakai `<ol>`. Apa bedanya kalau urutan barang bawaan ditukar?"
+>
+
+Buat halaman undangan arisan RT:
+
+- Judul utama `Arisan RT 05`.
+- Paragraf `Arisan bulan ini hari Minggu, 12 Januari.` dengan `Minggu, 12 Januari` ditebalkan memakai `<strong>`.
+- Subjudul `Yang perlu dibawa`, diikuti daftar berpoin: `Uang arisan`, `Piring`, `Gelas`.
+- Subjudul `Susunan acara`, diikuti daftar bernomor: `Pembukaan`, `Kocok arisan`, `Makan bersama`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Menu kantin sekolah"
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Kantin Sekolah`", selector: "body h1", count: 1, text: "Kantin Sekolah" },
+    { name: "Daftar utama punya dua kelompok, masing-masing dengan subdaftar `<ul>` di dalam `<li>`", selector: "body ul > li > ul", count: 2 },
+    { name: "Ada empat menu di dalam subdaftar", selector: "body ul > li > ul > li", count: 4 },
+    { name: "Ada menu `Jus alpukat` di subdaftar", selector: "body ul > li > ul > li", text: "Jus alpukat" },
+    { name: "Ada `<p>` dengan kata `habis` dibungkus `<em>`", selector: "body p em", text: "habis" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kantin Sekolah</title>
+  </head>
+  <body>
+    <h1>Kantin Sekolah</h1>
+    <ul>
+      <li>Makanan
+        <ul>
+          <li>Nasi kuning</li>
+          <li>Bakso</li>
+        </ul>
+      </li>
+      <li>Minuman
+        <ul>
+          <li>Es teh</li>
+          <li>Jus alpukat</li>
+        </ul>
+      </li>
+    </ul>
+    <p>Datang lebih pagi, gorengan cepat <em>habis</em>.</p>
+  </body>
+</html>`}
+  reflect="Kalau `<ul>` subdaftar ditaruh sesudah `</li>`, tampilannya hampir sama. Kenapa susunan di dalam `<li>` tetap lebih tepat?"
+>
+
+Buat menu kantin sekolah:
+
+- Judul utama `Kantin Sekolah`.
+- Satu daftar berpoin dengan dua poin: `Makanan` dan `Minuman`.
+- Di dalam poin `Makanan`, subdaftar berpoin: `Nasi kuning`, `Bakso`. Di dalam poin `Minuman`, subdaftar berpoin: `Es teh`, `Jus alpukat`.
+- Di bawah daftar, paragraf `Datang lebih pagi, gorengan cepat habis.` dengan kata `habis` ditekankan memakai `<em>`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Iklan kamar kos"
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Kos Melati`", selector: "body h1", count: 1, text: "Kos Melati" },
+    { name: "Ada `<img>` dengan `src=\"https://placehold.co/400x250\"` dan `alt` yang diminta", selector: "body img", attr: { src: "https://placehold.co/400x250", alt: "Kamar kos dengan kasur dan meja belajar" } },
+    { name: "`<img>` berukuran `width=\"400\"` dan `height=\"250\"`", selector: "body img", attr: { width: "400", height: "250" } },
+    { name: "Ada tautan `Tanya lewat WhatsApp` yang terbuka di tab baru dengan `rel=\"noopener\"`", selector: "body a", text: "Tanya lewat WhatsApp", attr: { href: "https://wa.me/6281234567890", target: "_blank", rel: "noopener" } },
+    { name: "Ada tautan `Lihat aturan` ke `#aturan`", selector: "body a", text: "Lihat aturan", attr: { href: "#aturan" } },
+    { name: "Ada `<h2>` berisi `Aturan` dengan `id=\"aturan\"`", selector: "body h2#aturan", text: "Aturan" },
+    { name: "Aturannya ada di `<ol>` dengan dua `<li>`", selector: "body ol > li", count: 2 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+  </head>
+  <body>
+    <h1>Kos Melati</h1>
+    <img src="https://placehold.co/400x250" alt="Kamar kos dengan kasur dan meja belajar" width="400" height="250">
+    <p><a href="https://wa.me/6281234567890" target="_blank" rel="noopener">Tanya lewat WhatsApp</a></p>
+    <p><a href="#aturan">Lihat aturan</a></p>
+    <h2 id="aturan">Aturan</h2>
+    <ol>
+      <li>Tamu pulang sebelum jam 10 malam.</li>
+      <li>Bayar kos paling lambat tanggal 5.</li>
+    </ol>
+  </body>
+</html>`}
+  reflect="Kenapa `alt` foto kamar ditulis sepanjang itu, bukan cukup `foto kamar`?"
+>
+
+Pak Budi ingin mengiklankan kamar kosnya. Buat halamannya:
+
+- Judul utama `Kos Melati`.
+- Foto kamar: `src="https://placehold.co/400x250"`, `alt="Kamar kos dengan kasur dan meja belajar"`, lebar `400`, tinggi `250`.
+- Tautan `Tanya lewat WhatsApp` ke `https://wa.me/6281234567890` yang terbuka di tab baru, dengan `rel="noopener"`.
+- Tautan `Lihat aturan` yang melompat ke subjudul `Aturan` (beri subjudul itu `id="aturan"`).
+- Di bawah subjudul `Aturan`, daftar bernomor: `Tamu pulang sebelum jam 10 malam.` dan `Bayar kos paling lambat tanggal 5.`
+
+</Exercise>

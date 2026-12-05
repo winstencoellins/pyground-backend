@@ -25,6 +25,22 @@ elif nilai >= 55:
 else:
     print("Nilai huruf: D")`} />
 
+<CodeTrace caption="Perhatikan Python memeriksa syarat dari atas, lalu berhenti di syarat pertama yang True." input={["72"]} code={`nilai = int(input("Nilai ujian (0-100): "))
+
+if nilai >= 85:
+    print("Nilai huruf: A")
+elif nilai >= 70:
+    print("Nilai huruf: B")
+elif nilai >= 55:
+    print("Nilai huruf: C")
+else:
+    print("Nilai huruf: D")`} steps={[
+  { line: 1, say: "Kamu mengetik 72, dan int() mengubahnya menjadi angka.", out: "Nilai ujian (0-100): 72", vars: { nilai: "72" } },
+  { line: 3, say: "72 lebih kecil dari 85, jadi syaratnya False. Python lanjut ke elif berikutnya.", vars: { "nilai >= 85": "False" } },
+  { line: 5, say: "72 lebih besar dari 70, jadi syarat ini True. Bloknya akan dijalankan.", vars: { "nilai >= 70": "True" } },
+  { line: 6, say: "Python mencetak B. Syarat sudah ketemu, jadi elif dan else di bawahnya dilewati semua.", out: "Nilai huruf: B" },
+]} />
+
 ## Urutan itu penting
 
 Python memeriksa syarat **dari atas ke bawah** dan **berhenti di syarat pertama yang `True`**.

@@ -72,6 +72,27 @@ test_tanpa_diskon()
 test_diskon_penuh()
 print("3 tes lulus")`} />
 
+<CodeTrace caption="Fungsinya punya bug. Perhatikan tes mana yang lolos dan tes mana yang menangkapnya." code={`def harga_diskon(harga, persen):
+    return harga - persen  # bug: lupa menghitung persennya
+
+def test_tanpa_diskon():
+    assert harga_diskon(15000, 0) == 15000
+
+def test_diskon_10_persen():
+    assert harga_diskon(20000, 10) == 18000
+test_tanpa_diskon()
+test_diskon_10_persen()`} steps={[
+  { line: 9, say: "Tes pertama dipanggil, persis seperti yang nanti dilakukan pytest untukmu." },
+  { line: 5, say: "assert memanggil harga_diskon dulu supaya bisa membandingkan hasilnya." },
+  { line: 2, say: "Dengan persen 0, kode yang salah ini kebetulan tetap benar: 15000 - 0.", vars: { harga: "15000", persen: "0" } },
+  { line: 5, say: "15000 == 15000 bernilai True, jadi assert diam saja dan tes lolos.", vars: { "persen": null, "harga": null } },
+  { line: 10, say: "Tes kedua mencoba kasus yang lain." },
+  { line: 8, say: "Sekali lagi assert menunggu hasil harga_diskon." },
+  { line: 2, say: "Bug-nya kelihatan: 20000 - 10 = 19990, bukan 18000.", vars: { harga: "20000", persen: "10" } },
+  { line: 8, say: "19990 == 18000 bernilai False, jadi assert memunculkan AssertionError.", error: "AssertionError", vars: { "persen": null, "harga": null } },
+  { line: 10, say: "Error-nya naik ke baris pemanggil dan program berhenti; pytest akan menandai tes ini FAILED.", error: "AssertionError" },
+]} />
+
 Memanggil satu per satu seperti ini cepat merepotkan. Inilah pekerjaan **pytest**: mencari
 semua fungsi `test_` dan menjalankannya untukmu.
 
@@ -180,10 +201,48 @@ pytest akan melaporkannya sebagai 4 tes terpisah.
 
 ## Latihan
 
-Tulis fungsi tes untuk `nilai_huruf()` di bawah, lalu panggil semuanya. Satu tes sudah dibuat
-sebagai contoh.
+<Exercise
+  type="guided"
+  title="Tes yang menangkap bug batas"
+  steps={[
+    "Klik Jalankan. Baru ada satu tes, dan ia lulus.",
+    "Tulis `test_nilai_b` (`nilai_huruf(75)` harus `\"B\"`), `test_nilai_c` (`60` harus `\"C\"`), dan `test_nilai_d` (`40` harus `\"D\"`).",
+    "Tulis `test_batas_a` yang mengecek `nilai_huruf(85) == \"A\"`, karena 85 termasuk A.",
+    "Masukkan keempat fungsi itu ke list `semua_tes` sesuai urutan di atas, lalu jalankan. Satu tes akan GAGAL.",
+    "Tes itu menemukan bug di `nilai_huruf`. Perbaiki fungsinya (bukan tesnya), jalankan lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`def nilai_huruf(angka):
+    if angka > 85:
+        return "A"
+    elif angka >= 70:
+        return "B"
+    elif angka >= 55:
+        return "C"
+    return "D"
 
-<Playground initialCode={`def nilai_huruf(angka):
+def test_nilai_a():
+    assert nilai_huruf(90) == "A"
+
+# TODO: tulis test_nilai_b, test_nilai_c, test_nilai_d, dan test_batas_a
+
+semua_tes = [test_nilai_a]
+
+for tes in semua_tes:
+    try:
+        tes()
+        print("LULUS", tes.__name__)
+    except AssertionError:
+        print("GAGAL", tes.__name__)
+`}
+  tests={[
+    { output: "LULUS test_nilai_a\nLULUS test_nilai_b\nLULUS test_nilai_c\nLULUS test_nilai_d\nLULUS test_batas_a" },
+  ]}
+  hints={[
+    "Fungsi tes tidak mengembalikan apa-apa. Isinya cukup satu `assert`.",
+    "Masukkan fungsinya ke list tanpa kurung: `test_nilai_b`, bukan `test_nilai_b()`.",
+    "Bug-nya ada di `angka > 85`. Nilai tepat 85 seharusnya masuk A.",
+  ]}
+  solution={`def nilai_huruf(angka):
     if angka >= 85:
         return "A"
     elif angka >= 70:
@@ -195,11 +254,89 @@ sebagai contoh.
 def test_nilai_a():
     assert nilai_huruf(90) == "A"
 
-# TODO: tulis test_nilai_b, test_nilai_c, dan test_nilai_d
-# TODO: tambahkan tes untuk batas, misalnya nilai_huruf(85) dan nilai_huruf(70)
+def test_nilai_b():
+    assert nilai_huruf(75) == "B"
 
-test_nilai_a()
-print("Tes lulus")`} />
+def test_nilai_c():
+    assert nilai_huruf(60) == "C"
+
+def test_nilai_d():
+    assert nilai_huruf(40) == "D"
+
+def test_batas_a():
+    assert nilai_huruf(85) == "A"
+
+semua_tes = [test_nilai_a, test_nilai_b, test_nilai_c, test_nilai_d, test_batas_a]
+
+for tes in semua_tes:
+    try:
+        tes()
+        print("LULUS", tes.__name__)
+    except AssertionError:
+        print("GAGAL", tes.__name__)`}
+  reflect={"Keempat tes pertama lulus walaupun fungsinya salah. Selain 85, angka batas mana lagi yang layak dites di fungsi ini?"}
+>
+
+Fungsi `nilai_huruf()` di bawah punya bug. Tulis tes-tesnya, biarkan tes menemukan bug itu,
+lalu perbaiki fungsinya. Loop di bagian bawah menggantikan pytest: ia menjalankan setiap fungsi
+tes dan mencetak `LULUS` atau `GAGAL` beserta namanya. Di komputermu, cukup simpan fungsi
+`test_` di file `test_*.py` dan jalankan `pytest`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Tes ber-parameter tanpa pytest"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3", "20000,10,18000", "15000,0,15000", "5000,100,0"], output: "Kasus 1: LULUS\nKasus 2: LULUS\nKasus 3: LULUS\n3 dari 3 lulus" },
+    { input: ["2", "12000,25,9500", "20000,150,0"], output: "Kasus 1: GAGAL, dapat 9000\nKasus 2: ValueError\n0 dari 2 lulus" },
+    { input: ["2", "10000,-5,10000", "8000,50,4000"], output: "Kasus 1: ValueError\nKasus 2: LULUS\n1 dari 2 lulus" },
+  ]}
+  hints={[
+    "`harga_diskon` melempar error dengan `raise ValueError(\"Persen diskon harus 0 sampai 100\")` kalau `persen` di luar 0 sampai 100.",
+    "Di dalam loop: `try:` hitung hasilnya, lalu `assert hasil == harapan`. Tangkap `except AssertionError:` dan `except ValueError:` secara terpisah.",
+    "Hitung kasus yang lulus dengan variabel penghitung, lalu cetak di akhir.",
+  ]}
+  solution={`def harga_diskon(harga, persen):
+    if persen < 0 or persen > 100:
+        raise ValueError("Persen diskon harus 0 sampai 100")
+    return harga - harga * persen // 100
+
+n = int(input("Jumlah kasus: "))
+lulus = 0
+for i in range(1, n + 1):
+    harga, persen, harapan = input("Kasus: ").split(",")
+    try:
+        hasil = harga_diskon(int(harga), int(persen))
+        assert hasil == int(harapan)
+        print(f"Kasus {i}: LULUS")
+        lulus += 1
+    except AssertionError:
+        print(f"Kasus {i}: GAGAL, dapat {hasil}")
+    except ValueError:
+        print(f"Kasus {i}: ValueError")
+
+print(f"{lulus} dari {n} lulus")`}
+  reflect={"Program ini mirip `@pytest.mark.parametrize`: satu tes, banyak data. Di pytest, bagaimana kamu menulis kasus yang memang seharusnya memberi `ValueError`?"}
+>
+
+Buat fungsi `harga_diskon(harga, persen)` yang mengembalikan `harga - harga * persen // 100`,
+dan melempar `ValueError` kalau `persen` kurang dari 0 atau lebih dari 100.
+
+Lalu buat penguji sederhana. Program meminta jumlah kasus, lalu setiap kasus dalam satu baris
+`harga,persen,harapan`. Untuk setiap kasus, jalankan `assert` di dalam `try`, lalu cetak salah
+satu:
+
+- `Kasus 1: LULUS`
+- `Kasus 1: GAGAL, dapat 9000` (dengan hasil yang didapat)
+- `Kasus 1: ValueError`
+
+Baris terakhir: `3 dari 3 lulus`. Di komputermu, data seperti ini biasanya ditulis dengan
+`@pytest.mark.parametrize` lalu dijalankan dengan `pytest`.
+
+</Exercise>
 
 ## Kuis
 

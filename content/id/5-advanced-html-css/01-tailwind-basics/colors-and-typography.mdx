@@ -1,0 +1,395 @@
+---
+title: Warna dan Tipografi
+slug: colors-and-typography
+stage: 5
+module: Dasar Tailwind
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Pakai palet warna Tailwind untuk latar, teks, dan garis tepi, lalu atur ukuran, ketebalan, dan jarak huruf.
+---
+
+# Warna dan Tipografi
+
+Di Tahap 4 kamu memilih warna sendiri: `teal`, `#be185d`, `rgb(124, 58, 237)`. Hasilnya bisa
+bagus, tapi mencari warna yang serasi itu susah. Tailwind memberimu **palet siap pakai**: puluhan
+warna, masing-masing dengan tingkat terang-gelap yang sudah ditata.
+
+## Palet: nama dan tingkat
+
+Setiap warna Tailwind ditulis sebagai **nama-tingkat**, misalnya `teal-600`.
+
+- **Nama**: `slate`, `gray`, `red`, `orange`, `amber`, `yellow`, `green`, `emerald`, `teal`,
+  `sky`, `blue`, `indigo`, `violet`, `purple`, `pink`, `rose`, dan lainnya. Ada juga `white` dan
+  `black` tanpa tingkat.
+- **Tingkat**: `50`, `100`, `200`, sampai `900` dan `950`. Makin kecil makin terang, makin besar
+  makin gelap. `teal-50` hampir putih, `teal-950` hampir hitam.
+
+Warna itu dipasang dengan awalan yang menunjukkan bagian mana yang diwarnai:
+
+| Class | CSS | Mewarnai |
+| --- | --- | --- |
+| `bg-teal-600` | `background-color` | Latar |
+| `text-teal-600` | `color` | Teks |
+| `border-teal-600` | `border-color` | Garis tepi |
+
+Tambahkan `/` dan angka untuk membuatnya transparan: `bg-teal-600/50` adalah teal dengan
+kekuatan 50%, jadi latar di belakangnya ikut terlihat.
+
+Geser tingkatnya di editor ini. Ganti `teal` dengan `rose` atau `indigo`, dan lihat pola
+terang-gelapnya tetap sama:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Palet</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 space-y-1">
+    <p class="bg-teal-50 text-teal-900 p-2">teal-50 dengan teks teal-900</p>
+    <p class="bg-teal-200 text-teal-900 p-2">teal-200 dengan teks teal-900</p>
+    <p class="bg-teal-400 text-teal-950 p-2">teal-400 dengan teks teal-950</p>
+    <p class="bg-teal-600 text-white p-2">teal-600 dengan teks putih</p>
+    <p class="bg-teal-800 text-white p-2">teal-800 dengan teks putih</p>
+    <p class="bg-teal-600/50 p-2">teal-600/50: setengah transparan</p>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Aturan praktis supaya teks mudah dibaca: **teks putih di atas tingkat 600 ke atas**, dan **teks
+  gelap (800 sampai 950) di atas tingkat 50 sampai 200**. Teks putih di atas `yellow-300` atau
+  teks abu-abu muda di atas putih memang terlihat lembut, tapi sulit dibaca, apalagi di layar HP.
+</Callout>
+
+## Ukuran dan ketebalan huruf
+
+| Class | Ukuran | | Class | Ketebalan |
+| --- | --- | --- | --- | --- |
+| `text-xs` | 0.75rem (12px) | | `font-normal` | 400 |
+| `text-sm` | 0.875rem (14px) | | `font-medium` | 500 |
+| `text-base` | 1rem (16px) | | `font-semibold` | 600 |
+| `text-lg` | 1.125rem (18px) | | `font-bold` | 700 |
+| `text-xl` | 1.25rem (20px) | | | |
+| `text-2xl` | 1.5rem (24px) | | | |
+| `text-3xl` | 1.875rem (30px) | | | |
+| `text-4xl` | 2.25rem (36px) | | | |
+
+Skalanya berlanjut sampai `text-9xl` untuk judul raksasa. Kelas ukuran Tailwind sekaligus
+mengatur jarak baris yang pas untuk ukuran itu, jadi kamu jarang perlu mengaturnya sendiri.
+
+Class teks lain yang sering dipakai:
+
+| Class | CSS |
+| --- | --- |
+| `leading-tight`, `leading-relaxed` | `line-height` 1.25 dan 1.625 |
+| `tracking-wide`, `tracking-wider` | `letter-spacing` sedikit lebih renggang |
+| `text-center`, `text-right` | `text-align` |
+| `uppercase` | `text-transform: uppercase` (huruf kapital semua) |
+
+Perhatikan bahwa awalan `text-` dipakai untuk tiga hal: ukuran (`text-xl`), warna
+(`text-teal-600`), dan perataan (`text-center`). Tailwind membedakannya dari kata di belakangnya.
+
+## Garis tepi, sudut, dan bayangan
+
+| Class | CSS |
+| --- | --- |
+| `border` | `border-width: 1px` dengan garis *solid* |
+| `border-2`, `border-4` | Garis 2px, 4px |
+| `rounded-md`, `rounded-lg`, `rounded-xl`, `rounded-full` | `border-radius` 0.375rem, 0.5rem, 0.75rem, bulat penuh |
+| `shadow-sm`, `shadow-md`, `shadow-lg` | `box-shadow` makin tebal |
+
+Garis tepi Tailwind memakai warna teks elemennya, jadi biasanya kamu menambahkan warnanya sendiri:
+`border border-pink-200`.
+
+Lihat semua class ini bekerja sama membentuk kartu toko kue:
+
+<PageTrace
+  caption="Warna, ukuran huruf, garis tepi, dan bayangan mengubah kartu polos menjadi kartu promo toko kue."
+  steps={[
+    {
+      say: "Kartu toko kue setelah preflight: semua teks sama besar, hitam di atas putih.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6">
+      <span>Pesanan arisan</span>
+      <h2>Toko Kue Mawar</h2>
+      <p>Kue basah dan kue kering buatan sendiri, dibuat setiap pagi tanpa pengawet.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Latar pink-50, garis tepi 1px berwarna pink-200, dan sudut rounded-xl membentuk kartunya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span>Pesanan arisan</span>
+      <h2>Toko Kue Mawar</h2>
+      <p>Kue basah dan kue kering buatan sendiri, dibuat setiap pagi tanpa pengawet.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Judulnya diberi text-3xl, font-bold, dan warna pink-700 yang serasi dengan latarnya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span>Pesanan arisan</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p>Kue basah dan kue kering buatan sendiri, dibuat setiap pagi tanpa pengawet.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Paragrafnya memakai abu-abu gelap gray-700 dan leading-relaxed supaya lebih lega dibaca.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span>Pesanan arisan</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p class="text-gray-700 leading-relaxed">Kue basah dan kue kering buatan sendiri, dibuat setiap pagi tanpa pengawet.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Label kecil di atas judul: text-xs, semibold, huruf kapital, dan sedikit renggang. Gaya label seperti ini sangat umum di situs modern.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Pesanan arisan</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p class="text-gray-700 leading-relaxed">Kue basah dan kue kering buatan sendiri, dibuat setiap pagi tanpa pengawet.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "shadow-md menambahkan bayangan lembut, seolah kartunya sedikit terangkat dari halaman.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl shadow-md">
+      <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Pesanan arisan</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p class="text-gray-700 leading-relaxed">Kue basah dan kue kering buatan sendiri, dibuat setiap pagi tanpa pengawet.</p>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Sekarang giliranmu. Ganti warnanya, coba `rounded-full` pada tombol, atau ubah `shadow-md` menjadi
+`shadow-lg`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 bg-gray-50">
+    <div class="max-w-sm p-6 bg-white border border-gray-200 rounded-xl shadow-md space-y-3">
+      <h2 class="text-2xl font-bold text-gray-900">Bolu Pandan</h2>
+      <p class="text-gray-600 leading-relaxed">Lembut, wangi, dan hijau alami dari daun pandan.</p>
+      <p class="text-xl font-semibold text-emerald-700">Rp45.000</p>
+      <a href="#" class="bg-emerald-600 text-white font-medium px-4 py-2 rounded-lg">Pesan sekarang</a>
+    </div>
+  </body>
+</html>`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Kartu menu Warung Bu Sari"
+  steps={[
+    "Beri `<div>` class `bg-amber-50 border-2 border-amber-600 rounded-xl`.",
+    "Beri `<h2>` class `text-3xl font-bold text-amber-900`.",
+    "Beri `<span>` class `text-sm font-semibold uppercase text-amber-700`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6">
+      <span>Menu andalan</span>
+      <h2>Nasi Goreng Kampung</h2>
+      <p>Dengan telur ceplok dan kerupuk, Rp15.000.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<div>` berlatar `amber-50`", selector: "div", style: { "background-color": "var(--color-amber-50)" } },
+    { name: "`<div>` bergaris tepi 2px berwarna `amber-600`", selector: "div", style: { "border-top-width": "2px", "border-top-color": "var(--color-amber-600)" } },
+    { name: "Sudut `<div>` membulat `rounded-xl`", selector: "div", style: { "border-top-left-radius": "var(--radius-xl)" } },
+    { name: "`<h2>` berukuran `text-3xl` dan tebal", selector: "h2", style: { "font-size": "var(--text-3xl)", "font-weight": "700" } },
+    { name: "`<h2>` berwarna `amber-900`", selector: "h2", style: { color: "var(--color-amber-900)" } },
+    { name: "`<span>` kecil (`text-sm`), semibold, dan huruf kapital", selector: "span", style: { "font-size": "var(--text-sm)", "font-weight": "600", "text-transform": "uppercase" } },
+  ]}
+  hints={[
+    "`border-2` mengatur tebal garis, `border-amber-600` mengatur warnanya. Kamu butuh keduanya.",
+    "Dua class `text-` di `<h2>` mengatur hal berbeda: `text-3xl` ukurannya, `text-amber-900` warnanya. `font-bold` mengatur ketebalan.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-amber-50 border-2 border-amber-600 rounded-xl">
+      <span class="text-sm font-semibold uppercase text-amber-700">Menu andalan</span>
+      <h2 class="text-3xl font-bold text-amber-900">Nasi Goreng Kampung</h2>
+      <p>Dengan telur ceplok dan kerupuk, Rp15.000.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="Kamu menulis `Menu andalan` dengan huruf biasa, tapi tampil kapital semua. Apa untungnya mengatur huruf kapital lewat class, bukan mengetiknya langsung?"
+>
+
+Bu Sari ingin menu andalannya tampil seperti papan kayu: latar krem, garis cokelat, judul besar
+cokelat tua, dan label kecil berhuruf kapital.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Undangan arisan"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Undangan Arisan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1>Arisan RT 05</h1>
+    <p>Minggu, 14 Juli, pukul 16.00 di rumah Bu Sari. Jangan lupa bawa iuran, ya!</p>
+    <a href="#" class="px-4 py-2">Saya datang</a>
+  </body>
+</html>`}
+  checks={[
+    { name: "Latar `<body>` berwarna `violet-50`", selector: "body", style: { "background-color": "var(--color-violet-50)" } },
+    { name: "`<h1>` berukuran `text-4xl`, tebal, dan rata tengah", selector: "h1", style: { "font-size": "var(--text-4xl)", "font-weight": "700", "text-align": "center" } },
+    { name: "`<h1>` berwarna `violet-700`", selector: "h1", style: { color: "var(--color-violet-700)" } },
+    { name: "`<p>` berwarna `gray-700` dengan `leading-relaxed`", selector: "p", style: { color: "var(--color-gray-700)", "line-height": "var(--leading-relaxed)" } },
+    { name: "Tombol `<a>` berlatar `violet-600` dengan teks putih", selector: "a", style: { "background-color": "var(--color-violet-600)", color: "white" } },
+    { name: "Tombol `<a>` bersudut `rounded-lg` dan semibold", selector: "a", style: { "border-top-left-radius": "var(--radius-lg)", "font-weight": "600" } },
+  ]}
+  hints={[
+    "Latar seluruh halaman ditulis di `<body>`, di sebelah class yang sudah ada.",
+    "Ukuran, warna, dan perataan judul semuanya memakai awalan `text-`: `text-4xl`, `text-violet-700`, `text-center`.",
+    "Tombol violet-600 cukup gelap untuk teks putih: `bg-violet-600 text-white`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Undangan Arisan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4 bg-violet-50">
+    <h1 class="text-4xl font-bold text-center text-violet-700">Arisan RT 05</h1>
+    <p class="text-gray-700 leading-relaxed">Minggu, 14 Juli, pukul 16.00 di rumah Bu Sari. Jangan lupa bawa iuran, ya!</p>
+    <a href="#" class="px-4 py-2 bg-violet-600 text-white rounded-lg font-semibold">Saya datang</a>
+  </body>
+</html>`}
+  reflect="Kenapa tombolnya memakai `violet-600` dengan teks putih, bukan `violet-200`?"
+>
+
+Buat undangan arisan yang ceria dengan nuansa ungu:
+
+- Latar seluruh halaman `violet-50`.
+- Judul berukuran `text-4xl`, tebal, rata tengah, dan berwarna `violet-700`.
+- Paragraf berwarna `gray-700` dengan jarak baris `leading-relaxed`.
+- Tautan `Saya datang` tampil seperti tombol: latar `violet-600`, teks putih, sudut `rounded-lg`,
+  dan huruf semibold.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Mana yang lebih gelap?",
+      options: ["teal-100", "teal-800", "Sama saja"],
+      answer: 1,
+      explanation: "Makin besar angkanya makin gelap. 50 hampir putih, 950 hampir hitam.",
+    },
+    {
+      question: "Tombolmu berlatar bg-blue-600. Warna teks mana yang paling mudah dibaca?",
+      options: ["text-blue-500", "text-white", "text-gray-400"],
+      answer: 1,
+      explanation: "Tingkat 600 ke atas cukup gelap untuk teks putih. Biru atau abu-abu sedang di atasnya hampir menyatu.",
+    },
+    {
+      question: "Apa arti bg-black/50?",
+      options: ["Latar hitam dengan kekuatan 50%", "Latar hitam selebar 50%", "Latar abu-abu tingkat 50"],
+      answer: 0,
+      explanation: "Angka setelah / adalah tingkat ketidaktransparanan. 50 berarti setengah transparan.",
+    },
+    {
+      question: "Kamu menulis border-2 di sebuah kotak. Apa yang masih perlu ditambahkan supaya garisnya berwarna teal?",
+      options: ["border-teal-600", "text-teal-600", "bg-teal-600"],
+      answer: 0,
+      explanation: "border-2 hanya mengatur tebal garis. Warnanya diatur dengan border-nama-tingkat.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Warna Tailwind ditulis **nama-tingkat**: tingkat 50 paling terang, 950 paling gelap.
+- `bg-` untuk latar, `text-` untuk warna teks, `border-` untuk garis tepi; `/50` membuatnya transparan.
+- Teks putih di atas tingkat 600 ke atas, teks gelap di atas tingkat 50 sampai 200.
+- `text-xs` sampai `text-9xl` untuk ukuran, `font-medium`/`font-semibold`/`font-bold` untuk ketebalan.
+- `leading-`, `tracking-`, `text-center`, dan `uppercase` merapikan teks.
+- `border`, `border-2`, `rounded-`, dan `shadow-` membentuk kartu dan tombol.

@@ -3,7 +3,7 @@ title: Special Methods
 slug: special-methods
 stage: 3
 module: OOP Part 2
-order: 2
+order: 4
 isFree: false
 estimatedMinutes: 15
 description: Make your objects print nicely, compare, report their length, and add together with special methods.
@@ -41,6 +41,23 @@ print(price)
 print("Nasi padang price:", price)
 text = str(Rupiah(2500000))
 print(text)`} />
+
+<CodeTrace caption="Watch print call __str__ for you, then print the string it returns." code={`class Rupiah:
+    def __init__(self, amount):
+        self.amount = amount
+
+    def __str__(self):
+        return f"Rp{self.amount:,}".replace(",", ".")
+
+price = Rupiah(15000)
+print(price)`} steps={[
+  { line: 8, say: "Rupiah(15000) creates a new object and runs __init__." },
+  { line: 3, say: "The amount is stored on the object.", vars: { "self.amount": "15000" } },
+  { line: 8, say: "The object comes back and is stored in price. Nothing is printed yet.", vars: { "self.amount": null, "price.amount": "15000" } },
+  { line: 9, say: "print needs text, so Python calls str(price), which runs your __str__." },
+  { line: 6, say: "__str__ builds and returns the string 'Rp15.000'; it prints nothing itself.", vars: { "self.amount": "15000" } },
+  { line: 9, say: "Only now does print show the string from __str__.", out: "Rp15.000", vars: { "self.amount": null } },
+]} />
 
 `__str__` must **return** a string with `return`, not print it.
 
@@ -158,10 +175,17 @@ print(total == Rupiah(18000))`} />
 
 ## Exercise
 
-Complete the `Playlist` class. Add `__len__` (number of songs), `__str__` (for example
-`Playlist Ani (3 songs)`), and `__add__` that combines two playlists into a new one.
-
-<Playground initialCode={`class Playlist:
+<Exercise
+  type="guided"
+  title="Finish the Playlist"
+  steps={[
+    "Click Run. `print(morning)` prints something like `<__main__.Playlist object at 0x...>`, which isn't easy to read.",
+    "Write `__len__` that returns `len(self.songs)`.",
+    "Write `__str__` that returns text like `Playlist Morning (2 songs)`. Use `len(self)` so your `__len__` gets used too.",
+    "Write `__add__(self, other)` that returns a new `Playlist` named `self.name + \" + \" + other.name` with songs `self.songs + other.songs`.",
+    "At the bottom, print `len(night)`, then make `both = morning + night` and print `both`. Run it, then click Check answer.",
+  ]}
+  starter={`class Playlist:
     def __init__(self, name, songs):
         self.name = name
         self.songs = songs
@@ -174,7 +198,103 @@ Complete the `Playlist` class. Add `__len__` (number of songs), `__str__` (for e
 
 morning = Playlist("Morning", ["Song A", "Song B"])
 night = Playlist("Night", ["Song C"])
-print(morning.name, morning.songs)`} />
+print(morning)
+# TODO: print len(night), then print morning + night
+`}
+  tests={[
+    { output: "Playlist Morning (2 songs)\n1\nPlaylist Morning + Night (3 songs)" },
+  ]}
+  hints={[
+    "All three methods must use `return`, not `print()`.",
+    "`__str__` can be `return f\"Playlist {self.name} ({len(self)} songs)\"`.",
+    "`__add__` doesn't change `self` or `other`. It makes a new object: `return Playlist(..., ...)`.",
+  ]}
+  solution={`class Playlist:
+    def __init__(self, name, songs):
+        self.name = name
+        self.songs = songs
+
+    def __len__(self):
+        return len(self.songs)
+
+    def __str__(self):
+        return f"Playlist {self.name} ({len(self)} songs)"
+
+    def __add__(self, other):
+        return Playlist(self.name + " + " + other.name, self.songs + other.songs)
+
+morning = Playlist("Morning", ["Song A", "Song B"])
+night = Playlist("Night", ["Song C"])
+print(morning)
+print(len(night))
+both = morning + night
+print(both)`}
+  reflect={"After `both = morning + night`, what is `len(morning)`? Print it. Why does it matter that `__add__` makes a new object instead of adding songs to `self`?"}
+>
+
+Complete the `Playlist` class. Add `__len__` (number of songs), `__str__` (for example
+`Playlist Morning (2 songs)`), and `__add__` that combines two playlists into a new one named
+`Morning + Night`.
+
+The program prints three lines: `morning`, `len(night)`, then the combined `morning + night`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Study time"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["45", "80"], output: "Session 1: 0 h 45 min\nSession 2: 1 h 20 min\nTotal: 2 h 5 min\nSame length: False" },
+    { input: ["60", "60"], output: "Session 1: 1 h 0 min\nSession 2: 1 h 0 min\nTotal: 2 h 0 min\nSame length: True" },
+    { input: ["0", "125"], output: "Session 1: 0 h 0 min\nSession 2: 2 h 5 min\nTotal: 2 h 5 min\nSame length: False" },
+  ]}
+  hints={[
+    "Store the duration as minutes only, in `self.minutes`. Work out hours and leftover minutes when you need them.",
+    "`minutes // 60` gives the hours, `minutes % 60` the leftover minutes.",
+    "`__add__` returns `Duration(self.minutes + other.minutes)`, and `__eq__` compares `self.minutes == other.minutes`.",
+  ]}
+  solution={`class Duration:
+    def __init__(self, minutes):
+        self.minutes = minutes
+
+    def __str__(self):
+        return f"{self.minutes // 60} h {self.minutes % 60} min"
+
+    def __add__(self, other):
+        return Duration(self.minutes + other.minutes)
+
+    def __eq__(self, other):
+        return self.minutes == other.minutes
+
+session1 = Duration(int(input("Session 1 (minutes): ")))
+session2 = Duration(int(input("Session 2 (minutes): ")))
+
+print("Session 1:", session1)
+print("Session 2:", session2)
+print("Total:", session1 + session2)
+print("Same length:", session1 == session2)`}
+  reflect={"The duration is stored as minutes only, not as separate hours and minutes. What would be harder in `__add__` if you stored `hours` and `minutes` separately?"}
+>
+
+Siti records how long she spends on her university assignment, in two sessions. Create a
+class `Duration` that stores a length of time in minutes, with:
+
+- `__str__` that shows `1 h 20 min` (the hours are always shown, even `0 h`),
+- `__add__` that adds two durations into a new `Duration`,
+- `__eq__` so that `==` compares the lengths.
+
+The program asks for two durations in minutes, then prints:
+
+```
+Session 1: 0 h 45 min
+Session 2: 1 h 20 min
+Total: 2 h 5 min
+Same length: False
+```
+
+</Exercise>
 
 ## Quiz
 

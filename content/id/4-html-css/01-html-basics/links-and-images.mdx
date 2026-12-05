@@ -1,0 +1,279 @@
+---
+title: Tautan dan Gambar
+slug: links-and-images
+stage: 4
+module: Dasar HTML
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: Hubungkan halaman dengan tautan dan tampilkan gambar lengkap dengan teks alternatifnya.
+---
+
+# Tautan dan Gambar
+
+Yang membuat web disebut *web* (jaring) adalah **tautan**: halaman yang saling terhubung. Di
+pelajaran ini kamu membuat tautan dengan `<a>` dan menampilkan gambar dengan `<img>`. Keduanya
+butuh **atribut**, info tambahan yang ditulis di dalam tag pembuka.
+
+## Atribut
+
+Kamu sudah pernah melihat atribut: `lang="id"` di `<html lang="id">`. Bentuknya selalu
+`nama="nilai"`, ditulis di tag pembuka, sesudah nama tag:
+
+```html
+<a href="https://wa.me/6281234567890">Pesan lewat WhatsApp</a>
+```
+
+Di sini `href` adalah nama atributnya, dan alamat WhatsApp itu nilainya. Teks di antara `<a>` dan
+`</a>` adalah yang diklik pengunjung.
+
+## Tautan dengan `<a>`
+
+`<a>` (*anchor*) membuat tautan. Tujuannya ditulis di atribut `href`. Ada tiga jenis tujuan yang
+paling sering dipakai:
+
+| `href` | Jenis | Artinya |
+| --- | --- | --- |
+| `https://wa.me/6281234567890` | Absolut | Alamat lengkap, boleh ke situs mana saja. |
+| `menu.html` | Relatif | File lain di folder yang sama dengan halaman ini. |
+| `#jam-buka` | Jangkar | Bagian lain di halaman yang sama, yaitu elemen dengan `id="jam-buka"`. |
+
+Perhatikan bagaimana halaman kontak warung disusun:
+
+<PageTrace
+  caption="Atribut ditulis di tag pembuka: href untuk tujuan tautan, src dan alt untuk gambar."
+  steps={[
+    {
+      say: "Mulai dari judul dan satu paragraf.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Pesan dari rumah, kami antar.</p>`,
+    },
+    {
+      say: "Tautan absolut: href berisi alamat lengkap yang diawali https://.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Pesan dari rumah, kami antar.</p>
+<p><a href="https://wa.me/6281234567890">Pesan lewat WhatsApp</a></p>`,
+    },
+    {
+      say: "Tautan relatif: menu.html adalah file lain di folder yang sama.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Pesan dari rumah, kami antar.</p>
+<p><a href="https://wa.me/6281234567890">Pesan lewat WhatsApp</a></p>
+<p><a href="menu.html">Lihat menu lengkap</a></p>`,
+    },
+    {
+      say: "<img> menampilkan gambar dari src. alt menjelaskan isinya. Tanpa tag penutup.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Pesan dari rumah, kami antar.</p>
+<p><a href="https://wa.me/6281234567890">Pesan lewat WhatsApp</a></p>
+<p><a href="menu.html">Lihat menu lengkap</a></p>
+<img src="https://placehold.co/300x200" alt="Sepiring nasi goreng spesial" width="300" height="200">`,
+    },
+  ]}
+/>
+
+Di editor ini hanya ada satu file, jadi tautan relatif seperti `menu.html` belum punya tujuan.
+Di situs sungguhan, file itu ada di folder yang sama dengan halamannya.
+
+### Membuka di tab baru: `target` dan `rel`
+
+Tambahkan `target="_blank"` supaya tautan terbuka di tab baru. Biasanya dipakai untuk situs lain,
+supaya pengunjung tidak meninggalkan halamanmu. Pasangkan dengan `rel="noopener"` supaya situs
+tujuan tidak bisa mengutak-atik tab halamanmu:
+
+```html
+<a href="https://maps.google.com" target="_blank" rel="noopener">Lihat peta</a>
+```
+
+### Tautan jangkar
+
+Klik `Lihat jam buka` di pratinjau. Browser menggulir halaman ke judul yang punya `id` yang
+cocok. Perhatikan: nilai `href` diawali `#`, nilai `id` tidak.
+
+<WebPlayground html={`<p><a href="#jam-buka">Lihat jam buka</a></p>
+<h1>Warung Bu Sari</h1>
+<p>Nasi goreng, mie goreng, soto ayam.</p>
+<p>Es teh manis, es jeruk.</p>
+<p>Pesan lewat WhatsApp.</p>
+<p>Antar gratis untuk satu RT.</p>
+<p>Bisa pesan untuk arisan.</p>
+<p>Bisa pesan untuk acara kantor.</p>
+<p>Bisa pesan nasi kotak.</p>
+<p>Bayar tunai atau transfer.</p>
+<h2 id="jam-buka">Jam buka</h2>
+<p>Senin sampai Sabtu, 07.00 sampai 21.00.</p>`} />
+
+<Callout type="warning">
+  Setiap `id` harus **unik** di satu halaman. Dua elemen dengan `id="jam-buka"` membuat browser
+  bingung harus melompat ke mana.
+</Callout>
+
+## Gambar dengan `<img>`
+
+`<img>` berdiri sendiri, tanpa tag penutup. Atribut yang penting:
+
+- `src`: alamat file gambarnya (absolut atau relatif, sama seperti `href`).
+- `alt`: teks pengganti yang menjelaskan isi gambar.
+- `width` dan `height`: ukuran dalam piksel, tanpa `px`.
+
+Coba ubah `width` dan `height` di bawah ini. Lalu rusak `src`-nya (misalnya hapus satu huruf)
+dan lihat apa yang tampil.
+
+<WebPlayground html={`<h1>Menu hari ini</h1>
+<img src="https://placehold.co/300x200" alt="Sepiring nasi goreng spesial" width="300" height="200">
+<p>Nasi goreng spesial, Rp18.000.</p>`} />
+
+Kalau gambar gagal dimuat, yang tampil adalah teks `alt`. Tapi `alt` jauh lebih penting dari
+itu: pembaca layar membacakannya untuk pengunjung tunanetra, dan mesin pencari memakainya untuk
+memahami gambar. Tulis apa yang **terlihat**, bukan sekadar `gambar` atau `foto`.
+
+<Callout type="tip">
+  `width` dan `height` membuat browser menyiapkan tempat untuk gambar sebelum gambarnya selesai
+  diunduh, jadi teks di bawahnya tidak melompat-lompat. Ukuran yang lebih fleksibel nanti diatur
+  dengan CSS.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Halaman kontak warung"
+  steps={[
+    "Di paragraf pertama, ubah teks `Pesan lewat WhatsApp` jadi tautan `<a>` dengan `href=\"https://wa.me/6281234567890\"`.",
+    "Di paragraf kedua, ubah teks `Lihat menu lengkap` jadi tautan ke `menu.html`.",
+    "Di bawahnya tambahkan `<img>` dengan `src=\"https://placehold.co/300x200\"`, `alt=\"Warung Bu Sari dari depan\"`, `width=\"300\"`, dan `height=\"200\"`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kontak Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Kontak Warung Bu Sari</h1>
+    <p>Pesan lewat WhatsApp</p>
+    <p>Lihat menu lengkap</p>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada tautan `Pesan lewat WhatsApp` ke `https://wa.me/6281234567890`", selector: "body a", text: "Pesan lewat WhatsApp", attr: { href: "https://wa.me/6281234567890" } },
+    { name: "Ada tautan `Lihat menu lengkap` ke `menu.html`", selector: "body a", text: "Lihat menu lengkap", attr: { href: "menu.html" } },
+    { name: "Ada satu `<img>` dengan `src` yang benar", selector: "body img", count: 1, attr: { src: "https://placehold.co/300x200" } },
+    { name: "`<img>` punya `alt` berisi `Warung Bu Sari dari depan`", selector: "body img", attr: { alt: "Warung Bu Sari dari depan" } },
+    { name: "`<img>` berukuran `width=\"300\"` dan `height=\"200\"`", selector: "body img", attr: { width: "300", height: "200" } },
+  ]}
+  hints={[
+    "Tautan membungkus teksnya: `<p><a href=\"...\">Pesan lewat WhatsApp</a></p>`.",
+    "Tautan relatif cukup nama filenya: `href=\"menu.html\"`.",
+    "`<img>` tidak punya tag penutup: `<img src=\"...\" alt=\"...\" width=\"300\" height=\"200\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kontak Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Kontak Warung Bu Sari</h1>
+    <p><a href="https://wa.me/6281234567890">Pesan lewat WhatsApp</a></p>
+    <p><a href="menu.html">Lihat menu lengkap</a></p>
+    <img src="https://placehold.co/300x200" alt="Warung Bu Sari dari depan" width="300" height="200">
+  </body>
+</html>`}
+  reflect="Bayangkan gambar warung gagal dimuat, atau dibacakan oleh pembaca layar. Apa yang didengar atau dilihat pengunjung kalau `alt` kosong?"
+>
+
+Pelanggan sering bertanya cara memesan. Buat halaman kontak dengan tautan WhatsApp, tautan ke
+menu, dan foto warung.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Halaman toko kue"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+  </head>
+  <body>
+    <h1>Toko Kue Bu Rina</h1>
+    <p>Kue lapis, bolu pandan, dan klepon setiap pagi.</p>
+
+    <h2>Alamat</h2>
+    <p>Jl. Kenanga No. 12, Yogyakarta.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada tautan `Lihat alamat` ke `#alamat`", selector: "body a", text: "Lihat alamat", attr: { href: "#alamat" } },
+    { name: "`<h2>` Alamat punya `id=\"alamat\"`", selector: "body h2#alamat", text: "Alamat" },
+    { name: "Ada `<img>` dengan `src=\"https://placehold.co/400x300\"`", selector: "body img", attr: { src: "https://placehold.co/400x300" } },
+    { name: "`<img>` punya `alt` berisi `Kue lapis warna-warni`", selector: "body img", attr: { alt: "Kue lapis warna-warni" } },
+    { name: "Ada tautan `Buka di peta` ke `https://maps.google.com` yang terbuka di tab baru dengan `rel=\"noopener\"`", selector: "body a", text: "Buka di peta", attr: { href: "https://maps.google.com", target: "_blank", rel: "noopener" } },
+  ]}
+  hints={[
+    "Tautan jangkar: `href=\"#alamat\"` di `<a>`, dan `id=\"alamat\"` (tanpa `#`) di `<h2>`.",
+    "Tautan ke peta butuh tiga atribut: `href`, `target=\"_blank\"`, dan `rel=\"noopener\"`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+  </head>
+  <body>
+    <h1>Toko Kue Bu Rina</h1>
+    <p>Kue lapis, bolu pandan, dan klepon setiap pagi.</p>
+    <p><a href="#alamat">Lihat alamat</a></p>
+    <img src="https://placehold.co/400x300" alt="Kue lapis warna-warni" width="400" height="300">
+    <h2 id="alamat">Alamat</h2>
+    <p>Jl. Kenanga No. 12, Yogyakarta.</p>
+    <p><a href="https://maps.google.com" target="_blank" rel="noopener">Buka di peta</a></p>
+  </body>
+</html>`}
+  reflect="Tautan `#alamat` tetap di halaman yang sama, tautan peta membuka tab baru. Kapan kamu memilih membuka tab baru?"
+>
+
+Bu Rina punya toko kue dan ingin halamannya lebih berguna. Lengkapi halamannya:
+
+- Di bawah paragraf pertama, tautan `Lihat alamat` yang melompat ke judul `Alamat`. Beri judul itu `id="alamat"`.
+- Foto kue: `src="https://placehold.co/400x300"`, dengan `alt` berbunyi `Kue lapis warna-warni`.
+- Di bagian paling bawah, tautan `Buka di peta` ke `https://maps.google.com` yang terbuka di tab baru, dengan `rel="noopener"`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Atribut mana yang menentukan tujuan sebuah tautan?",
+      options: ["src", "href", "alt"],
+      answer: 1,
+      explanation: "<a> memakai href untuk tujuannya. src dipakai <img> untuk alamat gambarnya.",
+    },
+    {
+      question: "Kamu menulis <a href=\"#kontak\">Kontak</a>. Ke mana tautan itu melompat?",
+      options: ["Ke file kontak.html", "Ke elemen dengan id=\"kontak\" di halaman yang sama", "Ke situs kontak.com"],
+      answer: 1,
+      explanation: "href yang diawali # menunjuk ke elemen dengan id itu di halaman yang sama.",
+    },
+    {
+      question: "Mana alt yang paling baik untuk foto semangkuk soto ayam?",
+      options: ["alt=\"gambar\"", "alt=\"foto1.jpg\"", "alt=\"Semangkuk soto ayam dengan telur rebus\""],
+      answer: 2,
+      explanation: "alt menjelaskan apa yang terlihat, untuk pembaca layar dan saat gambar gagal dimuat.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **Atribut** ditulis di tag pembuka dengan bentuk `nama="nilai"`.
+- `<a href="...">` membuat tautan: absolut (`https://...`), relatif (`menu.html`), atau jangkar (`#id`).
+- `target="_blank"` membuka tab baru; pasangkan dengan `rel="noopener"`.
+- `<img>` tanpa tag penutup: `src` untuk alamat gambar, `alt` untuk penjelasan isinya, `width`/`height` untuk ukuran.
+- Selalu tulis `alt` yang menjelaskan apa yang terlihat.

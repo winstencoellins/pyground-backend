@@ -1,0 +1,332 @@
+---
+title: Data yang Bolong
+slug: missing-values
+stage: 7
+module: Membersihkan Data
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Temukan sel yang kosong, pahami dampaknya pada hitunganmu, lalu putuskan apakah dibuang atau diisi.
+---
+
+# Data yang Bolong
+
+Catatan sungguhan jarang rapi. Bu Sari kadang lupa menulis porsinya, kadang harga terlewat karena
+pembeli sedang ramai. Di CSV, lupa seperti itu muncul sebagai **sel kosong**: dua koma berdampingan,
+atau koma di akhir baris.
+
+Jalankan programnya, lalu buka tab `penjualan.csv` dan cari sel yang kosong.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df)
+print()
+print(df.dtypes)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Dua hal berubah dibanding catatan yang rapi:
+
+- Sel kosong ditampilkan sebagai `NaN` (*Not a Number*), tanda pandas untuk "nilainya tidak ada".
+- Kolom `porsi` dan `harga` sekarang bertipe `float64`, jadi `3` tampil sebagai `3.0`. `NaN` adalah
+  nilai desimal, sehingga satu sel kosong saja membuat seluruh kolom angka menjadi desimal.
+
+## Menghitung sel yang kosong
+
+`df.isna()` memeriksa setiap sel: `True` kalau kosong, `False` kalau terisi. Karena `True` dihitung
+sebagai 1, `.sum()` setelahnya memberi banyaknya sel kosong **per kolom**. Ini pemeriksaan pertama
+yang sebaiknya kamu lakukan pada data baru, tepat setelah `df.dtypes`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.isna().sum())
+print()
+# baris mana yang porsinya kosong?
+print(df[df["porsi"].isna()])`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`df["porsi"].isna()` juga Series berisi `True`/`False`, jadi bisa langsung dipakai untuk menyaring,
+sama seperti syarat `df["porsi"] >= 4` di modul sebelumnya. Kebalikannya adalah `.notna()`.
+
+## NaN dilewati diam-diam
+
+Yang paling perlu diwaspadai: `.sum()`, `.mean()`, dan `.count()` **melewati** `NaN` tanpa
+peringatan. Programmu tetap jalan, tapi angkanya dihitung dari data yang lebih sedikit dari dugaanmu.
+
+<CodeTrace caption="Sel kosong tidak membuat error. Ia hanya diam-diam tidak ikut dihitung." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+kosong = df.isna().sum()
+print("Sel kosong:", kosong.sum())
+print("Porsi tercatat:", df["porsi"].count())
+print("Rata-rata porsi:", df["porsi"].mean())
+lengkap = df.dropna()
+print("Baris lengkap:", len(lengkap))`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "CSV dibaca: 10 baris. Karena ada sel kosong, kolom porsi menjadi float64.", vars: { "len(df)": "10", "str(df[\"porsi\"].dtype)": "'float64'" } },
+  { line: 4, say: "isna() memberi True untuk setiap sel kosong, lalu sum() menghitungnya per kolom: tanggal, menu, porsi, harga.", vars: { "list(kosong)": "[0, 1, 2, 1]" } },
+  { line: 5, say: "Jumlahkan sekali lagi untuk total sel kosong di seluruh tabel: 0 + 1 + 2 + 1.", out: "Sel kosong: 4" },
+  { line: 6, say: "count() hanya menghitung sel yang terisi. Dari 10 transaksi, porsinya tercatat di 8.", out: "Porsi tercatat: 8" },
+  { line: 7, say: "mean() = 25 dibagi 8, bukan dibagi 10. Dua transaksi yang porsinya kosong tidak ikut.", out: "Rata-rata porsi: 3.125" },
+  { line: 8, say: "dropna() membuang setiap baris yang punya minimal satu sel kosong. df sendiri tidak berubah.", vars: { "len(lengkap)": "6", "list(lengkap.index)": "[0, 2, 5, 6, 7, 9]" } },
+  { line: 9, say: "Tersisa 6 baris. Empat transaksi ikut terbuang hanya karena satu sel kosong.", out: "Baris lengkap: 6" },
+]} />
+
+Perhatikan angka terakhir: hanya 4 sel yang kosong, tapi `dropna()` membuang **4 baris dari 10**,
+hampir separuh catatan. Baris 3 (menunya kosong) masih punya porsi dan harga yang berguna untuk
+menghitung pendapatan. Membuang data juga punya harga.
+
+## Dibuang atau diisi?
+
+Ada tiga alat, dan semuanya menghasilkan tabel **baru**. Simpan hasilnya kembali, misalnya
+`df = df.dropna()`, kalau ingin `df` ikut berubah.
+
+| Kode | Artinya | Tepat dipakai kalau |
+| --- | --- | --- |
+| `df.dropna()` | buang baris yang punya sel kosong di kolom mana pun | barisnya memang tidak bisa dipakai, dan jumlahnya sedikit |
+| `df.dropna(subset=["porsi"])` | buang baris yang kosong di kolom tertentu saja | kamu hanya butuh kolom itu untuk pertanyaanmu |
+| `df["harga"].fillna(4000)` | isi sel kosong dengan sebuah nilai | kamu **tahu** nilai yang benar, atau kosong memang berarti 0 |
+
+Untuk catatan Bu Sari:
+
+- **Harga kosong** ada di baris Es Teh, dan harga Es Teh selalu 4000. Nilainya bisa dipastikan, jadi
+  isi dengan 4000.
+- **Porsi kosong** tidak bisa ditebak. Mengisinya dengan 0 sama saja berkata "tidak ada yang
+  terjual", padahal ada. Lebih jujur membuang baris itu **saat menghitung pendapatan**.
+- **Menu kosong** tidak mengganggu hitungan pendapatan, jadi biarkan. Kalau perlu nama, isi dengan
+  label yang jujur seperti `"Tidak diketahui"`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["harga"] = df["harga"].fillna(4000)
+df = df.fillna({"menu": "Tidak diketahui"})
+print(df)
+print()
+ada_porsi = df.dropna(subset=["porsi"])
+print("Sebelum:", len(df), "baris")
+print("Untuk hitung pendapatan:", len(ada_porsi), "baris")`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+`df.fillna({...})` menerima dictionary `{kolom: nilai pengisi}`, berguna untuk mengisi beberapa kolom
+sekaligus dengan nilai yang berbeda.
+
+<Callout type="warning">
+  Jangan menghapus data diam-diam. Setiap kali membuang baris, cetak berapa yang hilang
+  (`len(df)` sebelum dan sesudah), dan sebutkan di laporanmu. "Pendapatan Rp252.000, dihitung dari 8
+  dari 10 transaksi" jauh lebih jujur daripada "pendapatan Rp252.000" saja. Lebih baik lagi: tanyakan ke
+  Bu Sari, mungkin ia masih ingat porsinya.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Pendapatan dari catatan bolong"
+  steps={[
+    "Jalankan programnya dulu. Ketiga baris mencetak `Ellipsis`.",
+    "Ganti `...` pertama dengan banyaknya porsi yang kosong: `df[\"porsi\"].isna().sum()`.",
+    "Di bawah print pertama, isi harga yang kosong dengan 4000 dan simpan kembali: `df[\"harga\"] = df[\"harga\"].fillna(4000)`.",
+    "Buat tabel baru tanpa baris yang porsinya kosong: `ada_porsi = df.dropna(subset=[\"porsi\"])`.",
+    "Ganti `...` kedua dengan `len(ada_porsi)`, dan `...` ketiga dengan total porsi kali harga dari `ada_porsi`, dibungkus `int()`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Porsi kosong:", ...)
+print("Transaksi dihitung:", ...)
+print("Pendapatan:", ...)
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,,4,15000
+2026-01-07,Es Teh,6,
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Porsi kosong: 2\nTransaksi dihitung: 8\nPendapatan: 252000" },
+  ]}
+  hints={[
+    "`fillna()` tidak mengubah kolom aslinya. Tanpa `df[\"harga\"] = ...` di depannya, harganya tetap kosong.",
+    "Pendapatan = `(ada_porsi[\"porsi\"] * ada_porsi[\"harga\"]).sum()`. Hasilnya desimal (`252000.0`), jadi bungkus dengan `int()`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Porsi kosong:", df["porsi"].isna().sum())
+df["harga"] = df["harga"].fillna(4000)
+ada_porsi = df.dropna(subset=["porsi"])
+print("Transaksi dihitung:", len(ada_porsi))
+print("Pendapatan:", int((ada_porsi["porsi"] * ada_porsi["harga"]).sum()))`}
+  reflect="Kamu membuang baris yang porsinya kosong tapi tidak membuang baris yang menunya kosong. Kenapa keputusan itu masuk akal untuk pertanyaan pendapatan?"
+>
+
+Bu Sari ingin tahu pendapatannya minggu ini dari catatan yang bolong. Isi harga yang kosong
+dengan 4000 (harga Es Teh), lalu hitung pendapatan hanya dari transaksi yang porsinya tercatat.
+Cetak juga berapa porsi yang kosong dan berapa transaksi yang ikut dihitung:
+
+```
+Porsi kosong: 2
+Transaksi dihitung: 8
+Pendapatan: 252000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Arisan yang belum lunas"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "arisan.csv": `nama,bulan,setoran
+Bu Ani,Januari,100000
+Bu Rina,Januari,
+Bu Sari,Januari,100000
+Bu Tuti,Januari,100000
+Bu Ani,Februari,100000
+Bu Rina,Februari,50000
+Bu Sari,Februari,
+Bu Tuti,Februari,100000` }}
+  solutionFiles={{ "arisan.csv": `nama,bulan,setoran
+Bu Ani,Januari,100000
+Bu Rina,Januari,
+Bu Sari,Januari,100000
+Bu Tuti,Januari,100000
+Bu Ani,Februari,100000
+Bu Rina,Februari,50000
+Bu Sari,Februari,
+Bu Tuti,Februari,100000` }}
+  tests={[
+    { output: "Belum setor: 2\nBu Rina\nBu Sari\nTotal terkumpul: 550000\nRata-rata setoran: 68750" },
+  ]}
+  hints={[
+    "Cari nama yang belum setor **sebelum** mengisi sel kosong, dengan `df[df[\"setoran\"].isna()]`, lalu loop kolom `nama`-nya.",
+    "Di arisan, setoran kosong berarti uangnya memang belum masuk, jadi `fillna(0)` adalah nilai yang benar.",
+    "Kalau rata-ratamu `91666`, sel kosong masih dilewati: mean() hanya membagi dengan 6, bukan 8.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("arisan.csv")
+belum = df[df["setoran"].isna()]
+print("Belum setor:", len(belum))
+for nama in belum["nama"]:
+    print(nama)
+
+df["setoran"] = df["setoran"].fillna(0)
+print("Total terkumpul:", int(df["setoran"].sum()))
+print("Rata-rata setoran:", int(df["setoran"].mean()))`}
+  reflect="Di catatan Bu Sari, porsi kosong tidak boleh diisi 0. Di arisan, setoran kosong justru harus diisi 0. Apa yang membedakan kedua kasus itu?"
+>
+
+Di `arisan.csv`, setoran yang kosong berarti anggota itu **belum menyetor** bulan itu. Cetak
+berapa setoran yang belum masuk dan nama anggotanya (sesuai urutan di file), lalu total uang yang
+terkumpul dan rata-rata setoran per catatan, dengan setoran kosong dihitung sebagai 0. Cetak angka
+sebagai bilangan bulat:
+
+```
+Belum setor: 2
+Bu Rina
+Bu Sari
+Total terkumpul: 550000
+Rata-rata setoran: 68750
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.DataFrame({"porsi": [3, None, 5]})
+print(df["porsi"].mean())`,
+      question: "Apa yang dicetak?",
+      options: ["2.6666666666666665", "4.0", "8.0", "Error, karena ada nilai kosong"],
+      answer: 1,
+      explanation: "mean() melewati NaN, jadi yang dihitung hanya (3 + 5) / 2 = 4.0.",
+    },
+    {
+      question: "Sebuah tabel punya 10 baris. Ada 3 sel kosong, semuanya di baris yang berbeda. Berapa baris yang tersisa setelah df.dropna()?",
+      options: ["10", "9", "7", "3"],
+      answer: 2,
+      explanation: "dropna() membuang setiap baris yang punya minimal satu sel kosong. Tiga baris berbeda terbuang, tersisa 7.",
+    },
+    {
+      question: "Kolom porsi di catatan penjualan punya sel kosong. Apa yang paling jujur untuk menghitung total porsi?",
+      options: [
+        "fillna(0), karena kosong berarti tidak terjual",
+        "Hitung dari baris yang porsinya ada, dan sebutkan berapa baris yang tidak ikut",
+        "Hapus kolom porsi",
+      ],
+      answer: 1,
+      explanation: "Transaksinya terjadi, hanya porsinya tidak tercatat. Mengisi 0 membuat angka yang salah. Lebih jujur memakai data yang ada dan melaporkan apa yang hilang.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Sel kosong di CSV menjadi `NaN`. Satu `NaN` saja membuat kolom angka bertipe `float64`.
+- `df.isna().sum()` menghitung sel kosong per kolom. `df[df["kolom"].isna()]` menampilkan barisnya.
+- `.sum()`, `.mean()`, dan `.count()` melewati `NaN` diam-diam, jadi selalu cek dulu.
+- `dropna()` membuang baris; `dropna(subset=[...])` hanya melihat kolom tertentu.
+- `fillna(nilai)` mengisi sel kosong, tapi hanya kalau kamu tahu nilai yang benar.
+- Hasilnya tabel baru: simpan kembali ke variabel. Selalu laporkan berapa baris yang kamu buang.

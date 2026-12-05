@@ -89,6 +89,25 @@ print("All checks passed")`} />
   something breaks, you'll know straight away.
 </Callout>
 
+<CodeTrace caption="Watch average take a different path for an empty list." code={`def average(scores):
+    if len(scores) == 0:
+        return 0
+    return sum(scores) / len(scores)
+
+ani_avg = average([85, 92, 78])
+dodi_avg = average([])
+print(ani_avg, dodi_avg)`} steps={[
+  { line: 6, say: "Python calls average with Ani's three scores." },
+  { line: 2, say: "The list holds 3 scores, so the empty-list check is false.", vars: { scores: "[85, 92, 78]" } },
+  { line: 4, say: "Dividing by 3 is safe, so return sends 255 / 3 back." },
+  { line: 6, say: "The result lands at the caller and is stored in ani_avg.", vars: { "scores": null, ani_avg: "85.0" } },
+  { line: 7, say: "Dodi has no scores yet, so the function gets an empty list." },
+  { line: 2, say: "The list's length is 0, so the check is true.", vars: { scores: "[]" } },
+  { line: 3, say: "return 0 ends the function early, so the division by zero never happens." },
+  { line: 7, say: "0 comes back and is stored in dodi_avg, with no ZeroDivisionError.", vars: { "scores": null, dodi_avg: "0" } },
+  { line: 8, say: "Both averages are ready to show.", out: "85.0 0" },
+]} />
+
 ## Step 4: A tidy report
 
 f-strings can set column widths. `:<8` means left-aligned in 8 characters, `:>6.1f` means

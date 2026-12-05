@@ -1,0 +1,1469 @@
+---
+title: "Project: Bu Sari's Warung Sales Report"
+slug: project-warung-sales
+stage: 7
+module: Project
+order: 1
+isFree: false
+estimatedMinutes: 60
+description: Turn three months of messy sales notes into a report, two charts, and three recommendations for Bu Sari.
+---
+
+# Project: Bu Sari's Warung Sales Report
+
+Bu Sari comes with a big request. Her son typed up the warung's notebook from January to March 2026
+into `sales.csv`. Bu Sari wants to know three things: **which item to protect, which item to review,
+and when to prepare extra ingredients.**
+
+This is a data analyst's whole job, from raw data to advice. You'll use everything you've learned:
+
+1. **Get to know** the data: size, types, missing values, duplicates.
+2. **Clean** it: tidy the text, fix the numbers, drop rows you can't trust.
+3. **Process** it: revenue per item, per month, and per weekday.
+4. **Draw** two honest charts.
+5. **Conclude** with three recommendations computed from the data, not guessed.
+
+Each step is one exercise. The starting code of each exercise is the answer to the previous step,
+so your program grows bit by bit into one complete report.
+
+## The raw data
+
+Run this and look at the first 12 rows. Can you spot a few problems before pandas tells you? Open the
+`sales.csv` tab too and scroll down.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.head(12))
+print()
+print(df.dtypes)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }} />
+
+Some things you might notice: ` mie ayam` with a space and lowercase letters, a price written as
+`Rp15.000` that turns the whole `price` column into text, and a `portions` column that became
+`float64`. That last one is a sign of empty cells (`NaN`) inside it.
+
+## How the cleanup works
+
+Before you tackle the full data, watch the cleanup order on six sample rows. Each step handles one
+problem, and the row count only drops when you decide a row can't be trusted.
+
+<CodeTrace caption="Text and numbers are fixed in place. Rows are dropped only when their content can't be trusted." code={`import pandas as pd
+
+df = pd.read_csv("sample.csv")
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+print(len(df), "clean rows")
+print(list(df["item"]))`} files={{ "sample.csv": `date,item,portions,price
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-02-13,Es Teh,,4000
+2026-02-25,Es Teh,-3,4000` }} steps={[
+  { line: 3, say: "Six rows are read. The item name in row 1 is messy, and the price in row 0 is written with Rp and a dot.", vars: { "len(df)": "6", "df.loc[1, \"item\"]": "' mie ayam'", "df.loc[0, \"price\"]": "'Rp15.000'" } },
+  { line: 4, say: "strip() removes the spaces at the edges, title() capitalizes the first letter of each word.", vars: { "df.loc[1, \"item\"]": "'Mie Ayam'" } },
+  { line: 5, say: "\"Rp\" and the dot are removed, then the text becomes a number. Now prices can be multiplied.", vars: { "df.loc[0, \"price\"]": "np.int64(15000)" } },
+  { line: 6, say: "One row has no portions. There's no way to guess how many, so that row is dropped.", vars: { "len(df)": "5" } },
+  { line: 7, say: "-3 portions is impossible. Probably a typo, but the real number is unknown, so that row goes too.", vars: { "len(df)": "4" } },
+  { line: 8, say: "Es Teh on 19 January was logged twice, exactly the same. The copy is dropped.", vars: { "len(df)": "3" } },
+  { line: 9, say: "Of six rows, three can be trusted.", out: "3 clean rows" },
+  { line: 10, say: "The item names are tidy now.", out: "['Nasi Goreng', 'Mie Ayam', 'Es Teh']" },
+]} />
+
+The order matters: tidy the text **before** looking for duplicates. `mie ayam` and `Mie Ayam` on the
+same date only look identical once both are written the same way.
+
+<Callout type="info">
+  Dropping rows means losing data. In real life, ask the data's owner before dropping anything. Maybe
+  Bu Sari still remembers those missing portions. In this project we assume she doesn't.
+</Callout>
+
+## Step 1: get to know the data
+
+<Exercise
+  type="guided"
+  title="Step 1: get to know the data"
+  steps={[
+    "Print the table size: `print(\"Size:\", df.shape)`.",
+    "Print the type of the price column: `print(\"Price type:\", df[\"price\"].dtype)`.",
+    "Count the missing portions with `df[\"portions\"].isna().sum()` and the exact duplicate rows with `df.duplicated().sum()`.",
+    "Count how many different item names there are with `df[\"item\"].nunique()` (*number of unique* values).",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Size: (55, 4)\nPrice type: str\nMissing portions: 2\nDuplicate rows: 1\nDifferent item names: 9" }]}
+  hints={[
+    "The labels must match the example exactly, including the colon and the space after it.",
+    "Bu Sari only sells 5 items. If `nunique()` gives a bigger number, some names are written in different ways.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())`}
+  reflect={"Bu Sari only has 5 items, but there are 9 different names. Try printing `df[\"item\"].value_counts()`. Which spelling variations do you find?"}
+>
+
+Before cleaning anything, write down the state of the data. These numbers are your baseline: after
+cleaning, they should all make sense.
+
+```
+Size: (55, 4)
+Price type: str
+Missing portions: 2
+Duplicate rows: 1
+Different item names: 9
+```
+
+</Exercise>
+
+## Step 2: clean
+
+<Exercise
+  type="guided"
+  title="Step 2: clean"
+  steps={[
+    "Below the existing code, tidy the items: `df[\"item\"] = df[\"item\"].str.strip().str.title()`.",
+    "Turn price into numbers: remove `\"Rp\"` and `\".\"` with `.str.replace()`, then wrap it in `pd.to_numeric()`.",
+    "Drop rows without portions (`dropna(subset=[\"portions\"])`), rows with 0 portions or fewer, then the duplicates (`drop_duplicates()`). Store each result back in `df`.",
+    "Portions has no `NaN` now, so make it whole numbers: `df[\"portions\"] = df[\"portions\"].astype(int)`. Also convert `date` with `pd.to_datetime()`.",
+    "Print `\"After cleaning:\"` with `df.shape`, and the number of different item names again.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Size: (55, 4)\nPrice type: str\nMissing portions: 2\nDuplicate rows: 1\nDifferent item names: 9\nAfter cleaning: (50, 4)\nDifferent item names: 5" }]}
+  hints={[
+    "Tidy the text **before** `drop_duplicates()`. One duplicate only shows up once its name is tidied.",
+    "Out of 55 rows: 2 without portions, 1 with negative portions, and 2 duplicates. That leaves 50.",
+    "`.str.replace(\"Rp\", \"\").str.replace(\".\", \"\")` can be chained on one line.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())`}
+  reflect="Earlier, `duplicated()` found only 1 duplicate row, but 2 were dropped. Where did the second one come from?"
+>
+
+Fix what can be fixed, drop what can't be trusted. The result should be 50 rows with exactly 5
+items:
+
+```
+After cleaning: (50, 4)
+Different item names: 5
+```
+
+</Exercise>
+
+## Step 3: revenue per item
+
+<Exercise
+  type="guided"
+  title="Step 3: revenue per item"
+  steps={[
+    "Make a new column: `df[\"revenue\"] = df[\"portions\"] * df[\"price\"]`.",
+    "Group by item, add up the revenue, and sort from largest. Store it in `per_item`.",
+    "Print an empty line, then `\"Revenue per item:\"`, then loop over `per_item.items()` and print `f\"- {item}: {total:,}\"`.",
+    "Draw a bar chart: `per_item.plot(kind=\"bar\", figsize=(6, 3.5))`, add a title and a Y-axis label, `plt.tight_layout()`, then `plt.show()`.",
+    "Click Check answer. The printed text is checked; the chart is for you and Bu Sari.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Size: (55, 4)\nPrice type: str\nMissing portions: 2\nDuplicate rows: 1\nDifferent item names: 9\nAfter cleaning: (50, 4)\nDifferent item names: 5\n\nRevenue per item:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000" }]}
+  hints={[
+    "`df.groupby(\"item\")[\"revenue\"].sum().sort_values(ascending=False)`",
+    "A good chart title states the message, for example which item earns the most.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+
+# Revenue per item
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum().sort_values(ascending=False)
+print()
+print("Revenue per item:")
+for item, total in per_item.items():
+    print(f"- {item}: {total:,}")
+
+per_item.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng and Mie Ayam earn the most")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()`}
+  reflect="Es Teh sells the most portions, but its revenue is far behind Nasi Goreng. What does that mean for Bu Sari: is Es Teh unimportant?"
+>
+
+Compute the revenue of each row, add it up per item from largest, and draw it as a bar chart (sorted
+bars are easier to read). The new printed lines:
+
+```
+Revenue per item:
+- Nasi Goreng: 1,290,000
+- Mie Ayam: 819,000
+- Soto Ayam: 630,000
+- Es Teh: 416,000
+- Es Jeruk: 165,000
+```
+
+</Exercise>
+
+## Step 4: revenue per month
+
+<Exercise
+  type="guided"
+  title="Step 4: revenue per month"
+  steps={[
+    "Group by calendar month: `monthly = df.resample(\"ME\", on=\"date\")[\"revenue\"].sum()`.",
+    "Print an empty line, `\"Revenue per month:\"`, then each month with `f\"- {date.month_name()}: {total:,}\"`.",
+    "Draw a line chart with `monthly.plot(kind=\"line\", marker=\"o\", figsize=(6, 3.5))`, add a title, then `plt.show()`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+
+# Revenue per item
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum().sort_values(ascending=False)
+print()
+print("Revenue per item:")
+for item, total in per_item.items():
+    print(f"- {item}: {total:,}")
+
+per_item.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng and Mie Ayam earn the most")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Size: (55, 4)\nPrice type: str\nMissing portions: 2\nDuplicate rows: 1\nDifferent item names: 9\nAfter cleaning: (50, 4)\nDifferent item names: 5\n\nRevenue per item:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000\n\nRevenue per month:\n- January: 1,012,000\n- February: 1,081,000\n- March: 1,227,000" }]}
+  hints={[
+    "The labels from `resample` are month-end Timestamps, and `.month_name()` gives `January`, `February`, ...",
+    "The `date` column must already hold dates (Step 2), otherwise `resample` raises an error.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+
+# Revenue per item
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum().sort_values(ascending=False)
+print()
+print("Revenue per item:")
+for item, total in per_item.items():
+    print(f"- {item}: {total:,}")
+
+per_item.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng and Mie Ayam earn the most")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Revenue per month
+monthly = df.resample("ME", on="date")["revenue"].sum()
+print()
+print("Revenue per month:")
+for date, total in monthly.items():
+    print(f"- {date.month_name()}: {total:,}")
+
+monthly.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Revenue grows every month")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()`}
+  reflect="Revenue rises every month. But this log only covers some days of each month. How would you make sure the rise isn't just Bu Sari logging more diligently in March?"
+>
+
+Is Bu Sari's warung getting busier? Compute the revenue per month and draw it as a line chart:
+
+```
+Revenue per month:
+- January: 1,012,000
+- February: 1,081,000
+- March: 1,227,000
+```
+
+</Exercise>
+
+## Step 5: the best day
+
+<Exercise
+  type="guided"
+  title="Step 5: the best day"
+  steps={[
+    "Make a `day` column with `df[\"date\"].dt.day_name()`.",
+    "Add up revenue per day: `per_day = df.groupby(\"day\")[\"revenue\"].sum()`.",
+    "Print an empty line, then the busiest and quietest day with `.idxmax()`/`.max()` and `.idxmin()`/`.min()`, as in the example.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+
+# Revenue per item
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum().sort_values(ascending=False)
+print()
+print("Revenue per item:")
+for item, total in per_item.items():
+    print(f"- {item}: {total:,}")
+
+per_item.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng and Mie Ayam earn the most")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Revenue per month
+monthly = df.resample("ME", on="date")["revenue"].sum()
+print()
+print("Revenue per month:")
+for date, total in monthly.items():
+    print(f"- {date.month_name()}: {total:,}")
+
+monthly.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Revenue grows every month")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Size: (55, 4)\nPrice type: str\nMissing portions: 2\nDuplicate rows: 1\nDifferent item names: 9\nAfter cleaning: (50, 4)\nDifferent item names: 5\n\nRevenue per item:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000\n\nRevenue per month:\n- January: 1,012,000\n- February: 1,081,000\n- March: 1,227,000\n\nBusiest day: Saturday (852,000)\nQuietest day: Wednesday (234,000)" }]}
+  hints={[
+    "`f\"Busiest day: {per_day.idxmax()} ({per_day.max():,})\"`",
+    "The value inside the parentheses uses thousands separators, just like the earlier steps.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+
+# Revenue per item
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum().sort_values(ascending=False)
+print()
+print("Revenue per item:")
+for item, total in per_item.items():
+    print(f"- {item}: {total:,}")
+
+per_item.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng and Mie Ayam earn the most")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Revenue per month
+monthly = df.resample("ME", on="date")["revenue"].sum()
+print()
+print("Revenue per month:")
+for date, total in monthly.items():
+    print(f"- {date.month_name()}: {total:,}")
+
+monthly.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Revenue grows every month")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Best day
+df["day"] = df["date"].dt.day_name()
+per_day = df.groupby("day")["revenue"].sum()
+print()
+print(f"Busiest day: {per_day.idxmax()} ({per_day.max():,})")
+print(f"Quietest day: {per_day.idxmin()} ({per_day.min():,})")`}
+  reflect="Wednesday is the quietest, but Bu Sari logged only 2 Wednesdays and 5 Mondays. Is a total per day a fair comparison? What would be fairer?"
+>
+
+When does Bu Sari need extra ingredients? Find the day with the largest and the smallest total
+revenue:
+
+```
+Busiest day: Saturday (852,000)
+Quietest day: Wednesday (234,000)
+```
+
+</Exercise>
+
+## Step 6: recommendations
+
+<Exercise
+  type="guided"
+  title="Step 6: three recommendations"
+  steps={[
+    "Compute `total = per_item.sum()`, then the top and bottom items with `per_item.idxmax()` and `per_item.idxmin()`.",
+    "Compute each of those items' share of the total: `round(per_item.max() / total * 100)`.",
+    "Print an empty line, the heading `\"Recommendations for Bu Sari:\"`, then three recommendations exactly as in the example. Don't type the item and day names yourself; take them from your results.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+
+# Revenue per item
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum().sort_values(ascending=False)
+print()
+print("Revenue per item:")
+for item, total in per_item.items():
+    print(f"- {item}: {total:,}")
+
+per_item.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng and Mie Ayam earn the most")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Revenue per month
+monthly = df.resample("ME", on="date")["revenue"].sum()
+print()
+print("Revenue per month:")
+for date, total in monthly.items():
+    print(f"- {date.month_name()}: {total:,}")
+
+monthly.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Revenue grows every month")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Best day
+df["day"] = df["date"].dt.day_name()
+per_day = df.groupby("day")["revenue"].sum()
+print()
+print(f"Busiest day: {per_day.idxmax()} ({per_day.max():,})")
+print(f"Quietest day: {per_day.idxmin()} ({per_day.min():,})")
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Size: (55, 4)\nPrice type: str\nMissing portions: 2\nDuplicate rows: 1\nDifferent item names: 9\nAfter cleaning: (50, 4)\nDifferent item names: 5\n\nRevenue per item:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000\n\nRevenue per month:\n- January: 1,012,000\n- February: 1,081,000\n- March: 1,227,000\n\nBusiest day: Saturday (852,000)\nQuietest day: Wednesday (234,000)\n\nRecommendations for Bu Sari:\n1. Keep Nasi Goreng well stocked: 39% of revenue.\n2. Review Es Jeruk: only 5% of revenue.\n3. Prepare extra ingredients every Saturday." }]}
+  hints={[
+    "`round()` without a second number rounds to a whole number: `round(38.86)` is `39`.",
+    "The third recommendation uses `per_day.idxmax()` from Step 5.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print("Size:", df.shape)
+print("Price type:", df["price"].dtype)
+print("Missing portions:", df["portions"].isna().sum())
+print("Duplicate rows:", df.duplicated().sum())
+print("Different item names:", df["item"].nunique())
+
+# Clean
+df["item"] = df["item"].str.strip().str.title()
+df["price"] = pd.to_numeric(df["price"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["portions"])
+df = df[df["portions"] > 0]
+df = df.drop_duplicates()
+df["portions"] = df["portions"].astype(int)
+df["date"] = pd.to_datetime(df["date"])
+print("After cleaning:", df.shape)
+print("Different item names:", df["item"].nunique())
+
+# Revenue per item
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum().sort_values(ascending=False)
+print()
+print("Revenue per item:")
+for item, total in per_item.items():
+    print(f"- {item}: {total:,}")
+
+per_item.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng and Mie Ayam earn the most")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Revenue per month
+monthly = df.resample("ME", on="date")["revenue"].sum()
+print()
+print("Revenue per month:")
+for date, total in monthly.items():
+    print(f"- {date.month_name()}: {total:,}")
+
+monthly.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Revenue grows every month")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Best day
+df["day"] = df["date"].dt.day_name()
+per_day = df.groupby("day")["revenue"].sum()
+print()
+print(f"Busiest day: {per_day.idxmax()} ({per_day.max():,})")
+print(f"Quietest day: {per_day.idxmin()} ({per_day.min():,})")
+
+# Recommendations
+total = per_item.sum()
+top = per_item.idxmax()
+bottom = per_item.idxmin()
+print()
+print("Recommendations for Bu Sari:")
+print(f"1. Keep {top} well stocked: {round(per_item.max() / total * 100)}% of revenue.")
+print(f"2. Review {bottom}: only {round(per_item.min() / total * 100)}% of revenue.")
+print(f"3. Prepare extra ingredients every {per_day.idxmax()}.")`}
+  reflect="If Bu Sari gives you April's file next month, how many lines of your program need to change? That's why recommendations are computed from data, not typed in."
+>
+
+A good report ends with advice you can act on. Write three recommendations where every number and
+name is **computed** from the data, so your report stays correct when the data changes:
+
+```
+Recommendations for Bu Sari:
+1. Keep Nasi Goreng well stocked: 39% of revenue.
+2. Review Es Jeruk: only 5% of revenue.
+3. Prepare extra ingredients every Saturday.
+```
+
+</Exercise>
+
+Well done! Your program now reads messy notes and produces a complete report: the state of the data,
+revenue per item and per month, the busiest day, two charts, and three pieces of advice. Swap
+`sales.csv` for next month's log, run it again, and the report updates itself.
+
+## Analyze your own data
+
+The same workflow works for any data. Try logging **your own expenses** for a week or a month (date,
+category, amount), then ask:
+
+- Which category drains your money the most?
+- Do you spend more on weekends?
+- Is your spending going up week after week?
+
+Other ideas: your test scores per subject, your sleep hours, your daily steps from a phone app, or
+open data from a government website.
+
+## What's next?
+
+- **Bigger data**: Excel files (`pd.read_excel`) and thousands of rows. Everything you learned still
+  applies.
+- **Statistics**: medians, correlation, and how to tell whether a difference is big enough to trust.
+- **Jupyter Notebook**: where data analysts work every day, code and charts on one page.
+- **The web**: if you've learned Flask, show a report like this on a web page.
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Why is the item text tidied before drop_duplicates()?",
+      options: [
+        "Because drop_duplicates() doesn't work on text",
+        "Because rows that are the same but written differently (\" mie ayam\" and \"Mie Ayam\") only look identical after tidying",
+        "Because the order doesn't matter",
+      ],
+      answer: 1,
+      explanation: "drop_duplicates() only drops rows that are exactly the same. Tidy the text first so different spellings become the same.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df["portions"].dtype)`,
+      question: "The portions column holds whole numbers, but two cells are empty. What is printed?",
+      options: ["int64", "float64", "str"],
+      answer: 1,
+      explanation: "NaN is a float, so a number column with empty cells becomes float64. After dropna, convert it back with astype(int).",
+    },
+    {
+      question: "Which recommendation is best supported?",
+      options: [
+        "\"Close on Wednesdays\", because Wednesday was the quietest of 2 logged days",
+        "\"Keep Nasi Goreng well stocked\", because it brought in 39% of revenue over 3 months",
+        "\"Drop Es Teh\", because it's the cheapest",
+      ],
+      answer: 1,
+      explanation: "The second one is backed by plenty of data. The first is based on too few days, and the third ignores that Es Teh sells well and is often bought with food.",
+    },
+  ]}
+/>
+
+## Summary
+
+- The analysis workflow: get to know, clean, process, draw, conclude.
+- Record the state of the data before cleaning (`shape`, `isna().sum()`, `duplicated().sum()`, `nunique()`) so you know what changed.
+- Tidy text and numbers first, then drop duplicates. Drop rows only when their content can't be trusted, and say why.
+- `groupby` per item, `resample("ME")` per month, and `dt.day_name()` per weekday answer different questions.
+- Charts are for people, printed numbers are for checking. Give charts a title that states the message.
+- Recommendations computed from data keep your report correct when the data changes.

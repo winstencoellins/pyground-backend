@@ -43,6 +43,21 @@ print(round(pi, 2))
 nilai = [80, 90, 70]
 print(stat.mean(nilai))`} />
 
+<CodeTrace caption="Perhatikan cara memanggil isi modul berbeda-beda, tergantung cara kamu meng-import-nya." code={`import math
+from math import sqrt
+import statistics as stat
+
+print(math.ceil(4.2))
+print(sqrt(81))
+print(stat.mean([80, 90, 70]))`} steps={[
+  { line: 1, say: "import math memuat modul math; isinya dipanggil lewat nama math dan titik." },
+  { line: 2, say: "from ... import mengambil sqrt saja, jadi sqrt bisa dipakai langsung tanpa math. di depannya.", vars: { sqrt: "<built-in function sqrt>" } },
+  { line: 3, say: "as memberi modul statistics nama pendek stat supaya lebih cepat diketik." },
+  { line: 5, say: "math.ceil membulatkan 4.2 ke atas; nama math. menunjukkan asal fungsinya.", out: "5" },
+  { line: 6, say: "sqrt sudah diambil langsung, jadi cukup tulis namanya.", out: "9.0" },
+  { line: 7, say: "stat adalah alias, jadi stat.mean sama dengan statistics.mean.", out: "80" },
+]} />
+
 <Callout type="warning">
   Hindari `from math import *`. Semua nama dari modul itu ikut masuk tanpa terlihat, dan
   bisa menimpa variabelmu sendiri tanpa kamu sadari.
@@ -129,6 +144,99 @@ def main():
 
 # TODO: panggil main() hanya kalau file dijalankan langsung
 main()`} />
+
+<Exercise
+  type="guided"
+  title="Pakai modul harga menu"
+  files={{ "harga_menu.py": `MENU = {"kopi": 5000, "es teh": 4000, "nasi goreng": 15000}
+
+def total(menu, jumlah):
+    return MENU[menu] * jumlah
+
+if __name__ == "__main__":
+    print("Tes kopi x2:", total("kopi", 2))` }}
+  solutionFiles={{ "harga_menu.py": `MENU = {"kopi": 5000, "es teh": 4000, "nasi goreng": 15000}
+
+def total(menu, jumlah):
+    return MENU[menu] * jumlah
+
+if __name__ == "__main__":
+    print("Tes kopi x2:", total("kopi", 2))` }}
+  steps={[
+    "Buka tab `harga_menu.py`. Modul ini berisi dict `MENU` dan fungsi `total()`. Baris `Tes kopi x2` tidak akan ikut tercetak saat modul di-import, berkat `if __name__ == \"__main__\":`.",
+    "Kembali ke `main.py`, klik Jalankan, dan ketik `kopi` lalu `3`. Hasilnya `Rp5000`, padahal 3 kopi harganya Rp15000. Program hanya mengambil harga satuan dari `harga_menu.MENU`. Pakai fungsi `total()` dari modul itu: `harga_menu.total(menu, jumlah)`.",
+    "Jalankan lagi dengan `bakso` dan `1`. Muncul `KeyError` karena bakso tidak ada di menu. Cek dulu dengan `if menu in harga_menu.MENU:`, dan kalau tidak ada, cetak `Menu bakso tidak ada`.",
+    "Coba lagi kedua input itu, lalu klik Cek jawaban.",
+  ]}
+  starter={`import harga_menu
+
+menu = input("Menu: ")
+jumlah = int(input("Jumlah: "))
+
+print(f"{menu} x{jumlah} = Rp{harga_menu.MENU[menu]}")
+`}
+  tests={[
+    { input: ["kopi", "3"], output: "kopi x3 = Rp15000" },
+    { input: ["nasi goreng", "2"], output: "nasi goreng x2 = Rp30000" },
+    { input: ["bakso", "1"], output: "Menu bakso tidak ada" },
+  ]}
+  hints={[
+    "Isi modul dipanggil dengan nama modulnya di depan: `harga_menu.total(...)`, `harga_menu.MENU`.",
+    "`if menu in harga_menu.MENU:` lalu `print(...)` dengan `harga_menu.total(menu, jumlah)` di dalamnya, dan `else: print(\"Menu\", menu, \"tidak ada\")`.",
+  ]}
+  solution={`import harga_menu
+
+menu = input("Menu: ")
+jumlah = int(input("Jumlah: "))
+
+if menu in harga_menu.MENU:
+    print(f"{menu} x{jumlah} = Rp{harga_menu.total(menu, jumlah)}")
+else:
+    print("Menu", menu, "tidak ada")`}
+  reflect={"Coba ganti import-nya menjadi `from harga_menu import MENU, total`. Apa saja yang harus kamu ubah di `main.py`, dan mana yang menurutmu lebih mudah dibaca?"}
+>
+
+Kasir warung memakai modul buatan sendiri, `harga_menu.py` (lihat tabnya). `main.py` meminta
+nama menu dan jumlahnya, lalu mencetak totalnya. Pakai fungsi dari modul itu untuk menghitung
+totalnya, lalu tangani menu yang tidak ada.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Air minum untuk acara sekolah"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["30"], output: "Butuh 3 dus, sisa 12 botol" },
+    { input: ["12"], output: "Butuh 1 dus, sisa 0 botol" },
+    { input: ["0"], output: "Butuh 0 dus, sisa 0 botol" },
+  ]}
+  hints={[
+    "Jumlah botol = peserta × 2. Jumlah dus = botol dibagi 24, dibulatkan ke atas.",
+    "Ambil fungsi pembulatan ke atas dengan `from math import ceil`.",
+    "Sisa botol = dus × 24 − botol yang dibutuhkan.",
+  ]}
+  solution={`from math import ceil
+
+peserta = int(input("Jumlah peserta: "))
+botol = peserta * 2
+dus = ceil(botol / 24)
+print(f"Butuh {dus} dus, sisa {dus * 24 - botol} botol")`}
+  reflect={"Kamu memakai `from math import ceil`. Kapan lebih baik menulis `import math` lalu `math.ceil()`?"}
+>
+
+Panitia acara sekolah membeli air mineral per dus, isi **24 botol**. Setiap peserta mendapat
+**2 botol**. Buat program yang meminta jumlah peserta, lalu mencetak berapa dus yang harus dibeli
+dan berapa botol yang tersisa, dengan format:
+
+```
+Butuh 3 dus, sisa 12 botol
+```
+
+Pakai `from math import ...` untuk membulatkan ke atas.
+
+</Exercise>
 
 ## Kuis
 

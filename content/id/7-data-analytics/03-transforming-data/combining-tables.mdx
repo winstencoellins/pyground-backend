@@ -1,0 +1,349 @@
+---
+title: Menggabungkan Tabel
+slug: combining-tables
+stage: 7
+module: Mengolah Data
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Satukan dua tabel dengan merge dan tumpuk beberapa file bulanan dengan concat.
+---
+
+# Menggabungkan Tabel
+
+Data jarang datang dalam satu file rapi. Bu Sari punya buku catatan penjualan, dan daftar harga
+yang ditempel di dinding. Setiap bulan ia juga membuat file baru. Supaya bisa dianalisis, potongan-potongan
+itu harus disatukan dulu. Ada dua cara: **merge** (menyambung ke samping) dan **concat**
+(menumpuk ke bawah).
+
+## Kenapa harga disimpan terpisah?
+
+Bayangkan harga Nasi Goreng naik. Kalau harga ditulis di setiap baris penjualan, kamu harus
+mengubah puluhan baris. Kalau harga disimpan di satu tabel `menu.csv`, cukup ubah satu baris. Karena
+itu catatan penjualan Februari hanya berisi tanggal, menu, dan porsi:
+
+<Playground initialCode={`import pandas as pd
+
+jual = pd.read_csv("penjualan.csv")
+menu = pd.read_csv("menu.csv")
+print(jual)
+print()
+print(menu)`} files={{ "penjualan.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `menu,harga,jenis
+Nasi Goreng,15000,Makanan
+Mie Ayam,13000,Makanan
+Soto Ayam,14000,Makanan
+Es Teh,4000,Minuman
+Bakso,12000,Makanan` }} />
+
+Kedua tabel punya kolom yang sama: `menu`. Kolom itulah **kunci** yang menyambungkannya. Perhatikan
+juga dua hal yang tidak cocok: ada penjualan **Es Jeruk** yang tidak ada di daftar harga, dan ada
+**Bakso** di daftar harga yang belum pernah terjual.
+
+## merge: menyambung ke samping
+
+`pd.merge(jual, menu, on="menu")` mencari, untuk setiap baris penjualan, baris di `menu` yang nama
+menunya sama, lalu menempelkan kolom `harga` dan `jenis` di sebelahnya.
+
+<CodeTrace caption="Merge biasa membuang baris tanpa pasangan, merge left menyimpannya." code={`import pandas as pd
+
+jual = pd.read_csv("penjualan.csv")
+menu = pd.read_csv("menu.csv")
+gabung = pd.merge(jual, menu, on="menu")
+print(len(jual), "transaksi,", len(gabung), "setelah digabung")
+lengkap = pd.merge(jual, menu, on="menu", how="left")
+hilang = lengkap[lengkap["harga"].isna()]
+print("Tanpa harga:", list(hilang["menu"]))`} files={{ "penjualan.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `menu,harga,jenis
+Nasi Goreng,15000,Makanan
+Mie Ayam,13000,Makanan
+Soto Ayam,14000,Makanan
+Es Teh,4000,Minuman
+Bakso,12000,Makanan` }} steps={[
+  { line: 3, say: "Catatan penjualan: 8 transaksi, tanpa kolom harga.", vars: { "len(jual)": "8", "list(jual.columns)": "['tanggal', 'menu', 'porsi']" } },
+  { line: 4, say: "Daftar harga: 5 menu.", vars: { "len(menu)": "5" } },
+  { line: 5, say: "Setiap penjualan dicarikan pasangannya di daftar harga. Kolom harga dan jenis menempel di kanan.", vars: { "len(gabung)": "7", "list(gabung.columns)": "['tanggal', 'menu', 'porsi', 'harga', 'jenis']" } },
+  { line: 6, say: "Satu transaksi hilang! Es Jeruk tidak punya pasangan, jadi merge biasa (inner) membuangnya.", out: "8 transaksi, 7 setelah digabung" },
+  { line: 7, say: "Dengan how=\"left\", semua baris tabel kiri (jual) dipertahankan. Yang tidak punya pasangan diisi NaN.", vars: { "len(lengkap)": "8", "str(lengkap[\"harga\"].dtype)": "'float64'" } },
+  { line: 8, say: "Baris yang harganya NaN adalah penjualan tanpa pasangan di daftar harga.", vars: { "list(hilang.index)": "[3]" } },
+  { line: 9, say: "Sekarang kamu tahu menu apa yang lupa dimasukkan ke daftar harga.", out: "Tanpa harga: ['Es Jeruk']" },
+]} />
+
+Ada dua jenis merge yang paling sering dipakai:
+
+- **inner** (bawaan): hanya baris yang punya pasangan di **kedua** tabel. Es Jeruk hilang, dan Bakso
+  juga tidak muncul karena tidak ada penjualannya.
+- **left** (`how="left"`): semua baris tabel **kiri** (argumen pertama) tetap ada. Kalau tidak ada
+  pasangannya, kolom dari tabel kanan diisi `NaN`.
+
+<Playground initialCode={`import pandas as pd
+
+jual = pd.read_csv("penjualan.csv")
+menu = pd.read_csv("menu.csv")
+lengkap = pd.merge(jual, menu, on="menu", how="left")
+print(lengkap)`} files={{ "penjualan.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `menu,harga,jenis
+Nasi Goreng,15000,Makanan
+Mie Ayam,13000,Makanan
+Soto Ayam,14000,Makanan
+Es Teh,4000,Minuman
+Bakso,12000,Makanan` }} />
+
+<Callout type="warning">
+  `NaN` setelah merge left artinya "pasangannya tidak ketemu", bukan "harganya nol". Satu `NaN` juga
+  mengubah seluruh kolom `harga` menjadi desimal (`15000.0`). Inner merge membuang baris itu
+  diam-diam, jadi selalu bandingkan `len()` sebelum dan sesudah merge. Kalau jumlahnya berkurang,
+  cari tahu kenapa sebelum menghitung apa pun.
+</Callout>
+
+Setelah digabung, semua yang sudah kamu pelajari berlaku lagi: buat kolom `pendapatan`, lalu
+`groupby`. Kolom kunci boleh berupa apa saja yang sama persis di kedua tabel, termasuk huruf besar
+dan spasinya. Itulah salah satu alasan data perlu dibersihkan dulu.
+
+## concat: menumpuk ke bawah
+
+Bu Sari menyimpan satu file per bulan, dengan kolom yang sama. Untuk menganalisis semuanya sekaligus,
+tumpuk file-file itu dengan `pd.concat([...])`.
+
+<Playground initialCode={`import pandas as pd
+
+jan = pd.read_csv("januari.csv")
+feb = pd.read_csv("februari.csv")
+
+print(pd.concat([jan, feb]))
+print()
+semua = pd.concat([jan, feb], ignore_index=True)
+print(semua)
+print(len(semua), "transaksi")`} files={{ "januari.csv": `tanggal,menu,porsi
+2026-01-05,Nasi Goreng,3
+2026-01-05,Es Teh,5
+2026-01-06,Mie Ayam,2
+2026-01-06,Soto Ayam,2`, "februari.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Es Jeruk,2` }} />
+
+Tanpa `ignore_index=True`, index aslinya ikut terbawa, jadi ada dua baris ber-index 0, dua ber-index
+1, dan seterusnya. Itu membingungkan `loc`. Dengan `ignore_index=True`, pandas memberi nomor baru
+0 sampai 6.
+
+| Kamu punya... | Pakai |
+| --- | --- |
+| Dua tabel berbeda yang punya kolom kunci yang sama | `pd.merge(kiri, kanan, on="kunci")` |
+| Beberapa tabel dengan kolom yang sama (misalnya per bulan) | `pd.concat([a, b], ignore_index=True)` |
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Makanan atau minuman?"
+  steps={[
+    "Jalankan programnya dulu. Ada error: kolom `harga` tidak ada di `jual`.",
+    "Di bawah `menu = ...`, buat `df = pd.merge(jual, menu, on=\"menu\")`.",
+    "Ubah baris `pendapatan` supaya memakai `df`, bukan `jual`.",
+    "Ganti `...` dengan total pendapatan per `jenis`: `df.groupby(\"jenis\")[\"pendapatan\"].sum()`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+jual = pd.read_csv("penjualan.csv")
+menu = pd.read_csv("menu.csv")
+jual["pendapatan"] = jual["porsi"] * jual["harga"]
+per_jenis = ...
+for jenis, total in per_jenis.items():
+    print(f"{jenis}: {total:,}")
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `menu,harga,jenis
+Nasi Goreng,15000,Makanan
+Mie Ayam,13000,Makanan
+Soto Ayam,14000,Makanan
+Es Teh,4000,Minuman
+Bakso,12000,Makanan` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Mie Ayam,3
+2026-02-03,Es Jeruk,2
+2026-02-04,Soto Ayam,2
+2026-02-04,Nasi Goreng,5
+2026-02-05,Es Teh,4
+2026-02-05,Mie Ayam,2`, "menu.csv": `menu,harga,jenis
+Nasi Goreng,15000,Makanan
+Mie Ayam,13000,Makanan
+Soto Ayam,14000,Makanan
+Es Teh,4000,Minuman
+Bakso,12000,Makanan` }}
+  tests={[
+    { output: "Makanan: 228,000\nMinuman: 40,000" },
+  ]}
+  hints={[
+    "Urutan argumen merge: tabel penjualan dulu, lalu tabel menu, lalu `on=\"menu\"`.",
+    "Setelah merge, `df` punya kolom `harga` dan `jenis`. Semua perhitungan berikutnya pakai `df`.",
+  ]}
+  solution={`import pandas as pd
+
+jual = pd.read_csv("penjualan.csv")
+menu = pd.read_csv("menu.csv")
+df = pd.merge(jual, menu, on="menu")
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_jenis = df.groupby("jenis")["pendapatan"].sum()
+for jenis, total in per_jenis.items():
+    print(f"{jenis}: {total:,}")`}
+  reflect="Es Jeruk juga minuman, tapi tidak masuk hitungan karena inner merge membuangnya. Berapa sebenarnya pendapatan minuman kalau Es Jeruk harganya 5000? Apa yang perlu Bu Sari ubah supaya programmu menghitungnya?"
+>
+
+Bu Sari ingin membandingkan pendapatan makanan dan minuman bulan Februari. Penjualannya ada di
+`penjualan.csv`, harga dan jenisnya di `menu.csv`. Gabungkan keduanya, lalu cetak total pendapatan
+per jenis:
+
+```
+Makanan: 228,000
+Minuman: 40,000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Catatan dua bulan"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "januari.csv": `tanggal,menu,porsi
+2026-01-05,Nasi Goreng,3
+2026-01-05,Es Teh,5
+2026-01-06,Mie Ayam,2
+2026-01-06,Soto Ayam,2
+2026-01-07,Es Jeruk,3`, "februari.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Es Jeruk,2
+2026-02-03,Mie Ayam,3
+2026-02-04,Soto Ayam,1`, "menu.csv": `menu,harga,jenis
+Nasi Goreng,15000,Makanan
+Mie Ayam,13000,Makanan
+Soto Ayam,14000,Makanan
+Es Teh,4000,Minuman
+Bakso,12000,Makanan` }}
+  solutionFiles={{ "januari.csv": `tanggal,menu,porsi
+2026-01-05,Nasi Goreng,3
+2026-01-05,Es Teh,5
+2026-01-06,Mie Ayam,2
+2026-01-06,Soto Ayam,2
+2026-01-07,Es Jeruk,3`, "februari.csv": `tanggal,menu,porsi
+2026-02-02,Nasi Goreng,4
+2026-02-02,Es Teh,6
+2026-02-03,Es Jeruk,2
+2026-02-03,Mie Ayam,3
+2026-02-04,Soto Ayam,1`, "menu.csv": `menu,harga,jenis
+Nasi Goreng,15000,Makanan
+Mie Ayam,13000,Makanan
+Soto Ayam,14000,Makanan
+Es Teh,4000,Minuman
+Bakso,12000,Makanan` }}
+  tests={[
+    { output: "Transaksi: 10\nTanpa harga: 2\nPendapatan tercatat: 256000" },
+  ]}
+  hints={[
+    "Tumpuk dulu dengan `pd.concat([jan, feb], ignore_index=True)`, baru gabungkan hasilnya dengan menu.",
+    "Supaya transaksi tanpa harga tidak hilang, pakai `how=\"left\"`. Baris tanpa harga bisa disaring dengan `.isna()`.",
+    "`.sum()` melewati `NaN`, tapi hasilnya desimal (`256000.0`) karena kolom harga jadi desimal. Bungkus dengan `int()`.",
+  ]}
+  solution={`import pandas as pd
+
+jan = pd.read_csv("januari.csv")
+feb = pd.read_csv("februari.csv")
+semua = pd.concat([jan, feb], ignore_index=True)
+menu = pd.read_csv("menu.csv")
+df = pd.merge(semua, menu, on="menu", how="left")
+df["pendapatan"] = df["porsi"] * df["harga"]
+print("Transaksi:", len(df))
+print("Tanpa harga:", len(df[df["harga"].isna()]))
+print("Pendapatan tercatat:", int(df["pendapatan"].sum()))`}
+  reflect="Kalau kamu memakai merge biasa (inner), jumlah transaksinya jadi 8 dan tidak ada tanda apa pun bahwa 2 transaksi hilang. Kenapa laporan yang jujur sebaiknya menyebut berapa transaksi yang belum punya harga?"
+>
+
+Bu Sari punya file Januari dan Februari, plus daftar harga di `menu.csv`. Satukan semuanya.
+Jangan sampai ada transaksi yang hilang: cetak banyaknya transaksi, berapa yang **tidak punya
+harga** di daftar menu, dan total pendapatan dari transaksi yang punya harga:
+
+```
+Transaksi: 10
+Tanpa harga: 2
+Pendapatan tercatat: 256000
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+a = pd.read_csv("januari.csv")   # 4 baris
+b = pd.read_csv("februari.csv")  # 3 baris
+semua = pd.concat([a, b])
+print(len(semua), semua.index[-1])`,
+      question: "Apa yang dicetak?",
+      options: ["7 6", "7 2", "3 2", "4 3"],
+      answer: 1,
+      explanation: "concat menumpuk 4 + 3 = 7 baris. Tanpa ignore_index=True, index asli ikut terbawa, jadi baris terakhir tetap ber-index 2 (baris ketiga Februari).",
+    },
+    {
+      question: "Penjualan punya 8 baris. Satu menunya tidak ada di tabel menu. Berapa baris hasil pd.merge(jual, menu, on=\"menu\", how=\"left\")?",
+      options: ["7", "8", "9"],
+      answer: 1,
+      explanation: "how=\"left\" mempertahankan semua baris tabel kiri. Baris tanpa pasangan tetap ada, dengan NaN di kolom dari tabel menu.",
+    },
+    {
+      question: "Setelah merge left, kolom harga berisi NaN di satu baris. Artinya?",
+      options: [
+        "Menu itu gratis",
+        "Menu itu tidak ditemukan di tabel kanan",
+        "Ada error di file CSV",
+      ],
+      answer: 1,
+      explanation: "NaN berarti tidak ada pasangannya. Jangan anggap nol; cari tahu dulu kenapa pasangannya tidak ketemu.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `pd.merge(kiri, kanan, on="kunci")` menyambung dua tabel ke samping lewat kolom yang sama.
+- Bawaannya **inner**: baris tanpa pasangan dibuang diam-diam. Bandingkan `len()` sebelum dan sesudah.
+- `how="left"` mempertahankan semua baris kiri; yang tidak punya pasangan diisi `NaN` (dan kolomnya jadi desimal).
+- Cari baris tanpa pasangan dengan `df[df["kolom"].isna()]`.
+- `pd.concat([a, b], ignore_index=True)` menumpuk tabel berkolom sama dan memberi index baru.

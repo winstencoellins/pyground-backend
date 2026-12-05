@@ -1,0 +1,166 @@
+---
+title: Skill Check
+slug: checkpoint-box-model
+stage: 4
+module: The Box Model
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: "Solve 3 problems on your own to test what you learned about the box model."
+---
+
+# Skill Check: The Box Model
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, plan first, then write your own page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden checks: every requirement is in the problem and in the checklist.
+- Write the full page in `index.html` and its styles in the `style.css` tab. Don't forget the `<link>` that connects them.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real programmers do it too.
+
+<Exercise
+  type="apply"
+  title="Arisan member card"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There is an element with `class=\"card\"`", selector: ".card" },
+    { name: "`.card` uses `box-sizing: border-box`", selector: ".card", style: { "box-sizing": "border-box" } },
+    { name: "`.card` has `16px` padding on every side", selector: ".card", style: { "padding-top": "16px", "padding-right": "16px", "padding-bottom": "16px", "padding-left": "16px" } },
+    { name: "The top border of `.card` is `solid` and `purple`", selector: ".card", style: { "border-top-style": "solid", "border-top-color": "purple" } },
+    { name: "The bottom border of `.card` is `solid` and `purple` too", selector: ".card", style: { "border-bottom-style": "solid", "border-bottom-color": "purple" } },
+    { name: "`.card` has `10px` rounded corners", selector: ".card", style: { "border-top-left-radius": "10px" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan Card</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="card">
+      <h1>Bu Sari</h1>
+      <p>Member of the RT 05 arisan, number 12.</p>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `* {
+  box-sizing: border-box;
+}
+
+.card {
+  padding: 16px;
+  border: 2px solid purple;
+  border-radius: 10px;
+}` }}
+  reflect="If the card got `width: 300px`, how wide would it look on screen with `border-box`, and how wide without it?"
+>
+
+Make a member card for the *arisan*: an element with the class `card` holding the member's
+name and one line of details (anything you like).
+
+- The card uses `box-sizing: border-box`.
+- `16px` padding on every side.
+- A border on every side: `2px` thick, a solid line, `purple`.
+- Corners rounded by `10px`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Centered neighborhood notice"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There is a `<main>` with `max-width: 480px`", selector: "main", style: { "max-width": "480px" } },
+    { name: "`<main>` has `12px` padding top and bottom, `24px` left and right", selector: "main", style: { "padding-top": "12px", "padding-bottom": "12px", "padding-left": "24px", "padding-right": "24px" } },
+    { name: "There are two `<p>` paragraphs inside `<main>`", selector: "main p", count: 2 },
+    { name: "Paragraphs inside `<main>` have `margin-bottom: 20px`", selector: "main p", style: { "margin-bottom": "20px" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>RT Notice</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>RT 05 Notice</h1>
+      <p>Community clean-up on Sunday at 7 a.m.</p>
+      <p>Please bring your own broom and trash bags.</p>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+main p {
+  margin-bottom: 20px;
+}` }}
+  reflect="You wrote `margin: 0 auto`. Which sides get the `0`, and which get `auto`?"
+>
+
+Make a notice for the neighborhood clean-up. The content is wrapped in a `<main>` that forms a
+column in the middle of the page, with a heading and **two** paragraphs.
+
+- `<main>` is at most `480px` wide and sits in the middle of the page.
+- `<main>` has `12px` padding top and bottom and `24px` left and right.
+- Every paragraph inside `<main>` has `20px` of space below it.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="A row of category buttons"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There is a `<nav>` with four `<a>` links", selector: "nav a", count: 4 },
+    { name: "Links in `nav` are `100px` wide (needs `display: inline-block`)", selector: "nav a", style: { width: "100px" } },
+    { name: "Links in `nav` have `margin-right: 8px`", selector: "nav a", style: { "margin-right": "8px" } },
+    { name: "One link has `class=\"hidden\"`", selector: "nav a.hidden", count: 1 },
+    { name: "`.hidden` doesn't show", selector: ".hidden", style: { display: "none" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Categories</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <nav>
+      <a href="#">Food</a>
+      <a href="#">Drinks</a>
+      <a href="#">Snacks</a>
+      <a class="hidden" href="#">Promo</a>
+    </nav>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `nav a {
+  display: inline-block;
+  width: 100px;
+  margin-right: 8px;
+  padding: 8px;
+  background-color: teal;
+  color: white;
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}` }}
+  reflect="`nav a` is made of two element selectors, `.hidden` of one class. Which is stronger? Would Promo stay hidden if the `.hidden` rule came before `nav a`?"
+>
+
+Make a row of category buttons for the warung: a `<nav>` holding **four** `<a>` links.
+
+- Each link sits side by side and is `100px` wide.
+- Each link has `8px` of space on its right.
+- The `Promo` category isn't open yet: give its link the class `hidden` and hide it.
+
+</Exercise>

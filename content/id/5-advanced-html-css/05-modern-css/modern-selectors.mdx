@@ -1,0 +1,476 @@
+---
+title: Selector Modern
+slug: modern-selectors
+stage: 5
+module: CSS Modern
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Pilih elemen dengan lebih cerdas memakai :is(), :where(), :has(), :not(), :focus-visible, ::marker, dan nesting CSS.
+---
+
+# Selector Modern
+
+Di Tahap 4 kamu memilih elemen dengan nama tag (`h2`), class (`.kartu`), dan id. Itu cukup
+untuk banyak hal. Tapi ada pertanyaan yang dulu tidak bisa dijawab CSS, misalnya: "warnai
+kartu **yang punya gambar**". Dulu kamu harus menambah class `kartu-bergambar` satu per satu.
+
+Sekarang semua browser utama mendukung sekumpulan selector baru yang membuat CSS-mu lebih
+pendek dan lebih pintar. Kita bahas satu per satu.
+
+## `:is()` dan `:where()`: menyingkat daftar
+
+Daripada menulis selector yang sama berulang kali:
+
+```css
+.artikel h2,
+.artikel h3,
+.artikel h4 {
+  color: #b45309;
+}
+```
+
+kamu bisa menulis `:is()`, artinya "salah satu dari ini":
+
+```css
+.artikel :is(h2, h3, h4) {
+  color: #b45309;
+}
+```
+
+`:where()` bekerja persis sama, dengan satu beda penting: **specificity-nya nol**. Aturan di
+dalam `:where()` paling lemah, jadi mudah ditimpa aturan lain mana pun. Cocok untuk gaya dasar
+yang memang boleh ditimpa.
+
+| Selector | Artinya | Specificity |
+| --- | --- | --- |
+| `:is(h2, h3)` | Salah satu dari daftar | Ikut yang paling kuat di daftar |
+| `:where(h2, h3)` | Salah satu dari daftar | Selalu nol |
+
+## `:not()`: kecuali
+
+`:not()` memilih elemen yang **tidak** cocok dengan selector di dalamnya. Contoh klasik: garis
+pemisah di antara item daftar, kecuali item terakhir.
+
+```css
+li:not(:last-child) {
+  border-bottom: 1px solid #d1d5db;
+}
+```
+
+## `:has()`: memilih berdasarkan isinya
+
+Ini yang paling baru dan paling kuat. `.kartu:has(img)` memilih setiap `.kartu` yang **di
+dalamnya ada** `<img>`. Elemen induk dipilih berdasarkan anaknya, sesuatu yang dulu mustahil
+di CSS.
+
+Lihat bagaimana selector-selector ini bekerja di satu halaman menu:
+
+<PageTrace
+  caption="Selector modern memilih elemen berdasarkan isinya, posisinya, atau daftar pilihan, tanpa class tambahan di HTML."
+  steps={[
+    {
+      say: "Dua kartu menu: satu punya gambar, satu tidak. Belum ada CSS yang membedakan keduanya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="kartu">
+      <img src="https://placehold.co/120x48" alt="Nasi goreng" width="120" height="48">
+      <h2>Nasi goreng</h2>
+    </article>
+    <article class="kartu">
+      <h2>Es teh</h2>
+    </article>
+    <ul>
+      <li>Senin sampai Jumat</li>
+      <li>Sabtu</li>
+      <li>Minggu tutup</li>
+    </ul>
+  </body>
+</html>`,
+      css: `.kartu {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}`,
+    },
+    {
+      say: ".kartu:has(img) hanya memilih kartu yang berisi gambar. Kartu es teh tidak ikut diberi garis.",
+      css: `.kartu {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}
+
+.kartu:has(img) {
+  border: 3px solid #f59e0b;
+}`,
+    },
+    {
+      say: ":is(h2, h3) menyingkat dua selector menjadi satu. Kedua judul kartu jadi cokelat.",
+      css: `.kartu {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}
+
+.kartu:has(img) {
+  border: 3px solid #f59e0b;
+}
+
+:is(h2, h3) {
+  color: #b45309;
+}`,
+    },
+    {
+      say: "li:not(:last-child) memberi garis di bawah setiap item, kecuali yang terakhir.",
+      css: `.kartu {
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #fffbeb;
+}
+
+h2 {
+  margin: 0;
+}
+
+.kartu:has(img) {
+  border: 3px solid #f59e0b;
+}
+
+:is(h2, h3) {
+  color: #b45309;
+}
+
+li:not(:last-child) {
+  border-bottom: 1px solid #d1d5db;
+}`,
+    },
+  ]}
+/>
+
+`:has()` juga bisa melihat **keadaan** anaknya. Di formulir, `.baris:has(input:invalid)`
+memilih baris yang inputnya belum diisi dengan benar. Coba ketik nama di kolom pertama dan lihat
+barisnya berubah dari merah ke normal:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan Antar</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <form>
+      <div class="baris">
+        <label for="nama">Nama</label>
+        <input id="nama" required>
+      </div>
+      <div class="baris">
+        <label for="catatan">Catatan</label>
+        <input id="catatan">
+      </div>
+      <button>Kirim pesanan</button>
+    </form>
+    <ol>
+      <li>Isi nama</li>
+      <li>Kirim pesanan</li>
+    </ol>
+  </body>
+</html>`} css={`.baris {
+  padding: 8px;
+  margin-bottom: 8px;
+
+  &:has(input:invalid) {
+    background-color: #fee2e2;
+
+    & label {
+      color: #b91c1c;
+    }
+  }
+}
+
+button:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}
+
+li::marker {
+  color: #0f766e;
+  font-weight: bold;
+}`} />
+
+Ada tiga hal baru di style.css itu.
+
+## Nesting: aturan di dalam aturan
+
+Perhatikan `&:has(...)` dan `& label` yang ditulis **di dalam** `.baris { }`. Itu **nesting
+CSS**, sekarang didukung langsung oleh browser. `&` berarti "selector induknya", jadi:
+
+| Ditulis di dalam `.baris { }` | Sama dengan |
+| --- | --- |
+| `&:has(input:invalid) { }` | `.baris:has(input:invalid) { }` |
+| `& label { }` | `.baris label { }` |
+| `&:hover { }` | `.baris:hover { }` |
+
+Nesting membuat aturan yang saling terkait tetap berkumpul di satu tempat. Jangan terlalu
+dalam: dua atau tiga tingkat sudah cukup, lebih dari itu susah dibaca.
+
+## `:focus-visible` dan `::marker`
+
+- `:focus-visible` berlaku saat elemen difokus **dengan keyboard** (tombol Tab), bukan saat
+  diklik mouse. Jadi garis fokusnya muncul untuk orang yang butuh, tanpa mengganggu yang memakai
+  mouse. Tekan Tab di pratinjau di atas sampai tombolnya terpilih. Soal fokus kita bahas lebih
+  dalam di modul Aksesibilitas.
+- `::marker` adalah angka atau bulatan di depan `<li>`. Kamu bisa mengubah warnanya, ukurannya,
+  dan ketebalannya tanpa mengganggu teks item.
+
+<Callout type="tip">
+  Cek jawaban melihat halamanmu tanpa mouse dan tanpa keyboard, jadi `:hover` dan
+  `:focus-visible` tidak bisa dicek otomatis. Coba sendiri dengan mouse dan tombol Tab di
+  pratinjau.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Menu yang lebih pintar"
+  steps={[
+    "Di style.css, tambahkan aturan `.kartu:has(img)` dengan `border: 3px solid #f59e0b;`.",
+    "Tambahkan aturan `:is(h2, h3)` dengan `color: #b45309;`. Judul kartu (`<h2>`) dan judul jam buka (`<h3>`) ikut berubah.",
+    "Tambahkan aturan `.jam li:not(:last-child)` dengan `border-bottom: 1px solid #d1d5db;`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="kartu">
+      <img src="https://placehold.co/300x120" alt="Sepiring nasi goreng" width="300" height="120">
+      <h2>Nasi goreng</h2>
+    </article>
+    <article class="kartu">
+      <h2>Es teh manis</h2>
+    </article>
+    <article class="kartu">
+      <img src="https://placehold.co/300x120" alt="Semangkuk mie ayam" width="300" height="120">
+      <h2>Mie ayam</h2>
+    </article>
+    <h3>Jam buka</h3>
+    <ul class="jam">
+      <li>Senin sampai Jumat: 07.00 sampai 21.00</li>
+      <li>Sabtu: 08.00 sampai 22.00</li>
+      <li>Minggu: tutup</li>
+    </ul>
+  </body>
+</html>`}
+  files={{ "style.css": `.kartu {
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: #fffbeb;
+}` }}
+  checks={[
+    { name: "Kartu yang punya gambar diberi garis `3px` warna `#f59e0b`", selector: ".kartu:has(img)", count: 2, style: { "border-top-width": "3px", "border-top-color": "#f59e0b" } },
+    { name: "Kartu tanpa gambar tidak bergaris", selector: ".kartu:not(:has(img))", count: 1, style: { "border-top-width": "0px" } },
+    { name: "Judul `<h2>` berwarna `#b45309`", selector: ".kartu h2", style: { color: "#b45309" } },
+    { name: "Judul `<h3>` berwarna `#b45309`", selector: "h3", style: { color: "#b45309" } },
+    { name: "Item jam buka diberi garis bawah `1px`", selector: ".jam li:first-child", style: { "border-bottom-width": "1px" } },
+    { name: "Item terakhir tidak bergaris bawah", selector: ".jam li:last-child", style: { "border-bottom-width": "0px" } },
+  ]}
+  hints={[
+    "`.kartu:has(img)` dibaca: setiap `.kartu` yang di dalamnya ada `<img>`.",
+    "`:not(:last-child)` artinya: bukan anak terakhir. Tulis tepat setelah `li`, tanpa spasi.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article class="kartu">
+      <img src="https://placehold.co/300x120" alt="Sepiring nasi goreng" width="300" height="120">
+      <h2>Nasi goreng</h2>
+    </article>
+    <article class="kartu">
+      <h2>Es teh manis</h2>
+    </article>
+    <article class="kartu">
+      <img src="https://placehold.co/300x120" alt="Semangkuk mie ayam" width="300" height="120">
+      <h2>Mie ayam</h2>
+    </article>
+    <h3>Jam buka</h3>
+    <ul class="jam">
+      <li>Senin sampai Jumat: 07.00 sampai 21.00</li>
+      <li>Sabtu: 08.00 sampai 22.00</li>
+      <li>Minggu: tutup</li>
+    </ul>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.kartu {
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: #fffbeb;
+}
+
+.kartu:has(img) {
+  border: 3px solid #f59e0b;
+}
+
+:is(h2, h3) {
+  color: #b45309;
+}
+
+.jam li:not(:last-child) {
+  border-bottom: 1px solid #d1d5db;
+}` }}
+  reflect="Hapus `<img>` dari kartu mie ayam. Apa yang terjadi pada garisnya? Kamu tidak mengubah CSS sama sekali."
+>
+
+Bu Sari ingin kartu menu yang punya foto lebih menonjol, semua judul berwarna cokelat, dan
+daftar jam buka diberi garis pemisah. HTML-nya tidak boleh diubah: tidak ada class tambahan.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Formulir yang menegur"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan Kue</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Pesan kue Bu Rina</h1>
+    <form>
+      <div class="baris">
+        <label for="nama">Nama</label>
+        <input id="nama" required>
+      </div>
+      <div class="baris">
+        <label for="telepon">Telepon</label>
+        <input id="telepon" type="tel" value="0812345678" required>
+      </div>
+      <button>Kirim</button>
+    </form>
+  </body>
+</html>`}
+  files={{ "style.css": `.baris {
+  padding: 8px;
+  margin-bottom: 8px;
+}` }}
+  checks={[
+    { name: "Baris yang inputnya tidak valid berlatar `#fee2e2`", selector: ".baris:has(input:invalid)", count: 1, style: { "background-color": "#fee2e2" } },
+    { name: "Label di baris itu berwarna `#b91c1c`", selector: ".baris:has(input:invalid) label", style: { color: "#b91c1c" } },
+    { name: "Baris yang inputnya valid tetap tanpa latar", selector: ".baris:has(input:valid)", count: 1, style: { "background-color": "transparent" } },
+    { name: "Label di baris yang valid tetap hitam", selector: ".baris:has(input:valid) label", style: { color: "black" } },
+  ]}
+  hints={[
+    "Kolom nama `required` dan masih kosong, jadi `input:invalid` cocok dengannya.",
+    "Di dalam `.baris { }`, tulis `&:has(input:invalid) { }`. Di dalamnya lagi, `& label { }` untuk labelnya.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan Kue</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Pesan kue Bu Rina</h1>
+    <form>
+      <div class="baris">
+        <label for="nama">Nama</label>
+        <input id="nama" required>
+      </div>
+      <div class="baris">
+        <label for="telepon">Telepon</label>
+        <input id="telepon" type="tel" value="0812345678" required>
+      </div>
+      <button>Kirim</button>
+    </form>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.baris {
+  padding: 8px;
+  margin-bottom: 8px;
+
+  &:has(input:invalid) {
+    background-color: #fee2e2;
+
+    & label {
+      color: #b91c1c;
+    }
+  }
+}` }}
+  reflect="Ketik namamu di pratinjau. Barisnya langsung normal tanpa satu baris JavaScript pun. Kenapa itu bisa?"
+>
+
+Bu Rina ingin formulir pesanan yang langsung menegur: baris yang inputnya belum diisi dengan
+benar berlatar merah muda `#fee2e2` dan labelnya merah `#b91c1c`. Baris lain tetap seperti
+biasa. Tulis aturannya dengan nesting di dalam `.baris { }`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa yang dipilih oleh .kartu:has(img)?",
+      options: ["Setiap <img> di dalam .kartu", "Setiap .kartu yang berisi <img>", "Setiap .kartu yang tidak berisi <img>"],
+      answer: 1,
+      explanation: ":has() memilih elemen di depannya (.kartu) kalau di dalamnya ada yang cocok dengan isi kurung (img).",
+    },
+    {
+      question: "Apa beda :is(h2, h3) dan :where(h2, h3)?",
+      options: ["Tidak ada beda sama sekali", ":where() specificity-nya nol, jadi mudah ditimpa", ":where() hanya memilih elemen pertama"],
+      answer: 1,
+      explanation: "Keduanya memilih elemen yang sama. Bedanya, aturan di dalam :where() punya specificity nol.",
+    },
+    {
+      question: "Di dalam .kartu { }, apa arti & h2 { }?",
+      code: `.kartu {
+  & h2 {
+    color: teal;
+  }
+}`,
+      options: [".kartu h2", ".kartu.h2", "h2 .kartu"],
+      answer: 0,
+      explanation: "& diganti dengan selector induknya, jadi & h2 berarti .kartu h2: <h2> di dalam .kartu.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `:is(a, b)` menyingkat daftar selector; `:where(a, b)` sama, tapi specificity-nya nol.
+- `:not(x)` memilih yang bukan `x`, misalnya `li:not(:last-child)`.
+- `:has(x)` memilih elemen yang berisi `x`: `.kartu:has(img)`, `.baris:has(input:invalid)`.
+- `:focus-visible` untuk garis fokus keyboard, `::marker` untuk bulatan atau angka `<li>`.
+- Nesting CSS (`.kartu { & h2 { } }`) sekarang didukung langsung oleh browser; `&` berarti selector induknya.

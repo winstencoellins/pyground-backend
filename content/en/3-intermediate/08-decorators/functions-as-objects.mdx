@@ -95,6 +95,28 @@ print(lebaran_discount(15000))`} />
 `make_discount` is a "function factory". Each function it produces keeps its own `percent`
 value.
 
+<CodeTrace caption="Watch percent: each function made by make_discount keeps remembering its own percent." code={`def make_discount(percent):
+    def calculate(price):
+        return price - price * percent // 100
+    return calculate
+
+student_discount = make_discount(20)
+lebaran_discount = make_discount(50)
+print(student_discount(15000))
+print(lebaran_discount(15000))`} steps={[
+  { line: 6, say: "make_discount(20) is called, so Python steps into the function with percent = 20." },
+  { line: 2, say: "A def inside a function only creates calculate; it does not run it yet.", vars: { percent: "20" } },
+  { line: 4, say: "calculate is returned as a value, with no parentheses, so it is not called.", vars: { percent: "20" } },
+  { line: 6, say: "student_discount now points to a calculate function that carries percent = 20.", vars: { "percent": null, "student_discount.__name__": "'calculate'" } },
+  { line: 7, say: "The second call builds a brand-new calculate, this time carrying percent = 50.", vars: { "lebaran_discount.__name__": "'calculate'" } },
+  { line: 8, say: "Now student_discount is called with a price of 15000." },
+  { line: 3, say: "make_discount finished long ago, yet calculate still remembers percent = 20. That is a closure.", vars: { price: "15000", percent: "20" } },
+  { line: 8, say: "The result, 15000 - 3000 = 12000, comes back to this line and is printed.", out: "12000", vars: { "percent": null, "price": null } },
+  { line: 9, say: "Same shape of function, but this one is the version with percent 50." },
+  { line: 3, say: "This closure remembers percent = 50, not 20.", vars: { price: "15000", percent: "50" } },
+  { line: 9, say: "15000 - 7500 = 7500, so the two functions give different results.", out: "7500", vars: { "percent": null, "price": null } },
+]} />
+
 A closure can also hold state that changes. Use `nonlocal` to change a variable that belongs
 to the outer function:
 
@@ -113,16 +135,104 @@ print(warung_queue())`} />
 
 ## Exercise
 
-Write a function `make_fare(rate_per_km)` that returns a function to calculate an ojek fare
-from a distance. Then sort the list of orders by distance with `sorted` and `lambda`.
-
-<Playground initialCode={`def make_fare(rate_per_km):
+<Exercise
+  type="guided"
+  title="Ojek fare per km"
+  steps={[
+    "Inside `make_fare`, write a function `calculate(distance)` that returns `distance * rate_per_km`, then `return calculate` (no brackets).",
+    "Create `fare = make_fare(rate)`. Now `fare(3)` gives the fare for 3 km.",
+    "Sort the orders with `in_order = sorted(orders, key=lambda o: o[1])`.",
+    "Replace `print(orders)` with a loop `for name, distance in in_order:` that prints `Budi 3 km: Rp7,500`. Run it with `2500`, then click Check answer.",
+  ]}
+  starter={`def make_fare(rate_per_km):
     # TODO: create an inner function that takes a distance and returns the fare
     pass
 
+rate = int(input("Rate per km: "))
 orders = [("Ani", 7), ("Budi", 3), ("Citra", 12)]
+
+# TODO: create a fare function with make_fare(rate)
 # TODO: sort orders by distance (index 1)
-print(orders)`} />
+print(orders)
+`}
+  tests={[
+    { input: ["2500"], output: "Budi 3 km: Rp7,500\nAni 7 km: Rp17,500\nCitra 12 km: Rp30,000" },
+    { input: ["3000"], output: "Budi 3 km: Rp9,000\nAni 7 km: Rp21,000\nCitra 12 km: Rp36,000" },
+  ]}
+  hints={[
+    "The inner function still remembers `rate_per_km` after `make_fare` has finished. That's a closure.",
+    "`return calculate` returns the function. `return calculate()` runs it instead, which fails because there's no `distance` yet.",
+    "`print(f\"{name} {distance} km: Rp{fare(distance):,}\")`",
+  ]}
+  solution={`def make_fare(rate_per_km):
+    def calculate(distance):
+        return distance * rate_per_km
+    return calculate
+
+rate = int(input("Rate per km: "))
+orders = [("Ani", 7), ("Budi", 3), ("Citra", 12)]
+
+fare = make_fare(rate)
+in_order = sorted(orders, key=lambda o: o[1])
+for name, distance in in_order:
+    print(f"{name} {distance} km: Rp{fare(distance):,}")`}
+  reflect={"If there's a pricier night rate, you just write `night_fare = make_fare(4000)`. What's the advantage over writing a second function with `def`?"}
+>
+
+Write a function `make_fare(rate_per_km)` that returns a function to calculate an ojek fare
+from a distance. The program asks for the rate per km, then prints every order, sorted from
+nearest to farthest with `sorted` and `lambda`, in the format `Budi 3 km: Rp7,500`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Price by customer type"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["15000", "student"], output: "Pay: Rp12,000" },
+    { input: ["15000", "member"], output: "Pay: Rp13,500" },
+    { input: ["20000", "regular"], output: "Pay: Rp20,000" },
+    { input: ["20000", "vip"], output: "Unknown customer type" },
+  ]}
+  hints={[
+    "A dict's values can be functions: `{\"student\": lambda p: p * 80 // 100, ...}`.",
+    "Get the function with `rule = price_for.get(kind)`. If that's `None`, the type is unknown.",
+    "Call the function as usual: `rule(price)`.",
+  ]}
+  solution={`price_for = {
+    "student": lambda p: p * 80 // 100,
+    "member": lambda p: p * 90 // 100,
+    "regular": lambda p: p,
+}
+
+price = int(input("Price: "))
+kind = input("Customer type: ")
+
+rule = price_for.get(kind)
+if rule is None:
+    print("Unknown customer type")
+else:
+    print(f"Pay: Rp{rule(price):,}")`}
+  reflect={"To add a new customer type, you only add one line to the dict, with no new `elif`. What else could you store this way in your cashier app?"}
+>
+
+A photocopy shop charges different prices for each type of customer:
+
+| Type | Pays |
+| --- | --- |
+| `student` | 80% of the price |
+| `member` | 90% of the price |
+| `regular` | full price |
+
+Store the rules in a **dict whose values are functions** (`lambda` is fine), not an
+`if`/`elif` for each type. Use whole-number division `//`, for example `price * 80 // 100`.
+
+The program asks for the price and customer type, then prints `Pay: Rp12,000`. If the type
+isn't in the dict, print `Unknown customer type`.
+
+</Exercise>
 
 ## Quiz
 

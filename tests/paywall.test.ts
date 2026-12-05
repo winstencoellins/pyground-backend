@@ -46,7 +46,7 @@ describe("hasAccess boundaries", () => {
 
 describe("no paid lesson leaks", () => {
   it("covers every paid lesson in both locales (sanity)", () => {
-    expect(paidLessons().length).toBe(94);
+    expect(paidLessons().length).toBe(284);
   });
 
   for (const who of ["anonymous", "signed in without a pass"] as const) {
@@ -65,7 +65,7 @@ describe("no paid lesson leaks", () => {
         expect(text).not.toContain(snippetOf(l.source));
         expect(text).not.toContain("initialCode");
       }
-    });
+    }, 30_000); // walks every paid lesson in both locales
   }
 
   it("the course index exposes titles only, never lesson source", async () => {

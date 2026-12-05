@@ -1,0 +1,194 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-page-structure
+stage: 4
+module: Struktur Halaman
+order: 4
+isFree: true
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Struktur Halaman."
+---
+
+# Uji Kemampuan: Struktur Halaman
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri, mulai dari `<!DOCTYPE html>`.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada syarat tersembunyi: semua yang dicek tertulis di soal dan di daftar syarat.
+- Contoh jawaban baru terbuka setelah semua syarat terpenuhi, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Halaman toko kue"
+  checks={[
+    { name: "`<header>` berisi `<h1>` `Toko Kue Bu Rina`", selector: "body > header h1", count: 1, text: "Toko Kue Bu Rina" },
+    { name: "`<nav>` di dalam `<header>` berisi tiga tautan", selector: "header nav a", count: 3 },
+    { name: "Satu `<main>` berisi dua `<section>`", selector: "body > main > section", count: 2 },
+    { name: "Setiap `<section>` diawali judul `<h2>`", selector: "main > section > h2:first-child", count: 2 },
+    { name: "`<footer>` berisi `Buka Senin-Sabtu`", selector: "body > footer", count: 1, text: "Buka Senin-Sabtu" },
+    { name: "Tidak memakai `<div>`", selector: "body div", count: 0 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+  </head>
+  <body>
+    <header>
+      <h1>Toko Kue Bu Rina</h1>
+      <nav>
+        <a href="#kue">Kue</a>
+        <a href="#pesan">Pesan</a>
+        <a href="#alamat">Alamat</a>
+      </nav>
+    </header>
+    <main>
+      <section id="kue">
+        <h2>Kue Kami</h2>
+        <p>Bolu pandan, lapis legit, dan nastar.</p>
+      </section>
+      <section id="alamat">
+        <h2>Alamat</h2>
+        <p>Jl. Kenanga No. 12.</p>
+      </section>
+    </main>
+    <footer>Buka Senin-Sabtu</footer>
+  </body>
+</html>`}
+  reflect="Halamanmu tidak memakai satu pun `<div>`. Apakah ada bagian yang sulit dinamai dengan tag semantik?"
+>
+
+Bu Rina punya toko kue dan ingin halaman web yang tersusun rapi:
+
+- `<header>` berisi judul utama `Toko Kue Bu Rina` dan `<nav>` dengan **tiga tautan**.
+- Satu `<main>` berisi **dua `<section>`**, masing-masing diawali judul `<h2>`. Isinya bebas.
+- `<footer>` yang isinya hanya `Buka Senin-Sabtu`.
+- Jangan pakai `<div>` sama sekali.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Nilai ulangan kelas"
+  checks={[
+    { name: "`<caption>` berisi `Nilai Ulangan Matematika`", selector: "table > caption", count: 1, text: "Nilai Ulangan Matematika" },
+    { name: "`<thead>` punya satu baris dengan tiga `<th>`", selector: "table > thead > tr > th", count: 3 },
+    { name: "Kolom pertama berjudul `Nama`", selector: "thead th:first-child", text: "Nama" },
+    { name: "Kolom terakhir berjudul `Keterangan`", selector: "thead th:last-child", text: "Keterangan" },
+    { name: "`<tbody>` punya lima baris", selector: "table > tbody > tr", count: 5 },
+    { name: "Setiap baris data punya tiga `<td>`", selector: "tbody td", count: 15 },
+    { name: "Ada siswa dengan keterangan `Remedial`", selector: "tbody td:last-child", text: "Remedial" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Nilai Ulangan</title>
+  </head>
+  <body>
+    <table>
+      <caption>Nilai Ulangan Matematika</caption>
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Nilai</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Andi</td>
+          <td>85</td>
+          <td>Lulus</td>
+        </tr>
+        <tr>
+          <td>Bunga</td>
+          <td>92</td>
+          <td>Lulus</td>
+        </tr>
+        <tr>
+          <td>Citra</td>
+          <td>68</td>
+          <td>Remedial</td>
+        </tr>
+        <tr>
+          <td>Dimas</td>
+          <td>77</td>
+          <td>Lulus</td>
+        </tr>
+        <tr>
+          <td>Eka</td>
+          <td>74</td>
+          <td>Lulus</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>`}
+  reflect="Kalau ada siswa keenam, apa saja yang harus kamu tambahkan ke tabel?"
+>
+
+Pak guru ingin nilai ulangan ditampilkan di web kelas. Buat tabel berjudul
+`Nilai Ulangan Matematika` dengan tiga kolom: `Nama`, `Nilai`, `Keterangan`.
+
+- Judul kolom ada di `<thead>`, data di `<tbody>`.
+- Isi **lima siswa**. Nama dan nilainya bebas.
+- Keterangannya `Lulus` atau `Remedial`, dan setidaknya satu siswa `Remedial`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kotak saran kantin"
+  checks={[
+    { name: "`<form>` dikirim ke `/saran` dengan `method=\"post\"`", selector: "form", count: 1, attr: { action: "/saran", method: "post" } },
+    { name: "Isian teks `name=\"nama\"`", selector: "form input[name=\"nama\"]", count: 1, attr: { type: "text" } },
+    { name: "`<select name=\"kelas\">` dengan tiga `<option>`", selector: "form select[name=\"kelas\"] option", count: 3 },
+    { name: "`<textarea name=\"pesan\">` wajib diisi", selector: "form textarea[name=\"pesan\"][required]", count: 1 },
+    { name: "Ada `<label>` untuk isian nama (`for=\"nama\"`)", selector: "form label[for=\"nama\"]", count: 1 },
+    { name: "Isian nama punya `id=\"nama\"`", selector: "form input#nama", count: 1 },
+    { name: "Tombol `Kirim Saran` dengan `type=\"submit\"`", selector: "form button", count: 1, attr: { type: "submit" }, text: "Kirim Saran" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kotak Saran</title>
+  </head>
+  <body>
+    <h1>Kotak Saran Kantin</h1>
+    <form action="/saran" method="post">
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" name="nama">
+
+      <label for="kelas">Kelas</label>
+      <select id="kelas" name="kelas">
+        <option value="7">Kelas 7</option>
+        <option value="8">Kelas 8</option>
+        <option value="9">Kelas 9</option>
+      </select>
+
+      <label for="pesan">Saran</label>
+      <textarea id="pesan" name="pesan" required></textarea>
+
+      <button type="submit">Kirim Saran</button>
+    </form>
+  </body>
+</html>`}
+  reflect={"Di tahap Flask, server akan membaca `request.form[\"pesan\"]`. Apa yang terjadi kalau `<textarea>`-mu memakai `name=\"saran\"`?"}
+>
+
+Kantin sekolah membuka kotak saran online. Buat formulir yang dikirim ke `/saran` dengan
+`method="post"`, berisi:
+
+- isian teks bernama `nama`, dengan `<label>` yang terhubung ke isian itu,
+- pilihan `kelas` (`<select>`) dengan tiga pilihan: kelas 7, 8, dan 9,
+- `<textarea>` bernama `pesan` yang **wajib** diisi,
+- tombol kirim bertuliskan `Kirim Saran`.
+
+Pakai nama-nama isian persis seperti di atas, karena server mencari isian dengan nama itu.
+
+</Exercise>

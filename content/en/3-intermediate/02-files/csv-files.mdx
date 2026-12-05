@@ -92,6 +92,25 @@ with open("scores.csv", encoding="utf-8") as f:
 The code is easier to read: `student["score"]` says exactly what it means, and it stays
 correct even if the column order in the file changes.
 
+<CodeTrace caption="Watch student on each pass: every value is a string until int() turns it into a number." code={`import csv
+
+with open("scores.csv", "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows([["name", "score"], ["Budi", 85], ["Ani", 92]])
+
+with open("scores.csv", encoding="utf-8") as f:
+    for student in csv.DictReader(f):
+        score = int(student["score"])
+        print(student["name"], score)`} steps={[
+  { line: 1, say: "We import the csv module so we don't have to deal with commas and lines ourselves." },
+  { line: 4, say: "writerows() writes three rows: the header row, then two data rows." },
+  { line: 7, say: "DictReader uses the header row as keys, so Budi's row becomes a dict. Notice 85 comes back as the string '85'.", vars: { student: "{'name': 'Budi', 'score': '85'}" } },
+  { line: 8, say: "int() turns '85' into the number 85 so we can do math with it.", vars: { score: "85" } },
+  { line: 9, say: "Columns are picked by name, not by position.", out: "Budi 85" },
+  { line: 7, say: "The next pass takes Ani's row.", vars: { student: "{'name': 'Ani', 'score': '92'}" } },
+  { line: 8, say: "Again the string '92' becomes a number.", vars: { score: "92" } },
+  { line: 9, say: "The last row is printed, and the loop ends because there are no rows left.", out: "Ani 92" },
+]} />
+
 ## A warung sales report
 
 Now let's put it all together. Pak Dodi's warung records daily sales in a CSV. We compute the
@@ -151,6 +170,123 @@ with open("expenses.csv", encoding="utf-8") as f:
         pass
 
 print("Total food: Rp", total_food)`} />
+
+<Exercise
+  type="guided"
+  title="Fix the pass list"
+  files={{ "scores.csv": `name,score
+Budi,85
+Ani,92
+Citra,78
+Dodi,64
+Eka,100` }}
+  solutionFiles={{ "scores.csv": `name,score
+Budi,85
+Ani,92
+Citra,78
+Dodi,64
+Eka,100` }}
+  steps={[
+    "Click Run and type `80`. Eka, who scored 100, doesn't pass! `str(pass_mark)` makes it a comparison between strings, and strings are compared character by character: `\"1\"` comes before `\"8\"`, so `\"100\" >= \"80\"` is `False`.",
+    "Remember, everything in a CSV is read as a string. Compare numbers instead: convert `row[\"score\"]` with `int()` and compare it with `pass_mark` directly.",
+    "Run it again. Now `Passed` is always 1. Look at the indentation of the line `passed += 1`: it has to sit inside the `if`.",
+    "Run it once more with the input `80`, then click Check answer.",
+  ]}
+  starter={`import csv
+
+pass_mark = int(input("Pass mark: "))
+passed = 0
+with open("scores.csv", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        if row["score"] >= str(pass_mark):
+            print(row["name"], "passed")
+    passed += 1
+
+print("Passed:", passed)
+`}
+  tests={[
+    { input: ["80"], output: "Budi passed\nAni passed\nEka passed\nPassed: 3" },
+    { input: ["60"], output: "Budi passed\nAni passed\nCitra passed\nDodi passed\nEka passed\nPassed: 5" },
+    { input: ["95"], output: "Eka passed\nPassed: 1" },
+  ]}
+  hints={[
+    "`row[\"score\"]` holds `\"85\"`, not `85`.",
+    "Write `if int(row[\"score\"]) >= pass_mark:`, then move `passed += 1` in line with the `print` above it.",
+  ]}
+  solution={`import csv
+
+pass_mark = int(input("Pass mark: "))
+passed = 0
+with open("scores.csv", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        if int(row["score"]) >= pass_mark:
+            print(row["name"], "passed")
+            passed += 1
+
+print("Passed:", passed)`}
+  reflect={"If the teacher adds a `class` column in the middle of the file, is your program still right? Why does `DictReader` keep it safe?"}
+>
+
+The homeroom teacher keeps exam scores in `scores.csv` (see its tab). The program below asks for
+the pass mark, then prints the students who passed and how many there are. But the results are wrong. Find
+the mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Sales of one product"
+  files={{ "sales.csv": `date,product,quantity,price
+2024-07-01,kopi,12,5000
+2024-07-01,es teh,8,4000
+2024-07-02,kopi,15,5000
+2024-07-02,instant noodles,10,3500` }}
+  solutionFiles={{ "sales.csv": `date,product,quantity,price
+2024-07-01,kopi,12,5000
+2024-07-01,es teh,8,4000
+2024-07-02,kopi,15,5000
+2024-07-02,instant noodles,10,3500` }}
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["kopi"], output: "kopi sold 27, revenue Rp135000" },
+    { input: ["  Es Teh "], output: "es teh sold 8, revenue Rp32000" },
+    { input: ["bakso"], output: "bakso is not in the records" },
+  ]}
+  hints={[
+    "Read with `csv.DictReader`, then add up only the rows whose `product` column matches the input.",
+    "Tidy the input with `strip().lower()` so `  Es Teh ` counts as `es teh`.",
+    "If the quantity sold is still 0 after the loop, the product isn't in the records.",
+  ]}
+  solution={`import csv
+
+wanted = input("Product: ").strip().lower()
+sold = 0
+revenue = 0
+with open("sales.csv", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        if row["product"] == wanted:
+            sold += int(row["quantity"])
+            revenue += int(row["quantity"]) * int(row["price"])
+
+if sold == 0:
+    print(wanted, "is not in the records")
+else:
+    print(f"{wanted} sold {sold}, revenue Rp{revenue}")`}
+  reflect={"Your program opens the file once per product. If Pak Dodi wants a report for every product at once, which data structure fits better?"}
+>
+
+Pak Dodi's warung records its sales in `sales.csv` (see its tab). Write a program that asks for a
+product name, then prints how many were sold and the revenue across all dates, in the format:
+
+```
+kopi sold 27, revenue Rp135000
+```
+
+If the product isn't in the file, print `bakso is not in the records` (with the product name that
+was typed). Pak Dodi sometimes types in capitals or with extra spaces.
+
+</Exercise>
 
 ## Quiz
 

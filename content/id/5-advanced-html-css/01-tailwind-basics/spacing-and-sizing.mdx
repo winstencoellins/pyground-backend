@@ -1,0 +1,352 @@
+---
+title: Jarak dan Ukuran
+slug: spacing-and-sizing
+stage: 5
+module: Dasar Tailwind
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Atur padding, margin, lebar, dan tinggi dengan skala spasi Tailwind, lalu tengahkan kartu dengan mx-auto.
+---
+
+# Jarak dan Ukuran
+
+Di Tahap 4 kamu belajar *box model*: padding di dalam kotak, margin di luarnya, lalu `width` dan
+`max-width` untuk ukurannya. Semua itu tetap berlaku di Tailwind. Bedanya, kamu tidak lagi
+mengetik `padding: 24px`, tapi memilih angka dari sebuah **skala**.
+
+## Skala spasi
+
+Tailwind punya satu satuan dasar: **0.25rem** (4px). Angka di belakang class adalah kelipatannya.
+
+| Class | Hitungan | Hasil |
+| --- | --- | --- |
+| `p-1` | 1 x 0.25rem | 0.25rem (4px) |
+| `p-2` | 2 x 0.25rem | 0.5rem (8px) |
+| `p-4` | 4 x 0.25rem | 1rem (16px) |
+| `p-6` | 6 x 0.25rem | 1.5rem (24px) |
+| `p-8` | 8 x 0.25rem | 2rem (32px) |
+| `p-12` | 12 x 0.25rem | 3rem (48px) |
+
+Cukup ingat satu rumus: **angka dibagi 4 = rem**. Jadi `p-8` adalah 2rem dan `m-3` adalah 0.75rem.
+
+Kenapa skala lebih baik daripada angka bebas? Tanpa skala, satu kartu memakai `padding: 15px`,
+kartu lain `17px`, tombol `14px`. Bedanya hampir tak terlihat, tapi halamannya terasa tidak
+rapi. Dengan skala, seluruh tim memilih dari angka yang sama, jadi jaraknya selalu serasi.
+
+## Padding dan margin per sisi
+
+Huruf setelah `p` atau `m` memilih sisinya:
+
+| Class | CSS | Sisi |
+| --- | --- | --- |
+| `p-4` | `padding: 1rem` | Keempat sisi |
+| `px-4` | `padding-left` dan `padding-right` | Kiri dan kanan (sumbu x) |
+| `py-2` | `padding-top` dan `padding-bottom` | Atas dan bawah (sumbu y) |
+| `pt-4`, `pr-4`, `pb-4`, `pl-4` | satu sisi | *top*, *right*, *bottom*, *left* |
+| `m-4`, `mt-8`, `mb-2` | `margin` | Sama polanya, untuk margin |
+| `mx-auto` | `margin-left: auto; margin-right: auto` | Menengahkan kotak |
+
+`mx-auto` sama dengan trik `margin: 0 auto` di Tahap 4: kotak baru bisa ditengahkan kalau
+lebarnya lebih kecil dari layar. Jadi pasangkan dengan class lebar, misalnya `max-w-md`.
+
+Ada juga `space-y-4`: ditulis di kotak **pembungkus**, ia memberi jarak 1rem di antara
+elemen-elemen di dalamnya, tanpa perlu memberi margin satu per satu.
+
+## Lebar dan tinggi
+
+| Class | CSS | Catatan |
+| --- | --- | --- |
+| `w-64` | `width: 16rem` | Pakai skala spasi yang sama |
+| `w-full` | `width: 100%` | Selebar pembungkusnya |
+| `w-1/2` | `width: 50%` | Pecahan: `w-1/3`, `w-2/3`, `w-3/4` |
+| `h-32` | `height: 8rem` | Tinggi |
+| `size-12` | `width` dan `height` 3rem | Persegi, cocok untuk ikon atau foto profil |
+| `max-w-sm` | `max-width: 24rem` | `md` 28rem, `lg` 32rem, `xl` 36rem, `2xl` 42rem |
+
+Untuk kartu dan teks, `max-w-` biasanya lebih tepat daripada `w-`: di layar lebar kotaknya tidak
+melebar tanpa batas, dan di layar HP ia tetap mengecil mengikuti layar.
+
+Perhatikan sebuah kartu kos ditata langkah demi langkah:
+
+<PageTrace
+  caption="Padding, lebar maksimum, mx-auto, dan space-y mengubah kotak yang menempel di tepi menjadi kartu yang rapi di tengah."
+  steps={[
+    {
+      say: "Kartu berlatar krem, tapi teksnya menempel di tepi dan kotaknya selebar layar.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100">
+      <h2 class="text-2xl font-bold">Kamar 3</h2>
+      <p>Kamar mandi dalam, sudah termasuk listrik.</p>
+      <p>Rp850.000 per bulan</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "p-6 memberi padding 1.5rem di keempat sisi. Teksnya kini punya ruang bernapas.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6">
+      <h2 class="text-2xl font-bold">Kamar 3</h2>
+      <p>Kamar mandi dalam, sudah termasuk listrik.</p>
+      <p>Rp850.000 per bulan</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "max-w-sm membatasi lebarnya 24rem. Kotaknya mengecil, tapi masih menempel di kiri.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-sm">
+      <h2 class="text-2xl font-bold">Kamar 3</h2>
+      <p>Kamar mandi dalam, sudah termasuk listrik.</p>
+      <p>Rp850.000 per bulan</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "mx-auto membagi sisa ruang kiri dan kanan sama rata, jadi kartunya di tengah. mt-8 memberi jarak 2rem dari atas.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-sm mx-auto mt-8">
+      <h2 class="text-2xl font-bold">Kamar 3</h2>
+      <p>Kamar mandi dalam, sudah termasuk listrik.</p>
+      <p>Rp850.000 per bulan</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "space-y-2 di pembungkus memberi jarak 0.5rem di antara judul dan setiap paragraf.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-sm mx-auto mt-8 space-y-2">
+      <h2 class="text-2xl font-bold">Kamar 3</h2>
+      <p>Kamar mandi dalam, sudah termasuk listrik.</p>
+      <p>Rp850.000 per bulan</p>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Nilai di luar skala
+
+Kadang desainmu butuh angka yang tidak ada di skala, misalnya spanduk yang harus tepat 350px.
+Tulis nilainya di dalam kurung siku: `w-[350px]`. Ini disebut **nilai arbitrer**. Pakai
+secukupnya: kalau semua elemen memakai kurung siku, kamu kehilangan manfaat skala tadi.
+
+Ubah angka-angka di editor ini. Coba `size-12` menjadi `size-20`, `w-1/2` menjadi `w-3/4`, dan
+`py-2` menjadi `py-6`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Ukuran</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 space-y-4">
+    <div class="size-12 bg-teal-600 rounded-lg"></div>
+    <div class="w-1/2 bg-teal-200 p-2">Setengah lebar</div>
+    <div class="w-[350px] bg-amber-200 p-2">Tepat 350px</div>
+    <p class="bg-rose-100 px-4 py-2">px-4 py-2: lebih lebar ke samping</p>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Ragu angka mana yang dipakai? Mulai dari `2`, `4`, `6`, atau `8`. Empat angka itu sudah cukup
+  untuk sebagian besar halaman, dan halamanmu otomatis terlihat konsisten.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Kartu menu di tengah"
+  steps={[
+    "Beri `<div>` class `p-6` supaya teksnya tidak menempel di tepi.",
+    "Tambahkan `max-w-md mx-auto` supaya kartunya selebar maksimal 28rem dan berada di tengah.",
+    "Tambahkan `mt-8` untuk jarak 2rem dari atas.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100">
+      <h2 class="text-2xl font-bold">Menu Hari Ini</h2>
+      <p>Nasi goreng, soto ayam, dan es teh manis.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<div>` punya padding `p-6` (1.5rem)", selector: "div", style: { "padding-top": "1.5rem", "padding-left": "1.5rem" } },
+    { name: "Lebar maksimum `<div>` adalah `max-w-md` (28rem)", selector: "div", style: { "max-width": "var(--container-md)" } },
+    { name: "`<div>` di tengah (`mx-auto`)", selector: "div", style: { "margin-left": "auto", "margin-right": "auto" } },
+    { name: "`<div>` berjarak 2rem dari atas (`mt-8`)", selector: "div", style: { "margin-top": "2rem" } },
+  ]}
+  hints={[
+    "Semua class ditulis di atribut `class` yang sama, dipisah spasi: `class=\"bg-amber-100 p-6 ...\"`.",
+    "`mx-auto` hanya terlihat bekerja kalau kotaknya lebih sempit dari layar, karena itu ia berpasangan dengan `max-w-md`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-md mx-auto mt-8">
+      <h2 class="text-2xl font-bold">Menu Hari Ini</h2>
+      <p>Nasi goreng, soto ayam, dan es teh manis.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="Coba hapus `max-w-md` dari jawabanmu. Kenapa kartunya tidak lagi terlihat di tengah, padahal `mx-auto` masih ada?"
+>
+
+Kartu menu Bu Sari masih menempel di pojok kiri atas dan selebar layar. Beri ia ruang di dalam,
+batasi lebarnya, dan letakkan di tengah.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Papan menu kantin"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kantin Sekolah</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <main class="bg-teal-50">
+      <div class="bg-teal-600"></div>
+      <h1 class="text-3xl font-bold">Kantin Sekolah</h1>
+      <p class="bg-white">Soto ayam Rp12.000</p>
+      <p class="bg-white">Es jeruk Rp5.000</p>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<main>` selebar maksimal 32rem (`max-w-lg`)", selector: "main", style: { "max-width": "var(--container-lg)" } },
+    { name: "`<main>` di tengah", selector: "main", style: { "margin-left": "auto", "margin-right": "auto" } },
+    { name: "`<main>` punya padding 2rem", selector: "main", style: { "padding-top": "2rem", "padding-left": "2rem" } },
+    { name: "Logo `<div>` berukuran 4rem x 4rem", selector: "main > div", style: { width: "4rem", height: "4rem" } },
+    { name: "Setiap `<p>` punya padding 1rem kiri-kanan dan 0.5rem atas-bawah", selector: "main > p", style: { "padding-left": "1rem", "padding-right": "1rem", "padding-top": "0.5rem", "padding-bottom": "0.5rem" } },
+    { name: "Ada jarak 1rem di antara isi `<main>` (`space-y-4`)", selector: "main > h1", style: { "margin-bottom": "1rem" } },
+  ]}
+  hints={[
+    "Ingat rumusnya: angka dibagi 4 = rem. 2rem berarti `8`, 1rem berarti `4`, 0.5rem berarti `2`.",
+    "Persegi 4rem bisa ditulis `size-16`. Padding kiri-kanan dan atas-bawah memakai `px-` dan `py-`.",
+    "`space-y-4` ditulis di `<main>`, bukan di setiap anak.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kantin Sekolah</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <main class="bg-teal-50 max-w-lg mx-auto p-8 space-y-4">
+      <div class="bg-teal-600 size-16"></div>
+      <h1 class="text-3xl font-bold">Kantin Sekolah</h1>
+      <p class="bg-white px-4 py-2">Soto ayam Rp12.000</p>
+      <p class="bg-white px-4 py-2">Es jeruk Rp5.000</p>
+    </main>
+  </body>
+</html>`}
+  reflect="Kamu memakai `space-y-4` sekali di `<main>`. Berapa class margin yang harus kamu tulis kalau tanpa `space-y-4`?"
+>
+
+Rapikan papan menu kantin hanya dengan class jarak dan ukuran (warnanya sudah ada):
+
+- `<main>` selebar maksimal 32rem, berada di tengah, dengan padding 2rem.
+- Kotak logo `<div>` berbentuk persegi 4rem.
+- Setiap menu `<p>` punya padding 1rem di kiri-kanan dan 0.5rem di atas-bawah.
+- Ada jarak 1rem di antara semua isi `<main>`, ditulis sekali di `<main>`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Berapa padding yang dihasilkan p-6?",
+      options: ["6px", "1.5rem (24px)", "6rem"],
+      answer: 1,
+      explanation: "6 x 0.25rem = 1.5rem, yaitu 24px kalau ukuran dasar 16px.",
+    },
+    {
+      question: "Kamu menulis mx-auto di sebuah <div> tanpa class lebar, tapi kotaknya tidak terlihat di tengah. Kenapa?",
+      options: ["mx-auto hanya untuk teks", "Kotaknya selebar layar, jadi tidak ada sisa ruang untuk dibagi", "Harus memakai my-auto"],
+      answer: 1,
+      explanation: "mx-auto membagi sisa ruang kiri dan kanan. Batasi dulu lebarnya, misalnya dengan max-w-md.",
+    },
+    {
+      question: "Class mana yang memberi padding hanya di kiri dan kanan?",
+      options: ["py-4", "px-4", "pl-4"],
+      answer: 1,
+      explanation: "x adalah sumbu mendatar (kiri dan kanan). py untuk atas-bawah, pl hanya kiri.",
+    },
+    {
+      question: "Apa arti w-[350px]?",
+      options: ["Lebar tepat 350px, di luar skala", "Lebar 350 x 0.25rem", "Lebar maksimum 350px"],
+      answer: 0,
+      explanation: "Kurung siku berisi nilai arbitrer: CSS-nya persis width: 350px.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Skala spasi Tailwind berlangkah 0.25rem: **angka dibagi 4 = rem** (`p-4` = 1rem).
+- `p-`/`m-` untuk semua sisi, `px-`/`py-` per sumbu, `pt-`/`mb-` dan sejenisnya per sisi.
+- `mx-auto` menengahkan kotak yang lebarnya dibatasi, misalnya dengan `max-w-md`.
+- `space-y-4` di pembungkus memberi jarak di antara anak-anaknya.
+- `w-full`, `w-1/2`, `h-32`, `size-12`, dan `max-w-sm` sampai `max-w-2xl` mengatur ukuran.
+- Nilai di luar skala ditulis dalam kurung siku, misalnya `w-[350px]`. Pakai secukupnya.

@@ -1,0 +1,376 @@
+---
+title: Gambar Responsif
+slug: responsive-images
+stage: 5
+module: HTML Siap Produksi
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Pasang gambar dengan alt, width, height, loading lazy, srcset, sizes, dan picture supaya halaman cepat dan tidak melompat-lompat.
+---
+
+# Gambar Responsif
+
+Gambar biasanya bagian terberat sebuah halaman. Foto nasi goreng dari kamera ponsel bisa
+berukuran beberapa megabyte, padahal di layar ponsel ia hanya tampil selebar 400-an piksel.
+Pengunjung yang memakai kuota harus mengunduh semuanya.
+
+Di pelajaran ini kamu belajar atribut-atribut `<img>` yang dipakai di halaman sungguhan: supaya
+gambar bisa dibaca semua orang, tidak membuat halaman melompat, dan tidak memboroskan kuota.
+
+<Callout type="info">
+  Di playground tidak ada file gambar, jadi `nasi-goreng.jpg` dan kawan-kawan gagal dimuat dan
+  yang tampil adalah teks `alt`-nya. Itu justru berguna: kamu melihat persis apa yang dilihat
+  pengunjung saat gambarnya gagal dimuat.
+</Callout>
+
+## `alt`: selalu
+
+Setiap `<img>` wajib punya `alt`. Isinya menggambarkan gambar untuk orang yang tidak bisa
+melihatnya: pengguna *screen reader*, koneksi yang putus, juga mesin pencari.
+
+```html
+<img src="nasi-goreng.jpg" alt="Nasi goreng dengan telur mata sapi dan kerupuk">
+```
+
+Gambar yang hanya hiasan diberi `alt=""` (kosong), supaya *screen reader* melewatinya. Cara
+menulis `alt` yang baik kita bahas lebih dalam di modul Aksesibilitas.
+
+## `width` dan `height`: cegah halaman melompat
+
+Pernah membaca artikel di ponsel, lalu tiba-tiba teksnya turun karena gambar di atasnya baru
+selesai dimuat? Itu disebut **layout shift**. Penyebabnya: browser belum tahu ukuran gambar, jadi
+ia tidak menyisakan tempat.
+
+Tulis ukuran asli gambar (dalam piksel, tanpa `px`) di atribut `width` dan `height`:
+
+```html
+<img src="nasi-goreng.jpg" alt="Nasi goreng" width="800" height="600" class="w-full h-auto">
+```
+
+Browser memakai dua angka itu untuk menghitung **perbandingan** lebar dan tinggi (di sini 4:3),
+lalu menyisakan tempat yang pas bahkan sebelum gambarnya datang. Ukuran tampilnya tetap diatur
+CSS: `w-full h-auto` membuat gambar selebar wadahnya dengan perbandingan yang sama.
+
+<Callout type="tip">
+  Preflight Tailwind sudah memberi setiap `<img>` gaya `max-width: 100%` dan `height: auto`,
+  jadi gambar tidak pernah lebih lebar dari wadahnya. Atribut `width`/`height` tetap perlu, karena
+  merekalah yang memberi tahu perbandingannya.
+</Callout>
+
+## `loading="lazy"` dan `decoding="async"`
+
+```html
+<img src="soto.jpg" alt="Soto ayam" width="800" height="600" loading="lazy" decoding="async">
+```
+
+- `loading="lazy"` menunda unduhan sampai gambar hampir terlihat saat pengunjung menggulir. Gambar
+  di bagian bawah halaman tidak diunduh kalau pengunjung tidak pernah sampai ke sana.
+- **Jangan** pasang `lazy` di gambar besar pertama yang langsung terlihat (misalnya foto utama di
+  atas). Gambar itu justru harus dimuat secepat mungkin.
+- `decoding="async"` mengizinkan browser mengolah gambar tanpa menahan tampilan bagian lain.
+  Efeknya kecil, tapi tidak ada ruginya.
+
+Perhatikan bagaimana atribut-atribut itu ditambahkan satu per satu:
+
+<PageTrace
+  caption="alt, width, height, dan loading lazy mengubah gambar polos menjadi gambar yang siap produksi."
+  steps={[
+    {
+      say: "Dua gambar tanpa atribut apa pun. Filenya gagal dimuat, jadi hanya ikon kecil yang tampil. Pengunjung tidak tahu ini gambar apa.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Menu Hari Ini</h1>
+    <img src="nasi-goreng.jpg">
+    <p>Nasi goreng spesial, Rp15.000.</p>
+    <img src="soto.jpg">
+    <p>Soto ayam kampung, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "alt menggambarkan isinya. Saat gambar gagal dimuat, teks inilah yang tampil dan dibaca screen reader.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Menu Hari Ini</h1>
+    <img src="nasi-goreng.jpg" alt="Nasi goreng dengan telur mata sapi">
+    <p>Nasi goreng spesial, Rp15.000.</p>
+    <img src="soto.jpg" alt="Semangkuk soto ayam kampung">
+    <p>Soto ayam kampung, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "width dan height (800 x 600) memberi perbandingan 4:3. Browser langsung menyisakan kotak yang pas, jadi teks di bawahnya tidak akan melompat. Latar amber hanya untuk memperlihatkan kotaknya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Menu Hari Ini</h1>
+    <img src="nasi-goreng.jpg" alt="Nasi goreng dengan telur mata sapi" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Nasi goreng spesial, Rp15.000.</p>
+    <img src="soto.jpg" alt="Semangkuk soto ayam kampung" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Soto ayam kampung, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Gambar kedua ada di bawah, jadi diberi loading lazy dan decoding async. Gambar pertama langsung terlihat, jadi tetap dimuat secepatnya. Tampilannya sama, tapi unduhannya lebih hemat.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Menu Hari Ini</h1>
+    <img src="nasi-goreng.jpg" alt="Nasi goreng dengan telur mata sapi" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Nasi goreng spesial, Rp15.000.</p>
+    <img src="soto.jpg" alt="Semangkuk soto ayam kampung" width="800" height="600" loading="lazy" decoding="async" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Soto ayam kampung, Rp12.000.</p>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## `srcset` dan `sizes`: ukuran yang pas untuk setiap layar
+
+Ponsel tidak butuh foto selebar 1200 piksel. Simpan gambarnya dalam beberapa ukuran, lalu biarkan
+browser memilih:
+
+```html
+<img
+  src="nasi-goreng-800.jpg"
+  srcset="nasi-goreng-400.jpg 400w, nasi-goreng-800.jpg 800w, nasi-goreng-1200.jpg 1200w"
+  sizes="(min-width: 48rem) 50vw, 100vw"
+  alt="Nasi goreng dengan telur mata sapi"
+  width="800" height="600">
+```
+
+- `srcset` adalah daftar file beserta **lebar aslinya**. Huruf `w` berarti lebar dalam piksel:
+  `400w` = file ini selebar 400 piksel.
+- `sizes` memberi tahu seberapa lebar gambar akan **tampil**: di layar minimal 48rem, setengah
+  layar (`50vw`); selain itu, selebar layar (`100vw`).
+- Dari dua informasi itu, browser memilih file terkecil yang masih tajam. Ia juga menghitung
+  kepadatan piksel layar: ponsel dengan layar tajam bisa memilih file yang lebih besar.
+- `src` tetap ditulis sebagai cadangan untuk browser yang sangat lama.
+
+## `<picture>`: format yang lebih ringan
+
+Format **WebP** (dan yang lebih baru, **AVIF**) biasanya jauh lebih kecil daripada JPG untuk
+kualitas yang mirip. Dengan `<picture>`, browser memakai format pertama yang ia dukung:
+
+```html
+<picture>
+  <source type="image/webp" srcset="nasi-goreng-400.webp 400w, nasi-goreng-800.webp 800w" sizes="100vw">
+  <img src="nasi-goreng-800.jpg" alt="Nasi goreng dengan telur mata sapi" width="800" height="600">
+</picture>
+```
+
+Urutannya penting: `<source>` dulu, `<img>` paling akhir. `<img>` tetap wajib: dialah yang tampil
+di halaman, dan `alt`, `width`, `height`, serta `class` ditulis di sana, bukan di `<picture>`.
+
+Ubah halaman ini: hapus `width` dan `height` dari gambar pertama, lalu perhatikan kotaknya hilang
+dan paragraf di bawahnya naik. Itulah yang terjadi di halaman sungguhan sebelum gambarnya datang:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Galeri | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Galeri Warung</h1>
+    <picture>
+      <source type="image/webp" srcset="warung-400.webp 400w, warung-800.webp 800w" sizes="100vw">
+      <img src="warung-800.jpg" alt="Bagian depan Warung Bu Sari" width="800" height="450" class="w-full h-auto bg-teal-100 rounded-lg">
+    </picture>
+    <p>Warung kami buka sejak 2010 di Jalan Melati.</p>
+    <img src="es-teh.jpg" alt="Segelas es teh manis" width="600" height="600" loading="lazy" decoding="async" class="w-1/2 h-auto bg-amber-100 rounded-lg">
+  </body>
+</html>`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Gambar menu yang sopan"
+  steps={[
+    "Beri ketiga `<img>` atribut `alt` yang menggambarkan isinya.",
+    "Beri ketiga `<img>` atribut `width=\"800\"` dan `height=\"600\"`.",
+    "Beri dua gambar terakhir (`soto.jpg` dan `es-teh.jpg`) atribut `loading=\"lazy\"` dan `decoding=\"async\"`. Gambar pertama jangan.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Menu Hari Ini</h1>
+    <img src="nasi-goreng.jpg" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Nasi goreng spesial, Rp15.000.</p>
+    <img src="soto.jpg" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Soto ayam kampung, Rp12.000.</p>
+    <img src="es-teh.jpg" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Es teh manis, Rp4.000.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "Ketiga `<img>` punya `alt` yang tidak kosong", selector: "img[alt]:not([alt=\"\"])", count: 3 },
+    { name: "Ketiga `<img>` punya `width=\"800\"` dan `height=\"600\"`", selector: "img[width=\"800\"][height=\"600\"]", count: 3 },
+    { name: "Tepat dua `<img>` memakai `loading=\"lazy\"`", selector: "img[loading=\"lazy\"]", count: 2 },
+    { name: "Gambar pertama (`nasi-goreng.jpg`) tidak lazy", selector: "img[src=\"nasi-goreng.jpg\"]:not([loading=\"lazy\"])", count: 1 },
+    { name: "`soto.jpg` dan `es-teh.jpg` memakai `decoding=\"async\"`", selector: "img[decoding=\"async\"]:is([src=\"soto.jpg\"], [src=\"es-teh.jpg\"])", count: 2 },
+  ]}
+  hints={[
+    "Atribut ditulis di dalam tag pembuka, dipisah spasi: `<img src=\"soto.jpg\" alt=\"...\" width=\"800\" height=\"600\" ...>`.",
+    "`width` dan `height` ditulis tanpa `px`: `width=\"800\"`, bukan `width=\"800px\"`.",
+    "Foto nasi goreng langsung terlihat di atas, jadi ia harus dimuat secepatnya. Hanya dua foto di bawahnya yang lazy.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-md mx-auto space-y-3">
+    <h1 class="text-2xl font-bold">Menu Hari Ini</h1>
+    <img src="nasi-goreng.jpg" alt="Nasi goreng dengan telur mata sapi" width="800" height="600" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Nasi goreng spesial, Rp15.000.</p>
+    <img src="soto.jpg" alt="Semangkuk soto ayam kampung" width="800" height="600" loading="lazy" decoding="async" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Soto ayam kampung, Rp12.000.</p>
+    <img src="es-teh.jpg" alt="Segelas es teh manis" width="800" height="600" loading="lazy" decoding="async" class="w-full h-auto bg-amber-100 rounded-lg">
+    <p>Es teh manis, Rp4.000.</p>
+  </body>
+</html>`}
+  reflect="Bandingkan tampilan sebelum dan sesudah. Kenapa kotak amber baru muncul setelah kamu menulis `width` dan `height`, padahal class `w-full` sudah ada sejak awal?"
+>
+
+Tiga foto menu Bu Sari belum punya `alt`, belum punya ukuran, dan semuanya diunduh sekaligus.
+Perbaiki atribut-atributnya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Foto utama Kos Melati"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kamar 3 | Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-2xl mx-auto space-y-3">
+    <h1 class="text-3xl font-bold">Kamar 3</h1>
+    <img src="kamar-800.jpg" class="w-full h-auto bg-teal-100 rounded-lg">
+    <p>Kamar mandi dalam, dekat kampus, Rp850.000 per bulan.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "Foto ada di dalam `<picture>`", selector: "picture > img", count: 1 },
+    { name: "`<picture>` punya `<source type=\"image/webp\">` dengan `srcset`, sebelum `<img>`", selector: "picture > source[type=\"image/webp\"][srcset] ~ img" },
+    { name: "`<img>` punya `srcset` dengan file `400w`, `800w`, dan `1200w`", selector: "picture > img[srcset*=\"400w\"][srcset*=\"800w\"][srcset*=\"1200w\"]" },
+    { name: "`<img>` punya `sizes`", selector: "picture > img[sizes]:not([sizes=\"\"])" },
+    { name: "`<img>` punya `alt`, `width=\"1200\"`, dan `height=\"800\"`", selector: "picture > img[alt]:not([alt=\"\"])", attr: { width: "1200", height: "800" } },
+    { name: "Foto utama tidak lazy", selector: "img[loading=\"lazy\"]", count: 0 },
+  ]}
+  hints={[
+    "Bungkus `<img>` dengan `<picture>`, lalu tulis `<source type=\"image/webp\" srcset=\"...\">` di atasnya, di dalam `<picture>`.",
+    "Format `srcset`: nama file, spasi, lebarnya dengan huruf `w`, lalu koma. Misalnya `kamar-400.jpg 400w, kamar-800.jpg 800w, kamar-1200.jpg 1200w`.",
+    "`sizes=\"100vw\"` sudah cukup kalau foto selalu selebar layar. Ini foto pertama yang langsung terlihat, jadi jangan diberi `loading=\"lazy\"`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kamar 3 | Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 max-w-2xl mx-auto space-y-3">
+    <h1 class="text-3xl font-bold">Kamar 3</h1>
+    <picture>
+      <source type="image/webp" srcset="kamar-400.webp 400w, kamar-800.webp 800w, kamar-1200.webp 1200w" sizes="(min-width: 42rem) 42rem, 100vw">
+      <img src="kamar-800.jpg" srcset="kamar-400.jpg 400w, kamar-800.jpg 800w, kamar-1200.jpg 1200w" sizes="(min-width: 42rem) 42rem, 100vw" alt="Kamar kos dengan kasur, lemari, dan jendela besar" width="1200" height="800" class="w-full h-auto bg-teal-100 rounded-lg">
+    </picture>
+    <p>Kamar mandi dalam, dekat kampus, Rp850.000 per bulan.</p>
+  </body>
+</html>`}
+  reflect={"Foto aslinya 1200 x 800 piksel. Di ponsel selebar 400 piksel, berapa kali lebih lebar file yang diunduh kalau kamu hanya menulis `src=\"kamar-1200.jpg\"` tanpa `srcset`?"}
+>
+
+Foto kamar Kos Melati tersedia dalam tiga ukuran (`kamar-400`, `kamar-800`, `kamar-1200`), masing-masing
+dalam format `.jpg` dan `.webp`. Ukuran aslinya 1200 x 800 piksel. Pasang foto itu dengan benar:
+
+- Bungkus dengan `<picture>`: satu `<source>` WebP ber-`srcset`, lalu `<img>` JPG.
+- `<img>` punya `srcset` ketiga ukuran (`400w`, `800w`, `1200w`), `sizes`, `alt`, serta `width` dan
+  `height` sesuai ukuran aslinya.
+- Ini foto utama yang langsung terlihat, jadi jangan dibuat lazy.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kenapa <img> sebaiknya diberi width dan height, padahal ukuran tampilnya diatur CSS?",
+      options: ["Supaya gambar lebih tajam", "Supaya browser tahu perbandingannya dan menyisakan tempat sebelum gambar datang", "Supaya gambar diunduh lebih cepat"],
+      answer: 1,
+      explanation: "Dengan perbandingan lebar dan tinggi, browser menyiapkan kotak yang pas, jadi halaman tidak melompat (layout shift).",
+    },
+    {
+      question: "Gambar mana yang TIDAK boleh diberi loading=\"lazy\"?",
+      options: ["Foto besar di paling atas yang langsung terlihat", "Foto di bagian bawah galeri", "Logo sponsor di footer"],
+      answer: 0,
+      explanation: "Gambar yang langsung terlihat harus dimuat secepat mungkin. Lazy hanya untuk gambar yang baru terlihat setelah digulir.",
+    },
+    {
+      question: "Di srcset=\"menu-400.jpg 400w, menu-800.jpg 800w\", apa arti 400w?",
+      options: ["Gambar tampil selebar 400px", "File menu-400.jpg aslinya selebar 400 piksel", "Pakai file ini di layar minimal 400px"],
+      answer: 1,
+      explanation: "w menyebut lebar asli file. Seberapa lebar gambar tampil ditulis di sizes, dan browser memilih sendiri filenya.",
+    },
+    {
+      question: "Di dalam <picture>, di mana alt dan width ditulis?",
+      options: ["Di <picture>", "Di setiap <source>", "Di <img>"],
+      answer: 2,
+      explanation: "<img> adalah elemen yang benar-benar tampil. <source> hanya menawarkan file alternatif.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Setiap `<img>` punya `alt`; gambar hiasan memakai `alt=""`.
+- `width` dan `height` (ukuran asli, tanpa `px`) memberi perbandingan, jadi halaman tidak melompat.
+  Ukuran tampil tetap diatur CSS, misalnya `w-full h-auto`.
+- `loading="lazy"` untuk gambar di bawah, **bukan** untuk gambar besar pertama. `decoding="async"`
+  boleh dipasang di mana saja.
+- `srcset` dengan `w` menyebut lebar asli setiap file; `sizes` menyebut lebar tampilnya. Browser
+  memilih file yang pas.
+- `<picture>` dengan `<source type="image/webp">` menawarkan format yang lebih ringan; `<img>`
+  tetap di paling akhir dan memegang `alt`, `width`, `height`.

@@ -1,0 +1,205 @@
+---
+title: Skill Check
+slug: checkpoint-oop-basics
+stage: 3
+module: OOP Part 1
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems without help to test what you know about OOP Part 1."
+---
+
+# Skill Check: OOP Part 1
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Grade book with corrections"
+  tests={[
+    { input: ["Budi,85", "Ani,120", "Ani,92", "Citra,70", "Budi,-1", "Citra,64", "done"], output: "Rejected: Score must be 0 to 100\nRejected: Score must be 0 to 100\nBudi: 85 (A)\nAni: 92 (A)\nCitra: 64 (C)" },
+    { input: ["done"], output: "No data yet" },
+    { input: ["Dodi,100", "Eka,0", "Fajar,70", "Fajar,84", "done"], output: "Dodi: 100 (A)\nEka: 0 (C)\nFajar: 84 (B)" },
+  ]}
+  solution={`class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    @property
+    def score(self):
+        return self._score
+
+    @score.setter
+    def score(self, new):
+        if new < 0 or new > 100:
+            raise ValueError("Score must be 0 to 100")
+        self._score = new
+
+    @property
+    def grade(self):
+        if self.score >= 85:
+            return "A"
+        if self.score >= 70:
+            return "B"
+        return "C"
+
+book = {}
+while True:
+    text = input("Name,score: ")
+    if text == "done":
+        break
+    name, score = text.split(",")
+    try:
+        if name in book:
+            book[name].score = int(score)
+        else:
+            book[name] = Student(name, int(score))
+    except ValueError as e:
+        print("Rejected:", e)
+
+if not book:
+    print("No data yet")
+for s in book.values():
+    print(f"{s.name}: {s.score} ({s.grade})")`}
+  reflect={"A score is checked in two situations: when a new student is created and when a score is corrected. How many times is the 0 to 100 rule written in your program?"}
+>
+
+Write a `Student` class with a `score` property whose setter only accepts 0 to 100 (otherwise
+raise `ValueError("Score must be 0 to 100")`), and a read-only `grade` property: `A` for 85 and
+up, `B` for 70 to 84, otherwise `C`.
+
+Ask for data one at a time in the format `name,score` until `done` is typed. A name that isn't
+there yet is a new student; a name that's already there is a **correction** of their score. A bad
+score prints `Rejected: ` followed by its error message, and nothing changes (a new student isn't
+recorded). At the end, print every student in the order they were first recorded:
+
+```
+Budi: 85 (A)
+Ani: 92 (A)
+Citra: 64 (C)
+```
+
+If there are no students at all, print `No data yet`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Two shoppers' baskets"
+  tests={[
+    { input: ["Budi", "telur,2500,10", "kopi,5000,0", "done", "Ani", "gula,16000,1", "done"], output: "Invalid quantity: kopi\nBudi - items: 1, total: Rp25000\nAni - items: 1, total: Rp16000" },
+    { input: ["Citra", "done", "Dodi", "beras,60000,1", "minyak,35000,2", "done"], output: "Citra - items: 0, total: Rp0\nDodi - items: 2, total: Rp130000" },
+  ]}
+  solution={`class Item:
+    def __init__(self, name, price, quantity):
+        self.name = name
+        self.price = price
+        self.quantity = quantity
+
+    @property
+    def total(self):
+        return self.price * self.quantity
+
+class Basket:
+    def __init__(self, owner):
+        self.owner = owner
+        self.items = []
+
+    def add(self, item):
+        if item.quantity <= 0:
+            raise ValueError("Invalid quantity: " + item.name)
+        self.items.append(item)
+
+    @property
+    def total(self):
+        return sum(item.total for item in self.items)
+
+baskets = []
+for _ in range(2):
+    b = Basket(input("Shopper: "))
+    while True:
+        text = input("Item: ")
+        if text == "done":
+            break
+        name, price, quantity = text.split(",")
+        try:
+            b.add(Item(name, int(price), int(quantity)))
+        except ValueError as e:
+            print(e)
+    baskets.append(b)
+
+for b in baskets:
+    print(f"{b.owner} - items: {len(b.items)}, total: Rp{b.total}")`}
+  reflect={"Both classes have a property called `total`. Why don't they clash, and how does `Basket.total` use `Item.total`?"}
+>
+
+A warung serves two shoppers. For each shopper, ask for their name, then their items one at a time
+in the format `name,price,quantity` (for example `telur,2500,10`) until `done` is typed.
+
+Write an `Item` class with a `total` property (price × quantity), and a `Basket` class that holds
+the items of **one** shopper only, with a `total` property for all its items. Items with a quantity
+of 0 or less are rejected with `ValueError`; print `Invalid quantity: kopi` and carry on. When both
+shoppers are done, print:
+
+```
+Budi - items: 1, total: Rp25000
+Ani - items: 1, total: Rp16000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Clinic queue with a daily quota"
+  tests={[
+    { input: ["Budi", "Ani", "Citra", "Dodi", "done"], output: "#1 Budi\n#2 Ani\n#3 Citra\nSorry Dodi, today's quota is full\nServed: 3 of quota 3" },
+    { input: ["Eka", "done"], output: "#1 Eka\nServed: 1 of quota 3" },
+    { input: ["done"], output: "Served: 0 of quota 3" },
+  ]}
+  solution={`class Patient:
+    quota = 3
+    count = 0
+
+    def __init__(self, name):
+        if Patient.count >= Patient.quota:
+            raise ValueError("quota full")
+        self.name = name
+        Patient.count += 1
+        self.number = Patient.count
+
+while True:
+    name = input("Patient name: ")
+    if name == "done":
+        break
+    try:
+        p = Patient(name)
+        print(f"#{p.number} {p.name}")
+    except ValueError:
+        print(f"Sorry {name}, today's quota is full")
+
+print(f"Served: {Patient.count} of quota {Patient.quota}")`}
+  reflect={"`quota` and `count` are both class attributes, but one never changes and the other keeps growing. Which can be read through `self`, and which must be changed through the class name?"}
+>
+
+The clinic near campus only serves **3 patients** a day. Write a `Patient` class with two class
+attributes: `quota = 3` and a counter of patients registered so far. Every new patient gets a queue
+number starting from 1. When the quota is full, `__init__` raises `ValueError`.
+
+Ask for patient names one at a time until `done` is typed, then print:
+
+```
+#1 Budi
+#2 Ani
+#3 Citra
+Sorry Dodi, today's quota is full
+Served: 3 of quota 3
+```
+
+</Exercise>

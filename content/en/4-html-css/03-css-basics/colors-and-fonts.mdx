@@ -1,0 +1,361 @@
+---
+title: Colors and Fonts
+slug: colors-and-fonts
+stage: 4
+module: CSS Basics
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: Set text and background colors, typeface, size, weight, line spacing, and text alignment.
+---
+
+# Colors and Fonts
+
+Most of a web page is text. Pleasant colors and readable type already make a page feel tidy,
+before there's any layout at all. In this lesson you'll meet the CSS properties used for that
+most often.
+
+## Writing colors
+
+There are two main color properties: `color` (the text) and `background-color` (the
+background). You can write the color value in several ways:
+
+| Format | Example | Notes |
+| --- | --- | --- |
+| Name | `teal`, `crimson` | Easy to read, but limited (about 140 names) |
+| Hex | `#0d9488` | `#` then 6 digits: 2 for red, 2 green, 2 blue (0-9, a-f) |
+| rgb | `rgb(13, 148, 136)` | Red, green, blue, each 0 to 255 |
+
+`#0d9488` and `rgb(13, 148, 136)` are the **same** color, just written differently. Hex is the
+one you'll see most, because design tools and color pickers usually hand you a hex code.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Colors</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p class="name">A named color</p>
+    <p class="hex">A hex color</p>
+    <p class="rgb">An rgb color</p>
+  </body>
+</html>`} css={`.name {
+  color: white;
+  background-color: teal;
+}
+
+.hex {
+  color: #ffffff;
+  background-color: #0d9488;
+}
+
+.rgb {
+  color: rgb(255, 255, 255);
+  background-color: rgb(220, 38, 38);
+}`} />
+
+<Callout type="tip">
+  Make sure the text and its background have enough contrast. Light gray on white may look
+  elegant, but it's hard to read, especially on a phone in bright sunlight.
+</Callout>
+
+## Styling text
+
+| Property | Example | Controls |
+| --- | --- | --- |
+| `font-family` | `Arial, sans-serif` | Typeface |
+| `font-size` | `18px`, `1.5rem` | Text size |
+| `font-weight` | `bold`, `normal` | Thickness |
+| `line-height` | `1.6` | Space between lines |
+| `text-align` | `center`, `left`, `right` | Alignment |
+
+A few things worth knowing:
+
+- **`font-family` can list several fonts, separated by commas.** The browser uses the first one
+  installed on the visitor's computer. Always end with a generic family such as `sans-serif`
+  or `serif` as the last fallback. Font names with spaces go in quotes: `"Times New Roman"`.
+- **`px` and `rem`.** `px` is a fixed size. `rem` is a multiple of the page's base font size
+  (usually 16px), so `2rem` = 32px. `rem` grows when a visitor enlarges the text in their
+  browser, which makes it friendlier.
+- **`line-height` without a unit** (like `1.6`) means 1.6 times the font size. Long paragraphs
+  are much easier to read at around 1.5 to 1.7.
+
+Watch the page change a little at a time:
+
+<PageTrace
+  caption="A handful of text properties turn a plain page into a tidy, readable one."
+  steps={[
+    {
+      say: "A cake shop page with the browser's default styles: a serif font, left-aligned, cramped lines.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Mawar Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Mawar Cake Shop</h1>
+    <p>Homemade traditional cakes and cookies, baked fresh every morning with no preservatives. Order a day ahead for arisan gatherings or birthdays.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "font-family on body applies to all the text inside it: a sans-serif font, with sans-serif as the fallback.",
+      css: `body {
+  font-family: Arial, sans-serif;
+}`,
+    },
+    {
+      say: "line-height: 1.6 adds room between the lines, so the paragraph breathes.",
+      css: `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}`,
+    },
+    {
+      say: "The heading gets a hex color, a size of 2.5rem (40px), and centered alignment.",
+      css: `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+h1 {
+  color: #be185d;
+  font-size: 2.5rem;
+  text-align: center;
+}`,
+    },
+    {
+      say: "Finally, a pale pink page background to match the heading.",
+      css: `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  background-color: #fdf2f8;
+}
+
+h1 {
+  color: #be185d;
+  font-size: 2.5rem;
+  text-align: center;
+}`,
+    },
+  ]}
+/>
+
+<Callout type="info">
+  Notice that `font-family` is written once on `body`, and `<h1>` and `<p>` pick it up. Many text
+  properties (`color`, `font-family`, `font-size`, `line-height`) are **inherited** by the
+  elements inside. Backgrounds and spacing are not.
+</Callout>
+
+Now it's your turn to experiment. Change the numbers, the colors, and the alignment:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Mawar Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Mawar Cake Shop</h1>
+    <p>Homemade traditional cakes and cookies.</p>
+    <p class="note">Prices don't include delivery.</p>
+  </body>
+</html>`} css={`body {
+  font-family: Georgia, serif;
+  line-height: 1.6;
+}
+
+h1 {
+  color: #be185d;
+  font-size: 2rem;
+}
+
+.note {
+  font-size: 14px;
+  font-weight: bold;
+  text-align: right;
+}`} />
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The warung's business card"
+  steps={[
+    "In `style.css`, add `background-color: #fef3c7;` to the `body` rule.",
+    "Write an `h1` rule with `color: #92400e;`, `font-size: 2rem;`, and `text-align: center;`.",
+    "Write a `.phone` rule with `font-weight: bold;`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Fried rice, fried noodles, and all kinds of drinks.</p>
+    <p class="phone">WhatsApp: 0812-3456-7890</p>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+` }}
+  checks={[
+    { name: "The `body` background is `#fef3c7`", selector: "body", style: { "background-color": "#fef3c7" } },
+    { name: "`<h1>` is `#92400e`", selector: "h1", style: { color: "#92400e" } },
+    { name: "`<h1>` is `2rem` in size", selector: "h1", style: { "font-size": "2rem" } },
+    { name: "`<h1>` is centered", selector: "h1", style: { "text-align": "center" } },
+    { name: "`.phone` is bold", selector: ".phone", style: { "font-weight": "bold" } },
+  ]}
+  hints={[
+    "New declarations for `body` go inside its existing curly braces, below `line-height`.",
+    "One rule can hold many declarations: `h1 { color: #92400e; font-size: 2rem; text-align: center; }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Fried rice, fried noodles, and all kinds of drinks.</p>
+    <p class="phone">WhatsApp: 0812-3456-7890</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  background-color: #fef3c7;
+}
+
+h1 {
+  color: #92400e;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.phone {
+  font-weight: bold;
+}` }}
+  reflect="You never wrote `font-family` for `<h1>`, yet the heading uses Arial. Where did it get it from?"
+>
+
+Bu Sari wants her warung's page to feel warm, like a business card: a cream background, a brown
+centered heading, and a WhatsApp number that stands out.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Arisan invitation"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan Invitation</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>RT 05 Arisan</h1>
+    <p class="time">Sunday, July 14, 4 p.m.</p>
+    <p>At Bu Sari's house. Don't forget your contribution!</p>
+  </body>
+</html>`}
+  files={{ "style.css": `` }}
+  checks={[
+    { name: "All text is centered (`text-align` on `body`)", selector: "body", style: { "text-align": "center" } },
+    { name: "`<h1>` is `rgb(124, 58, 237)`", selector: "h1", style: { color: "rgb(124, 58, 237)" } },
+    { name: "`<h1>` is `3rem` in size", selector: "h1", style: { "font-size": "3rem" } },
+    { name: "`.time` is `20px` and bold", selector: ".time", style: { "font-size": "20px", "font-weight": "bold" } },
+    { name: "The other paragraph is not bold", selector: "p:not(.time)", style: { "font-weight": "normal" } },
+  ]}
+  hints={[
+    "`text-align` is inherited. Write it once on `body` and all the text inside is centered.",
+    "Write the rgb color exactly as given: `color: rgb(124, 58, 237);`.",
+    "Use the `.time` class so only the time paragraph is bold.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan Invitation</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>RT 05 Arisan</h1>
+    <p class="time">Sunday, July 14, 4 p.m.</p>
+    <p>At Bu Sari's house. Don't forget your contribution!</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  font-family: Verdana, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: rgb(124, 58, 237);
+  font-size: 3rem;
+}
+
+.time {
+  font-size: 20px;
+  font-weight: bold;
+}` }}
+  reflect="Why is `text-align` enough on `body`, while `font-weight` has to go on `.time`?"
+>
+
+Make an eye-catching invitation for the neighborhood *arisan* (a rotating savings gathering).
+Write the styles in `style.css`:
+
+- All text is centered.
+- The heading is `rgb(124, 58, 237)` (purple) at a size of `3rem`.
+- The time paragraph is `20px` and bold. The other paragraph is not bold.
+- Pick any `font-family` you like, as long as it ends with a generic family such as `sans-serif`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which property changes the text color?",
+      options: ["background-color", "color", "font-color"],
+      answer: 1,
+      explanation: "color sets the text color. background-color sets the background. font-color doesn't exist in CSS.",
+    },
+    {
+      question: "If the page's base font size is 16px, how big is font-size: 1.5rem?",
+      options: ["15px", "24px", "1.5px"],
+      answer: 1,
+      explanation: "rem is a multiple of the base size: 1.5 x 16px = 24px.",
+    },
+    {
+      question: "Why does font-family: \"Open Sans\", sans-serif; end with sans-serif?",
+      options: ["To make the text bold", "As a fallback in case Open Sans isn't available", "Because two names are required"],
+      answer: 1,
+      explanation: "The browser uses the first font it has. sans-serif is always available, so the page still gets a similar font.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `color` is for text, `background-color` for the background.
+- Colors can be names (`teal`), hex (`#0d9488`), or `rgb(13, 148, 136)`.
+- `font-family` is a list of fallbacks ending in a generic family like `sans-serif`.
+- `font-size` in `px` (fixed) or `rem` (a multiple of the base size); `font-weight: bold` makes text bold.
+- `line-height` sets the space between lines, `text-align` sets the alignment.
+- Many text properties are inherited by the elements inside.

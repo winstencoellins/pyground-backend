@@ -1,0 +1,401 @@
+---
+title: Abstraction
+slug: abstraction
+stage: 3
+module: OOP Part 2
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Use an abstract base class to set out what an object must be able to do, and hide how it does it.
+---
+
+# Abstraction
+
+When you pay at a till, you just say "pay". The cashier deals with whether it's cash, a bank
+transfer or an e-wallet. This is the fourth pillar of OOP, **abstraction**: **show what an
+object does, and hide how it does it**.
+
+In Python, abstraction is usually written with an **abstract base class** (ABC): a parent
+class that only states which methods **must** exist, without filling them in.
+
+## Abstract base classes with `abc`
+
+The built-in `abc` module provides `ABC` and the `@abstractmethod` decorator. Every subclass
+must write its own version of a method marked `@abstractmethod`.
+
+<Playground initialCode={`from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def process(self, amount):
+        pass
+
+class Cash(Payment):
+    def process(self, amount):
+        return f"Received cash Rp{amount:,}"
+
+class Transfer(Payment):
+    def __init__(self, bank):
+        self.bank = bank
+
+    def process(self, amount):
+        return f"Transfer Rp{amount:,} via {self.bank}"
+
+for method in [Cash(), Transfer("Bank Sejahtera")]:
+    print(method.process(25000))`} />
+
+`Payment` is a promise: "every payment has a `process(amount)`". The body of `process` in
+`Payment` is just `pass`, because each subclass decides how it works.
+
+## You can't create an ABC object
+
+An abstract class isn't meant to be used directly. Python refuses with a `TypeError`:
+
+<Playground expectError initialCode={`from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def process(self, amount):
+        pass
+
+payment = Payment()`} />
+
+On Python 3.12 and later, the error reads like this. Older versions say
+`with abstract method process`, which means the same.
+
+```text
+TypeError: Can't instantiate abstract class Payment without an implementation for abstract method 'process'
+```
+
+## A subclass that forgets its method
+
+This is the main benefit. If a subclass forgets an abstract method, the mistake shows up as
+soon as the object is **created**, not later when the method is called halfway through a
+sale:
+
+<Playground expectError initialCode={`from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def process(self, amount):
+        pass
+
+class EWallet(Payment):
+    def __init__(self, number):
+        self.number = number
+    # forgot to write process()
+
+wallet = EWallet("0812-1111")
+print("This line never runs")`} />
+
+```text
+TypeError: Can't instantiate abstract class EWallet without an implementation for abstract method 'process'
+```
+
+Compare that with duck typing in the previous lesson: there, a missing method only shows up
+as an `AttributeError` when it's called.
+
+## A normal method that calls abstract ones
+
+An ABC can also have normal, finished methods. Such a method can call abstract methods, which
+the subclasses fill in. The shared steps are written once, and only the part that differs is
+left to the subclasses. This pattern is called a *template method*.
+
+<Playground initialCode={`from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    def pay(self, amount):
+        print(f"Total: Rp{amount:,}")
+        result = self.process(amount)
+        print(result)
+        print("Thank you!")
+        print()
+
+    @abstractmethod
+    def process(self, amount):
+        pass
+
+class Cash(Payment):
+    def process(self, amount):
+        return "Paid in cash"
+
+class EWallet(Payment):
+    def __init__(self, number):
+        self.number = number
+
+    def process(self, amount):
+        return f"Rp{amount:,} taken from {self.number}"
+
+for method in [Cash(), EWallet("0812-1111")]:
+    method.pay(18000)`} />
+
+<CodeTrace caption="Watch pay() written in Payment call the process() that belongs to Cash." code={`from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def process(self, amount):
+        pass
+    def pay(self, amount):
+        print(f"Paying Rp{amount:,}")
+        return self.process(amount)
+class Cash(Payment):
+    def process(self, amount):
+        return "Paid, cash received"
+print(Cash().pay(15000))`} steps={[
+  { line: 13, say: "Cash() creates an object, then pay is called. Cash doesn't write pay, so Payment's is used." },
+  { line: 8, say: "The part shared by every payment runs first.", out: "Paying Rp15,000" },
+  { line: 9, say: "self.process(amount): self is a Cash object, so Python looks for process in Cash." },
+  { line: 12, say: "Cash's version runs and returns its text." },
+  { line: 9, say: "Cash's text comes back to pay, which returns it in turn." },
+  { line: 13, say: "print shows the final result.", out: "Paid, cash received" },
+]} />
+
+## When is an ABC worth it?
+
+An ABC adds rules, and rules pay off when many classes must follow the same shape.
+
+| Situation | Choice |
+| --- | --- |
+| A small program, two or three classes you wrote yourself | duck typing is enough |
+| Many subclasses, or written by other people (say, payment plugins) | an ABC, so a forgotten method shows up straight away |
+| Shared steps that call parts that differ | an ABC with a normal method + abstract methods |
+
+<Callout type="tip">
+  Don't reach for an ABC for every class. Start with plain classes and duck typing. Once you
+  keep forgetting the same method in new subclasses, that's the moment to make an ABC.
+</Callout>
+
+## The four pillars of OOP
+
+You now know all four pillars of OOP:
+
+| Pillar | What it means | Where you learned it |
+| --- | --- | --- |
+| Encapsulation | Data and its rules are wrapped inside the object, guarded by methods and properties | *Encapsulation* (OOP Part 1) |
+| Inheritance | A subclass reuses its parent's attributes and methods | *Inheritance* |
+| Polymorphism | The same method call behaves differently depending on the object | *Polymorphism* |
+| Abstraction | Show what an object does, hide how it does it | *Abstraction* (this lesson) |
+
+<Playground initialCode={`from abc import ABC, abstractmethod
+
+class Payment(ABC):                        # abstraction
+    def __init__(self, amount):
+        self._amount = amount              # encapsulation: kept inside the object
+
+    @abstractmethod
+    def process(self):
+        pass
+
+class Cash(Payment):                       # inheritance
+    def process(self):
+        return f"Cash Rp{self._amount:,}"
+
+class Transfer(Payment):
+    def process(self):
+        return f"Transfer Rp{self._amount:,}"
+
+for p in [Cash(10000), Transfer(50000)]:   # polymorphism
+    print(p.process())`} />
+
+## Exercise
+
+<Exercise
+  type="guided"
+  title="Tourist attraction tickets"
+  steps={[
+    "Click Run and type `20000`. Only the adult ticket is printed so far.",
+    "In the `ChildTicket` class, write a method `price(self)` that returns `self.base_price // 2`.",
+    "Add `ChildTicket(base_price)` to the `tickets` list, after the adult ticket.",
+    "Try this for a moment: delete the `price` method from `ChildTicket` and run it. Read the `TypeError` message. Then put the method back, run it again, and click Check answer.",
+  ]}
+  starter={`from abc import ABC, abstractmethod
+
+class Ticket(ABC):
+    name = "Ticket"
+
+    def __init__(self, base_price):
+        self.base_price = base_price
+
+    @abstractmethod
+    def price(self):
+        pass
+
+    def info(self):
+        return f"{self.name}: Rp{self.price():,}"
+
+class AdultTicket(Ticket):
+    name = "Adult"
+
+    def price(self):
+        return self.base_price
+
+class ChildTicket(Ticket):
+    name = "Child"
+    # TODO: write a price() method, half of the base price
+
+base_price = int(input("Base price: "))
+tickets = [AdultTicket(base_price)]
+# TODO: add a ChildTicket to the tickets list
+for t in tickets:
+    print(t.info())
+`}
+  tests={[
+    { input: ["20000"], output: "Adult: Rp20,000\nChild: Rp10,000" },
+    { input: ["35000"], output: "Adult: Rp35,000\nChild: Rp17,500" },
+  ]}
+  hints={[
+    "`info()` is already written in `Ticket` and calls `self.price()`. You only need to fill in `price()` in the subclass.",
+    "Use whole-number division `//`, so the result is an `int` that can be formatted with `:,`.",
+  ]}
+  solution={`from abc import ABC, abstractmethod
+
+class Ticket(ABC):
+    name = "Ticket"
+
+    def __init__(self, base_price):
+        self.base_price = base_price
+
+    @abstractmethod
+    def price(self):
+        pass
+
+    def info(self):
+        return f"{self.name}: Rp{self.price():,}"
+
+class AdultTicket(Ticket):
+    name = "Adult"
+
+    def price(self):
+        return self.base_price
+
+class ChildTicket(Ticket):
+    name = "Child"
+
+    def price(self):
+        return self.base_price // 2
+
+base_price = int(input("Base price: "))
+tickets = [AdultTicket(base_price), ChildTicket(base_price)]
+for t in tickets:
+    print(t.info())`}
+  reflect={"With `price` deleted, the error appears on the line that creates `ChildTicket`, not in `info()`. Why is that better for a ticket seller serving a queue?"}
+>
+
+A tourist attraction sells adult and child tickets. The abstract class `Ticket` requires a
+`price()` method, and its `info()` method already uses it. Complete `ChildTicket`, whose price
+is half the base price.
+
+The program asks for the base price, then prints `Adult: Rp20,000` and `Child: Rp10,000`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Multiple-choice and essay marks"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["2", "mc,Ani,18,20", "essay,Budi,70 80 90"], output: "Ani: 90 (Pass)\nBudi: 80 (Pass)" },
+    { input: ["2", "mc,Citra,14,20", "essay,Dodi,74 75 75"], output: "Citra: 70 (Retake)\nDodi: 74 (Retake)" },
+    { input: ["1", "mc,Eka,15,20"], output: "Eka: 75 (Pass)" },
+  ]}
+  hints={[
+    "The abstract class `Assessment` stores `name`, has an abstract method `score()`, and a normal method `result()` that calls `self.score()`.",
+    "`MultipleChoice`: `self.correct * 100 // self.questions`. `Essay`: `sum(self.marks) // len(self.marks)`.",
+    "`result()` returns `f\"{self.name}: {s} (Pass)\"` if the score is 75 or more, otherwise `(Retake)`.",
+  ]}
+  solution={`from abc import ABC, abstractmethod
+
+class Assessment(ABC):
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def score(self):
+        pass
+
+    def result(self):
+        s = self.score()
+        if s >= 75:
+            return f"{self.name}: {s} (Pass)"
+        return f"{self.name}: {s} (Retake)"
+
+class MultipleChoice(Assessment):
+    def __init__(self, name, correct, questions):
+        super().__init__(name)
+        self.correct = correct
+        self.questions = questions
+
+    def score(self):
+        return self.correct * 100 // self.questions
+
+class Essay(Assessment):
+    def __init__(self, name, marks):
+        super().__init__(name)
+        self.marks = marks
+
+    def score(self):
+        return sum(self.marks) // len(self.marks)
+
+n = int(input("Number of students: "))
+for _ in range(n):
+    parts = input("Data: ").split(",")
+    if parts[0] == "mc":
+        a = MultipleChoice(parts[1], int(parts[2]), int(parts[3]))
+    else:
+        a = Essay(parts[1], [int(x) for x in parts[2].split()])
+    print(a.result())`}
+  reflect={"If the teacher adds a practical exam, what do you need to write? What happens if you forget `score()` in the new class?"}
+>
+
+A teacher marks tests in two ways. Create an abstract class `Assessment` with an abstract
+method `score()` and a normal method `result()` that returns `Ani: 90 (Pass)`, or `(Retake)`
+if the score is below 75. Then create two subclasses:
+
+- `MultipleChoice`: score = correct answers × 100 // number of questions,
+- `Essay`: score = the average mark, rounded down with `//`.
+
+The program asks for the number of students, then each student on one line:
+`mc,name,correct,questions` or `essay,name,mark mark mark` (essay marks separated by spaces).
+Print each student's `result()`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does abstraction mean in OOP?",
+      options: ["Show what an object does and hide how it does it", "Copy every parent method into the subclass", "Make attributes that can't be changed"],
+      answer: 0,
+      explanation: "The caller only needs to know there's a pay() or process(), not how each kind of payment works.",
+    },
+    {
+      question: "Payment is an ABC with an abstract method process(). What happens when you run Payment()?",
+      options: ["An object is made with an empty process()", "TypeError: an abstract class can't be instantiated", "AttributeError when process() is called"],
+      answer: 1,
+      explanation: "Python refuses to create an object from a class that still has abstract methods.",
+    },
+    {
+      question: "EWallet(Payment) forgot to write process(). When does the mistake show up?",
+      options: ["When EWallet(...) is created", "When process() is called", "Never"],
+      answer: 0,
+      explanation: "A subclass that hasn't written every abstract method is still abstract, so the error appears when the object is created.",
+    },
+    {
+      question: "When is plain duck typing enough, without an ABC?",
+      options: ["When there are many classes written by many people", "In a small program with a few classes you wrote yourself", "Never; an ABC is always required"],
+      answer: 1,
+      explanation: "ABCs help when many classes must follow the same shape. For small programs, duck typing is simpler.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **Abstraction**: show what an object does, hide how it does it.
+- `class Parent(ABC):` with `@abstractmethod` sets out the methods subclasses must write.
+- Creating an object from an ABC, or from a subclass that forgot an abstract method, gives a `TypeError`.
+- An ABC can have normal methods that call abstract ones, so shared steps are written once.
+- Use an ABC when many classes must follow the same shape; for small programs, duck typing is enough.

@@ -57,6 +57,28 @@ o3 = Order("Chicken noodles")
 print(o3.number, o3.dish)
 print("Total orders today:", Order.count_created)`} />
 
+<CodeTrace caption="Watch Order.count_created being shared, while number belongs to each object." code={`class Order:
+    count_created = 0
+    def __init__(self, dish):
+        self.dish = dish
+        Order.count_created += 1
+        self.number = Order.count_created
+
+o1 = Order("Fried rice")
+o2 = Order("Iced tea")
+print("Total:", Order.count_created)`} steps={[
+  { line: 1, say: "The class attribute is created once and lives on the Order class, not on any object.", vars: { "Order.count_created": "0" } },
+  { line: 8, say: "Creating the first order runs __init__ with a new object as self." },
+  { line: 4, say: "dish is stored on this object only.", vars: { "self.dish": "'Fried rice'" } },
+  { line: 5, say: "Through the class name, the shared counter goes up to 1.", vars: { "Order.count_created": "1" } },
+  { line: 6, say: "The object records its own number from that counter.", vars: { "self.number": "1" } },
+  { line: 8, say: "The first object is ready and stored in o1.", vars: { "self.number": null, "self.dish": null, "o1.number": "1" } },
+  { line: 5, say: "The second order bumps the same counter, so it is now 2.", vars: { "Order.count_created": "2" } },
+  { line: 6, say: "The second object gets number 2.", vars: { "self.number": "2" } },
+  { line: 9, say: "o1 keeps number 1, because number is an attribute of each object.", vars: { "self.number": null, "o2.number": "2", "o1.number": "1" } },
+  { line: 10, say: "The counter on the class tracks every order ever created.", out: "Total: 2" },
+]} />
+
 <Callout type="warning">
   Writing `self.count_created += 1` does **not** change the class attribute. Python reads the
   value from the class, then stores the result as a new attribute on that one object only. To
@@ -144,28 +166,8 @@ eggs.total = 1000`} />
 ## The leading underscore convention
 
 An attribute whose name starts with one underscore, like `self._balance`, means "this is the
-class's internal business, don't change it directly from outside". Python doesn't block it,
-but other programmers respect the hint. Pair it with `@property` to offer read-only access.
-
-<Playground initialCode={`class BankAccount:
-    def __init__(self, owner):
-        self.owner = owner
-        self._balance = 0
-
-    @property
-    def balance(self):
-        return self._balance
-
-    def deposit(self, amount):
-        if amount <= 0:
-            raise ValueError("Amount must be more than 0")
-        self._balance += amount
-
-acc = BankAccount("Citra")
-acc.deposit(50000)
-print(acc.balance)`} />
-
-Now the only official way to change the balance is `deposit()`, which always checks the amount.
+class's internal business, don't change it directly from outside". In the next lesson,
+**Encapsulation**, you'll pair it with `@property` to keep an object's data correct.
 
 ## Exercise
 
@@ -187,6 +189,131 @@ budi.scores.append(80)
 budi.scores.append(90)
 ani = Student("Ani")
 print(budi.name, budi.scores)`} />
+
+<Exercise
+  type="guided"
+  title="Fix the coursework groups"
+  steps={[
+    "Click Run, type `Budi, Ani` then `Citra`. The size part prints something like `<bound method ...>`. `size` is written as an ordinary method, yet it's used without brackets. Add `@property` above it.",
+    "Run it again. Groups A and B now have the same members! `members = []` is a class attribute, so the list is shared.",
+    "Remove `members = []` from the class body, then create `self.members = []` in `__init__` so every group has its own list.",
+    "Run it once more with the same input, then click Check answer.",
+  ]}
+  starter={`class Group:
+    members = []
+
+    def __init__(self, name):
+        self.name = name
+
+    def add(self, student):
+        self.members.append(student)
+
+    def size(self):
+        return len(self.members)
+
+a = Group("A")
+for student in input("Group A members: ").split(","):
+    a.add(student.strip())
+
+b = Group("B")
+for student in input("Group B members: ").split(","):
+    b.add(student.strip())
+
+for g in [a, b]:
+    print(f"Group {g.name}: {', '.join(g.members)} (size {g.size})")
+`}
+  tests={[
+    { input: ["Budi, Ani", "Citra"], output: "Group A: Budi, Ani (size 2)\nGroup B: Citra (size 1)" },
+    { input: ["Dodi", "Eka, Fajar, Gita"], output: "Group A: Dodi (size 1)\nGroup B: Eka, Fajar, Gita (size 3)" },
+  ]}
+  hints={[
+    "With `@property`, `g.size` reads like an ordinary attribute, without `()`.",
+    "An attribute that holds a list should be created in `__init__` through `self`, not in the class body.",
+  ]}
+  solution={`class Group:
+    def __init__(self, name):
+        self.name = name
+        self.members = []
+
+    def add(self, student):
+        self.members.append(student)
+
+    @property
+    def size(self):
+        return len(self.members)
+
+a = Group("A")
+for student in input("Group A members: ").split(","):
+    a.add(student.strip())
+
+b = Group("B")
+for student in input("Group B members: ").split(","):
+    b.add(student.strip())
+
+for g in [a, b]:
+    print(f"Group {g.name}: {', '.join(g.members)} (size {g.size})")`}
+  reflect={"What data about coursework groups really does fit as a class attribute, because it's the same for every group?"}
+>
+
+A lecturer splits students into two coursework groups. The program below creates two `Group`
+objects, fills their members from the input (names separated by commas), then prints each group.
+But the result is wrong. Find the mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Warung order numbers"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3", "nasi goreng,15000,2", "es teh,4000,3", "kerupuk,1000,5"], output: "#1 nasi goreng: Rp30000\n#2 es teh: Rp12000\n#3 kerupuk: Rp5000\nTotal orders: 3" },
+    { input: ["1", "mie ayam,12000,1"], output: "#1 mie ayam: Rp12000\nTotal orders: 1" },
+    { input: ["0"], output: "Total orders: 0" },
+  ]}
+  hints={[
+    "A class attribute `created = 0` is shared. In `__init__`, increase it through the class name: `Order.created += 1`, then store its value as `self.number`.",
+    "`total` is computed from `price * quantity`, so make it an `@property`.",
+    "Each input line can be cut with `split(\",\")` into the item, the price, and the quantity.",
+  ]}
+  solution={`class Order:
+    created = 0
+
+    def __init__(self, item, price, quantity):
+        self.item = item
+        self.price = price
+        self.quantity = quantity
+        Order.created += 1
+        self.number = Order.created
+
+    @property
+    def total(self):
+        return self.price * self.quantity
+
+for _ in range(int(input("Number of orders: "))):
+    item, price, quantity = input("Order: ").split(",")
+    o = Order(item, int(price), int(quantity))
+    print(f"#{o.number} {o.item}: Rp{o.total}")
+
+print("Total orders:", Order.created)`}
+  reflect={"What happens to the order numbers if you write `self.created += 1` in `__init__`? Try it and explain why."}
+>
+
+Write an `Order` class for a warung. Every order has a menu item, a unit price, and a quantity.
+Orders get a running number automatically, starting from 1 (use a **class attribute**), and the
+total is computed by a `total` **property**.
+
+The program asks how many orders there are, then each order on one line in the format
+`item,price,quantity` (for example `nasi goreng,15000,2`). Print:
+
+```
+#1 nasi goreng: Rp30000
+#2 es teh: Rp12000
+#3 kerupuk: Rp5000
+Total orders: 3
+```
+
+</Exercise>
 
 ## Quiz
 

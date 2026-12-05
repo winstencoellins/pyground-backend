@@ -52,6 +52,25 @@ print("Iced tea     Rp5.000")`} />
 Creating a function with `def` does not run its body yet. The body only runs when the function is
 **called**, that is, when you write its name followed by parentheses: `print_receipt_header()`.
 
+<CodeTrace caption="Watch the highlighted line jump into the function when it is called, then come back." code={`def print_receipt_header():
+    print("================")
+    print("  Warung Bu Ani")
+
+print_receipt_header()
+print("Fried rice   Rp15.000")
+print_receipt_header()`} steps={[
+  { line: 1, say: "def only creates the function and names it, so its body doesn't run yet." },
+  { line: 5, say: "The function's name with parentheses is a call, so Python jumps into the body." },
+  { line: 2, say: "Now the body runs, starting from its first line.", out: "================" },
+  { line: 3, say: "The next line inside the function runs too.", out: "  Warung Bu Ani" },
+  { line: 5, say: "The body is finished, so Python returns to the line that called it." },
+  { line: 6, say: "Python carries on with the line after the call.", out: "Fried rice   Rp15.000" },
+  { line: 7, say: "The same function is called again, so Python jumps into its body once more." },
+  { line: 2, say: "The same code is reused without you writing it twice.", out: "================" },
+  { line: 3, say: "The warung name prints again from the very same line.", out: "  Warung Bu Ani" },
+  { line: 7, say: "The function finishes, Python returns to the caller, and the program ends." },
+]} />
+
 <Callout type="warning">
   Don't forget the parentheses. Writing `print_receipt_header` without `()` does not run anything.
   Also, a function must be created before it is called, because Python reads code from top to
@@ -122,6 +141,109 @@ example "Monday: pick up Citra at 07.00"). Then call the function twice.
     pass
 
 # TODO: call print_ojek_schedule() twice here`} />
+
+<Exercise
+  type="guided"
+  title="Fix the canteen receipt"
+  steps={[
+    "Click Run. Notice the lines don't show up at all, even though `print_header()` mentions `print_line` twice.",
+    "Writing a function's name without parentheses doesn't run anything. Add `()` to both `print_line` inside `print_header()`.",
+    "The receipt also needs a closing line. Call `print_line()` once more on the very last line.",
+    "Run it again, compare it with the expected result, then click Check answer.",
+  ]}
+  starter={`def print_line():
+    print("==========")
+
+def print_header():
+    print_line
+    print("School Canteen")
+    print_line
+
+print_header()
+print("Meatballs: Rp10.000")
+print("Iced orange: Rp5.000")
+`}
+  tests={[
+    { output: "==========\nSchool Canteen\n==========\nMeatballs: Rp10.000\nIced orange: Rp5.000\n==========" },
+  ]}
+  hints={[
+    "`print_line` only names the function. `print_line()` actually calls it.",
+    "The last line of the program is just `print_line()`, not indented.",
+  ]}
+  solution={`def print_line():
+    print("==========")
+
+def print_header():
+    print_line()
+    print("School Canteen")
+    print_line()
+
+print_header()
+print("Meatballs: Rp10.000")
+print("Iced orange: Rp5.000")
+print_line()`}
+  reflect="If the canteen wants the line made of `-` instead, how many lines do you need to change now? Compare that with writing every line directly with `print()`."
+>
+
+This program should print a canteen receipt with a line above and below the canteen's name, plus
+one closing line at the end:
+
+```
+==========
+School Canteen
+==========
+Meatballs: Rp10.000
+Iced orange: Rp5.000
+==========
+```
+
+But the lines don't show up. Find and fix the mistakes.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A menu for every table"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["2"], output: "Table 1\n--- Canteen Menu ---\nYellow rice Rp12.000\nIced tea Rp4.000\nTable 2\n--- Canteen Menu ---\nYellow rice Rp12.000\nIced tea Rp4.000\nMenus printed: 2" },
+    { input: ["1"], output: "Table 1\n--- Canteen Menu ---\nYellow rice Rp12.000\nIced tea Rp4.000\nMenus printed: 1" },
+    { input: ["0"], output: "Menus printed: 0" },
+  ]}
+  hints={[
+    "First write a function `print_menu()` with no parameters that holds three `print()` calls.",
+    "Use `for number in range(1, count + 1):`, and inside it print the table number and call `print_menu()`.",
+    "The `Menus printed: ...` line goes after the loop, not indented.",
+  ]}
+  solution={`def print_menu():
+    print("--- Canteen Menu ---")
+    print("Yellow rice Rp12.000")
+    print("Iced tea Rp4.000")
+
+count = int(input("Number of tables: "))
+
+for number in range(1, count + 1):
+    print(f"Table {number}")
+    print_menu()
+
+print(f"Menus printed: {count}")`}
+  reflect="If iced tea goes up in price, you change one line in `print_menu()`, however many tables there are. Which other part of the program would also make a good function?"
+>
+
+The school canteen wants to print the menu for every table. Write a function `print_menu()` that
+prints these three lines:
+
+```
+--- Canteen Menu ---
+Yellow rice Rp12.000
+Iced tea Rp4.000
+```
+
+The program asks for the **number of tables**. For each table, print `Table 1`, `Table 2` and so on,
+then call `print_menu()`. Finally, print `Menus printed: 2` (with the actual number).
+
+</Exercise>
 
 ## Quiz
 

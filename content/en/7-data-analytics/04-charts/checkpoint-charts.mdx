@@ -1,0 +1,218 @@
+---
+title: Skill Check
+slug: checkpoint-charts
+stage: 7
+module: Data Visualization
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems on your own to test what you learned in Data Visualization."
+---
+
+# Skill Check: Data Visualization
+
+Time to use everything you learned in this module, **on your own**. No steps, no hints, and the editor starts empty. The CSV file is already in the tab next to `main.py`. Read each problem carefully, take a look at the data, then write your own program.
+
+- Every problem asks for a chart **and** numbers. Only the printed lines are checked automatically, so your output must match the example exactly, text and spaces included.
+- The chart is for you: pick the right type, give it a title and units, and make sure the picture matches the numbers.
+- The sample answer unlocks once all tests pass, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real data analysts do it too.
+
+<Exercise
+  type="apply"
+  title="Half a year of electricity bills"
+  files={{ "electricity.csv": `month,bill
+January,182000
+February,175000
+March,196000
+April,231000
+May,248000
+June,214000` }}
+  solutionFiles={{ "electricity.csv": `month,bill
+January,182000
+February,175000
+March,196000
+April,231000
+May,248000
+June,214000` }}
+  tests={[
+    { output: "Highest: May (248000)\nLowest: February (175000)\nAverage: 207667\nAbove average: April, May, June" },
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("electricity.csv")
+i_max = df["bill"].idxmax()
+i_min = df["bill"].idxmin()
+average = df["bill"].mean()
+print(f"Highest: {df.loc[i_max, 'month']} ({df.loc[i_max, 'bill']})")
+print(f"Lowest: {df.loc[i_min, 'month']} ({df.loc[i_min, 'bill']})")
+print("Average:", round(average))
+above = df[df["bill"] > average]
+print("Above average:", ", ".join(above["month"]))
+
+plt.plot(df["month"], df["bill"] // 1000, marker="o")
+plt.title("The electricity bill rises toward mid-year")
+plt.ylabel("Bill (thousand Rp)")
+plt.tight_layout()
+plt.show()`}
+  reflect={"Did you pick a line chart or a bar chart? Why does that choice suit monthly data?"}
+>
+
+Dimas logged his home's electricity bill for six months in `electricity.csv`. Draw a chart that
+shows how the bill changes from month to month. Print the months with the highest and lowest bill,
+the average bill (rounded to the nearest whole number), and the months with a bill above average,
+separated by commas in file order:
+
+```
+Highest: May (248000)
+Lowest: February (175000)
+Average: 207667
+Above average: April, May, June
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="How exam scores are spread"
+  files={{ "scores.csv": `name,score
+Hana,78
+Irfan,64
+Joko,92
+Kirana,71
+Lina,58
+Made,85
+Nadia,79
+Oscar,74
+Putri,88
+Raka,67
+Sinta,81
+Tegar,72
+Umar,95
+Vina,76
+Wulan,83` }}
+  solutionFiles={{ "scores.csv": `name,score
+Hana,78
+Irfan,64
+Joko,92
+Kirana,71
+Lina,58
+Made,85
+Nadia,79
+Oscar,74
+Putri,88
+Raka,67
+Sinta,81
+Tegar,72
+Umar,95
+Vina,76
+Wulan,83` }}
+  tests={[
+    { output: "50-60: 1\n60-70: 2\n70-80: 6\n80-90: 4\n90-100: 2\nAverage: 77.5" },
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("scores.csv")
+for start in range(50, 100, 10):
+    end = start + 10
+    count = len(df[(df["score"] >= start) & (df["score"] < end)])
+    print(f"{start}-{end}: {count}")
+print("Average:", round(df["score"].mean(), 1))
+
+plt.hist(df["score"], bins=range(50, 110, 10), edgecolor="white")
+plt.title("Most students scored in the 70s")
+plt.xlabel("Score")
+plt.ylabel("Number of students")
+plt.tight_layout()
+plt.show()`}
+  reflect={"Which range is the busiest, and does the average fall in that range too?"}
+>
+
+A teacher wants to see how her class's exam scores in `scores.csv` are spread. Draw a histogram
+with ranges 10 points wide, from 50 to 100. Print the number of students in each range (at least
+`start`, less than `end`), then the average score to one decimal place:
+
+```
+50-60: 1
+60-70: 2
+70-80: 6
+80-90: 4
+90-100: 2
+Average: 77.5
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Where does the boarding money go?"
+  files={{ "expenses.csv": `date,category,amount
+2026-04-01,Food,85000
+2026-04-02,Transport,24000
+2026-04-03,Snacks,18000
+2026-04-05,Food,92000
+2026-04-06,Phone,50000
+2026-04-08,Laundry,35000
+2026-04-10,Food,78000
+2026-04-12,Snacks,26000
+2026-04-15,Transport,30000
+2026-04-18,Food,88000
+2026-04-22,Snacks,21000
+2026-04-25,Transport,18000` }}
+  solutionFiles={{ "expenses.csv": `date,category,amount
+2026-04-01,Food,85000
+2026-04-02,Transport,24000
+2026-04-03,Snacks,18000
+2026-04-05,Food,92000
+2026-04-06,Phone,50000
+2026-04-08,Laundry,35000
+2026-04-10,Food,78000
+2026-04-12,Snacks,26000
+2026-04-15,Transport,30000
+2026-04-18,Food,88000
+2026-04-22,Snacks,21000
+2026-04-25,Transport,18000` }}
+  tests={[
+    { output: "Food: 343000\nTransport: 72000\nSnacks: 65000\nPhone: 50000\nLaundry: 35000\nTotal: 565000\nFood: 60.7% of the total" },
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("expenses.csv")
+per_category = df.groupby("category")["amount"].sum().sort_values(ascending=False)
+for category, total in per_category.items():
+    print(f"{category}: {total}")
+total = per_category.sum()
+print("Total:", total)
+largest = per_category.index[0]
+print(f"{largest}: {round(per_category[largest] / total * 100, 1)}% of the total")
+
+thousands = per_category.sort_values() // 1000
+colors = ["tab:orange" if c == largest else "lightgray" for c in thousands.index]
+plt.barh(list(thousands.index), thousands.tolist(), color=colors)
+plt.title("Over half the boarding money goes on food")
+plt.xlabel("Spending (thousand Rp)")
+plt.tight_layout()
+plt.show()`}
+  reflect={"What message does your chart's title give? If Bayu saw the chart without the numbers, would he still get the message?"}
+>
+
+Bayu logged his boarding-house spending for April in `expenses.csv`. Draw an honest bar chart:
+the total per category, sorted, with units, and the largest category highlighted. Print each
+category's total from the largest, the overall total, and the largest category's share of the
+total (one decimal place):
+
+```
+Food: 343000
+Transport: 72000
+Snacks: 65000
+Phone: 50000
+Laundry: 35000
+Total: 565000
+Food: 60.7% of the total
+```
+
+</Exercise>

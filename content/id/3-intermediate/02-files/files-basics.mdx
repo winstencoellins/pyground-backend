@@ -55,6 +55,23 @@ with open("catatan.txt", "r", encoding="utf-8") as f:
 
 Mulai sekarang, selalu pakai `with` untuk membuka file.
 
+<CodeTrace caption="Perhatikan f.closed: file terbuka selama blok with berjalan, lalu tertutup sendiri begitu bloknya selesai." code={`with open("catatan.txt", "w", encoding="utf-8") as f:
+    f.write("Bayar kos bulan Juli")
+
+print("Sudah ditutup?", f.closed)
+
+with open("catatan.txt", "r", encoding="utf-8") as f:
+    isi = f.read()
+
+print(isi)`} steps={[
+  { line: 1, say: "open() dengan mode \"w\" membuat file catatan.txt yang kosong, dan with memberinya nama f.", vars: { "f.closed": "False" } },
+  { line: 2, say: "write() menyimpan teks ke dalam file selama file masih terbuka.", vars: { "f.closed": "False" } },
+  { line: 4, say: "Blok with sudah selesai, jadi Python menutup file-nya sendiri tanpa kamu memanggil close().", vars: { "f.closed": "True" }, out: "Sudah ditutup? True" },
+  { line: 6, say: "Sekarang file dibuka lagi dengan mode \"r\" untuk dibaca.", vars: { "f.closed": "False" } },
+  { line: 7, say: "read() mengambil seluruh isi file sebagai satu string.", vars: { isi: "'Bayar kos bulan Juli'" } },
+  { line: 9, say: "Teks yang tadi ditulis berhasil dibaca kembali dari file.", vars: { "f.closed": "True" }, out: "Bayar kos bulan Juli" },
+]} />
+
 <Callout type="info">
   `encoding="utf-8"` memastikan huruf seperti é, emoji, atau simbol lain tersimpan dan terbaca
   dengan benar di semua komputer. Tanpanya, Windows bisa memakai encoding lain dan teksmu
@@ -139,6 +156,107 @@ with open("penghuni_kos.txt", encoding="utf-8") as f:
         pass
 
 print("Jumlah penghuni:", jumlah)`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki catatan jajan"
+  steps={[
+    "Klik Jalankan dan ketik `Rabu 6000`. Hanya satu catatan yang tersisa: Senin dan Selasa hilang.",
+    "Lihat blok `with` kedua. Mode `\"w\"` mengosongkan file dulu. Ganti dengan mode yang menambah di akhir file.",
+    "Jalankan lagi. Sekarang ada baris kosong di sela-sela catatan, karena setiap baris membawa karakter baris baru. Bersihkan `baris` dengan `strip()` sebelum dicetak.",
+    "Jalankan sekali lagi dengan input yang sama, lalu klik Cek jawaban.",
+  ]}
+  starter={`with open("jajan.txt", "w", encoding="utf-8") as f:
+    print("Senin 5000", file=f)
+    print("Selasa 7000", file=f)
+
+baru = input("Catatan baru: ")
+with open("jajan.txt", "w", encoding="utf-8") as f:
+    print(baru, file=f)
+
+with open("jajan.txt", encoding="utf-8") as f:
+    for nomor, baris in enumerate(f, start=1):
+        print(f"{nomor}. {baris}")
+`}
+  tests={[
+    { input: ["Rabu 6000"], output: "1. Senin 5000\n2. Selasa 7000\n3. Rabu 6000" },
+    { input: ["Kamis 12000"], output: "1. Senin 5000\n2. Selasa 7000\n3. Kamis 12000" },
+  ]}
+  hints={[
+    "Ada tiga mode: `\"r\"` membaca, `\"w\"` menulis ulang, dan `\"a\"` menambah di akhir.",
+    "Tulis `open(\"jajan.txt\", \"a\", encoding=\"utf-8\")` di blok kedua, lalu `baris.strip()` di dalam f-string.",
+  ]}
+  solution={`with open("jajan.txt", "w", encoding="utf-8") as f:
+    print("Senin 5000", file=f)
+    print("Selasa 7000", file=f)
+
+baru = input("Catatan baru: ")
+with open("jajan.txt", "a", encoding="utf-8") as f:
+    print(baru, file=f)
+
+with open("jajan.txt", encoding="utf-8") as f:
+    for nomor, baris in enumerate(f, start=1):
+        print(f"{nomor}. {baris.strip()}")`}
+  reflect={"Blok `with` pertama memakai `\"w\"` dan itu memang benar. Kenapa? Apa yang terjadi kalau program ini dijalankan dua kali dengan semua blok memakai `\"a\"`?"}
+>
+
+Program di bawah mencatat uang jajan harian di file `jajan.txt`: dua catatan lama ditulis dulu,
+lalu satu catatan baru dari input ditambahkan, dan semuanya dicetak bernomor. Tapi catatan lama
+selalu hilang. Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Total belanja dari file"
+  files={{ "belanja.txt": `beras 60000
+telur 28000
+mi instan 14000
+minyak 35000` }}
+  solutionFiles={{ "belanja.txt": `beras 60000
+telur 28000
+mi instan 14000
+minyak 35000` }}
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["belanja.txt"], output: "Jumlah barang: 4\nTotal: Rp137000" },
+    { input: ["kemarin.txt"], output: "File kemarin.txt tidak ditemukan" },
+    { input: ["  belanja.txt "], output: "Jumlah barang: 4\nTotal: Rp137000" },
+  ]}
+  hints={[
+    "Loop `for baris in f:` membaca satu baris setiap putaran. Harganya selalu kata terakhir di baris itu.",
+    "`baris.split()[-1]` mengambil kata terakhir. Ubah dengan `int()` sebelum dijumlahkan.",
+    "Bungkus `with open(...)` dengan `try`, lalu tangkap `except FileNotFoundError:` untuk mencetak pesan tidak ditemukan.",
+  ]}
+  solution={`nama_file = input("Nama file: ").strip()
+
+try:
+    jumlah = 0
+    total = 0
+    with open(nama_file, encoding="utf-8") as f:
+        for baris in f:
+            jumlah += 1
+            total += int(baris.split()[-1])
+    print("Jumlah barang:", jumlah)
+    print(f"Total: Rp{total}")
+except FileNotFoundError:
+    print(f"File {nama_file} tidak ditemukan")`}
+  reflect={"Kenapa harga diambil dari kata **terakhir**, bukan kata kedua? Lihat baris `mi instan 14000`."}
+>
+
+Ibu kos menyimpan daftar belanja di file `belanja.txt` (lihat tabnya). Setiap baris berisi nama
+barang lalu harganya. Buat program yang meminta nama file, lalu mencetak:
+
+```
+Jumlah barang: 4
+Total: Rp137000
+```
+
+Kalau file itu tidak ada, cetak `File kemarin.txt tidak ditemukan` (dengan nama file yang
+diketik). Nama file bisa saja diketik dengan spasi di awal atau akhir.
+
+</Exercise>
 
 ## Kuis
 

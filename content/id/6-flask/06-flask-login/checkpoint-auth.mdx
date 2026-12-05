@@ -1,0 +1,293 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-auth
+stage: 6
+module: Autentikasi dengan Flask-Login
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Autentikasi dengan Flask-Login.
+---
+
+# Uji Kemampuan: Autentikasi dengan Flask-Login
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Pendaftaran akun"
+  tests={[
+    { input: ["budi", "rahasia123"], output: `201 Akun dibuat
+200 Selamat datang, budi` },
+    { input: ["sari", "teh12345"], output: `400 Username sudah dipakai
+401 Username atau password salah` },
+    { input: ["rina", "pendek"], output: `400 Password minimal 8 karakter
+401 Username atau password salah` },
+    { input: ["sari", "kopi12345"], output: `400 Username sudah dipakai
+200 Selamat datang, sari` },
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+
+def cari_user(username):
+    return db.session.execute(db.select(User).filter_by(username=username)).scalars().first()
+
+@app.post("/daftar")
+def daftar():
+    username = request.form["username"]
+    password = request.form["password"]
+    if cari_user(username):
+        return "Username sudah dipakai", 400
+    if len(password) < 8:
+        return "Password minimal 8 karakter", 400
+    db.session.add(User(username=username, password_hash=generate_password_hash(password)))
+    db.session.commit()
+    return "Akun dibuat", 201
+
+@app.post("/masuk")
+def masuk():
+    user = cari_user(request.form["username"])
+    if user is None or not check_password_hash(user.password_hash, request.form["password"]):
+        return "Username atau password salah", 401
+    return "Selamat datang, " + user.username
+
+with app.app_context():
+    db.create_all()
+    db.session.add(User(username="sari", password_hash=generate_password_hash("kopi12345")))
+    db.session.commit()
+
+client = app.test_client()
+data = {"username": input("Username: "), "password": input("Password: ")}
+r = client.post("/daftar", data=data)
+print(r.status_code, r.get_data(as_text=True))
+r = client.post("/masuk", data=data)
+print(r.status_code, r.get_data(as_text=True))`}
+  reflect="Pendaftaran sari ditolak, tapi login dengan password aslinya tetap berhasil. Kenapa pengecekan username kembar harus dilakukan sebelum menyimpan, padahal kolomnya sudah unique?"
+>
+
+Tulis dari nol aplikasi pendaftaran dan login yang menyimpan akun di database SQLite di memori.
+
+- Model `User` punya kolom `id`, `username` (wajib, tidak boleh kembar), dan `password_hash`.
+  Saat program mulai, simpan user `sari` dengan password `kopi12345` (simpan hash-nya).
+- `POST /daftar` membaca `username` dan `password` dari formulir, berurutan:
+  - username yang sudah ada dibalas `Username sudah dipakai` dengan status 400;
+  - password yang kurang dari 8 karakter dibalas `Password minimal 8 karakter` dengan status 400;
+  - kalau lolos, simpan user baru dengan hash password-nya dan balas `Akun dibuat` dengan
+    status 201.
+- `POST /masuk` membalas `Selamat datang, <username>` kalau username dan password cocok. Kalau
+  tidak, atau username-nya tidak ada, balas `Username atau password salah` dengan status 401.
+
+Di bagian bawah, baca username dengan `input("Username: ")` lalu password dengan
+`input("Password: ")`. Kirim keduanya ke `/daftar`, lalu ke `/masuk`. Untuk setiap response,
+cetak `print(r.status_code, r.get_data(as_text=True))`. Untuk input `budi` dan `rahasia123`,
+output-nya:
+
+```
+201 Akun dibuat
+200 Selamat datang, budi
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Rapor milik sendiri"
+  tests={[
+    { input: ["sari", "kopi12345", "sari"], output: `Login: 200
+200
+Rapor sari: rata-rata 90.0` },
+    { input: ["sari", "kopi12345", "budi"], output: `Login: 200
+403` },
+    { input: ["budi", "teh12345", "budi"], output: `Login: 200
+200
+Rapor budi: rata-rata 67.5` },
+    { input: ["budi", "kopi12345", "budi"], output: `Login: 401
+401` },
+    { input: ["andi", "kopi12345", "sari"], output: `Login: 401
+401` },
+  ]}
+  solution={`from flask import Flask, request, abort
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "rahasia-rapor"
+login_manager = LoginManager(app)
+
+akun = {"sari": generate_password_hash("kopi12345"), "budi": generate_password_hash("teh12345")}
+nilai = {"sari": [88, 92], "budi": [70, 65]}
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+@login_manager.user_loader
+def muat_user(user_id):
+    return User(user_id)
+
+@app.post("/masuk")
+def masuk():
+    username = request.form["username"]
+    if username not in akun or not check_password_hash(akun[username], request.form["password"]):
+        return "Username atau password salah", 401
+    login_user(User(username))
+    return "Berhasil masuk"
+
+@app.get("/rapor/<username>")
+@login_required
+def rapor(username):
+    if username != current_user.id:
+        abort(403)
+    n = nilai[username]
+    return f"Rapor {username}: rata-rata {sum(n) / len(n)}"
+
+username = input("Username: ")
+password = input("Password: ")
+pemilik = input("Rapor milik: ")
+client = app.test_client()
+r = client.post("/masuk", data={"username": username, "password": password})
+print("Login:", r.status_code)
+r = client.get("/rapor/" + pemilik)
+print(r.status_code)
+if r.status_code == 200:
+    print(r.get_data(as_text=True))`}
+  reflect="Belum login dijawab 401, sedangkan sudah login tapi membuka rapor orang lain dijawab 403. Apa bedanya kedua jawaban itu bagi pengguna?"
+>
+
+Sekolah membuat halaman rapor online. Setiap siswa hanya boleh melihat rapornya sendiri. Tanpa
+database, akun disimpan di dict `akun` (username ke hash password): `sari` dengan password
+`kopi12345` dan `budi` dengan password `teh12345`. Nilainya ada di dict
+`nilai = {"sari": [88, 92], "budi": [70, 65]}`.
+
+- Pakai Flask-Login. Class `User` cukup turunan `UserMixin` dengan atribut `id` berisi username.
+- `POST /masuk` mengecek username dan password dari formulir. Kalau benar, login lalu balas
+  `Berhasil masuk`. Kalau salah, atau username tidak ada, balas `Username atau password salah`
+  dengan status 401.
+- `GET /rapor/<username>` hanya untuk yang sudah login. Kalau username di path bukan user yang
+  sedang login, balas `403` dengan `abort`. Kalau benar, balas misalnya
+  `Rapor sari: rata-rata 90.0` (rata-rata semua nilainya).
+
+Di bagian bawah, baca username, password, dan pemilik rapor yang mau dibuka dengan tiga kali
+`input()`. Kirim login, lalu cetak `print("Login:", r.status_code)`. Buka `/rapor/<pemilik>`,
+cetak status code-nya, dan kalau status-nya 200, cetak juga isinya. Untuk input `sari`,
+`kopi12345`, dan `sari`, output-nya:
+
+```
+Login: 200
+200
+Rapor sari: rata-rata 90.0
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kembali ke halaman semula"
+  tests={[
+    { input: ["kopi12345", "/jadwal"], output: `302 /masuk?next=%2Fcatatan
+302 /jadwal
+Catatan kuliah sari` },
+    { input: ["kopi12345", "https://situs-palsu.com"], output: `302 /masuk?next=%2Fcatatan
+302 /catatan
+Catatan kuliah sari` },
+    { input: ["kopi12345", "//situs-palsu.com"], output: `302 /masuk?next=%2Fcatatan
+302 /catatan
+Catatan kuliah sari` },
+    { input: ["teh12345", "/jadwal"], output: `302 /masuk?next=%2Fcatatan
+401 Username atau password salah
+Formulir login` },
+  ]}
+  solution={`from flask import Flask, request, redirect, url_for
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "rahasia-catatan"
+login_manager = LoginManager(app)
+login_manager.login_view = "masuk"
+akun = {"sari": generate_password_hash("kopi12345")}
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.route("/masuk", methods=["GET", "POST"])
+def masuk():
+    if request.method == "GET":
+        return "Formulir login"
+    username = request.form["username"]
+    if username not in akun or not check_password_hash(akun[username], request.form["password"]):
+        return "Username atau password salah", 401
+    login_user(User(username))
+    tujuan = request.args.get("next", "")
+    if not tujuan.startswith("/") or tujuan.startswith("//"):
+        tujuan = url_for("catatan")
+    return redirect(tujuan)
+
+@app.get("/catatan")
+@login_required
+def catatan():
+    return "Catatan kuliah " + current_user.id
+
+password = input("Password: ")
+tujuan = input("next: ")
+client = app.test_client()
+r = client.get("/catatan")
+print(r.status_code, r.headers["Location"])
+r = client.post("/masuk", query_string={"next": tujuan}, data={"username": "sari", "password": password})
+if r.status_code == 302:
+    print(r.status_code, r.headers["Location"])
+else:
+    print(r.status_code, r.get_data(as_text=True))
+print(client.get("/catatan", follow_redirects=True).get_data(as_text=True))`}
+  reflect="Tanpa pengecekan next, link login yang dibuat orang iseng bisa mengirim sari ke situs palsu tepat setelah ia memasukkan password. Kenapa saat itu ia paling mudah tertipu?"
+>
+
+Aplikasi catatan kuliah ingin mengembalikan pengguna ke halaman yang tadi ingin dibukanya
+setelah login, tanpa bisa disalahgunakan untuk mengirim orang ke situs lain. Akun disimpan di
+dict `akun`, berisi satu user `sari` dengan password `kopi12345` (simpan hash-nya). Class `User`
+cukup turunan `UserMixin` dengan atribut `id` berisi username.
+
+- Atur `login_view` ke view login, supaya pengunjung yang belum login diarahkan ke sana.
+- `GET /masuk` membalas `Formulir login`. `POST /masuk` mengecek username dan password. Kalau
+  salah, balas `Username atau password salah` dengan status 401. Kalau benar, login lalu
+  redirect ke isi query string `next`, **asal** isinya diawali `/` tapi bukan `//`. Selain itu
+  (termasuk kalau `next` tidak ada), redirect ke halaman catatan.
+- `GET /catatan` hanya untuk yang sudah login, dan membalas `Catatan kuliah <username>`.
+
+Di bagian bawah, baca password dengan `input("Password: ")` dan isi `next` dengan
+`input("next: ")`. Dengan test client:
+
+1. Buka `/catatan`, lalu cetak status code dan header `Location`-nya.
+2. Kirim `POST /masuk` dengan `query_string={"next": ...}` dan formulir berisi username `sari`
+   dan password dari input. Kalau status-nya 302, cetak status code dan `Location`-nya. Kalau
+   tidak, cetak status code dan isinya.
+3. Buka `/catatan` dengan `follow_redirects=True` dan cetak isinya.
+
+Untuk input `kopi12345` dan `/jadwal`, output-nya:
+
+```
+302 /masuk?next=%2Fcatatan
+302 /jadwal
+Catatan kuliah sari
+```
+
+</Exercise>

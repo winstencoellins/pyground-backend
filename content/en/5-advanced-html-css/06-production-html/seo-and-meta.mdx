@@ -1,0 +1,445 @@
+---
+title: SEO and Meta Tags
+slug: seo-and-meta
+stage: 5
+module: Production-Ready HTML
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Fill your page's head with a title, meta description, canonical link and Open Graph tags so it looks right in search results and WhatsApp link previews.
+---
+
+# SEO and Meta Tags
+
+Warung Bu Sari's page looks great. But share its link in the neighborhood WhatsApp group and all
+you get is a bare address: no title, no picture. On Google the title is just `Document`. The
+problem isn't in `<body>`, it's in `<head>`: the part you don't see on the page, but that search
+engines and chat apps **read**.
+
+**SEO** (*search engine optimization*) is the work of making your page easy for search engines to
+find and understand. In this lesson you learn the HTML side of it.
+
+## `<title>`: one unique title per page
+
+`<title>` shows in the browser tab, in bookmarks, and usually as the blue headline in search
+results. The rules are simple:
+
+- **Unique on every page.** The menu page and the contact page shouldn't both be `Warung Bu Sari`.
+- **What the page is first, then the brand.** For example `Today's Menu | Warung Bu Sari`. The
+  important part goes first, because long titles get cut off.
+- **Honest.** Write what's really on the page, not a pile of keywords.
+
+```html
+<title>Today's Menu | Warung Bu Sari</title>
+```
+
+<Callout type="info">
+  Google sometimes rewrites a title it thinks doesn't match the page, for example by using your
+  `<h1>` instead. A clear, honest title makes that rare.
+</Callout>
+
+## `meta name="description"`
+
+The description is one or two sentences that sum up the page:
+
+```html
+<meta name="description" content="Fried rice, chicken soto and iced tea made by Bu Sari. Open every day 7am-3pm on Jalan Melati.">
+```
+
+Google often uses it as the gray text under the headline (the *snippet*), but it may also pick a
+passage from your page instead. The description doesn't raise your ranking. Its job is to
+convince people to click, so write it as a sentence for humans.
+
+## `meta name="viewport"`: a recap
+
+You know this line from Stage 4:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+Without it, phones show your page like a shrunken laptop screen. Search engines also judge pages by
+their phone version, so a page that's awkward on a phone hurts you twice: visitors get annoyed, and
+search engines notice.
+
+## `link rel="canonical"`
+
+One page can often be opened from several addresses: with and without `www`, or with
+`?ref=whatsapp` stuck on the end. To a search engine that can look like several duplicate pages.
+`canonical` says which address is the "real" one:
+
+```html
+<link rel="canonical" href="https://warungbusari.example/menu">
+```
+
+Write the full address, including `https://`. Search engines treat it as a strong hint, not an
+absolute command.
+
+<Callout type="tip">
+  The `.example` domain in this lesson is reserved for examples, and nobody can buy it. On your own
+  pages, use your real domain.
+</Callout>
+
+## Open Graph: link previews in WhatsApp
+
+When you paste a link into WhatsApp, Facebook, Telegram or LinkedIn, the app opens that page and
+looks for **Open Graph** meta tags (the `og:` prefix). From them it builds a preview card:
+
+```html
+<meta property="og:title" content="Today's Menu | Warung Bu Sari">
+<meta property="og:description" content="Fried rice, chicken soto and iced tea. Open every day.">
+<meta property="og:image" content="https://warungbusari.example/img/menu.jpg">
+<meta property="og:url" content="https://warungbusari.example/menu">
+<meta property="og:type" content="website">
+```
+
+| Tag | What goes in it |
+| --- | --- |
+| `og:title` | The card's title. Can be the same as `<title>`. |
+| `og:description` | One sentence under the title. |
+| `og:image` | The **full** address of the preview image. Facebook recommends 1200 x 630 pixels. |
+| `og:url` | The page's real address, usually the same as `canonical`. |
+| `og:type` | `website` for a normal page, `article` for a post or news story. |
+
+Note: Open Graph uses the `property` attribute, not `name`. And chat apps read the raw HTML from
+the server, so these tags must be in the HTML file itself, not added later by JavaScript.
+
+Watch how each line in `<head>` changes how the page looks out in the world. The boxes on the right
+are **mock-ups** of a Google result and a WhatsApp card, so you can see the effect:
+
+<PageTrace
+  caption="Each line in the head changes how the page shows up in search results and in WhatsApp previews."
+  steps={[
+    {
+      say: "A bare head: the title is still Document. The search result explains nothing, and WhatsApp only shows the plain address.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Google result (mock-up)</p>
+      <p class="text-blue-700 text-base">Document</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">WhatsApp card (mock-up)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "A unique title: what the page is first, then the warung's name. The search result headline is clear at once.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Today's Menu | Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Google result (mock-up)</p>
+      <p class="text-blue-700 text-base">Today's Menu | Warung Bu Sari</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">WhatsApp card (mock-up)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "The meta description gives a sentence that can be used as the snippet under the headline.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Today's Menu | Warung Bu Sari</title>
+    <meta name="description" content="Fried rice, chicken soto and iced tea made by Bu Sari. Open every day.">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Google result (mock-up)</p>
+      <p class="text-blue-700 text-base">Today's Menu | Warung Bu Sari</p>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea made by Bu Sari. Open every day.</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">WhatsApp card (mock-up)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "canonical points to the real address. The link with ?ref=wa still counts as the same page.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Today's Menu | Warung Bu Sari</title>
+    <meta name="description" content="Fried rice, chicken soto and iced tea made by Bu Sari. Open every day.">
+    <link rel="canonical" href="https://warungbusari.example/menu">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Google result (mock-up)</p>
+      <p class="text-green-700">warungbusari.example/menu</p>
+      <p class="text-blue-700 text-base">Today's Menu | Warung Bu Sari</p>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea made by Bu Sari. Open every day.</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">WhatsApp card (mock-up)</p>
+      <p class="text-blue-700 underline">warungbusari.example/menu?ref=wa</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "The Open Graph tags fill the WhatsApp card: picture, title and description. Now the link invites a tap.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Today's Menu | Warung Bu Sari</title>
+    <meta name="description" content="Fried rice, chicken soto and iced tea made by Bu Sari. Open every day.">
+    <link rel="canonical" href="https://warungbusari.example/menu">
+    <meta property="og:title" content="Today's Menu | Warung Bu Sari">
+    <meta property="og:description" content="Fried rice, chicken soto and iced tea. Open every day.">
+    <meta property="og:image" content="https://warungbusari.example/img/menu.jpg">
+    <meta property="og:url" content="https://warungbusari.example/menu">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-3 space-y-3 text-xs">
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">Google result (mock-up)</p>
+      <p class="text-green-700">warungbusari.example/menu</p>
+      <p class="text-blue-700 text-base">Today's Menu | Warung Bu Sari</p>
+      <p class="text-gray-700">Fried rice, chicken soto and iced tea made by Bu Sari. Open every day.</p>
+    </div>
+    <div class="bg-white p-3 rounded-lg">
+      <p class="text-gray-500">WhatsApp card (mock-up)</p>
+      <div class="flex gap-2 bg-green-50 rounded-lg p-2 mt-1">
+        <div class="size-14 shrink-0 bg-amber-300 rounded flex items-center justify-center text-amber-900">photo</div>
+        <div>
+          <p class="font-bold">Today's Menu | Warung Bu Sari</p>
+          <p class="text-gray-600">Fried rice, chicken soto and iced tea. Open every day.</p>
+          <p class="text-gray-400">warungbusari.example</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## What matters more than meta tags
+
+Meta tags help search engines **read** your page, but what makes a page worth finding is its
+content:
+
+- **One clear `<h1>`** and `<h2>`, `<h3>` subheadings in order. Search engines use them to
+  understand how the page is organized.
+- **Real text**, not words inside an image. Menu prices inside a photo can't be read by search
+  engines, can't be copied, and can't be read by *screen readers*.
+- **Write for people.** Repeating `cheap tasty warung` ten times doesn't help. Google has ignored
+  `meta name="keywords"` for a long time, so you don't need to write it.
+
+The mock-up below cuts off text that's too long, like search results and preview cards on a phone
+screen. Replace the title and description with very long sentences and see which part is still
+readable:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Search result mock-up</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 p-4">
+    <div class="bg-white p-4 rounded-lg max-w-xs text-sm">
+      <p class="text-green-700 truncate">warungbusari.example/menu</p>
+      <p class="text-blue-700 text-lg truncate">Today's Menu | Warung Bu Sari</p>
+      <p class="text-gray-700 line-clamp-2">Fried rice, chicken soto and iced tea made by Bu Sari. Open every day 7am-3pm on Jalan Melati.</p>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  This mock-up is only a rough picture. Search results and WhatsApp cut text by screen width, not
+  by a fixed number of letters. The lesson is the same: put the important part first.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The menu page's head"
+  steps={[
+    "Change the `<title>` to `Today's Menu | Warung Bu Sari`.",
+    "Add `<meta name=\"description\" content=\"...\">` with one sentence about the menu.",
+    "Add `<link rel=\"canonical\" href=\"https://warungbusari.example/menu\">`.",
+    "Add three Open Graph tags: `og:title`, `og:description` and `og:image` (a full address starting with `https://`). Remember, the attribute is `property`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Today's Menu</h1>
+    <p>Fried rice, chicken soto and sweet iced tea.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<title>` reads `Today's Menu | Warung Bu Sari`", selector: "head title", count: 1, text: "Today's Menu | Warung Bu Sari" },
+    { name: "There's one `meta name=\"description\"` with a sentence in it", selector: "meta[name=\"description\"]:not([content=\"\"])", count: 1 },
+    { name: "There's a `link rel=\"canonical\"` to `https://warungbusari.example/menu`", selector: "link[rel=\"canonical\"]", attr: { href: "https://warungbusari.example/menu" } },
+    { name: "There's an `og:title` and an `og:description`", selector: "head:has(meta[property=\"og:title\"][content]) meta[property=\"og:description\"][content]" },
+    { name: "`og:image` holds a full address (`https://...`)", selector: "meta[property=\"og:image\"][content^=\"https://\"]" },
+    { name: "The viewport meta is still there", selector: "meta[name=\"viewport\"][content*=\"width=device-width\"]" },
+  ]}
+  hints={[
+    "Every new line goes inside `<head>`, for example under `<title>`.",
+    "The description uses `name`, Open Graph uses `property`: `<meta property=\"og:title\" content=\"...\">`.",
+    "`og:image` must be a full address, such as `https://warungbusari.example/img/menu.jpg`. A short path like `menu.jpg` means nothing to a chat app.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Today's Menu | Warung Bu Sari</title>
+    <meta name="description" content="Fried rice, chicken soto and iced tea made by Bu Sari. Open every day.">
+    <link rel="canonical" href="https://warungbusari.example/menu">
+    <meta property="og:title" content="Today's Menu | Warung Bu Sari">
+    <meta property="og:description" content="Fried rice, chicken soto and iced tea. Open every day.">
+    <meta property="og:image" content="https://warungbusari.example/img/menu.jpg">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Today's Menu</h1>
+    <p>Fried rice, chicken soto and sweet iced tea.</p>
+  </body>
+</html>`}
+  reflect="The page on the right didn't change one bit. So who reads all the lines you just wrote?"
+>
+
+Bu Sari's menu page is still titled `Document` and has no link preview. Fill in its `<head>` so it
+looks right in search results and on WhatsApp.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kos Melati's listing, ready to share"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Room 3, Kos Melati</h1>
+    <p>Private bathroom, near campus, Rp850.000 a month.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<title>` reads `Room 3 | Kos Melati`", selector: "head title", count: 1, text: "Room 3 | Kos Melati" },
+    { name: "There's a viewport meta `width=device-width, initial-scale=1`", selector: "meta[name=\"viewport\"]", attr: { content: "width=device-width, initial-scale=1" } },
+    { name: "There's one `meta name=\"description\"` with a sentence in it", selector: "meta[name=\"description\"]:not([content=\"\"])", count: 1 },
+    { name: "There's a `link rel=\"canonical\"` to `https://kosmelati.example/room-3`", selector: "link[rel=\"canonical\"]", attr: { href: "https://kosmelati.example/room-3" } },
+    { name: "`og:url` matches the canonical address", selector: "meta[property=\"og:url\"]", attr: { content: "https://kosmelati.example/room-3" } },
+    { name: "`og:type` is `website`", selector: "meta[property=\"og:type\"]", attr: { content: "website" } },
+    { name: "There's an `og:title`, an `og:description`, and an `og:image` starting with `https://`", selector: "head:has(meta[property=\"og:title\"][content]):has(meta[property=\"og:description\"][content]) meta[property=\"og:image\"][content^=\"https://\"]" },
+    { name: "Open Graph tags use `property`, not `name`", selector: "meta[name^=\"og:\"]", count: 0 },
+  ]}
+  hints={[
+    "Start with the title: what the page is first, then the brand. The exact text is in the checklist.",
+    "`og:url` is usually exactly the same as the canonical `href`.",
+    "Five Open Graph tags: `og:title`, `og:description`, `og:image`, `og:url`, `og:type`. All of them are `<meta property=\"...\" content=\"...\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Room 3 | Kos Melati</title>
+    <meta name="description" content="A boarding house room with a private bathroom, near campus. Rp850.000 a month, electricity included.">
+    <link rel="canonical" href="https://kosmelati.example/room-3">
+    <meta property="og:title" content="Room 3 | Kos Melati">
+    <meta property="og:description" content="Private bathroom, near campus, Rp850.000 a month.">
+    <meta property="og:image" content="https://kosmelati.example/img/room-3.jpg">
+    <meta property="og:url" content="https://kosmelati.example/room-3">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-3xl font-bold">Room 3, Kos Melati</h1>
+    <p>Private bathroom, near campus, Rp850.000 a month.</p>
+  </body>
+</html>`}
+  reflect="The owner shares `kosmelati.example/room-3?ref=wa` on WhatsApp and `kosmelati.example/room-3?ref=ig` on Instagram. Which line in your head makes search engines still treat them as one page?"
+>
+
+The owner of Kos Melati is about to share the listing for room 3 in WhatsApp groups. Fill in its
+`<head>`:
+
+- The title `Room 3 | Kos Melati`, the viewport meta, and a one-sentence description.
+- The page's real address is `https://kosmelati.example/room-3`: use it as the canonical and as `og:url`.
+- Full Open Graph: `og:title`, `og:description`, `og:image` (a full address), and `og:type` `website`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which is the best title for Warung Bu Sari's contact page?",
+      options: ["Warung Bu Sari", "Contact | Warung Bu Sari", "cheap tasty warung cheap tasty warung"],
+      answer: 1,
+      explanation: "Unique per page, what the page is first, brand last. The same title on every page helps nobody.",
+    },
+    {
+      question: "You share a link on WhatsApp, but the card has no picture. Which tag is most likely missing?",
+      options: ["meta name=\"description\"", "meta property=\"og:image\"", "link rel=\"canonical\""],
+      answer: 1,
+      explanation: "The preview card's picture comes from og:image, and it must be a full address.",
+    },
+    {
+      question: "What is link rel=\"canonical\" for?",
+      options: ["Making the page faster", "Telling search engines the real address when several addresses show the same content", "Showing an icon in the tab"],
+      answer: 1,
+      explanation: "With canonical, an address like ?ref=wa and the real address count as one page.",
+    },
+    {
+      question: "What helps your page get found the most?",
+      options: ["A meta name=\"keywords\" with 50 words", "A clear h1 and real text about what's on the page", "Menu prices written inside an image"],
+      answer: 1,
+      explanation: "Search engines read text and the heading structure. Google ignores meta keywords, and text inside images can't be read.",
+    },
+  ]}
+/>
+
+## Summary
+
+- One unique `<title>` per page: what the page is first, then the brand (`Today's Menu | Warung Bu Sari`).
+- `meta name="description"` is one or two sentences for humans; it's often used as the snippet.
+- `meta name="viewport"` belongs on every page, because pages are judged by their phone version.
+- `link rel="canonical"` points to the page's real address, with `https://`.
+- Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`) uses `property` and fills
+  the preview card in WhatsApp, Facebook and other apps. `og:image` must be a full address.
+- A clear `<h1>` and real text matter more than any keyword.

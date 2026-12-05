@@ -1,0 +1,401 @@
+---
+title: Blueprint
+slug: blueprints
+stage: 6
+module: Struktur Aplikasi
+order: 2
+isFree: false
+estimatedMinutes: 15
+description: Pecah aplikasi Flask menjadi beberapa bagian dengan Blueprint, lengkap dengan url_prefix dan struktur folder proyek.
+---
+
+# Blueprint
+
+Aplikasi catatan kuliahmu sekarang punya halaman login, daftar catatan, form tambah catatan, dan
+sebentar lagi API. Kalau semuanya ada di satu `app.py`, file itu cepat menjadi ratusan baris
+dan sulit dicari. **Blueprint** adalah cara Flask memecah aplikasi menjadi beberapa bagian,
+misalnya bagian `auth` (login, daftar, keluar) dan bagian `catatan`.
+
+Blueprint mirip aplikasi kecil: punya route sendiri, tetapi belum bisa berjalan sebelum
+**didaftarkan** ke aplikasi.
+
+## Blueprint pertama
+
+<Playground initialCode={`from flask import Flask, Blueprint
+
+buku_bp = Blueprint("buku", __name__, url_prefix="/buku")
+
+@buku_bp.get("/")
+def daftar():
+    return "Daftar buku"
+
+@buku_bp.get("/<int:id>")
+def detail(id):
+    return f"Detail buku nomor {id}"
+
+app = Flask(__name__)
+app.register_blueprint(buku_bp)
+
+client = app.test_client()
+print(client.get("/buku/").get_data(as_text=True))
+print(client.get("/buku/7").get_data(as_text=True))
+print(client.get("/7").status_code)`} />
+
+Tiga hal yang perlu diperhatikan:
+
+- `Blueprint("buku", __name__, url_prefix="/buku")`: `"buku"` adalah **nama** blueprint, dan
+  `url_prefix` ditempelkan di depan semua route-nya.
+- Route ditulis dengan `@buku_bp.get(...)`, bukan `@app.get(...)`. Semua cara yang kamu kenal
+  (`.route`, `.get`, `.post`, converter `<int:id>`) tetap berlaku.
+- `app.register_blueprint(buku_bp)` yang membuat route-nya benar-benar aktif. Karena itu `/7`
+  tanpa awalan `/buku` menghasilkan `404`.
+
+<CodeTrace caption="Route milik blueprint baru aktif setelah blueprint didaftarkan ke aplikasi." code={`from flask import Flask, Blueprint
+buku_bp = Blueprint("buku", __name__, url_prefix="/buku")
+@buku_bp.get("/")
+def daftar():
+    return "Daftar buku"
+app = Flask(__name__)
+app.register_blueprint(buku_bp)
+client = app.test_client()
+halaman = client.get("/buku/")
+print(halaman.get_data(as_text=True))
+print(client.get("/").status_code)`} steps={[
+  { line: 2, say: "Blueprint bernama buku dibuat. Semua route-nya nanti diawali /buku.", vars: { "buku_bp.name": "'buku'" } },
+  { line: 3, say: "Route / dicatat di blueprint, tapi belum ada aplikasi yang memakainya." },
+  { line: 6, say: "Aplikasi dibuat. Saat ini aplikasi belum tahu apa pun tentang buku_bp." },
+  { line: 7, say: "Setelah didaftarkan, route blueprint masuk ke aplikasi sebagai /buku/ dengan nama buku.daftar.", vars: { "'buku' in app.blueprints": "True" } },
+  { line: 9, say: "Request ke /buku/ dicocokkan dengan route milik blueprint." },
+  { line: 5, say: "View daftar di dalam blueprint berjalan seperti view biasa." },
+  { line: 10, say: "Teksnya dicetak.", out: "Daftar buku" },
+  { line: 11, say: "Tidak ada route / di aplikasi ini, hanya /buku/, jadi hasilnya 404.", out: "404" },
+]} />
+
+## `url_for` dengan nama blueprint
+
+Nama endpoint sebuah view di blueprint adalah `nama_blueprint.nama_fungsi`. Jadi `url_for`
+ditulis `url_for("buku.detail", id=7)`. Di dalam blueprint yang sama, ada singkatan dengan
+titik di depan: `url_for(".detail", id=7)`.
+
+<Playground initialCode={`from flask import Flask, Blueprint, redirect, url_for
+
+buku_bp = Blueprint("buku", __name__, url_prefix="/buku")
+
+@buku_bp.get("/")
+def daftar():
+    return "Daftar buku. Contoh link: " + url_for(".detail", id=7)
+
+@buku_bp.get("/<int:id>")
+def detail(id):
+    return f"Detail buku nomor {id}"
+
+@buku_bp.get("/terbaru")
+def terbaru():
+    return redirect(url_for("buku.detail", id=12))
+
+app = Flask(__name__)
+app.register_blueprint(buku_bp)
+
+client = app.test_client()
+print(client.get("/buku/").get_data(as_text=True))
+r = client.get("/buku/terbaru")
+print(r.status_code, r.headers["Location"])
+
+print(list(app.view_functions))`} />
+
+Baris terakhir mencetak semua endpoint yang dikenal aplikasi. Perhatikan awalan `buku.` pada
+view milik blueprint, sedangkan `static` adalah route bawaan Flask untuk folder `static/`.
+
+<Callout type="warning">
+  Setelah pindah ke blueprint, `url_for("detail")` tanpa nama blueprint akan error
+  (`BuildError`). Ini kesalahan yang paling sering muncul saat memecah aplikasi. Ganti menjadi
+  `url_for("buku.detail")`, termasuk di template.
+</Callout>
+
+## Beberapa blueprint di dalam factory
+
+Blueprint paling cocok dipasangkan dengan application factory dari pelajaran sebelumnya.
+`url_prefix` juga bisa diatur saat mendaftarkan:
+
+<Playground initialCode={`from flask import Flask, Blueprint
+
+auth_bp = Blueprint("auth", __name__)
+catatan_bp = Blueprint("catatan", __name__)
+
+@auth_bp.get("/masuk")
+def masuk():
+    return "Halaman login"
+
+@auth_bp.get("/keluar")
+def keluar():
+    return "Kamu sudah keluar"
+
+@catatan_bp.get("/")
+def daftar():
+    return "Semua catatan kuliah"
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(catatan_bp, url_prefix="/catatan")
+    return app
+
+client = create_app().test_client()
+for path in ["/auth/masuk", "/auth/keluar", "/catatan/", "/masuk"]:
+    r = client.get(path)
+    print(path, r.status_code)`} />
+
+## Blueprint dengan Flask-Login dan template
+
+Tiga hal yang ikut berubah setelah memakai blueprint:
+
+- `login_manager.login_view` memakai nama lengkap: `"auth.masuk"`.
+- `LoginManager()` dibuat di luar factory, lalu dihubungkan dengan `login_manager.init_app(app)`,
+  sama seperti `db.init_app(app)` di pelajaran sebelumnya.
+- Template biasanya dikelompokkan per blueprint, misalnya `templates/catatan/daftar.html`.
+
+Template-nya ada di tab `templates/base.html` (kerangka halaman, seperti di modul template) dan
+`templates/catatan/daftar.html`, yang mewarisinya. Di komputermu, folder `templates/` dan `static/`
+berada di sebelah kode aplikasimu (lihat struktur folder di bawah).
+`render_template("catatan/daftar.html", ...)` menyebut path di dalam `templates/`.
+
+<Playground initialCode={`from flask import Flask, Blueprint, render_template
+from flask_login import LoginManager, UserMixin, login_required, current_user, login_user
+
+auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+catatan_bp = Blueprint("catatan", __name__, url_prefix="/catatan")
+login_manager = LoginManager()
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@auth_bp.get("/masuk")
+def masuk():
+    login_user(User("sari"))   # contoh singkat, tanpa formulir
+    return "Berhasil masuk"
+
+@catatan_bp.get("/")
+@login_required
+def daftar():
+    catatan = ["Rangkuman Kalkulus", "Tugas Basis Data"]
+    return render_template("catatan/daftar.html", catatan=catatan)
+
+def create_app():
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = "dev"
+    login_manager.init_app(app)
+    login_manager.login_view = "auth.masuk"
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(catatan_bp)
+    return app
+
+client = create_app().test_client()
+r = client.get("/catatan/")
+print(r.status_code, r.headers["Location"])
+client.get("/auth/masuk")
+print(client.get("/catatan/").get_data(as_text=True))`} files={{ "templates/base.html": `
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{% block judul %}Catatanku{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>
+`, "templates/catatan/daftar.html": `
+{% extends "base.html" %}
+{% block judul %}Catatan | {{ super() }}{% endblock %}
+{% block isi %}
+  <h1>Catatan {{ current_user.id }}</h1>
+  <ul class="daftar">
+    {% for c in catatan %}
+    <li>{{ c }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
+`, "static/style.css": `
+body { font-family: sans-serif; margin: 2rem; }
+.daftar li { margin-bottom: 0.25rem; }
+` }} />
+
+Sebelum login, `/catatan/` me-redirect ke `/auth/masuk?next=%2Fcatatan%2F`. Setelah login,
+halaman lengkap tercetak; bagian `<main>` berisi judul dan daftar catatan Sari. Baris kosong di output berasal dari baris tag
+`{% for %}` dan `{% endfor %}`, sama seperti di modul template.
+
+## Struktur folder proyek
+
+Di komputermu, setiap blueprint biasanya berada di file sendiri, dan semuanya dikumpulkan dalam
+satu **package** (folder dengan `__init__.py`):
+
+<FileTree>
+{`catatan-kuliah/
+├── catatanku/
+│   ├── __init__.py      # create_app() dan register_blueprint
+│   ├── models.py        # db = SQLAlchemy(), User, Catatan
+│   ├── auth.py          # auth_bp: /auth/masuk, /auth/daftar, /auth/keluar
+│   ├── catatan.py       # catatan_bp: /catatan/...
+│   ├── templates/
+│   │   ├── base.html
+│   │   ├── auth/
+│   │   │   └── masuk.html
+│   │   └── catatan/
+│   │       └── daftar.html
+│   └── static/
+│       └── style.css
+└── requirements.txt`}
+</FileTree>
+
+Ini contoh isi `catatanku/__init__.py`. Kode ini tidak bisa dijalankan sendirian: ia membutuhkan
+file-file lain di package yang sama. `models.py` berisi `db = SQLAlchemy()` (tanpa `app`, seperti
+di pelajaran factory) dan model dari modul database, termasuk relasi `catatan` di `User`.
+`auth.py` berisi `auth_bp` dengan route login dan logout dari modul Flask-Login.
+
+```python
+import os
+from flask import Flask
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URL", "sqlite:///catatanku.db"),
+    )
+    if test_config is not None:
+        app.config.update(test_config)
+
+    from .models import db
+    db.init_app(app)
+
+    from .auth import auth_bp
+    from .catatan import catatan_bp
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(catatan_bp)
+    return app
+```
+
+Dan `catatanku/catatan.py` hanya berisi blueprint-nya (template `catatan/daftar.html` ada di folder `templates/`):
+
+```python
+from flask import Blueprint, render_template
+from flask_login import login_required, current_user
+
+catatan_bp = Blueprint("catatan", __name__, url_prefix="/catatan")
+
+@catatan_bp.get("/")
+@login_required
+def daftar():
+    return render_template("catatan/daftar.html", catatan=current_user.catatan)
+```
+
+Jalankan dengan menyebut nama package-nya:
+
+<TerminalBlock command="flask --app catatanku run --debug" output={` * Debug mode: on
+ * Running on http://127.0.0.1:5000`} />
+
+<Callout type="info">
+  Perhatikan `from .auth import auth_bp` ditulis **di dalam** `create_app()`. Kalau `auth.py`
+  juga meng-import sesuatu dari `__init__.py`, import di bagian atas file bisa membuat dua file
+  saling menunggu (*circular import*). Import di dalam factory menghindari masalah itu.
+</Callout>
+
+<Exercise
+  type="challenge"
+  title="Blueprint catatan"
+  tests={[
+    { input: ["/catatan/"], output: `200
+Semua catatan` },
+    { input: ["/catatan/3"], output: `200
+Catatan nomor 3` },
+    { input: ["/catatan/abc"], output: `404` },
+    { input: ["/3"], output: `404` },
+  ]}
+  hints={[
+    'Buat blueprint dengan `Blueprint("catatan", __name__, url_prefix="/catatan")`, lalu tulis route-nya dengan `@catatan_bp.get(...)`.',
+    'Route kedua memakai converter: `@catatan_bp.get("/<int:nomor>")`. Dengan `int`, path `/catatan/abc` otomatis menjadi 404.',
+    "Jangan lupa `app.register_blueprint(catatan_bp)` di dalam `create_app()`, dan `return app`.",
+    "Bagian bawah: `path = input()`, `response = create_app().test_client().get(path)`, cetak `response.status_code`, lalu `if response.status_code == 200:` cetak isinya.",
+  ]}
+  solution={`from flask import Flask, Blueprint
+
+catatan_bp = Blueprint("catatan", __name__, url_prefix="/catatan")
+
+@catatan_bp.get("/")
+def daftar():
+    return "Semua catatan"
+
+@catatan_bp.get("/<int:nomor>")
+def detail(nomor):
+    return f"Catatan nomor {nomor}"
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(catatan_bp)
+    return app
+
+path = input()
+response = create_app().test_client().get(path)
+print(response.status_code)
+if response.status_code == 200:
+    print(response.get_data(as_text=True))`}
+  reflect="Kalau suatu hari semua halaman catatan harus pindah ke /kuliah/catatan, berapa baris yang perlu kamu ubah?"
+>
+
+Tulis dari nol sebuah aplikasi dengan blueprint `catatan_bp` (nama `"catatan"`,
+`url_prefix="/catatan"`) yang punya dua route:
+
+- `GET /catatan/` mengembalikan `Semua catatan`
+- `GET /catatan/<nomor>` (nomor berupa angka) mengembalikan `Catatan nomor 3` untuk nomor 3
+
+Daftarkan blueprint itu di dalam `create_app()`. Di bagian bawah program, baca sebuah path
+dengan `input()`, kirim `GET` ke path itu lewat test client dari `create_app()`, lalu cetak
+status code-nya. Kalau statusnya `200`, cetak juga isi halamannya di baris berikutnya. Untuk
+input `/catatan/` outputnya:
+
+```
+200
+Semua catatan
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: 'Blueprint("buku", __name__, url_prefix="/buku") punya route @buku_bp.get("/<int:id>"). URL mana yang menuju route itu?',
+      options: ["/5", "/buku/5", "/buku_bp/5"],
+      answer: 1,
+      explanation: "url_prefix /buku ditempelkan di depan path route, jadi hasilnya /buku/5.",
+    },
+    {
+      question: "View detail ada di blueprint bernama buku. Bagaimana cara membuat URL-nya dari blueprint lain?",
+      options: ['url_for("detail", id=5)', 'url_for("buku.detail", id=5)', 'url_for("/buku/detail", id=5)'],
+      answer: 1,
+      explanation: "Endpoint view di blueprint adalah nama_blueprint.nama_fungsi. Singkatan .detail hanya untuk dari dalam blueprint yang sama.",
+    },
+    {
+      question: "Kamu sudah membuat blueprint dan route-nya, tetapi semua request menghasilkan 404. Apa yang paling mungkin terlupa?",
+      options: ["app.register_blueprint(...)", "app.run()", "db.create_all()"],
+      answer: 0,
+      explanation: "Route blueprint baru aktif setelah blueprint didaftarkan ke aplikasi.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `Blueprint("nama", __name__, url_prefix="/awalan")` mengelompokkan route yang berhubungan.
+- Route ditulis dengan `@nama_bp.get(...)` dan baru aktif setelah `app.register_blueprint(nama_bp)`.
+- Endpoint di blueprint bernama `nama_blueprint.fungsi`: pakai `url_for("buku.detail", id=7)`,
+  atau `url_for(".detail", id=7)` dari blueprint yang sama, dan `login_view = "auth.masuk"`.
+- Di proyek sungguhan, setiap blueprint ada di file sendiri di dalam package, dan didaftarkan di
+  `create_app()`.

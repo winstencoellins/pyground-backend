@@ -1,0 +1,387 @@
+---
+title: Utilitas Flex
+slug: flex-utilities
+stage: 5
+module: Tata Letak Tailwind
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Susun navbar dan deretan menu dengan class flex Tailwind, dan kenali CSS flexbox di balik setiap class.
+---
+
+# Utilitas Flex
+
+Di Tahap 4 kamu menyusun elemen berjajar dengan flexbox: `display: flex` di pembungkus, lalu
+`justify-content`, `align-items`, dan `gap` untuk merapikannya. Tailwind tidak mengganti
+flexbox. Ia hanya memberi setiap baris CSS itu sebuah nama pendek.
+
+## Dari CSS ke class
+
+Aturannya sama seperti di Tahap 4: class perataan ditulis di **pembungkus**, kecuali `flex-1`
+dan `shrink-0` yang ditulis di **anak**.
+
+| Class | CSS yang kamu kenal | Ditulis di |
+| --- | --- | --- |
+| `flex` | `display: flex` | Pembungkus |
+| `flex-col` | `flex-direction: column` | Pembungkus |
+| `flex-wrap` | `flex-wrap: wrap` | Pembungkus |
+| `items-center` | `align-items: center` | Pembungkus |
+| `items-start`, `items-end` | `align-items: flex-start` / `flex-end` | Pembungkus |
+| `justify-between` | `justify-content: space-between` | Pembungkus |
+| `justify-center` | `justify-content: center` | Pembungkus |
+| `gap-4` | `gap: 1rem` (skala spasi yang sama dengan `p-4`) | Pembungkus |
+| `flex-1` | `flex: 1` (ambil sisa ruang) | Anak |
+| `shrink-0` | `flex-shrink: 0` (jangan mengecil) | Anak |
+
+Ingat sumbunya: `justify-` mengatur sumbu utama (ke samping untuk baris biasa), `items-`
+mengatur sumbu silang (atas-bawah). Kalau kamu menambah `flex-col`, keduanya bertukar arah.
+
+## Navbar Warung Bu Sari
+
+Hampir setiap situs punya navbar: logo di kiri, tautan di kanan, semuanya sejajar di tengah.
+Perhatikan bagaimana empat class kecil menyusunnya:
+
+<PageTrace
+  caption="flex, justify-between, items-center, dan gap mengubah tumpukan elemen menjadi navbar yang rapi."
+  steps={[
+    {
+      say: "Tanpa flex, logo dan daftar tautan bertumpuk dari atas ke bawah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "flex di header (display: flex) membuat logo dan daftar tautan berjajar ke samping.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "justify-between mendorong logo ke kiri dan daftar tautan ke kanan.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "Daftar tautan juga butuh flex supaya berjajar, dan gap-6 memberi jarak 1.5rem di antaranya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-6">
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+    {
+      say: "items-center menyejajarkan tautan dengan bagian tengah logo yang lebih besar.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between items-center">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-6">
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Perhatikan ada **dua** pembungkus flex: `<header>` menjajarkan logo dengan daftar, `<ul>`
+menjajarkan tautan-tautannya. Flex hanya berlaku untuk anak langsung, jadi susunan bertingkat
+butuh `flex` di setiap tingkat.
+
+## Membagi ruang: flex-1, shrink-0, dan flex-wrap
+
+Deretan menu sering berisi foto kecil, nama dan keterangan, lalu harga. Foto harus tetap
+persegi, harga di ujung kanan, dan teks mengisi sisanya:
+
+- `flex-1` di kotak teks: ia mengambil semua sisa ruang, jadi harga terdorong ke kanan.
+- `shrink-0` di foto: saat ruang sempit, flexbox biasanya mengecilkan semua anak. Class ini
+  menjaga foto tetap 4rem.
+- `flex-wrap` di pembungkus: kalau anak-anaknya tidak muat satu baris, mereka turun ke baris
+  berikutnya, bukan berdesakan.
+
+Coba hapus `shrink-0`, lalu ganti `flex-1` dengan apa saja. Di deretan bawah, hapus `flex-wrap`
+dan lihat label-labelnya berdesakan:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 space-y-6">
+    <div class="flex items-center gap-4 bg-white border border-gray-200 rounded-lg p-3">
+      <div class="size-16 shrink-0 bg-amber-300 rounded-lg"></div>
+      <div class="flex-1">
+        <h3 class="font-bold">Nasi goreng spesial</h3>
+        <p class="text-sm text-gray-600">Telur mata sapi, kerupuk, acar, dan sambal yang pedasnya bikin nagih.</p>
+      </div>
+      <span class="font-semibold text-green-700">Rp18.000</span>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Halal</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Pedas</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Favorit</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Bisa dibungkus</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Tanpa MSG</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Porsi besar</span>
+      <span class="bg-teal-100 px-3 py-1 rounded-full">Menu baru</span>
+    </div>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Menengahkan sesuatu di dalam kotak? `flex items-center justify-center` di pembungkus. Tiga
+  class ini adalah cara paling umum menaruh teks atau ikon tepat di tengah.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Navbar Bu Sari"
+  steps={[
+    "Beri `<header>` class `flex` supaya logo dan daftar tautan berjajar.",
+    "Tambahkan `justify-between items-center` di `<header>`: logo di kiri, tautan di kanan, sejajar di tengah.",
+    "Beri `<ul>` class `flex gap-6` supaya tautannya berjajar dengan jarak 1.5rem.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul>
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<header>` memakai `flex`", selector: "header", style: { display: "flex" } },
+    { name: "`<header>` memakai `justify-between`", selector: "header", style: { "justify-content": "space-between" } },
+    { name: "`<header>` memakai `items-center`", selector: "header", style: { "align-items": "center" } },
+    { name: "`<ul>` memakai `flex`", selector: "header ul", style: { display: "flex" } },
+    { name: "`<ul>` memberi jarak 1.5rem di antara tautan (`gap-6`)", selector: "header ul", style: { "column-gap": "1.5rem" } },
+  ]}
+  hints={[
+    "Semua class ditulis di satu atribut `class`, dipisah spasi: `class=\"bg-amber-100 p-4 flex ...\"`.",
+    "`gap-6` berarti 6 x 0.25rem = 1.5rem, skala yang sama dengan padding.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="bg-amber-100 p-4 flex justify-between items-center">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-6">
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+  </body>
+</html>`}
+  reflect="Coba hapus `flex` dari `<ul>` tapi biarkan `gap-6`. Kenapa jaraknya ikut hilang?"
+>
+
+Navbar Bu Sari masih bertumpuk. Susun logo di kiri dan tautan di kanan, sejajar di tengah,
+dengan class flex Tailwind.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Deretan menu"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <ul>
+      <li class="bg-amber-50 p-3">
+        <div class="size-16 bg-amber-300 rounded-lg"></div>
+        <div>
+          <h3 class="font-bold">Soto ayam</h3>
+          <p class="text-sm text-gray-600">Kuah bening, suwiran ayam, dan koya gurih.</p>
+        </div>
+        <span class="font-semibold">Rp15.000</span>
+      </li>
+      <li class="bg-amber-50 p-3">
+        <div class="size-16 bg-amber-300 rounded-lg"></div>
+        <div>
+          <h3 class="font-bold">Es teh manis</h3>
+          <p class="text-sm text-gray-600">Teh tubruk wangi dengan gula batu.</p>
+        </div>
+        <span class="font-semibold">Rp5.000</span>
+      </li>
+    </ul>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<ul>` menyusun menu dalam satu kolom dengan `flex flex-col`", selector: "ul", style: { display: "flex", "flex-direction": "column" } },
+    { name: "Ada jarak 0.75rem di antara menu (`gap-3`)", selector: "ul", style: { "row-gap": "0.75rem" } },
+    { name: "Setiap `<li>` berjajar ke samping dan sejajar di tengah", selector: "li", style: { display: "flex", "align-items": "center" } },
+    { name: "Setiap `<li>` berjarak 1rem di antara isinya", selector: "li", style: { "column-gap": "1rem" } },
+    { name: "Foto tidak mengecil (`shrink-0`)", selector: "li > div:first-child", style: { "flex-shrink": "0" } },
+    { name: "Kotak teks mengambil sisa ruang (`flex-1`)", selector: "li > div:nth-child(2)", style: { "flex-grow": "1" } },
+  ]}
+  hints={[
+    "`<ul>` butuh tiga class: `flex`, `flex-col`, dan `gap-3`. Ingat, `gap-3` = 0.75rem.",
+    "Setiap `<li>` adalah pembungkus flex sendiri: `flex items-center gap-4`.",
+    "`shrink-0` ditulis di kotak foto, `flex-1` di `<div>` yang berisi judul dan keterangan.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <ul class="flex flex-col gap-3">
+      <li class="bg-amber-50 p-3 flex items-center gap-4">
+        <div class="size-16 shrink-0 bg-amber-300 rounded-lg"></div>
+        <div class="flex-1">
+          <h3 class="font-bold">Soto ayam</h3>
+          <p class="text-sm text-gray-600">Kuah bening, suwiran ayam, dan koya gurih.</p>
+        </div>
+        <span class="font-semibold">Rp15.000</span>
+      </li>
+      <li class="bg-amber-50 p-3 flex items-center gap-4">
+        <div class="size-16 shrink-0 bg-amber-300 rounded-lg"></div>
+        <div class="flex-1">
+          <h3 class="font-bold">Es teh manis</h3>
+          <p class="text-sm text-gray-600">Teh tubruk wangi dengan gula batu.</p>
+        </div>
+        <span class="font-semibold">Rp5.000</span>
+      </li>
+    </ul>
+  </body>
+</html>`}
+  reflect="`<ul>` memakai `flex-col` dengan `gap-3`, padahal `space-y-3` juga bisa memberi jarak. Mana yang lebih mudah dibaca menurutmu, dan kenapa?"
+>
+
+Rapikan deretan menu Bu Sari hanya dengan class flex:
+
+- `<ul>` menyusun menu dalam satu kolom dengan jarak 0.75rem.
+- Setiap `<li>` menjajarkan foto, teks, dan harga ke samping, sejajar di tengah, dengan jarak 1rem.
+- Foto tidak boleh mengecil, dan kotak teks mengambil sisa ruang sehingga harga terdorong ke kanan.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Class mana yang sama dengan justify-content: space-between?",
+      options: ["items-between", "justify-between", "flex-between"],
+      answer: 1,
+      explanation: "Awalan justify- untuk justify-content, items- untuk align-items.",
+    },
+    {
+      question: "Kamu menulis gap-4 di sebuah <ul>, tapi tidak ada jarak di antara <li>. Apa yang kurang?",
+      options: ["Class flex di <ul>", "Class gap-4 di setiap <li>", "Class flex-1 di setiap <li>"],
+      answer: 0,
+      explanation: "gap bekerja di pembungkus flex (atau grid). Tanpa flex, <ul> adalah blok biasa dan gap tidak berpengaruh.",
+    },
+    {
+      question: "Di sebuah baris flex, foto mengecil saat layar sempit. Class apa yang mencegahnya?",
+      options: ["flex-1 di foto", "shrink-0 di foto", "flex-wrap di foto"],
+      answer: 1,
+      explanation: "shrink-0 (flex-shrink: 0) melarang anak itu mengecil, jadi ukurannya tetap.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Class flex Tailwind adalah nama pendek untuk CSS flexbox yang sudah kamu kenal.
+- Di pembungkus: `flex`, `flex-col`, `flex-wrap`, `items-*`, `justify-*`, dan `gap-*`.
+- Di anak: `flex-1` untuk mengambil sisa ruang, `shrink-0` supaya tidak mengecil.
+- `gap-` memakai skala spasi yang sama dengan `p-` dan `m-`.
+- Flex hanya mengatur anak langsung, jadi navbar dengan daftar tautan butuh `flex` di dua tingkat.
+- `flex items-center justify-center` menaruh isi tepat di tengah kotak.

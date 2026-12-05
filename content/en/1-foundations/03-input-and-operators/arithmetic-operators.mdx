@@ -47,6 +47,18 @@ print(hours, "hours", minutes, "minutes")`} />
 
 `%` is also handy for checking even numbers: if `number % 2` is `0`, the number is even.
 
+<CodeTrace caption="Watch how // and % split 135 minutes into hours and leftover minutes." code={`total_minutes = 135
+hours = total_minutes // 60
+minutes = total_minutes % 60
+print(hours, "hours", minutes, "minutes")
+print(total_minutes / 60)`} steps={[
+  { line: 1, say: "Python stores 135 in total_minutes.", vars: { total_minutes: "135" } },
+  { line: 2, say: "// counts how many times 60 fits into 135, which is 2, and throws away the rest.", vars: { hours: "2" } },
+  { line: 3, say: "% keeps the part that was thrown away: 135 - 2 x 60 = 15.", vars: { minutes: "15" } },
+  { line: 4, say: "print shows both results, separated by spaces.", out: "2 hours 15 minutes" },
+  { line: 5, say: "For comparison, / keeps the remainder, so the result is the float 2.25.", out: "2.25" },
+]} />
+
 ## Order of operations
 
 Like in maths, Python does `**` first, then `*`, `/`, `//`, `%`, and finally `+` and `-`. Use

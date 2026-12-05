@@ -65,6 +65,16 @@ You asked for something that isn't there. `IndexError` is for a list or tuple in
 <Playground expectError initialCode={`queue = ["Ani", "Budi", "Citra"]
 print(queue[3])`} />
 
+<CodeTrace caption="Watch the list's length and the index each line asks for." code={`queue = ["Ani", "Budi", "Citra"]
+print(queue[0])
+print(queue[2])
+print(queue[3])`} steps={[
+  { line: 1, say: "The list holds 3 names, so its only indexes are 0, 1, and 2.", vars: { queue: "['Ani', 'Budi', 'Citra']", "len(queue)": "3" } },
+  { line: 2, say: "Indexes start at 0, so queue[0] is the first name.", out: "Ani" },
+  { line: 3, say: "Index 2 is the third name, the last one in the list.", out: "Citra" },
+  { line: 4, say: "There is nothing at index 3, so Python stops with an IndexError.", error: "IndexError" },
+]} />
+
 <Playground expectError initialCode={`menu_prices = {"nasi goreng": 15000, "es teh": 4000}
 print(menu_prices["mie ayam"])`} />
 
@@ -139,6 +149,105 @@ for item, price in groceries.items():
 
 print("Shopping total:", total)  # should be 106000
 print("Expensive items:", expensive)   # should be 2`} />
+
+<Exercise
+  type="guided"
+  title="A canteen till that crashes easily"
+  steps={[
+    "Click Run and type `meatballs` then `2`. The result is right. Now try ` Chicken Noodles` (with a space in front) then `1`: you get a `KeyError`.",
+    "Tidy up the item first: `item = input('Item: ').strip().lower()`.",
+    "Try `soto`: still a `KeyError`, because it really isn't on the menu. Before looking up the price, check with `if item not in menu_prices:` and print `Item not on the menu`.",
+    "Try the quantity `two`: `int()` gives a `ValueError`. Keep the input as text first, and if `not quantity.isdigit()`, print `Quantity must be a number`. Only then convert it with `int()`.",
+    "Run it with all the examples above, then click Check answer.",
+  ]}
+  starter={`menu_prices = {"meatballs": 12000, "chicken noodles": 10000, "iced tea": 4000}
+
+item = input("Item: ")
+quantity = int(input("Quantity: "))
+
+total = menu_prices[item] * quantity
+print(f"Total: Rp{total:,}")
+`}
+  tests={[
+    { input: ["meatballs", "2"], output: "Total: Rp24,000" },
+    { input: [" Chicken Noodles", "1"], output: "Total: Rp10,000" },
+    { input: ["soto", "1"], output: "Item not on the menu" },
+    { input: ["iced tea", "two"], output: "Quantity must be a number" },
+  ]}
+  hints={[
+    "`KeyError` means the key isn't in the dict; `ValueError` means the text can't become a number.",
+    "The order: check the item with `not in`, then `elif not quantity.isdigit():`, then `else:` to work out the total.",
+  ]}
+  solution={`menu_prices = {"meatballs": 12000, "chicken noodles": 10000, "iced tea": 4000}
+
+item = input("Item: ").strip().lower()
+quantity = input("Quantity: ")
+
+if item not in menu_prices:
+    print("Item not on the menu")
+elif not quantity.isdigit():
+    print("Quantity must be a number")
+else:
+    total = menu_prices[item] * int(quantity)
+    print(f"Total: Rp{total:,}")`}
+  reflect="You prevented each error with an `if` before it could happen. If ten things could go wrong, would this still be comfortable? The next module covers another way."
+>
+
+The canteen till works out the total from the item name and quantity, for example
+`Total: Rp24,000`. With tidy input it works, but customers don't always type tidily:
+
+- the item name may be typed with capitals or extra spaces;
+- if the item isn't on the menu, print `Item not on the menu`;
+- if the quantity isn't a number, print `Quantity must be a number`.
+
+Fix the program so it never stops with an error.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Class cleaning rota"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3"], output: "On duty: Citra" },
+    { input: ["5"], output: "On duty: Eka" },
+    { input: ["1"], output: "On duty: Ani" },
+    { input: ["6"], output: "Enter a number from 1 to 5" },
+    { input: ["0"], output: "Enter a number from 1 to 5" },
+    { input: ["three"], output: "Enter a number from 1 to 5" },
+  ]}
+  hints={[
+    "Day 1 is at index 0, so day `n` is at index `n - 1`.",
+    "Day 0 would take index `-1`, the last name, with no error. You have to prevent this logic bug yourself.",
+    "Check `text.isdigit()` first, then convert it and check `day >= 1 and day <= 5`.",
+  ]}
+  solution={`rota = ["Ani", "Budi", "Citra", "Dodi", "Eka"]
+
+text = input("Day (1-5): ")
+
+if not text.isdigit():
+    print("Enter a number from 1 to 5")
+else:
+    day = int(text)
+    if day >= 1 and day <= 5:
+        print(f"On duty: {rota[day - 1]}")
+    else:
+        print("Enter a number from 1 to 5")`}
+  reflect="Without the checks, input `6` gives an `IndexError`, but input `0` quietly prints `Eka`. Which is more dangerous, and why?"
+>
+
+Five students take turns cleaning the classroom from Monday to Friday, in this order:
+
+```python
+rota = ["Ani", "Budi", "Citra", "Dodi", "Eka"]
+```
+
+The program asks for the day number (1 for Monday up to 5 for Friday), then prints `On duty: Citra`
+for day 3. If the input isn't a number from 1 to 5, print `Enter a number from 1 to 5`. The program
+must never stop with an error.
+
+</Exercise>
 
 ## Quiz
 

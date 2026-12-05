@@ -1,0 +1,210 @@
+---
+title: Skill Check
+slug: checkpoint-oop-advanced
+stage: 3
+module: "OOP Part 2"
+order: 6
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems without help to test what you know about OOP Part 2."
+---
+
+# Skill Check: OOP Part 2
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Student savings at month end"
+  tests={[
+    { input: ["3", "student,Ani,50000", "regular,Budi,20000", "regular,Citra,3000"], output: "Ani (Student): Rp50,000\nBudi (Regular): Rp15,000\nCitra (Regular): not enough balance" },
+    { input: ["2", "student,Dodi,-1000", "regular,Eka,5000"], output: "Dodi: invalid opening balance\nEka (Regular): Rp0" },
+    { input: ["1", "student,Fajar,0"], output: "Fajar (Student): Rp0" },
+  ]}
+  solution={`from abc import ABC, abstractmethod
+
+class Account(ABC):
+    kind = ""
+
+    def __init__(self, name, balance):
+        self.name = name
+        self.balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    @balance.setter
+    def balance(self, value):
+        if value < 0:
+            raise ValueError("Balance can't be negative")
+        self._balance = value
+
+    @abstractmethod
+    def admin_fee(self):
+        pass
+
+    def close_month(self):
+        self.balance = self.balance - self.admin_fee()
+        return f"{self.name} ({self.kind}): Rp{self.balance:,}"
+
+class StudentAccount(Account):
+    kind = "Student"
+
+    def admin_fee(self):
+        return 0
+
+class RegularAccount(Account):
+    kind = "Regular"
+
+    def admin_fee(self):
+        return 5000
+
+n = int(input("Number of accounts: "))
+accounts = []
+for _ in range(n):
+    kind, name, balance = input("Account: ").split(",")
+    try:
+        if kind == "student":
+            accounts.append(StudentAccount(name, int(balance)))
+        else:
+            accounts.append(RegularAccount(name, int(balance)))
+    except ValueError:
+        print(f"{name}: invalid opening balance")
+
+for account in accounts:
+    try:
+        print(account.close_month())
+    except ValueError:
+        print(f"{account.name} ({account.kind}): not enough balance")`}
+  reflect={"Point out which parts of your answer are encapsulation, inheritance, polymorphism and abstraction. Which pillar stops Citra's balance going negative?"}
+>
+
+The school cooperative has two kinds of savings account. At the end of each month, an admin fee is taken from the balance: `Rp0` for student accounts and `Rp5,000` for regular accounts. A balance **can't be negative**.
+
+Use all four pillars of OOP:
+
+- an abstract class `Account` with an abstract method `admin_fee()` and a normal method `close_month()` that takes off the admin fee, then returns text like `Budi (Regular): Rp15,000`,
+- a `balance` property that raises a `ValueError` if it's set to a negative number,
+- subclasses `StudentAccount` and `RegularAccount`,
+- one loop that calls `close_month()` on every account.
+
+The program asks for the number of accounts, then each account on one line as `kind,name,balance` (`student` or `regular`). If the opening balance is negative, print `Dodi: invalid opening balance` straight away and don't keep the account. Once every account is read, close the month for each one. If the balance can't cover the admin fee, print `Citra (Regular): not enough balance` and leave the balance as it is.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Merge shopping baskets"
+  tests={[
+    { input: ["Kopi:5000:2,Gula:15000", "Teh:3000:3"], output: "Kopi x2 = Rp10,000\nGula x1 = Rp15,000\nTeh x3 = Rp9,000\nItems: 6\nTotal: Rp34,000" },
+    { input: ["Beras:12000:5", ""], output: "Beras x5 = Rp60,000\nItems: 5\nTotal: Rp60,000" },
+    { input: ["", "Roti:8000"], output: "Roti x1 = Rp8,000\nItems: 1\nTotal: Rp8,000" },
+  ]}
+  solution={`from dataclasses import dataclass, field
+
+@dataclass
+class Item:
+    name: str
+    price: int
+    quantity: int = 1
+
+    def subtotal(self):
+        return self.price * self.quantity
+
+@dataclass
+class Basket:
+    contents: list = field(default_factory=list)
+
+    def __len__(self):
+        return sum([item.quantity for item in self.contents])
+
+    def __add__(self, other):
+        return Basket(self.contents + other.contents)
+
+    def total(self):
+        return sum([item.subtotal() for item in self.contents])
+
+def read_basket(line):
+    basket = Basket()
+    if line:
+        for part in line.split(","):
+            data = part.split(":")
+            if len(data) == 3:
+                basket.contents.append(Item(data[0], int(data[1]), int(data[2])))
+            else:
+                basket.contents.append(Item(data[0], int(data[1])))
+    return basket
+
+budi = read_basket(input("Budi's basket: "))
+ani = read_basket(input("Ani's basket: "))
+
+both = budi + ani
+for item in both.contents:
+    print(f"{item.name} x{item.quantity} = Rp{item.subtotal():,}")
+print("Items:", len(both))
+print(f"Total: Rp{both.total():,}")`}
+  reflect={"If Budi and Ani both buy `Kopi`, the merged basket has two Kopi lines. How would you merge them into one line with the quantities added up?"}
+>
+
+Budi and Ani shop together at a warung and want to pay once. Each basket is written on one line, items separated by commas, and each item is `name:price:quantity`. If the quantity is 1, just `name:price`. An empty basket is an empty line.
+
+Create an `Item` dataclass (quantity defaults to `1`) and a `Basket` class with `__add__` (merges two baskets into a new basket) and `__len__` (the number of items bought, not the number of lines).
+
+The program asks for Budi's basket and then Ani's. Merge them with `+`, then print:
+
+```
+Kopi x2 = Rp10,000
+Gula x1 = Rp15,000
+Teh x3 = Rp9,000
+Items: 6
+Total: Rp34,000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Booking cinema seats"
+  tests={[
+    { input: ["4", "Budi A5", "Ani B2", "Citra a5", "Dodi B3"], output: "Budi: A5 booked\nAni: B2 booked\nCitra: A5 already taken\nDodi: B3 booked\nSeats taken: 3" },
+    { input: ["2", "Eka C10", "Fajar c010"], output: "Eka: C10 booked\nFajar: C10 already taken\nSeats taken: 1" },
+    { input: ["1", "Gita d7"], output: "Gita: D7 booked\nSeats taken: 1" },
+  ]}
+  solution={`from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Seat:
+    row: str
+    number: int
+
+    def __str__(self):
+        return f"{self.row}{self.number}"
+
+taken = set()
+n = int(input("Number of bookings: "))
+for _ in range(n):
+    name, code = input("Booking: ").split()
+    seat = Seat(code[0].upper(), int(code[1:]))
+    if seat in taken:
+        print(f"{name}: {seat} already taken")
+    else:
+        taken.add(seat)
+        print(f"{name}: {seat} booked")
+print("Seats taken:", len(taken))`}
+  reflect={"Why must `Seat` be `frozen=True` to go into a `set`? What could go wrong if a seat already in the set could still be changed?"}
+>
+
+A small cinema near campus records seat bookings. Each booking is written `name code`, for example `Budi A5`: the row letter, then the seat number.
+
+People type codes in different ways: `a5`, `A5` and `A05` are the **same** seat. Create a frozen `Seat` dataclass with the fields `row` (upper case) and `number` (`int`), printed like `A5`, and keep the taken seats in a `set`.
+
+The program asks for the number of bookings, then each booking. Print `Budi: A5 booked` or `Citra: A5 already taken`, then at the end `Seats taken: 3`.
+
+</Exercise>

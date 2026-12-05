@@ -1,0 +1,316 @@
+---
+title: Mengelompokkan dan Meringkas
+slug: groupby-and-aggregation
+stage: 7
+module: Mengolah Data
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Pakai groupby untuk menjawab pertanyaan "per menu", "per kategori", dan sejenisnya dalam satu baris.
+---
+
+# Mengelompokkan dan Meringkas
+
+Pertanyaan paling sering dalam analisis data berbunyi "**per** sesuatu": pendapatan *per menu*,
+pengeluaran *per kategori*, nilai rata-rata *per kelas*. Dengan filter, kamu harus menyaring satu
+menu, menjumlahkan, lalu mengulanginya untuk setiap menu. pandas punya cara yang jauh lebih
+singkat: `groupby`.
+
+## Pisah, hitung, gabung
+
+`df.groupby("menu")["porsi"].sum()` bekerja dalam tiga langkah:
+
+1. **Pisah**: baris-baris dikelompokkan menurut nilai di kolom `menu`.
+2. **Hitung**: kolom `porsi` di setiap kelompok dijumlahkan.
+3. **Gabung**: hasilnya disatukan menjadi satu Series, dengan nama menu sebagai index.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.groupby("menu")["porsi"].sum())
+print()
+print(df.groupby("menu")["porsi"].mean())
+print()
+print(df.groupby("menu")["porsi"].count())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Perhatikan bentuk hasilnya. Baris paling atas (`menu`) adalah nama index, dan baris paling bawah
+(`Name: porsi`) menyebut kolom yang dihitung. Kelompoknya diurutkan menurut abjad. `.mean()` memberi
+angka desimal, dan `.count()` menghitung banyaknya baris di setiap kelompok.
+
+<Callout type="info">
+  Ingat `value_counts()` dari modul pertama? `df["menu"].value_counts()` memberi angka yang sama
+  dengan `df.groupby("menu")["menu"].count()`, hanya sudah diurutkan dari yang terbanyak.
+  `groupby` lebih leluasa: kamu bisa memilih kolom dan cara meringkasnya.
+</Callout>
+
+## Hasil groupby itu Series biasa
+
+Karena hasilnya Series, semua yang sudah kamu kenal tetap berlaku: `sort_values`, `head`, dan
+mengambil satu nilai dengan `per_menu["Es Teh"]`. Untuk mencetaknya dengan rapi, loop dengan
+`.items()`, persis seperti pada dictionary.
+
+<CodeTrace caption="Pendapatan dijumlahkan per menu, diurutkan, lalu dicetak satu baris per menu." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum()
+per_menu = per_menu.sort_values(ascending=False)
+for menu, total in per_menu.items():
+    print(f"{menu}: {total:,}")`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "Catatan dibaca: 10 transaksi.", vars: { "len(df)": "10" } },
+  { line: 4, say: "Kolom pendapatan dibuat, seperti di pelajaran sebelumnya.", vars: { "int(df[\"pendapatan\"].sum())": "347000" } },
+  { line: 5, say: "10 baris dipisah menjadi 4 kelompok menu. Pendapatan setiap kelompok dijumlahkan. Index-nya nama menu, urut abjad.", vars: { "list(per_menu.index)": "['Es Teh', 'Mie Ayam', 'Nasi Goreng', 'Soto Ayam']", "int(per_menu[\"Nasi Goreng\"])": "180000" } },
+  { line: 6, say: "Hasil groupby diurutkan dari pendapatan terbesar.", vars: { "list(per_menu.index)": "['Nasi Goreng', 'Mie Ayam', 'Es Teh', 'Soto Ayam']" } },
+  { line: 7, say: ".items() memberi pasangan (index, nilai), seperti dictionary.", vars: { "menu": "'Nasi Goreng'", "int(total)": "180000" } },
+  { line: 8, say: "Format :, memberi pemisah ribuan.", out: "Nasi Goreng: 180,000" },
+  { line: 7, say: "Pasangan berikutnya.", vars: { "menu": "'Mie Ayam'", "int(total)": "65000" } },
+  { line: 8, say: "Mie Ayam hanya 5 porsi, tapi harganya tinggi.", out: "Mie Ayam: 65,000" },
+  { line: 7, say: "Es Teh porsinya paling banyak (15)...", vars: { "menu": "'Es Teh'", "int(total)": "60000" } },
+  { line: 8, say: "...tapi pendapatannya kalah dari Mie Ayam.", out: "Es Teh: 60,000" },
+  { line: 7, say: "Pasangan terakhir.", vars: { "menu": "'Soto Ayam'", "int(total)": "42000" } },
+  { line: 8, say: "Selesai: empat menu, empat baris.", out: "Soto Ayam: 42,000" },
+]} />
+
+Dua baris kode menjawab pertanyaan yang tadinya butuh empat filter. Dan kalau besok Bu Sari menambah
+menu Bakso, programnya tidak perlu diubah sama sekali.
+
+## Beberapa ringkasan sekaligus: agg()
+
+Ingin jumlah transaksi, total porsi, dan total pendapatan per menu dalam satu tabel? Pakai `.agg()`
+dan beri nama setiap hasilnya: `nama_hasil=("kolom", "cara")`. Caranya bisa `"sum"`, `"mean"`,
+`"count"`, `"min"`, atau `"max"`.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+
+rekap = df.groupby("menu").agg(
+    transaksi=("porsi", "count"),
+    porsi=("porsi", "sum"),
+    pendapatan=("pendapatan", "sum"),
+)
+print(rekap)
+print()
+print(rekap.reset_index())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Hasil `.agg()` adalah DataFrame dengan nama menu sebagai index. `reset_index()` mengubah index itu
+kembali menjadi kolom biasa dan memberi nomor 0, 1, 2, ... seperti tabel pada umumnya. Itu berguna
+kalau kamu ingin memperlakukan hasilnya sebagai tabel baru, misalnya untuk disaring atau disimpan.
+
+Untuk mencetak setiap baris rekap, pakai pola dari pelajaran sebelumnya: `for menu in rekap.index:`
+lalu `rekap.loc[menu, "porsi"]`.
+
+<Callout type="warning">
+  Rata-rata sering punya banyak angka di belakang koma, misalnya `12333.333333`. Bulatkan dulu
+  dengan `round(nilai)` atau `round(nilai, 1)` sebelum dicetak.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Menu terlaris"
+  steps={[
+    "Jalankan programnya dulu. Hasilnya masih satu baris per transaksi, bukan per menu.",
+    "Ganti baris `per_menu = ...` dengan `df.groupby(\"menu\")[\"porsi\"].sum()`.",
+    "Urutkan hasilnya dari yang terbesar dengan `.sort_values(ascending=False)`.",
+    "Ganti `df[\"porsi\"].items()` di loop dengan `per_menu.items()`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+per_menu = ...
+for menu, total in df["porsi"].items():
+    print(f"{menu}: {total} porsi")
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Es Teh: 15 porsi\nNasi Goreng: 12 porsi\nMie Ayam: 5 porsi\nSoto Ayam: 3 porsi" },
+  ]}
+  hints={[
+    "Urutannya: kelompokkan (`groupby`), pilih kolom (`[\"porsi\"]`), lalu ringkas (`.sum()`).",
+    "Kamu bisa menyambung semuanya: `df.groupby(\"menu\")[\"porsi\"].sum().sort_values(ascending=False)`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+per_menu = df.groupby("menu")["porsi"].sum().sort_values(ascending=False)
+for menu, total in per_menu.items():
+    print(f"{menu}: {total} porsi")`}
+  reflect="Menurut porsi, Es Teh paling laris. Menurut pendapatan, Nasi Goreng juara. Kalau Bu Sari hanya boleh menambah stok satu menu, angka mana yang akan kamu tunjukkan, dan kenapa?"
+>
+
+Bu Sari ingin tahu menu apa yang **porsinya** paling banyak terjual. Cetak total porsi setiap menu,
+dari yang terbanyak:
+
+```
+Es Teh: 15 porsi
+Nasi Goreng: 12 porsi
+Mie Ayam: 5 porsi
+Soto Ayam: 3 porsi
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Ke mana uang kos pergi?"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-02-01,Makan,25000
+2026-02-01,Transport,12000
+2026-02-02,Makan,30000
+2026-02-03,Pulsa,50000
+2026-02-03,Makan,22000
+2026-02-04,Transport,15000
+2026-02-05,Makan,28000
+2026-02-06,Laundry,35000
+2026-02-07,Makan,26000
+2026-02-07,Transport,10000` }}
+  solutionFiles={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-02-01,Makan,25000
+2026-02-01,Transport,12000
+2026-02-02,Makan,30000
+2026-02-03,Pulsa,50000
+2026-02-03,Makan,22000
+2026-02-04,Transport,15000
+2026-02-05,Makan,28000
+2026-02-06,Laundry,35000
+2026-02-07,Makan,26000
+2026-02-07,Transport,10000` }}
+  tests={[
+    { output: "Makan: 5 kali, total 131000, rata-rata 26200\nPulsa: 1 kali, total 50000, rata-rata 50000\nTransport: 3 kali, total 37000, rata-rata 12333\nLaundry: 1 kali, total 35000, rata-rata 35000" },
+  ]}
+  hints={[
+    "Satu `.agg()` bisa memberi tiga hasil: `kali=(\"jumlah\", \"count\")`, `total=(\"jumlah\", \"sum\")`, `rata=(\"jumlah\", \"mean\")`.",
+    "Urutkan rekapnya dengan `sort_values(\"total\", ascending=False)`, lalu loop dengan `for kategori in rekap.index:`.",
+    "Rata-rata Transport adalah 12333.33... Pakai `round()` tanpa angka kedua supaya jadi bilangan bulat.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("pengeluaran.csv")
+rekap = df.groupby("kategori").agg(
+    kali=("jumlah", "count"),
+    total=("jumlah", "sum"),
+    rata=("jumlah", "mean"),
+)
+rekap = rekap.sort_values("total", ascending=False)
+for kategori in rekap.index:
+    kali = rekap.loc[kategori, "kali"]
+    total = rekap.loc[kategori, "total"]
+    rata = round(rekap.loc[kategori, "rata"])
+    print(f"{kategori}: {kali} kali, total {total}, rata-rata {rata}")`}
+  reflect="Makan paling besar totalnya, tapi rata-rata sekali makannya kecil. Kalau Bayu ingin berhemat, apakah lebih mudah mengurangi frekuensi atau besarnya? Angka mana di rekapmu yang menjawabnya?"
+>
+
+Bayu ingin tahu ke mana uang kosnya pergi minggu ini. Dari `pengeluaran.csv`, buat rekap per
+kategori: berapa kali, totalnya, dan rata-ratanya (dibulatkan ke bilangan bulat). Urutkan dari total
+terbesar:
+
+```
+Makan: 5 kali, total 131000, rata-rata 26200
+Pulsa: 1 kali, total 50000, rata-rata 50000
+Transport: 3 kali, total 37000, rata-rata 12333
+Laundry: 1 kali, total 35000, rata-rata 35000
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+hasil = df.groupby("menu")["porsi"].count()
+print(len(hasil))`,
+      question: "penjualan.csv punya 10 transaksi dari 4 menu berbeda. Apa yang dicetak?",
+      options: ["10", "4", "39", "1"],
+      answer: 1,
+      explanation: "Hasil groupby punya satu baris per kelompok. Ada 4 menu, jadi panjangnya 4.",
+    },
+    {
+      question: "Apa yang menjadi index pada hasil df.groupby(\"menu\")[\"porsi\"].sum()?",
+      options: ["Nomor 0, 1, 2, ...", "Nama-nama menu", "Nilai porsi"],
+      answer: 1,
+      explanation: "Kolom yang dipakai untuk mengelompokkan menjadi index. reset_index() mengubahnya kembali menjadi kolom biasa.",
+    },
+    {
+      question: "Kamu ingin rata-rata porsi per menu. Mana yang benar?",
+      options: [
+        "df.groupby(\"porsi\")[\"menu\"].mean()",
+        "df.groupby(\"menu\")[\"porsi\"].mean()",
+        "df[\"porsi\"].mean()",
+      ],
+      answer: 1,
+      explanation: "Kelompokkan berdasarkan kolom \"per\"-nya (menu), lalu pilih kolom yang dihitung (porsi). df[\"porsi\"].mean() memberi satu rata-rata untuk semua menu.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `df.groupby("a")["b"].sum()` menjawab "total b per a". Ganti `.sum()` dengan `.mean()`, `.count()`, `.min()`, atau `.max()`.
+- Hasilnya Series dengan kelompok sebagai index, urut abjad. Urutkan dengan `.sort_values()`.
+- Loop hasilnya dengan `for kunci, nilai in hasil.items():`, seperti dictionary.
+- `.agg(nama=("kolom", "cara"), ...)` membuat beberapa ringkasan sekaligus dalam satu tabel.
+- `reset_index()` mengubah index kembali menjadi kolom biasa.
+- Bulatkan rata-rata dengan `round()` sebelum dicetak.

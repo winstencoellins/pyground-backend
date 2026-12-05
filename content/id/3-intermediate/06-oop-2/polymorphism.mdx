@@ -1,0 +1,358 @@
+---
+title: Polimorfisme
+slug: polymorphism
+stage: 3
+module: OOP Bagian 2
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Panggil method yang sama pada object yang berbeda, dan biarkan setiap object menentukan sendiri cara kerjanya.
+---
+
+# Polimorfisme
+
+Toko online di kampung punya beberapa pilihan kurir. Semuanya bisa ditanya "berapa ongkirnya
+untuk paket 2 kg?", tapi masing-masing menghitung dengan caranya sendiri. Inilah pilar OOP
+yang ketiga, **polimorfisme** (*polymorphism*, "banyak bentuk"): **panggilan method yang sama
+berperilaku berbeda, tergantung object-nya**.
+
+## Satu panggilan, banyak perilaku
+
+Tiga class kurir di bawah punya method dengan nama yang sama, `hitung_ongkir(berat)`. Loop
+di bagian bawah tidak peduli kurir mana yang sedang dipegang. Ia cukup memanggil method-nya.
+
+<Playground initialCode={`class KurirReguler:
+    def hitung_ongkir(self, berat):
+        return berat * 9000
+
+class KurirKilat:
+    def hitung_ongkir(self, berat):
+        return berat * 15000 + 5000
+
+class KurirMotor:
+    def hitung_ongkir(self, berat):
+        if berat > 5:
+            return 40000
+        return 20000
+
+for kurir in [KurirReguler(), KurirKilat(), KurirMotor()]:
+    print(type(kurir).__name__, kurir.hitung_ongkir(2))`} />
+
+<CodeTrace caption="Perhatikan baris yang sama, kurir.hitung_ongkir(2), melompat ke method yang berbeda di setiap putaran." code={`class KurirReguler:
+    def hitung_ongkir(self, berat):
+        return berat * 9000
+
+class KurirKilat:
+    def hitung_ongkir(self, berat):
+        return berat * 15000 + 5000
+
+for kurir in [KurirReguler(), KurirKilat()]:
+    ongkir = kurir.hitung_ongkir(2)
+    print(type(kurir).__name__, ongkir)`} steps={[
+  { line: 9, say: "Putaran pertama: kurir berisi object KurirReguler.", vars: { "type(kurir).__name__": "'KurirReguler'" } },
+  { line: 10, say: "Python mencari hitung_ongkir di class milik object itu, yaitu KurirReguler." },
+  { line: 3, say: "Versi KurirReguler yang berjalan: 2 kg dikali 9000." },
+  { line: 10, say: "Hasilnya kembali dan disimpan di ongkir.", vars: { ongkir: "18000" } },
+  { line: 11, say: "Nama class dan ongkirnya dicetak.", out: "KurirReguler 18000" },
+  { line: 9, say: "Putaran kedua: kurir sekarang object KurirKilat.", vars: { "type(kurir).__name__": "'KurirKilat'" } },
+  { line: 10, say: "Baris yang sama persis, tapi object-nya berbeda." },
+  { line: 7, say: "Kali ini yang berjalan versi KurirKilat." },
+  { line: 10, say: "Hasilnya berbeda walaupun panggilannya sama.", vars: { ongkir: "35000" } },
+  { line: 11, say: "Satu loop, dua perilaku. Itulah polimorfisme.", out: "KurirKilat 35000" },
+]} />
+
+## Tanpa polimorfisme: tumpukan `if`
+
+Bandingkan dengan program yang menyimpan jenis kurir sebagai teks dan memutuskan semuanya di
+satu fungsi:
+
+<Playground initialCode={`def hitung_ongkir(jenis, berat):
+    if jenis == "reguler":
+        return berat * 9000
+    elif jenis == "kilat":
+        return berat * 15000 + 5000
+    elif jenis == "motor":
+        return 20000
+    return 0
+
+for jenis in ["reguler", "kilat", "motor"]:
+    print(jenis, hitung_ongkir(jenis, 2))`} />
+
+Programnya jalan, tapi setiap kurir baru berarti menambah `elif` di fungsi yang sama, dan
+fungsi itu terus membesar. Dengan polimorfisme, kurir baru cukup berupa class baru dengan
+method `hitung_ongkir`. Loop-nya tidak perlu diubah sama sekali.
+
+## Override adalah polimorfisme
+
+Di pelajaran sebelumnya kamu meng-override method di class turunan. Itu juga polimorfisme:
+semua object adalah `Kurir`, tapi setiap turunan menjawab `hitung_ongkir` dengan caranya
+sendiri, sementara method lain seperti `info()` cukup ditulis sekali di induk.
+
+<Playground initialCode={`class Kurir:
+    nama = "Kurir"
+
+    def hitung_ongkir(self, berat):
+        return berat * 10000
+
+    def info(self, berat):
+        return f"{self.nama}: Rp{self.hitung_ongkir(berat):,}"
+
+class KurirReguler(Kurir):
+    nama = "Reguler"
+
+    def hitung_ongkir(self, berat):
+        return berat * 9000
+
+class KurirKilat(Kurir):
+    nama = "Kilat"
+
+    def hitung_ongkir(self, berat):
+        return super().hitung_ongkir(berat) + 5000
+
+for kurir in [KurirReguler(), KurirKilat()]:
+    print(kurir.info(3))`} />
+
+`info()` ditulis di `Kurir` dan memanggil `self.hitung_ongkir(berat)`. Versi mana yang
+berjalan ditentukan oleh object-nya, bukan oleh tempat `info()` ditulis.
+
+## Duck typing: tidak perlu induk yang sama
+
+Python tidak memeriksa class induk sebelum memanggil method. Asalkan object-nya **punya**
+method dengan nama itu, panggilan berhasil. Ini disebut **duck typing**: "kalau jalannya
+seperti bebek dan suaranya seperti bebek, anggap saja bebek."
+
+<Playground initialCode={`class KurirReguler:
+    def hitung_ongkir(self, berat):
+        return berat * 9000
+
+class AmbilSendiri:
+    def hitung_ongkir(self, berat):
+        return 0
+
+class TitipTetangga:
+    def __init__(self, upah):
+        self.upah = upah
+
+    def hitung_ongkir(self, berat):
+        return self.upah
+
+pilihan = [KurirReguler(), AmbilSendiri(), TitipTetangga(5000)]
+for p in pilihan:
+    print(type(p).__name__, p.hitung_ongkir(4))`} />
+
+`AmbilSendiri` dan `TitipTetangga` sama sekali bukan turunan kurir, tapi keduanya bisa dipakai
+di tempat yang sama karena punya `hitung_ongkir`.
+
+<Callout type="warning">
+  Duck typing hanya mengecek saat method-nya dipanggil. Kalau satu object tidak punya method
+  itu, kamu baru tahu saat program sampai di baris tersebut, dalam bentuk `AttributeError`.
+</Callout>
+
+<Playground expectError initialCode={`class KurirReguler:
+    def hitung_ongkir(self, berat):
+        return berat * 9000
+
+class Payung:
+    pass
+
+for barang in [KurirReguler(), Payung()]:
+    print(barang.hitung_ongkir(2))`} />
+
+## Fungsi bawaan Python juga polimorfik
+
+Kamu sudah memakai polimorfisme sejak awal tanpa sadar. `len()` dan `+` bekerja untuk banyak
+jenis data, dan setiap jenis menentukan sendiri artinya:
+
+<Playground initialCode={`print(len("warung"))
+print(len(["teh", "kopi"]))
+print(len({"bakso": 15000, "soto": 12000, "es teh": 4000}))
+
+print(2 + 3)
+print("nasi " + "goreng")
+print([1, 2] + [3])`} />
+
+Bagaimana `len()` tahu cara menghitung isi list, string, dan dict? Setiap tipe punya method
+spesial `__len__`, dan `+` memanggil `__add__`. Di pelajaran *Method Spesial* nanti kamu akan
+menulis method itu sendiri, supaya object buatanmu juga bisa dipakai dengan `len()` dan `+`.
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Kirim pengumuman ke semua saluran"
+  steps={[
+    "Klik Jalankan dan ketik `Besok ulangan matematika`. Pengumuman baru terkirim lewat email dan SMS.",
+    "Buat class `WhatsApp` dengan `__init__(self, nomor)` yang menyimpan nomornya.",
+    "Beri `WhatsApp` method `kirim(self, pesan)` yang mengembalikan `f\"WhatsApp ke {self.nomor}: {pesan}\"`. Namanya harus sama persis dengan method di `Email` dan `SMS`.",
+    "Tambahkan `WhatsApp(\"0813-2222\")` di akhir list `saluran`. Loop-nya tidak perlu diubah. Jalankan, lalu klik Cek jawaban.",
+  ]}
+  starter={`class Email:
+    def __init__(self, alamat):
+        self.alamat = alamat
+
+    def kirim(self, pesan):
+        return f"Email ke {self.alamat}: {pesan}"
+
+class SMS:
+    def __init__(self, nomor):
+        self.nomor = nomor
+
+    def kirim(self, pesan):
+        return f"SMS ke {self.nomor}: {pesan[:20]}"
+
+# TODO: buat class WhatsApp dengan method kirim(pesan)
+
+pesan = input("Pengumuman: ")
+saluran = [Email("ani@sekolah.id"), SMS("0812-1111")]
+for s in saluran:
+    print(s.kirim(pesan))
+`}
+  tests={[
+    { input: ["Besok ulangan matematika"], output: "Email ke ani@sekolah.id: Besok ulangan matematika\nSMS ke 0812-1111: Besok ulangan matema\nWhatsApp ke 0813-2222: Besok ulangan matematika" },
+    { input: ["Libur"], output: "Email ke ani@sekolah.id: Libur\nSMS ke 0812-1111: Libur\nWhatsApp ke 0813-2222: Libur" },
+  ]}
+  hints={[
+    "`WhatsApp` tidak perlu mewarisi `Email` atau `SMS`. Cukup punya method `kirim` yang menerima `pesan`.",
+    "SMS memotong pesan jadi 20 huruf dengan `pesan[:20]`, tapi WhatsApp mengirim pesannya utuh.",
+  ]}
+  solution={`class Email:
+    def __init__(self, alamat):
+        self.alamat = alamat
+
+    def kirim(self, pesan):
+        return f"Email ke {self.alamat}: {pesan}"
+
+class SMS:
+    def __init__(self, nomor):
+        self.nomor = nomor
+
+    def kirim(self, pesan):
+        return f"SMS ke {self.nomor}: {pesan[:20]}"
+
+class WhatsApp:
+    def __init__(self, nomor):
+        self.nomor = nomor
+
+    def kirim(self, pesan):
+        return f"WhatsApp ke {self.nomor}: {pesan}"
+
+pesan = input("Pengumuman: ")
+saluran = [Email("ani@sekolah.id"), SMS("0812-1111"), WhatsApp("0813-2222")]
+for s in saluran:
+    print(s.kirim(pesan))`}
+  reflect={"Kamu menambah saluran baru tanpa menyentuh loop-nya sama sekali. Bayangkan versi dengan `if`/`elif` untuk setiap saluran: bagian mana yang harus kamu ubah?"}
+>
+
+Sekolah mengirim pengumuman lewat beberapa saluran. Setiap saluran punya method `kirim(pesan)`
+yang mengembalikan teks pesan yang terkirim. SMS hanya muat 20 huruf pertama.
+
+Tambahkan saluran `WhatsApp` ke nomor `0813-2222`, yang mengirim pesan utuh, misalnya
+`WhatsApp ke 0813-2222: Libur`, dicetak setelah email dan SMS.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Belanja satuan dan timbangan"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3", "satuan,Indomie,3500,5", "timbang,Beras,12000,2.5", "satuan,Telur,2500,10"], output: "Indomie: Rp17,500\nBeras: Rp30,000\nTelur: Rp25,000\nTotal: Rp72,500" },
+    { input: ["1", "timbang,Gula,15000,0.5"], output: "Gula: Rp7,500\nTotal: Rp7,500" },
+    { input: ["2", "timbang,Cabai,60000,0.25", "timbang,Bawang,40000,0.3"], output: "Cabai: Rp15,000\nBawang: Rp12,000\nTotal: Rp27,000" },
+  ]}
+  hints={[
+    "`BarangSatuan` menyimpan `nama`, `harga`, `jumlah`. `BarangTimbang` menyimpan `nama`, `harga_per_kg`, `berat`. Keduanya punya method `total()`.",
+    "Total barang timbang bisa berupa pecahan. Ubah dengan `int(...)` di dalam `total()`.",
+    "Setelah semua barang dibuat, satu loop cukup: `for b in keranjang: print(f\"{b.nama}: Rp{b.total():,}\")`.",
+  ]}
+  solution={`class BarangSatuan:
+    def __init__(self, nama, harga, jumlah):
+        self.nama = nama
+        self.harga = harga
+        self.jumlah = jumlah
+
+    def total(self):
+        return self.harga * self.jumlah
+
+class BarangTimbang:
+    def __init__(self, nama, harga_per_kg, berat):
+        self.nama = nama
+        self.harga_per_kg = harga_per_kg
+        self.berat = berat
+
+    def total(self):
+        return int(self.harga_per_kg * self.berat)
+
+n = int(input("Jumlah barang: "))
+keranjang = []
+for _ in range(n):
+    jenis, nama, harga, banyak = input("Barang: ").split(",")
+    if jenis == "satuan":
+        keranjang.append(BarangSatuan(nama, int(harga), int(banyak)))
+    else:
+        keranjang.append(BarangTimbang(nama, int(harga), float(banyak)))
+
+semua = 0
+for barang in keranjang:
+    print(f"{barang.nama}: Rp{barang.total():,}")
+    semua += barang.total()
+print(f"Total: Rp{semua:,}")`}
+  reflect={"Kedua class tidak punya induk yang sama, tapi loop-nya tetap bekerja. Kapan kamu tetap ingin memberi mereka induk bersama?"}
+>
+
+Di warung, sebagian barang dijual per buah dan sebagian ditimbang. Buat dua class **tanpa
+induk yang sama**:
+
+- `BarangSatuan(nama, harga, jumlah)`, total = harga × jumlah,
+- `BarangTimbang(nama, harga_per_kg, berat)`, total = harga per kg × berat, dibulatkan ke
+  bawah dengan `int()`.
+
+Keduanya punya atribut `nama` dan method `total()`.
+
+Program meminta jumlah barang, lalu setiap barang dalam satu baris: `satuan,nama,harga,jumlah`
+atau `timbang,nama,harga_per_kg,berat` (berat boleh pecahan, misalnya `2.5`). Lalu, dalam
+**satu loop** yang hanya memanggil `total()`, cetak setiap barang seperti `Beras: Rp30,000`,
+dan terakhir `Total: Rp72,500`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa arti polimorfisme?",
+      options: ["Satu class mewarisi banyak class", "Panggilan method yang sama berperilaku berbeda tergantung object-nya", "Menyembunyikan atribut dari luar class"],
+      answer: 1,
+      explanation: "Polimorfisme berarti satu panggilan, misalnya kurir.hitung_ongkir(2), dijawab dengan cara berbeda oleh setiap object.",
+    },
+    {
+      question: "Class AmbilSendiri tidak mewarisi apa pun, tapi punya method hitung_ongkir. Bisakah ia dipakai di loop yang memanggil hitung_ongkir?",
+      options: ["Tidak, harus mewarisi class Kurir", "Bisa, karena Python hanya peduli method-nya ada (duck typing)", "Bisa, tapi hanya kalau memakai isinstance"],
+      answer: 1,
+      explanation: "Python tidak memeriksa class induk. Asalkan method-nya ada, panggilannya berhasil.",
+    },
+    {
+      question: "Apa yang terjadi kalau salah satu object di loop tidak punya method hitung_ongkir?",
+      options: ["Object itu dilewati", "Python mengembalikan None", "Muncul AttributeError saat baris itu dijalankan"],
+      answer: 2,
+      explanation: "Duck typing baru mengecek saat method dipanggil, jadi error muncul di baris pemanggilannya.",
+    },
+    {
+      question: "Kenapa len() bisa dipakai untuk string, list, dan dict?",
+      options: ["Karena setiap tipe punya method __len__ sendiri", "Karena len() selalu menghitung huruf", "Karena ketiganya mewarisi class yang sama di kodemu"],
+      answer: 0,
+      explanation: "len() memanggil __len__ milik object-nya. Setiap tipe menentukan sendiri cara menghitungnya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **Polimorfisme**: panggilan method yang sama berperilaku berbeda tergantung object-nya.
+- Override di class turunan adalah salah satu bentuk polimorfisme.
+- Duck typing: class yang tidak berhubungan tetap bisa dipakai bersama asalkan punya method
+  dengan nama yang sama.
+- Kalau method-nya tidak ada, `AttributeError` muncul saat baris itu dijalankan.
+- Fungsi bawaan seperti `len()` dan operator `+` juga polimorfik, lewat `__len__` dan `__add__`.

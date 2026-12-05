@@ -64,6 +64,22 @@ print(report)
 # For plain pairs, dict(zip(...)) works too
 print(dict(zip(names, scores)))`} />
 
+<CodeTrace caption="Watch report being built from two lists at once, then the unique set dropping repeated names." code={`names = ["Budi", "Ani", "Citra"]
+scores = [85, 92, 78]
+report = {n: s for n, s in zip(names, scores)}
+print(report)
+customers = ["budi", "Ani", "BUDI", "ani"]
+unique = {c.lower() for c in customers}
+print(len(unique))`} steps={[
+  { line: 1, say: "The first list holds the names.", vars: { names: "['Budi', 'Ani', 'Citra']" } },
+  { line: 2, say: "The second list holds the scores in the same order.", vars: { scores: "[85, 92, 78]" } },
+  { line: 3, say: "zip() pairs each name with its score by position, and each pair becomes key: value.", vars: { report: "{'Budi': 85, 'Ani': 92, 'Citra': 78}" } },
+  { line: 4, say: "The result is a complete dict, built in one line.", out: "{'Budi': 85, 'Ani': 92, 'Citra': 78}" },
+  { line: 5, say: "There are four customers, but the capital letters are all mixed up.", vars: { customers: "['budi', 'Ani', 'BUDI', 'ani']" } },
+  { line: 6, say: "Each name is lowercased; because this is a set, repeated names are kept only once.", vars: { "sorted(unique)": "['ani', 'budi']" } },
+  { line: 7, say: "Out of four customers, there are only two different people.", out: "2" },
+]} />
+
 `enumerate()` adds a running number, for example ojek queue numbers:
 
 <Playground initialCode={`queue = ["Budi", "Ani", "Citra", "Dodi"]
@@ -124,6 +140,87 @@ sold_out = set()
 
 print(warung_stock)
 print(sold_out)`} />
+
+<Exercise
+  type="guided"
+  title="Fix the report card from two lists"
+  steps={[
+    "Click Run, type `Budi Ani Citra`, then `85 92 70`. Every student gets `70`. Two `for`s pair every name with every score, and the last score wins.",
+    "Pair names and scores in order with `zip()`: `{n: s for n, s in zip(names, scores)}`.",
+    "The `passed` line is still empty. Fill it with a set comprehension of the names whose score is 75 or more, from `report.items()`.",
+    "Run it again with the same input, then click Check answer.",
+  ]}
+  starter={`names = input("Names: ").split()
+scores = [int(s) for s in input("Scores: ").split()]
+
+report = {n: s for n in names for s in scores}
+for n, s in report.items():
+    print(f"{n}: {s}")
+
+passed = set()
+print("Passed:", len(passed))
+`}
+  tests={[
+    { input: ["Budi Ani Citra", "85 92 70"], output: "Budi: 85\nAni: 92\nCitra: 70\nPassed: 2" },
+    { input: ["Dodi Eka", "60 75"], output: "Dodi: 60\nEka: 75\nPassed: 1" },
+  ]}
+  hints={[
+    "`zip(names, scores)` gives the pairs `('Budi', 85)`, `('Ani', 92)`, and so on.",
+    "`passed = {n for n, s in report.items() if s >= 75}`.",
+  ]}
+  solution={`names = input("Names: ").split()
+scores = [int(s) for s in input("Scores: ").split()]
+
+report = {n: s for n, s in zip(names, scores)}
+for n, s in report.items():
+    print(f"{n}: {s}")
+
+passed = {n for n, s in report.items() if s >= 75}
+print("Passed:", len(passed))`}
+  reflect={"Why does the program print `len(passed)` rather than the `passed` set itself? Print the set a few times and watch its order."}
+>
+
+The teacher types the students' names on one line and their scores on the next, in the same
+order. The program below should build a report-card dict from those two lists, then count the
+students who passed (a score of 75 or more). Find the mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Different customers today"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["budi, Ani ,BUDI,citra, ani"], output: "Different customers: 3\nani, budi, citra" },
+    { input: ["Dodi"], output: "Different customers: 1\ndodi" },
+    { input: ["eka,EKA, Eka "], output: "Different customers: 1\neka" },
+  ]}
+  hints={[
+    "`split(\",\")` cuts at every comma. Each piece can still hold spaces and capitals.",
+    "Build a set comprehension that tidies each name with `strip().lower()`.",
+    "A set has no fixed order, so sort it first with `sorted()`, then join it with `\", \".join(...)`.",
+  ]}
+  solution={`orders = input("Customers: ").split(",")
+
+unique = {o.strip().lower() for o in orders}
+print("Different customers:", len(unique))
+print(", ".join(sorted(unique)))`}
+  reflect={"What if you also wanted to know how many times each customer ordered? Which data structure fits better than a set?"}
+>
+
+A bakso seller writes down today's customers on one line, separated by commas. It's messy: `budi`
+and `BUDI` are the same person, and sometimes there are spaces around the commas.
+
+Write a program that prints how many different customers there were, then their names in
+lowercase, in alphabetical order, separated by a comma and a space:
+
+```
+Different customers: 3
+ani, budi, citra
+```
+
+</Exercise>
 
 ## Quiz
 

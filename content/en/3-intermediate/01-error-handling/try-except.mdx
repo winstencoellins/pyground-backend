@@ -82,6 +82,98 @@ except ValueError as e:
 <TerminalBlock command="python main.py" output={`Enter a number: abc
 Please enter a valid number!`} />
 
+## Exercise
+
+<Exercise
+  type="guided"
+  title="Daily pocket money"
+  steps={[
+    "Click Run and type `70000`. The result is right. Now try `seventy thousand`: the program stops with a `ValueError`.",
+    "Wrap the `int(input(...))` line in `try:`, then add an `except ValueError:` that prints `Pocket money must be a number`.",
+    "Move the calculation and the daily `print()` into an `else:` block, so they only run when the `try` succeeds.",
+    "Add a `finally:` that prints `Calculation finished`. Run it with both inputs, then click Check answer.",
+  ]}
+  starter={`pocket_money = int(input("Pocket money this week: "))
+per_day = pocket_money // 7
+print(f"Per day: Rp{per_day:,}")
+`}
+  tests={[
+    { input: ["70000"], output: "Per day: Rp10,000\nCalculation finished" },
+    { input: ["seventy thousand"], output: "Pocket money must be a number\nCalculation finished" },
+    { input: ["50000"], output: "Per day: Rp7,142\nCalculation finished" },
+  ]}
+  hints={[
+    "The `try` needs only one line: the one that might fail, `int(input(...))`.",
+    "The order is `try`, `except ValueError`, `else`, `finally`, all at the same indentation.",
+  ]}
+  solution={`try:
+    pocket_money = int(input("Pocket money this week: "))
+except ValueError:
+    print("Pocket money must be a number")
+else:
+    per_day = pocket_money // 7
+    print(f"Per day: Rp{per_day:,}")
+finally:
+    print("Calculation finished")`}
+  reflect="In the Debugging module you prevented this error with `isdigit()`. Try the input `-7000`: which one handles it correctly, `isdigit()` or `try`/`except`?"
+>
+
+This program splits a week's pocket money into a daily amount (rounded down). If the input isn't a
+number, the program must not stop; it prints `Pocket money must be a number` instead. Whatever
+happens, the last line is always `Calculation finished`:
+
+```
+Per day: Rp10,000
+Calculation finished
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Photocopy shop till"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["photocopy", "40"], output: "Total: Rp20,000" },
+    { input: ["laminating", "1"], output: "Service not available" },
+    { input: ["binding", "two"], output: "Quantity must be a number" },
+    { input: ["colour print", "3"], output: "Total: Rp6,000" },
+  ]}
+  hints={[
+    "Two things can fail: `int()` gives a `ValueError`, and `prices[service]` gives a `KeyError`.",
+    "One `try` can have several `except` blocks: `except ValueError:` then `except KeyError:`.",
+    "Put the total calculation in the `try` too, or in `else` if you separate them.",
+  ]}
+  solution={`prices = {"photocopy": 500, "colour print": 2000, "binding": 5000}
+
+service = input("Service: ")
+try:
+    quantity = int(input("Quantity: "))
+    total = prices[service] * quantity
+except ValueError:
+    print("Quantity must be a number")
+except KeyError:
+    print("Service not available")
+else:
+    print(f"Total: Rp{total:,}")`}
+  reflect="If the service is wrong **and** the quantity isn't a number, which message does your program show? What decides it?"
+>
+
+Build a till for a photocopy shop near campus. The prices:
+
+```python
+prices = {"photocopy": 500, "colour print": 2000, "binding": 5000}
+```
+
+The program asks for the service, then the quantity, and prints `Total: Rp20,000`. Handle errors with
+`try`/`except`:
+
+- if the quantity isn't a number, print `Quantity must be a number`;
+- if the service isn't on the list, print `Service not available`.
+
+</Exercise>
+
 ## Quiz
 
 <Quiz

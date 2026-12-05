@@ -1,0 +1,174 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-css-basics
+stage: 4
+module: Dasar CSS
+order: 4
+isFree: true
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Dasar CSS."
+---
+
+# Uji Kemampuan: Dasar CSS
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada pemeriksaan tersembunyi: semua syarat tertulis di soal dan di daftar cek.
+- Tulis halaman lengkap di `index.html` dan gayanya di tab `style.css`. Jangan lupa `<link>` yang menyambungkan keduanya.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Halaman kos-kosan"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Kos Melati`", selector: "body h1", count: 1, text: "Kos Melati" },
+    { name: "Latar `body` berwarna `whitesmoke`", selector: "body", style: { "background-color": "whitesmoke" } },
+    { name: "`<h1>` berwarna `#1e3a8a`", selector: "h1", style: { color: "#1e3a8a" } },
+    { name: "Ada dua paragraf `<p>`", selector: "body p", count: 2 },
+    { name: "Paragraf berwarna `#374151`", selector: "p", style: { color: "#374151" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kos Melati</h1>
+    <p>Kamar bersih dekat kampus, sudah termasuk listrik dan wifi.</p>
+    <p>Hubungi Bu Ani untuk melihat kamar.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  background-color: whitesmoke;
+}
+
+h1 {
+  color: #1e3a8a;
+}
+
+p {
+  color: #374151;
+}` }}
+  reflect="Coba hapus baris `<link>` di jawabanmu. Cek mana saja yang gagal, dan mana yang tetap lulus?"
+>
+
+Buat halaman iklan kos-kosan. Tulis halaman HTML lengkap dengan judul utama `Kos Melati` dan
+dua paragraf bebas (misalnya fasilitas dan cara menghubungi).
+
+Lalu, di `style.css`:
+
+- Latar seluruh halaman `whitesmoke`.
+- Judul berwarna `#1e3a8a`.
+- Paragraf berwarna `#374151`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Menu kantin dengan harga"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada tiga `<li>` di dalam `<ul>`", selector: "ul li", count: 3 },
+    { name: "Ada tiga elemen dengan `class=\"harga\"`", selector: ".harga", count: 3 },
+    { name: "`.harga` berwarna `green` dan tebal", selector: ".harga", style: { color: "green", "font-weight": "bold" } },
+    { name: "Ada satu elemen dengan `id=\"habis\"`", selector: "#habis", count: 1 },
+    { name: "`#habis` berwarna `gray`", selector: "#habis", style: { color: "gray" } },
+    { name: "Harga di dalam `#habis` juga berwarna `gray`", selector: "#habis .harga", style: { color: "gray" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Kantin</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Menu Kantin</h1>
+    <ul>
+      <li>Soto ayam <span class="harga">Rp12.000</span></li>
+      <li id="habis">Bakso <span class="harga">Rp10.000</span></li>
+      <li>Es jeruk <span class="harga">Rp5.000</span></li>
+    </ul>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.harga {
+  color: green;
+  font-weight: bold;
+}
+
+#habis,
+#habis .harga {
+  color: gray;
+}` }}
+  reflect="Harga di dalam `#habis` punya dua aturan yang mengatur `color`. Kenapa selektor `#habis .harga` menang dari `.harga`?"
+>
+
+Buat menu kantin: judul bebas, lalu daftar `<ul>` berisi **tiga** menu. Setiap menu punya harga
+yang dibungkus elemen dengan class `harga` (misalnya `<span>`).
+
+- Semua harga berwarna `green` dan tebal.
+- Satu menu sudah habis: beri `<li>`-nya `id="habis"`. Menu itu, **termasuk harganya**, berwarna `gray`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pengumuman lomba"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Lomba 17 Agustus`", selector: "body h1", count: 1, text: "Lomba 17 Agustus" },
+    { name: "`<h1>` berwarna `#dc2626` dan rata tengah", selector: "h1", style: { color: "#dc2626", "text-align": "center" } },
+    { name: "`<h1>` berukuran `2.5rem`", selector: "h1", style: { "font-size": "2.5rem" } },
+    { name: "Ada `<h2>` berukuran `20px`", selector: "h2", style: { "font-size": "20px" } },
+    { name: "Ada elemen `.penting` berlatar `yellow`", selector: ".penting", style: { "background-color": "yellow" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Lomba 17 Agustus</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Lomba 17 Agustus</h1>
+    <h2>Lomba anak</h2>
+    <p>Balap karung dan makan kerupuk.</p>
+    <h2>Lomba dewasa</h2>
+    <p>Tarik tambang antar-RT.</p>
+    <p class="penting">Pendaftaran ditutup tanggal 15 Agustus.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  color: #dc2626;
+  font-size: 2.5rem;
+  text-align: center;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+.penting {
+  background-color: yellow;
+}` }}
+  reflect="Kalau suatu hari judulnya mau diganti biru, berapa file yang perlu kamu ubah, dan kenapa?"
+>
+
+Buat pengumuman lomba tujuh belasan. Halamannya punya judul utama `Lomba 17 Agustus`, beberapa
+subjudul `<h2>` untuk jenis lomba, dan satu paragraf penting dengan class `penting`.
+
+- Judul berwarna `#dc2626`, ukuran `2.5rem`, rata tengah.
+- Subjudul `<h2>` berukuran `20px`.
+- Paragraf penting berlatar `yellow`.
+
+</Exercise>

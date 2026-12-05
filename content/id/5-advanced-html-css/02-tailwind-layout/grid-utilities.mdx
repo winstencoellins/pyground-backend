@@ -1,0 +1,339 @@
+---
+title: Utilitas Grid
+slug: grid-utilities
+stage: 5
+module: Tata Letak Tailwind
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Bangun etalase produk dengan class grid Tailwind, lebarkan kartu dengan col-span, dan tahu kapan memilih grid atau flex.
+---
+
+# Utilitas Grid
+
+Flex menyusun elemen dalam **satu arah**: satu baris atau satu kolom. Untuk etalase produk yang
+rapi dalam baris **dan** kolom sekaligus, kamu memakai CSS Grid dari Tahap 4. Sama seperti
+flex, Tailwind memberi setiap baris CSS grid sebuah class.
+
+## Dari CSS ke class
+
+| Class | CSS yang kamu kenal | Ditulis di |
+| --- | --- | --- |
+| `grid` | `display: grid` | Pembungkus |
+| `grid-cols-3` | `grid-template-columns: repeat(3, minmax(0, 1fr))` | Pembungkus |
+| `gap-4` | `gap: 1rem` | Pembungkus |
+| `place-items-center` | `place-items: center` (isi sel di tengah) | Pembungkus |
+| `grid-cols-[200px_1fr]` | `grid-template-columns: 200px 1fr` | Pembungkus |
+| `col-span-2` | `grid-column: span 2 / span 2` (selebar 2 kolom) | Anak |
+| `row-span-2` | `grid-row: span 2 / span 2` (setinggi 2 baris) | Anak |
+
+`grid-cols-3` membuat tiga kolom `1fr` yang sama lebar, persis `repeat(3, 1fr)` di Tahap 4.
+(`minmax(0, 1fr)` hanya menjaga kolom tetap sama lebar walau isinya panjang.) Ada
+`grid-cols-1` sampai `grid-cols-12`.
+
+## Etalase Toko Kue Bu Ani
+
+Toko kue Bu Ani ingin memajang enam kue dalam tiga kolom, dengan kue andalannya lebih lebar.
+Perhatikan langkahnya:
+
+<PageTrace
+  caption="grid, grid-cols-3, gap, dan col-span menyusun kartu-kartu menjadi etalase yang rapi."
+  steps={[
+    {
+      say: "Enam kartu kue masih bertumpuk satu kolom, seperti blok biasa.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div>
+      <div class="bg-pink-200 p-4 rounded-lg">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "grid grid-cols-3 di pembungkus membagi ruang menjadi tiga kolom sama lebar. Kartu mengisi sel dari kiri ke kanan.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-3">
+      <div class="bg-pink-200 p-4 rounded-lg">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "gap-4 memberi jarak 1rem di antara baris dan kolom sekaligus.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-3 gap-4">
+      <div class="bg-pink-200 p-4 rounded-lg">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "col-span-2 di kartu bolu pandan membuatnya selebar dua kolom. Kartu lain bergeser mengisi sel berikutnya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-3 gap-4">
+      <div class="bg-pink-200 p-4 rounded-lg col-span-2">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Putu ayu</div>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Kolom dengan lebar berbeda
+
+Kadang kolomnya tidak sama lebar, misalnya menu samping 120px dan isi halaman mengisi sisanya.
+Tulis daftar kolomnya sebagai nilai arbitrer: `grid-cols-[120px_1fr]`. **Garis bawah** di dalam
+kurung siku berarti spasi, karena class tidak boleh berisi spasi.
+
+`place-items-center` menaruh isi setiap sel tepat di tengah, cocok untuk ikon atau tulisan
+pendek. Coba ubah `100px` menjadi `60px`, ganti `row-span-2` menjadi `row-span-1`, dan hapus
+`place-items-center`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-3 text-sm">
+    <div class="grid grid-cols-[100px_1fr] gap-3">
+      <nav class="bg-pink-200 p-2 rounded-lg">Kue basah, kue kering, bolu</nav>
+      <div class="grid grid-cols-2 gap-2 place-items-center">
+        <div class="row-span-2 bg-pink-300 p-2 rounded-lg h-full w-full grid place-items-center">Promo!</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Klepon</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Nastar</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Putu ayu</div>
+        <div class="bg-pink-100 p-2 rounded-lg">Kue lumpur</div>
+      </div>
+    </div>
+  </body>
+</html>`} />
+
+## Grid atau flex?
+
+Keduanya sering bisa dipakai, tapi ada pegangan sederhana:
+
+- **Flex** untuk **satu deret** yang isinya menentukan ukuran: navbar, deretan tombol, label,
+  foto di samping teks.
+- **Grid** untuk **kisi dua arah** yang kolomnya kamu tentukan dulu: etalase produk, galeri
+  foto, tata letak halaman dengan menu samping.
+
+Tanyakan: "Apakah kartu di baris kedua harus sejajar dengan kartu di baris pertama?" Kalau ya,
+pakai grid. Flex dengan `flex-wrap` menata setiap baris sendiri-sendiri, jadi kolomnya bisa
+tidak lurus.
+
+<Callout type="info">
+  Grid dan flex boleh bersarang. Etalase memakai grid, dan isi setiap kartunya (foto di samping
+  harga) memakai flex. Kebanyakan halaman nyata memakai keduanya.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Etalase tiga kolom"
+  steps={[
+    "Beri pembungkus `<div>` class `grid grid-cols-3` supaya kue tersusun dalam tiga kolom.",
+    "Tambahkan `gap-4` di pembungkus untuk jarak 1rem.",
+    "Beri kartu bolu pandan (kartu pertama) class `col-span-2` supaya selebar dua kolom.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="etalase">
+      <div class="bg-pink-200 p-4 rounded-lg">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "Pembungkus memakai `grid`", selector: ".etalase", style: { display: "grid" } },
+    { name: "Pembungkus punya tiga kolom sama lebar (`grid-cols-3`)", selector: ".etalase[class~=\"grid-cols-3\"]" },
+    { name: "Ada jarak 1rem di antara kartu (`gap-4`)", selector: ".etalase", style: { "column-gap": "1rem", "row-gap": "1rem" } },
+    { name: "Kartu pertama selebar dua kolom (`col-span-2`)", selector: ".etalase > div:first-child", style: { "grid-column-start": "span 2" } },
+  ]}
+  hints={[
+    "Pembungkus sudah punya class `etalase`. Tambahkan class Tailwind di sebelahnya: `class=\"etalase grid ...\"`.",
+    "`col-span-2` ditulis di kartunya sendiri, bukan di pembungkus.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="etalase grid grid-cols-3 gap-4">
+      <div class="bg-pink-200 p-4 rounded-lg col-span-2">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Kue lumpur</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  reflect="Ganti `col-span-2` menjadi `col-span-3`. Ke mana kartu-kartu lainnya berpindah, dan kenapa?"
+>
+
+Susun kue-kue Bu Ani dalam etalase tiga kolom, dengan kue andalannya selebar dua kolom.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Halaman toko dengan menu samping"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <main>
+      <nav class="bg-pink-200 p-4 rounded-lg">Kue basah, kue kering, bolu</nav>
+      <section>
+        <div class="bg-pink-300 rounded-lg">Promo Lebaran</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Kastengel</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Putri salju</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Lidah kucing</div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<main>` memakai grid dengan kolom 120px dan `1fr`", selector: "main", style: { display: "grid", "grid-template-columns": "120px 1fr" } },
+    { name: "`<main>` berjarak 1rem di antara kolomnya", selector: "main", style: { "column-gap": "1rem" } },
+    { name: "`<section>` memakai grid dua kolom sama lebar", selector: "main > section[class~=\"grid-cols-2\"]", style: { display: "grid" } },
+    { name: "`<section>` berjarak 0.75rem di antara kartu", selector: "main > section", style: { "column-gap": "0.75rem", "row-gap": "0.75rem" } },
+    { name: "Kartu promo setinggi dua baris (`row-span-2`)", selector: "section > div:first-child", style: { "grid-row-start": "span 2" } },
+    { name: "Kartu promo menaruh tulisannya di tengah (`grid place-items-center`)", selector: "section > div:first-child", style: { display: "grid", "align-items": "center", "justify-items": "center" } },
+  ]}
+  hints={[
+    "Kolom dengan lebar berbeda ditulis dalam kurung siku, garis bawah sebagai spasi: `grid-cols-[120px_1fr]`.",
+    "Kartu promo butuh tiga class: `row-span-2`, lalu `grid` dan `place-items-center` supaya tulisannya di tengah.",
+    "`<main>` dan `<section>` sama-sama butuh class `grid`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <main class="grid grid-cols-[120px_1fr] gap-4">
+      <nav class="bg-pink-200 p-4 rounded-lg">Kue basah, kue kering, bolu</nav>
+      <section class="grid grid-cols-2 gap-3">
+        <div class="bg-pink-300 rounded-lg row-span-2 grid place-items-center">Promo Lebaran</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Kastengel</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Putri salju</div>
+        <div class="bg-pink-100 p-4 rounded-lg">Lidah kucing</div>
+      </section>
+    </main>
+  </body>
+</html>`}
+  reflect="Navbar memakai flex, halaman ini memakai grid. Coba jelaskan dengan kata-katamu sendiri kenapa `<main>` di sini lebih cocok memakai grid."
+>
+
+Susun halaman toko kue dengan grid:
+
+- `<main>` punya dua kolom: menu samping tepat 120px dan isi yang mengisi sisanya, berjarak 1rem.
+- `<section>` berisi etalase dua kolom sama lebar dengan jarak 0.75rem.
+- Kartu promo (kartu pertama) setinggi dua baris, dan tulisannya berada tepat di tengah kartu.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "CSS apa yang dihasilkan grid-cols-4?",
+      options: ["Empat kolom sama lebar", "Kolom selebar 4rem", "Grid dengan empat baris"],
+      answer: 0,
+      explanation: "grid-cols-4 = grid-template-columns: repeat(4, minmax(0, 1fr)), empat kolom yang membagi ruang sama rata.",
+    },
+    {
+      question: "Kamu ingin kolom pertama 250px dan kolom kedua mengisi sisanya. Class mana yang benar?",
+      options: ["grid-cols-[250px 1fr]", "grid-cols-[250px_1fr]", "grid-cols-250-1fr"],
+      answer: 1,
+      explanation: "Class tidak boleh berisi spasi, jadi spasi di dalam nilai arbitrer ditulis dengan garis bawah.",
+    },
+    {
+      question: "Mana yang paling cocok memakai grid, bukan flex?",
+      options: ["Deretan tiga tombol di bawah formulir", "Galeri 12 foto dalam 4 kolom yang lurus", "Logo di kiri dan tautan di kanan navbar"],
+      answer: 1,
+      explanation: "Galeri butuh baris dan kolom yang sejajar sekaligus. Deretan tombol dan navbar hanya satu arah, jadi flex sudah cukup.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `grid` dan `grid-cols-N` di pembungkus membuat N kolom sama lebar.
+- `gap-` memberi jarak antarbaris dan antarkolom, dengan skala spasi yang sama.
+- `col-span-N` dan `row-span-N` di anak membuatnya selebar N kolom atau setinggi N baris.
+- `grid-cols-[120px_1fr]` menulis kolom bebas; garis bawah berarti spasi.
+- `place-items-center` menaruh isi setiap sel di tengah.
+- Flex untuk satu deret, grid untuk kisi dua arah. Keduanya sering dipakai bersama.

@@ -55,6 +55,23 @@ print("harga global:", harga)`} />
 
 Baris `harga = 99999` membuat variabel lokal baru. Variabel global `harga` tidak tersentuh.
 
+<CodeTrace caption="Perhatikan harga di dalam fungsi berbeda dengan harga di luar." code={`harga = 10000
+
+def ubah_harga():
+    harga = 99999
+    print("harga lokal:", harga)
+
+ubah_harga()
+print("harga global:", harga)`} steps={[
+  { line: 1, say: "harga dibuat di luar semua fungsi, jadi ia variabel global.", vars: { harga: "10000" } },
+  { line: 3, say: "def hanya membuat fungsi, isinya belum jalan." },
+  { line: 7, say: "Fungsi dipanggil, jadi Python masuk ke isinya." },
+  { line: 4, say: "Assignment di dalam fungsi membuat harga lokal yang baru, bukan mengubah yang global.", vars: { harga: "99999" } },
+  { line: 5, say: "Di dalam fungsi, nama harga merujuk ke variabel lokal itu.", out: "harga lokal: 99999" },
+  { line: 7, say: "Fungsi selesai, harga lokal hilang, dan harga global masih utuh.", vars: { harga: "10000" } },
+  { line: 8, say: "Di luar fungsi, harga berarti variabel global yang tidak pernah tersentuh.", out: "harga global: 10000" },
+]} />
+
 ## Mengubah global dari dalam fungsi
 
 Sekarang coba menambah saldo global dari dalam fungsi:
@@ -109,6 +126,86 @@ def tambah_poin(jumlah):
 tambah_poin(10)
 tambah_poin(5)
 print("Poin Dodi:", poin)  # harusnya 15`} />
+
+<Exercise
+  type="guided"
+  title="Uang saku yang tidak berkurang"
+  steps={[
+    "Klik Jalankan dan ketik `12000` lalu `8000`. Sisa di dalam fungsi tercetak `38000` lalu `42000`, dan sisa uang saku di akhir tetap `50000`.",
+    "`sisa` hanyalah variabel lokal, jadi hilang begitu fungsi selesai. Ubah fungsinya menjadi `def jajan(uang_saku, harga):` yang langsung `return uang_saku - harga`.",
+    "Hapus `print()` di dalam fungsi. Pencetakan cukup sekali, di baris terakhir.",
+    "Simpan hasilnya kembali: `uang_saku = jajan(uang_saku, int(input(...)))` untuk kedua jajan. Lalu klik Cek jawaban.",
+  ]}
+  starter={`uang_saku = 50000
+
+def jajan(harga):
+    sisa = uang_saku - harga
+    print("Sisa di dalam fungsi:", sisa)
+
+jajan(int(input("Harga jajan pertama: ")))
+jajan(int(input("Harga jajan kedua: ")))
+print(f"Sisa uang saku: Rp{uang_saku:,}")
+`}
+  tests={[
+    { input: ["12000", "8000"], output: "Sisa uang saku: Rp30,000" },
+    { input: ["50000", "0"], output: "Sisa uang saku: Rp0" },
+  ]}
+  hints={[
+    "Variabel global `uang_saku` tidak pernah diberi nilai baru, jadi isinya tetap 50000.",
+    "Data masuk lewat parameter, hasil keluar lewat `return`, dan pemanggil yang menyimpannya ke `uang_saku`.",
+  ]}
+  solution={`def jajan(uang_saku, harga):
+    return uang_saku - harga
+
+uang_saku = 50000
+uang_saku = jajan(uang_saku, int(input("Harga jajan pertama: ")))
+uang_saku = jajan(uang_saku, int(input("Harga jajan kedua: ")))
+print(f"Sisa uang saku: Rp{uang_saku:,}")`}
+  reflect="Jajan kedua sekarang dihitung dari sisa jajan pertama. Kenapa versi lama selalu menghitung dari 50000, padahal fungsinya dipanggil dua kali?"
+>
+
+Uang saku Citra minggu ini Rp50,000. Program meminta harga dua jajan, lalu mencetak sisa uang
+sakunya, misalnya `Sisa uang saku: Rp30,000`. Tapi sisanya tidak pernah berkurang. Perbaiki
+programnya tanpa memakai `global`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Poin belanja warung"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["25000", "10000", "9000", "selesai"], output: "Total poin: 3" },
+    { input: ["selesai"], output: "Total poin: 0" },
+    { input: ["9999", "30000", "selesai"], output: "Total poin: 3" },
+  ]}
+  hints={[
+    "Satu poin per Rp10,000 penuh bisa dihitung dengan `belanja // 10000`.",
+    "Fungsinya: `def tambah_poin(poin, belanja):` yang mengembalikan poin barunya.",
+    "Di dalam `while`, simpan hasilnya kembali: `poin = tambah_poin(poin, int(teks))`.",
+  ]}
+  solution={`def tambah_poin(poin, belanja):
+    return poin + belanja // 10000
+
+poin = 0
+teks = input("Belanja (atau selesai): ")
+while teks != "selesai":
+    poin = tambah_poin(poin, int(teks))
+    teks = input("Belanja (atau selesai): ")
+
+print(f"Total poin: {poin}")`}
+  reflect="Fungsi `tambah_poin()` tidak tahu apa-apa tentang variabel di luar. Bagaimana kamu memakainya untuk menghitung poin dua pelanggan sekaligus?"
+>
+
+Warung memberi **1 poin** untuk setiap Rp10,000 penuh dalam satu kali belanja. Belanja Rp25,000
+dapat 2 poin, belanja Rp9,000 dapat 0 poin.
+
+Buat fungsi `tambah_poin(poin, belanja)` yang mengembalikan poin baru setelah satu kali belanja.
+Program terus meminta jumlah belanja sampai pengguna mengetik `selesai`, lalu mencetak
+`Total poin: 3`. Jangan memakai `global`.
+
+</Exercise>
 
 ## Kuis
 

@@ -22,6 +22,25 @@ while count <= 5:
     count += 1
 print("Done!")`} />
 
+<CodeTrace caption="Watch Python jump back to the while line every round, until the condition is False." code={`count = 1
+while count <= 3:
+    print("Round", count)
+    count += 1
+print("Done!")`} steps={[
+  { line: 1, say: "count starts at 1.", vars: { count: "1" } },
+  { line: 2, say: "1 <= 3 is True, so Python enters the loop block.", vars: { "count <= 3": "True" } },
+  { line: 3, say: "The loop block prints the current round.", out: "Round 1" },
+  { line: 4, say: "count goes up to 2. Without this line, the loop would never stop.", vars: { count: "2" } },
+  { line: 2, say: "Back to the top: 2 <= 3 is still True.", vars: { "count <= 3": "True" } },
+  { line: 3, say: "Second round.", out: "Round 2" },
+  { line: 4, say: "count goes up to 3.", vars: { count: "3" } },
+  { line: 2, say: "3 <= 3 is still True, because 3 equals 3.", vars: { "count <= 3": "True" } },
+  { line: 3, say: "Third round.", out: "Round 3" },
+  { line: 4, say: "count goes up to 4.", vars: { "count <= 3": "False", count: "4" } },
+  { line: 2, say: "4 <= 3 is False, so the loop stops and the block is skipped.", vars: { "count <= 3": "False" } },
+  { line: 5, say: "The program moves on to the line after the loop.", out: "Done!" },
+]} />
+
 How it works:
 
 1. Check the condition `count <= 5`. If it's `True`, run the block below.
@@ -75,12 +94,83 @@ print(f"Goal reached in {weeks} weeks, savings Rp{savings:,}")`} />
 
 ## Practice
 
-Write a rocket launch countdown from 10 to 1, then print `Liftoff!`.
+<Exercise
+  type="guided"
+  title="New Year countdown"
+  steps={[
+    "Click Run and type `3`. Which number is missing?",
+    "Look at the `while` condition. When `seconds` is 1, is `1 > 1` `True`?",
+    "Change the condition so the loop still runs when `seconds` is 1, then click Check answer.",
+  ]}
+  starter={`seconds = int(input("Start from: "))
 
-<Playground initialCode={`seconds = 10
+while seconds > 1:
+    print(seconds)
+    seconds -= 1
+print("Happy New Year!")
+`}
+  tests={[
+    { input: ["3"], output: "3\n2\n1\nHappy New Year!" },
+    { input: ["5"], output: "5\n4\n3\n2\n1\nHappy New Year!" },
+    { input: ["1"], output: "1\nHappy New Year!" },
+  ]}
+  hints={[
+    "The loop stops as soon as the condition is `False`, and `1 > 1` is `False`.",
+    "Use `seconds > 0` or `seconds >= 1`.",
+  ]}
+  solution={`seconds = int(input("Start from: "))
 
-# Write your while loop here
-`} />
+while seconds > 0:
+    print(seconds)
+    seconds -= 1
+print("Happy New Year!")`}
+  reflect="What happens if you delete the line `seconds -= 1`? Why is that dangerous?"
+>
+
+This program asks for a starting number, counts down to 1 and finishes with `Happy New Year!`.
+But the 1 never shows up. Fix the program. For `3`:
+
+```
+3
+2
+1
+Happy New Year!
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Warung cashier"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["5000", "12000", "3000", "0"], output: "Items: 3, total Rp20,000" },
+    { input: ["15000", "0"], output: "Items: 1, total Rp15,000" },
+    { input: ["0"], output: "Items: 0, total Rp0" },
+  ]}
+  hints={[
+    "You don't know how many items there are, so use `while`, not `for`.",
+    "Ask for the first price **before** the loop, then ask for the next one at the **end** of the loop body. The condition: `price != 0`.",
+    "Set up two variables before the loop: `total = 0` and `count = 0`.",
+  ]}
+  solution={`total = 0
+count = 0
+
+price = int(input("Price: "))
+while price != 0:
+    total += price
+    count += 1
+    price = int(input("Price: "))
+
+print(f"Items: {count}, total Rp{total:,}")`}
+  reflect="If the customer types `0` straight away, the loop never runs. What gets printed, and does it make sense?"
+>
+
+The warung cashier types item prices one at a time. `0` means there are no more items. Then
+print the number of items and the total in the format `Items: 3, total Rp20,000`.
+
+</Exercise>
 
 ## Quiz
 

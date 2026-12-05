@@ -1,0 +1,253 @@
+---
+title: Skill Check
+slug: checkpoint-blueprints
+stage: 6
+module: Structuring Your App
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Solve 3 problems without help to test what you know about structuring your app.
+---
+
+# Skill Check: Structuring Your App
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="A cashier for two branches"
+  tests={[
+    { input: ["/cashier/total/15000/2"], output: `Main: Rp33000
+Bandung: Rp30000` },
+    { input: ["/cashier/total/4000/3"], output: `Main: Rp13200
+Bandung: Rp12000` },
+    { input: ["/total/15000/2"], output: `404
+404` },
+    { input: ["/cashier/total/abc/2"], output: `404
+404` },
+  ]}
+  solution={`from flask import Flask, Blueprint, current_app
+
+cashier_bp = Blueprint("cashier", __name__, url_prefix="/cashier")
+
+@cashier_bp.get("/total/<int:price>/<int:amount>")
+def total(price, amount):
+    subtotal = price * amount
+    tax = subtotal * current_app.config["TAX"] // 100
+    return f"{current_app.config['BRANCH']}: Rp{subtotal + tax}"
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(BRANCH="Main", TAX=10)
+    if test_config is not None:
+        app.config.update(test_config)
+    app.register_blueprint(cashier_bp)
+    return app
+
+path = input()
+for app in [create_app(), create_app({"BRANCH": "Bandung", "TAX": 0})]:
+    r = app.test_client().get(path)
+    if r.status_code == 200:
+        print(r.get_data(as_text=True))
+    else:
+        print(r.status_code)`}
+  reflect="The total() view doesn't know which branch it's running for, yet the result is still right. What does current_app do that lets one blueprint serve both apps?"
+>
+
+A restaurant has two branches running the same code: the `Main` branch charges 10% tax, and the
+`Bandung` branch charges none.
+
+- Make a blueprint `cashier_bp` (name `"cashier"`, `url_prefix="/cashier"`) with the route
+  `GET /cashier/total/<price>/<amount>` (both whole numbers). Work out the subtotal
+  `price * amount`, add the tax `subtotal * TAX // 100`, then reply with `<BRANCH>: Rp<total>`.
+  `BRANCH` and `TAX` are read from the config of the app that is currently running.
+- Make a factory `create_app(test_config=None)` with the default config `BRANCH="Main"` and
+  `TAX=10`, which `test_config` can override, then register the blueprint.
+
+At the bottom, read a path with `input()`. Make two apps: `create_app()` and
+`create_app({"BRANCH": "Bandung", "TAX": 0})`, in that order. For each, send a `GET` to that path
+with the test client. If the status is 200, print the content; if not, print the status code. For
+the input `/cashier/total/15000/2`, the output is:
+
+```
+Main: Rp33000
+Bandung: Rp30000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Borrow a library book"
+  tests={[
+    { input: ["2"], output: `200 /books/2 Bumi: borrowed
+400 /borrow/2 Book is already borrowed` },
+    { input: ["1"], output: `200 /books/1 Laskar Pelangi: borrowed
+400 /borrow/1 Book is already borrowed` },
+    { input: ["9"], output: `404 /borrow/9 Book not found
+404 /borrow/9 Book not found` },
+  ]}
+  solution={`from flask import Flask, Blueprint, redirect, url_for
+
+books = {
+    1: {"title": "Laskar Pelangi", "borrowed": False},
+    2: {"title": "Bumi", "borrowed": False},
+}
+
+books_bp = Blueprint("books", __name__, url_prefix="/books")
+borrow_bp = Blueprint("borrow", __name__, url_prefix="/borrow")
+
+@books_bp.get("/<int:id>")
+def detail(id):
+    if id not in books:
+        return "Book not found", 404
+    status = "borrowed" if books[id]["borrowed"] else "available"
+    return f"{books[id]['title']}: {status}"
+
+@borrow_bp.post("/<int:id>")
+def borrow(id):
+    if id not in books:
+        return "Book not found", 404
+    if books[id]["borrowed"]:
+        return "Book is already borrowed", 400
+    books[id]["borrowed"] = True
+    return redirect(url_for("books.detail", id=id))
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(books_bp)
+    app.register_blueprint(borrow_bp)
+    return app
+
+book_id = input("Book id: ")
+client = create_app().test_client()
+for i in range(2):
+    r = client.post(f"/borrow/{book_id}", follow_redirects=True)
+    print(r.status_code, r.request.path, r.get_data(as_text=True))`}
+  reflect="The borrow blueprint redirects to a page that belongs to the books blueprint. What happens if you write url_for('detail', id=id) without the blueprint name?"
+>
+
+The school library splits its app into two blueprints. The books are kept in a dict:
+
+```
+books = {
+    1: {"title": "Laskar Pelangi", "borrowed": False},
+    2: {"title": "Bumi", "borrowed": False},
+}
+```
+
+- The `books_bp` blueprint (name `"books"`, `url_prefix="/books"`) has `GET /books/<id>` (view
+  `detail`), which replies with `<title>: borrowed` or `<title>: available`.
+- The `borrow_bp` blueprint (name `"borrow"`, `url_prefix="/borrow"`) has `POST /borrow/<id>`.
+  If the book is already borrowed, reply with `Book is already borrowed` and status 400. If it's
+  available, mark it as borrowed, then redirect to that book's detail page with `url_for`.
+- In both routes, an id that doesn't exist gets `Book not found` with status 404.
+- Register both blueprints inside `create_app()`.
+
+At the bottom, read the book id with `input("Book id: ")`, then send `POST /borrow/<id>`
+**twice** with a test client from `create_app()`, using `follow_redirects=True`. Each time, print
+the status code, the path of the last page (`r.request.path`) and the content on one line. For the
+input `2`, the output is:
+
+```
+200 /books/2 Bumi: borrowed
+400 /borrow/2 Book is already borrowed
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="A separate database for each test"
+  tests={[
+    { input: ["Lab report"], output: `201 Saved
+Tasks (1): Lab report
+No tasks yet` },
+    { input: ["  Statistics quiz "], output: `201 Saved
+Tasks (1): Statistics quiz
+No tasks yet` },
+    { input: ["   "], output: `400 Title is required
+No tasks yet
+No tasks yet` },
+  ]}
+  solution={`from flask import Flask, Blueprint, request
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+
+tasks_bp = Blueprint("tasks", __name__)
+
+@tasks_bp.get("/")
+def task_list():
+    tasks = db.session.execute(db.select(Task).order_by(Task.id)).scalars().all()
+    if not tasks:
+        return "No tasks yet"
+    return f"Tasks ({len(tasks)}): " + ", ".join([t.title for t in tasks])
+
+@tasks_bp.post("/")
+def add_task():
+    title = request.form.get("title", "").strip()
+    if not title:
+        return "Title is required", 400
+    db.session.add(Task(title=title))
+    db.session.commit()
+    return "Saved", 201
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(SQLALCHEMY_DATABASE_URI="sqlite:///tasks.db")
+    if test_config is not None:
+        app.config.update(test_config)
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+    app.register_blueprint(tasks_bp, url_prefix="/tasks")
+    return app
+
+title = input("Title: ")
+test_a = create_app({"SQLALCHEMY_DATABASE_URI": "sqlite://"}).test_client()
+test_b = create_app({"SQLALCHEMY_DATABASE_URI": "sqlite://"}).test_client()
+r = test_a.post("/tasks/", data={"title": title})
+print(r.status_code, r.get_data(as_text=True))
+print(test_a.get("/tasks/").get_data(as_text=True))
+print(test_b.get("/tasks/").get_data(as_text=True))`}
+  reflect="Both apps use the same db, model and blueprint, yet their data doesn't mix. Why does that matter when you write lots of tests?"
+>
+
+A coursework to-do app is built with a factory, a database extension and a blueprint, so each
+test can use its own database.
+
+- Create `db = SQLAlchemy()` outside the factory, and a `Task` model with the columns `id` and
+  `title` (required).
+- The `tasks_bp` blueprint (name `"tasks"`) has two routes at the path `/`:
+  - `GET` replies with `Tasks (<count>): <titles separated by ", ">` ordered by id, or
+    `No tasks yet` if there are none;
+  - `POST` reads the `title` field (cleaned with `.strip()`). If it's empty, reply with
+    `Title is required` and status 400. Otherwise save it and reply with `Saved` and status 201.
+- `create_app(test_config=None)` has the default config
+  `SQLALCHEMY_DATABASE_URI="sqlite:///tasks.db"`, which `test_config` can override, connects `db`
+  with `init_app`, creates the tables, then registers the blueprint with `url_prefix="/tasks"`.
+
+At the bottom, read a title with `input("Title: ")`. Make **two** test apps, each with
+`{"SQLALCHEMY_DATABASE_URI": "sqlite://"}`, and take their test clients. With the first, send
+`POST /tasks/` with that title and print `print(r.status_code, r.get_data(as_text=True))`. Then
+print the content of `GET /tasks/` from the first app, then from the second. For the input
+`Lab report`, the output is:
+
+```
+201 Saved
+Tasks (1): Lab report
+No tasks yet
+```
+
+</Exercise>

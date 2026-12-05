@@ -1,0 +1,373 @@
+---
+title: Fixing Types and Text
+slug: fixing-types-and-text
+stage: 7
+module: Cleaning Data
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Turn numbers stored as text into real numbers, and make text that was written in different ways consistent.
+---
+
+# Fixing Types and Text
+
+This week Bu Sari's nephew typed up her log from a paper notebook. It's complete, with no empty
+cells, but take a look at the data types:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df)
+print()
+print(df.dtypes)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,two,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+All four columns are `str`. For `portions`, a single `two` is enough to make the whole column text.
+For `price`, every value starts with `Rp` and uses a dot as the thousands separator (the Indonesian
+way of writing Rp15,000). While it's still text, `df["price"].sum()` doesn't add numbers; it glues
+the text together into `'Rp15.000Rp4.000Rp13.000...'`.
+
+The `item` column has a problem too, even though its type is already right. Let's start there.
+
+## Text written in different ways
+
+To a person, `es teh`, `ES TEH` and `Es Teh` are obviously the same item. To pandas, they're three
+different pieces of text. Spaces at the start or end are even sneakier, because you can't see them:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df["item"].value_counts())
+print("Number of item names:", df["item"].nunique())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,two,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+There are 8 item names, but Bu Sari only sells 4. Look at `Mie Ayam`, which appears twice in the
+list: one of them is really `"Mie Ayam "`, with a space at the end. (`.nunique()` counts how many
+different values there are.)
+
+Text columns have a set of methods behind `.str`. They work like ordinary string methods, but on
+**every row** at once:
+
+| Code | Result for `" es TEH "` |
+| --- | --- |
+| `df["item"].str.strip()` | `"es TEH"` (spaces at the start and end removed) |
+| `df["item"].str.lower()` | `" es teh "` (all lowercase) |
+| `df["item"].str.title()` | `" Es Teh "` (first letter of each word capitalised) |
+| `df["item"].str.replace("TEH", "jeruk")` | `" es jeruk "` |
+
+`.str` methods can be chained. `df["item"].str.strip().str.title()` removes the spaces first, then
+tidies the capitals. The result is a new Series, so store it back in the column:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["item"] = df["item"].str.strip().str.title()
+print(df["item"].value_counts())
+print("Number of item names:", df["item"].nunique())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,two,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+Now there are just 4 items: Nasi Goreng and Es Teh with 3 sales each, Mie Ayam and Soto Ayam with
+2 each.
+
+## Numbers stored as text
+
+For `price`, the steps are: remove `Rp`, remove the thousands dots, then change the type.
+`.astype(int)` turns the whole column into whole numbers, but only if **every** value can be read as
+a number.
+
+For `portions`, there's one value, `two`, that can't simply be converted. `pd.to_numeric()` with
+`errors="coerce"` converts what it can into numbers, and turns what it can't into `NaN`, the empty
+cell you already know from the previous lesson.
+
+<CodeTrace caption="Clean the text first, then change the type. Whatever can't be read becomes NaN." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+price = df["price"].str.replace("Rp", "").str.replace(".", "")
+df["price"] = price.astype(int)
+df["portions"] = pd.to_numeric(df["portions"], errors="coerce")
+print(df["portions"].isna().sum(), "portion value(s) unreadable")
+print("Revenue:", int((df["portions"] * df["price"]).sum()))`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,two,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} steps={[
+  { line: 3, say: "Every column is read as text. The first price is the text 'Rp15.000'.", vars: { "df.loc[0, \"price\"]": "'Rp15.000'", "str(df[\"price\"].dtype)": "'str'" } },
+  { line: 4, say: "Two str.replace calls: 'Rp' is replaced with empty text, then the dot too. It's still text, but only digits are left.", vars: { "price[0]": "'15000'" } },
+  { line: 5, say: "Since every value is now just digits, astype(int) works. The price column is replaced with its number version. np.int64 is pandas' version of a whole number.", vars: { "df.loc[0, \"price\"]": "np.int64(15000)", "str(df[\"price\"].dtype)": "'int64'", "int(df[\"price\"].sum())": "111000" } },
+  { line: 6, say: "to_numeric turns portions into numbers. 'two' can't be read, so errors=\"coerce\" turns it into NaN instead of an error.", vars: { "list(df[\"portions\"])": "[3.0, 5.0, 2.0, 4.0, 6.0, nan, 3.0, 4.0, 5.0, 1.0]" } },
+  { line: 7, say: "Like any empty cell, this NaN can be counted with isna().sum().", out: "1 portion value(s) unreadable" },
+  { line: 8, say: "Portions times price for every row, then added up. The row with NaN portions is left out.", out: "Revenue: 319000" },
+]} />
+
+Why not just use `astype(int)` for portions? Because `astype` gives up at the first value it can't
+read:
+
+<Playground expectError initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+df["portions"] = df["portions"].astype(int)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,two,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+`ValueError: invalid literal for int() with base 10: 'two'`, the same message you get from
+`int("two")` in plain Python. So pick the tool that fits:
+
+- `astype(int)` when you're sure every value is a number. If it turns out one isn't, you find out
+  straight away.
+- `pd.to_numeric(..., errors="coerce")` when there are odd values you want to find first.
+
+## After coerce: check, then fix
+
+`errors="coerce"` isn't the end of the story. That `two` wasn't junk: it clearly means 2 portions.
+Find its row, fix it with `df.loc[index, column] = value`, then turn the column back into whole
+numbers:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+original = df["portions"]
+df["portions"] = pd.to_numeric(df["portions"], errors="coerce")
+
+# The original value of the rows that couldn't be read
+print(original[df["portions"].isna()])
+
+df.loc[5, "portions"] = 2
+df["portions"] = df["portions"].astype(int)
+print("Total portions:", df["portions"].sum())
+print(df.dtypes)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,Rp15.000
+2026-01-05,es teh,5,Rp4.000
+2026-01-06,Mie Ayam ,2,Rp13.000
+2026-01-06, nasi goreng,4,Rp15.000
+2026-01-07,ES TEH,6,Rp4.000
+2026-01-07,Soto Ayam,two,Rp14.000
+2026-01-08,Mie Ayam,3,Rp13.000
+2026-01-08,Es Teh,4,Rp4.000
+2026-01-09,Nasi Goreng,5,Rp15.000
+2026-01-09,Soto Ayam,1,Rp14.000` }} />
+
+<Callout type="warning">
+  Thousands dots can fool you silently. If a price column holds `15.000`, `4.000` and `13.500`
+  **without** `Rp`, pandas reads them as the decimals `15.0`, `4.0` and `13.5`, with a `float64`
+  type that looks right. No error at all. So don't just check `df.dtypes`: look at a few values with
+  `df.head()` too, and make sure the numbers make sense.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="One item, one name"
+  steps={[
+    "Run the program first. All three lines print `Ellipsis`.",
+    "Replace the first `...` with `df[\"item\"].nunique()`.",
+    "Below the first print, tidy the item column and store it back: `df[\"item\"] = df[\"item\"].str.strip().str.title()`.",
+    "Replace the second `...` with `df[\"item\"].nunique()` again.",
+    "Replace the third `...` with the total portions of Es Teh: filter `df[\"item\"] == \"Es Teh\"`, then sum its portions column.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Item names before:", ...)
+print("Item names after:", ...)
+print("Es Teh portions:", ...)
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-12,Nasi Goreng,3,15000
+2026-01-12,es teh ,5,4000
+2026-01-13,MIE AYAM,2,13000
+2026-01-13, Nasi goreng,4,15000
+2026-01-14,Es Teh,6,4000
+2026-01-14,soto ayam,2,14000
+2026-01-15,Mie Ayam,3,13000
+2026-01-15,ES TEH,4,4000
+2026-01-16,nasi goreng ,5,15000
+2026-01-16,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-12,Nasi Goreng,3,15000
+2026-01-12,es teh ,5,4000
+2026-01-13,MIE AYAM,2,13000
+2026-01-13, Nasi goreng,4,15000
+2026-01-14,Es Teh,6,4000
+2026-01-14,soto ayam,2,14000
+2026-01-15,Mie Ayam,3,13000
+2026-01-15,ES TEH,4,4000
+2026-01-16,nasi goreng ,5,15000
+2026-01-16,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Item names before: 10\nItem names after: 4\nEs Teh portions: 15" },
+  ]}
+  hints={[
+    "Order matters: take the first `nunique()` **before** tidying the item column.",
+    "Without `.str.strip()`, `\"Es Teh \"` and `\"Es Teh\"` still count as different even after the capitals are fixed.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Item names before:", df["item"].nunique())
+df["item"] = df["item"].str.strip().str.title()
+print("Item names after:", df["item"].nunique())
+print("Es Teh portions:", df[df["item"] == "Es Teh"]["portions"].sum())`}
+  reflect={"Before tidying, how many Es Teh portions would the filter `== \"Es Teh\"` have given you? Why is a wrong number more dangerous than an error?"}
+>
+
+The second week's log was written carelessly too: every row has a slightly different item name.
+Print the number of item names before and after tidying, then the total portions of Es Teh:
+
+```
+Item names before: 10
+Item names after: 4
+Es Teh portions: 15
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Messy boarding-house expenses"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "expenses.csv": `date,category,amount
+2026-02-01,food,Rp25.000
+2026-02-01,Transport,Rp12.000
+2026-02-02,Food ,Rp30.000
+2026-02-03,PHONE,Rp50.000
+2026-02-03,food,Rp22.000
+2026-02-04,transport,forgot
+2026-02-05,Food,Rp28.000
+2026-02-06,Laundry,Rp35.000
+2026-02-07, food,Rp26.000
+2026-02-07,Transport,Rp10.000` }}
+  solutionFiles={{ "expenses.csv": `date,category,amount
+2026-02-01,food,Rp25.000
+2026-02-01,Transport,Rp12.000
+2026-02-02,Food ,Rp30.000
+2026-02-03,PHONE,Rp50.000
+2026-02-03,food,Rp22.000
+2026-02-04,transport,forgot
+2026-02-05,Food,Rp28.000
+2026-02-06,Laundry,Rp35.000
+2026-02-07, food,Rp26.000
+2026-02-07,Transport,Rp10.000` }}
+  tests={[
+    { output: "Unreadable amounts: 1\nTotal: 238000\nFood: 131000" },
+  ]}
+  hints={[
+    "Tidy the categories with `.str.strip().str.title()`, so every variation becomes `Food`.",
+    "For the amounts: remove `Rp` and the dots with `.str.replace()`, then `pd.to_numeric(..., errors=\"coerce\")`, because `forgot` can't become a number.",
+    "After coerce the column is `float64`, so the total is `238000.0`. Wrap it in `int()`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("expenses.csv")
+df["category"] = df["category"].str.strip().str.title()
+amount = df["amount"].str.replace("Rp", "").str.replace(".", "")
+df["amount"] = pd.to_numeric(amount, errors="coerce")
+
+print("Unreadable amounts:", df["amount"].isna().sum())
+print("Total:", int(df["amount"].sum()))
+food = df[df["category"] == "Food"]
+print("Food:", int(food["amount"].sum()))`}
+  reflect="One Transport expense was written down as `forgot`. What should Bayu put in his report so the total of 238000 isn't misunderstood?"
+>
+
+Bayu logged his boarding-house expenses on his phone in a hurry. The categories are written with
+different capitals and spaces, the amounts use `Rp` and thousands dots, and one says `forgot`.
+Print how many amounts can't be read, the total of the amounts that can, and the total for the
+Food category:
+
+```
+Unreadable amounts: 1
+Total: 238000
+Food: 131000
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+s = pd.Series([" es teh", "Es Teh ", "ES TEH"])
+print(s.nunique(), s.str.strip().str.title().nunique())`,
+      question: "What gets printed?",
+      options: ["1 1", "3 1", "3 3", "3 2"],
+      answer: 1,
+      explanation: "Before tidying, all three are different. After strip() and title(), all three become \"Es Teh\".",
+    },
+    {
+      question: "What does pd.to_numeric() with errors=\"coerce\" give for the value \"two\"?",
+      options: ["2", "0", "NaN", "ValueError"],
+      answer: 2,
+      explanation: "coerce turns every value that can't be read as a number into NaN. pandas doesn't understand the word \"two\".",
+    },
+    {
+      question: "The price column holds values like \"Rp15.000\". Why does df[\"price\"].astype(int) fail?",
+      options: [
+        "Because astype only works for decimals",
+        "Because \"Rp\" and the dot aren't part of a number, so they have to be removed first",
+        "Because the column has to be turned into float first",
+      ],
+      answer: 1,
+      explanation: "astype(int) only works if every value can be read as a number. Remove \"Rp\" and the dots with str.replace() first.",
+    },
+  ]}
+/>
+
+## Summary
+
+- One value that isn't a number (`two`, `Rp15.000`) makes the whole column `str`.
+- The methods behind `.str` work on every row: `.str.strip()`, `.str.lower()`, `.str.title()`,
+  `.str.replace(old, new)`. They can be chained.
+- `.nunique()` counts the different values, a quick way to spot text that isn't consistent yet.
+- `.astype(int)` changes a column's type, but fails if even one value isn't a number.
+- `pd.to_numeric(..., errors="coerce")` turns unreadable values into `NaN`. Find those rows, then
+  fix them with `df.loc[index, column] = value` when the meaning is clear.
+- Always look at a few values, not just `dtypes`: `15.000` can be read as `15.0`.

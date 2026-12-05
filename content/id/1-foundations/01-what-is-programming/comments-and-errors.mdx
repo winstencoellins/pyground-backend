@@ -68,6 +68,19 @@ Beberapa error yang akan sering kamu temui:
 | `NameError` | Kamu memakai nama yang belum dibuat, atau salah ketik. |
 | `TypeError` | Kamu menggabungkan tipe data yang tidak cocok, misalnya teks dengan angka. |
 
+<CodeTrace caption="Perhatikan baris mana yang dilewati Python, dan di mana program berhenti." code={`# Program ini menyapa pengguna
+print("Halo!")  # komentar juga boleh di akhir baris
+# print("Baris ini tidak akan muncul")
+print("Aku belajar Python")
+print("Seru sekali!")
+pritn("Selesai")
+print("Baris ini tidak pernah jalan")`} steps={[
+  { line: 2, say: "Baris 1 hanya komentar, jadi Python langsung mulai dari baris 2. Komentar di akhir baris juga diabaikan.", out: "Halo!" },
+  { line: 4, say: "Baris 3 diawali #, jadi Python melompatinya walaupun isinya kode.", out: "Aku belajar Python" },
+  { line: 5, say: "Baris biasa dijalankan berurutan dari atas ke bawah.", out: "Seru sekali!" },
+  { line: 6, say: "Python tidak mengenal nama pritn karena salah ketik, jadi muncul NameError dan program berhenti di sini.", error: "NameError" },
+]} />
+
 Sekarang perbaiki kode ini sampai bisa berjalan:
 
 <Playground expectError initialCode={`print("Aku belajar Python)

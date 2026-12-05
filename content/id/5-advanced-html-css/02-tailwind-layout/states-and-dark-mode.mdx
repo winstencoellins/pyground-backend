@@ -1,0 +1,325 @@
+---
+title: State dan Mode Gelap
+slug: states-and-dark-mode
+stage: 5
+module: Tata Letak Tailwind
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: Ubah tampilan saat disentuh mouse, difokus keyboard, ditekan, atau dinonaktifkan, lalu dukung mode gelap dengan dark:.
+---
+
+# State dan Mode Gelap
+
+Tombol yang bagus memberi tanda: warnanya berubah saat mouse lewat, muncul garis saat dipilih
+dengan keyboard, dan terlihat pudar kalau belum bisa diklik. Di CSS biasa kamu menulis
+`:hover` atau `:focus` di selektor. Di Tailwind, caranya sama dengan awalan responsif: tulis
+**awalan state** di depan class.
+
+## Awalan state
+
+`hover:bg-teal-700` artinya "pakai `bg-teal-700` hanya saat mouse berada di atas elemen ini".
+Di luar state itu, class tanpa awalan yang berlaku.
+
+| Awalan | CSS biasa | Kapan aktif |
+| --- | --- | --- |
+| `hover:` | `:hover` | Mouse berada di atas elemen |
+| `focus:` | `:focus` | Elemen sedang difokus (diklik atau dipilih dengan Tab) |
+| `focus-visible:` | `:focus-visible` | Difokus dengan **keyboard** (browser yang memutuskan) |
+| `active:` | `:active` | Sedang ditekan |
+| `disabled:` | `:disabled` | Tombol atau input punya atribut `disabled` |
+
+Awalan bisa dipakai di class apa saja: warna, bayangan, ukuran, garis tepi.
+
+## Kenapa focus-visible penting
+
+Banyak orang memakai keyboard, bukan mouse: karena kebiasaan, karena cedera tangan, atau karena
+memakai pembaca layar. Mereka berpindah antar tombol dengan tombol **Tab**, dan butuh tanda yang
+jelas di mana posisinya sekarang.
+
+`focus:` muncul juga saat tombol diklik mouse, dan sebagian desainer tidak suka garisnya.
+`focus-visible:` hanya muncul saat browser menilai tanda itu dibutuhkan, biasanya saat memakai
+keyboard. Jadi pengguna keyboard tetap terbantu, dan pengguna mouse tidak terganggu.
+
+<Callout type="warning">
+  Jangan pernah menghapus tanda fokus tanpa menggantinya. Kalau kamu menulis `outline-none`,
+  tambahkan `focus-visible:` dengan garis atau cincin penggantinya. Kita bahas lebih dalam di
+  modul Aksesibilitas.
+</Callout>
+
+Perhatikan sebuah tombol pesan diberi state satu per satu. Di setiap langkah, coba arahkan
+mouse ke tombol di pratinjau, klik, lalu tekan Tab:
+
+<PageTrace
+  caption="Awalan hover:, focus-visible:, active:, dan disabled: memberi tombol tanda untuk setiap state."
+  steps={[
+    {
+      say: "Tombol dasar berwarna teal-600. Ia tidak berubah apa pun yang kamu lakukan.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg">Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "hover:bg-teal-700 menggelapkan tombol saat mouse lewat, tanda bahwa ia bisa diklik.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700">Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "focus-visible:outline-2 dan outline-offset-2 menggambar garis tebal di sekitar tombol saat dipilih dengan Tab.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800">Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "active:bg-teal-800 membuat tombol lebih gelap lagi selama ditekan, jadi terasa seperti tombol sungguhan.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 active:bg-teal-800">Pesan sekarang</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "Tombol kedua punya atribut disabled. disabled:opacity-50 memudarkannya, disabled:cursor-not-allowed mengganti bentuk kursor.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 active:bg-teal-800">Pesan sekarang</button>
+    <button disabled class="bg-teal-600 text-white px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">Stok habis</button>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## group: saat pembungkus disentuh
+
+Kadang yang disentuh mouse adalah **kartu**, tapi yang berubah adalah **judul di dalamnya**.
+Untuk itu:
+
+1. Beri pembungkus class `group`.
+2. Di anak, pakai awalan `group-hover:`, misalnya `group-hover:text-teal-700`.
+
+Sekarang judul berubah warna saat mouse berada di mana saja di atas kartu, bukan hanya di atas
+judulnya.
+
+## Mode gelap dengan dark:
+
+Ponsel dan laptop sekarang punya pengaturan **mode gelap**. Awalan `dark:` mengikuti pengaturan
+itu: `bg-white dark:bg-gray-900` berarti putih biasanya, tapi abu-abu sangat gelap kalau sistem
+operasi pengguna memakai mode gelap. Di balik layar, Tailwind v4 menulis media query
+`@media (prefers-color-scheme: dark)` untukmu.
+
+Pasangkan setiap warna latar dan teks: kalau latarnya jadi gelap, teksnya harus jadi terang.
+
+Arahkan mouse ke kartu di bawah. Lalu ubah pengaturan tampilan komputermu ke mode gelap (atau
+mode terang) dan lihat kartunya ikut berganti:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 bg-gray-100 dark:bg-gray-950">
+    <a href="#" class="group block max-w-sm bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg">
+      <h2 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-pink-600">Bolu pandan</h2>
+      <p class="text-gray-600 dark:text-gray-300">Lembut, wangi, dan hijau alami dari daun pandan.</p>
+      <span class="text-pink-600 font-semibold group-hover:underline">Lihat detail</span>
+    </a>
+  </body>
+</html>`} />
+
+<Callout type="info">
+  Pemeriksa jawaban melihat halamanmu tanpa mouse, tanpa fokus, dan dalam mode terang. Jadi
+  class seperti `hover:` dan `dark:` dicek keberadaannya di atribut `class`, sedangkan class tanpa
+  awalan dicek dari tampilannya.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Tombol pesan yang responsif"
+  steps={[
+    "Tambahkan `hover:bg-teal-700` di tombol pertama supaya menggelap saat disentuh mouse.",
+    "Tambahkan `focus-visible:outline-2 focus-visible:outline-teal-800` untuk garis fokus keyboard.",
+    "Tambahkan `active:bg-teal-800` untuk saat ditekan.",
+    "Beri tombol kedua (yang `disabled`) class `disabled:opacity-50`, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg">Pesan sekarang</button>
+    <button disabled class="bg-teal-600 text-white px-4 py-2 rounded-lg">Stok habis</button>
+  </body>
+</html>`}
+  checks={[
+    { name: "Tombol pertama berlatar `teal-600`", selector: "button:not([disabled])", style: { "background-color": "var(--color-teal-600)" } },
+    { name: "Tombol pertama menggelap saat disentuh (`hover:bg-teal-700`)", selector: "button[class~=\"hover:bg-teal-700\"]" },
+    { name: "Tombol pertama punya garis fokus keyboard (`focus-visible:outline-2`)", selector: "button[class~=\"focus-visible:outline-2\"][class~=\"focus-visible:outline-teal-800\"]" },
+    { name: "Tombol pertama menggelap saat ditekan (`active:bg-teal-800`)", selector: "button[class~=\"active:bg-teal-800\"]" },
+    { name: "Tombol nonaktif terlihat pudar (`disabled:opacity-50`)", selector: "button[disabled]", style: { opacity: "0.5" } },
+  ]}
+  hints={[
+    "Awalan state ditulis di depan class biasa, tanpa spasi: `hover:bg-teal-700`.",
+    "Garis fokus butuh dua class, masing-masing dengan awalannya sendiri: `focus-visible:outline-2` dan `focus-visible:outline-teal-800`.",
+    "`disabled:opacity-50` hanya berlaku di tombol yang punya atribut `disabled`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-x-2">
+    <button class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-teal-800 active:bg-teal-800">Pesan sekarang</button>
+    <button disabled class="bg-teal-600 text-white px-4 py-2 rounded-lg disabled:opacity-50">Stok habis</button>
+  </body>
+</html>`}
+  reflect="Klik di pratinjau, lalu tekan Tab sampai tombol pertama terpilih. Kapan garis fokusnya muncul: saat diklik mouse, saat dipilih dengan Tab, atau keduanya?"
+>
+
+Tombol pesan Bu Sari belum memberi tanda apa pun. Beri ia tanda untuk mouse, keyboard, dan saat
+ditekan, lalu pudarkan tombol yang stoknya habis.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kartu kue dengan mode gelap"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#" class="block max-w-sm p-6 rounded-xl shadow">
+      <h2 class="text-xl font-bold">Lapis legit</h2>
+      <p>Dua puluh lapis, dipanggang satu per satu.</p>
+    </a>
+  </body>
+</html>`}
+  checks={[
+    { name: "Kartu `<a>` berlatar putih di mode terang", selector: "a", style: { "background-color": "var(--color-white)" } },
+    { name: "Kartu berlatar `gray-800` di mode gelap (`dark:bg-gray-800`)", selector: "a[class~=\"dark:bg-gray-800\"]" },
+    { name: "Judul berwarna `gray-900`, dan putih di mode gelap", selector: "h2[class~=\"dark:text-white\"]", style: { color: "var(--color-gray-900)" } },
+    { name: "Kartu adalah pembungkus `group`", selector: "a[class~=\"group\"]" },
+    { name: "Judul berwarna `pink-600` saat kartu disentuh (`group-hover:text-pink-600`)", selector: "a h2[class~=\"group-hover:text-pink-600\"]" },
+    { name: "Kartu punya garis fokus keyboard (`focus-visible:outline-2`)", selector: "a[class~=\"focus-visible:outline-2\"]" },
+  ]}
+  hints={[
+    "Pasangkan setiap warna: `bg-white dark:bg-gray-800` di kartu, `text-gray-900 dark:text-white` di judul.",
+    "`group` ditulis di pembungkus `<a>`, dan `group-hover:` di judul `<h2>`.",
+    "Tautan juga bisa dipilih dengan Tab, jadi beri ia `focus-visible:outline-2`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#" class="group block max-w-sm p-6 rounded-xl shadow bg-white dark:bg-gray-800 focus-visible:outline-2 focus-visible:outline-pink-600">
+      <h2 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-pink-600">Lapis legit</h2>
+      <p>Dua puluh lapis, dipanggang satu per satu.</p>
+    </a>
+  </body>
+</html>`}
+  reflect="Paragraf `<p>` di jawabanmu belum punya warna `dark:`. Bagaimana tampilannya di mode gelap, dan class apa yang akan kamu tambahkan?"
+>
+
+Buat kartu kue Bu Ani nyaman di mode terang maupun gelap, dan hidup saat disentuh:
+
+- Kartu `<a>` berlatar putih, dan `gray-800` di mode gelap.
+- Judul berwarna `gray-900`, dan putih di mode gelap.
+- Saat mouse berada di mana saja di atas kartu, judul berubah menjadi `pink-600`.
+- Kartu punya garis fokus `focus-visible:outline-2` untuk pengguna keyboard.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kapan class hover:bg-teal-700 berlaku?",
+      options: ["Selalu", "Hanya saat mouse berada di atas elemen itu", "Hanya di layar lebar"],
+      answer: 1,
+      explanation: "Awalan hover: sama dengan :hover di CSS. Di luar itu, class tanpa awalan yang berlaku.",
+    },
+    {
+      question: "Kenapa focus-visible: sering lebih baik daripada focus: untuk garis fokus?",
+      options: ["focus-visible: lebih cepat", "Garisnya muncul untuk pengguna keyboard tanpa mengganggu pengguna mouse", "focus: tidak bekerja di tombol"],
+      answer: 1,
+      explanation: "Browser menampilkan focus-visible saat tanda fokus dibutuhkan, biasanya saat memakai Tab, bukan saat diklik mouse.",
+    },
+    {
+      question: "Judul di dalam kartu harus berubah warna saat mouse berada di atas kartu. Apa yang kamu tulis?",
+      options: ["hover:text-pink-600 di kartu", "group di kartu, group-hover:text-pink-600 di judul", "group-hover di kartu, group di judul"],
+      answer: 1,
+      explanation: "group menandai pembungkusnya, lalu group-hover: di anak bereaksi saat pembungkus itu disentuh.",
+    },
+    {
+      question: "Di Tailwind v4, kapan dark:bg-gray-900 berlaku secara bawaan?",
+      options: ["Saat pengguna mengklik tombol gelap", "Saat sistem operasi pengguna memakai mode gelap", "Setelah jam 6 sore"],
+      answer: 1,
+      explanation: "Secara bawaan dark: memakai media query prefers-color-scheme: dark, yang mengikuti pengaturan sistem operasi.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Awalan state menulis pseudo-class CSS di depan class: `hover:`, `focus:`, `focus-visible:`,
+  `active:`, `disabled:`.
+- `focus-visible:` memberi tanda fokus untuk pengguna keyboard. Jangan hapus tanda fokus tanpa
+  penggantinya.
+- `group` di pembungkus dan `group-hover:` di anak membuat anak bereaksi saat pembungkus disentuh.
+- `dark:` mengikuti mode gelap sistem operasi (`prefers-color-scheme: dark`).
+- Pasangkan warna latar dan teks: `bg-white dark:bg-gray-800`, `text-gray-900 dark:text-white`.

@@ -1,0 +1,145 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-comprehensions
+stage: 3
+module: Comprehension
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Comprehension."
+---
+
+# Uji Kemampuan: Comprehension
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Rapor kelas"
+  tests={[
+    { input: ["Budi Ani Citra Dodi", "85 92 70 74"], output: "Budi: Lulus\nAni: Lulus\nCitra: Remedial\nDodi: Remedial\nRata-rata yang lulus: 88.5" },
+    { input: ["Eka Fajar", "60 75"], output: "Eka: Remedial\nFajar: Lulus\nRata-rata yang lulus: 75.0" },
+    { input: ["Gita", "50"], output: "Gita: Remedial\nTidak ada yang lulus" },
+  ]}
+  solution={`nama = input("Nama: ").split()
+nilai = [int(v) for v in input("Nilai: ").split()]
+
+rapor = {n: v for n, v in zip(nama, nilai)}
+status = {n: "Lulus" if v >= 75 else "Remedial" for n, v in rapor.items()}
+for n, s in status.items():
+    print(f"{n}: {s}")
+
+nilai_lulus = [v for v in rapor.values() if v >= 75]
+if nilai_lulus:
+    print("Rata-rata yang lulus:", sum(nilai_lulus) / len(nilai_lulus))
+else:
+    print("Tidak ada yang lulus")`}
+  reflect={"Kamu membuat beberapa comprehension dari data yang sama. Kapan lebih jelas menulis semuanya dalam satu loop `for` biasa?"}
+>
+
+Guru mengetik nama siswa di satu baris dan nilainya di baris berikutnya, dengan urutan yang sama.
+Untuk setiap siswa, cetak `Lulus` (nilai 75 atau lebih) atau `Remedial`. Lalu cetak rata-rata
+nilai siswa yang lulus:
+
+```
+Budi: Lulus
+Ani: Lulus
+Citra: Remedial
+Dodi: Remedial
+Rata-rata yang lulus: 88.5
+```
+
+Kalau tidak ada yang lulus, baris terakhirnya `Tidak ada yang lulus`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Rekap pesanan per meja"
+  tests={[
+    { input: ["es teh, kopi", "Nasi Goreng", "es teh,mie ayam ", "selesai"], output: "Total porsi: 5\nMenu berbeda: 4\nes teh: 2\nkopi: 1\nmie ayam: 1\nnasi goreng: 1" },
+    { input: ["kopi,kopi,KOPI", "selesai"], output: "Total porsi: 3\nMenu berbeda: 1\nkopi: 3" },
+    { input: ["selesai"], output: "Total porsi: 0\nMenu berbeda: 0" },
+  ]}
+  solution={`pesanan_per_meja = []
+while True:
+    teks = input("Pesanan meja: ")
+    if teks == "selesai":
+        break
+    pesanan_per_meja.append(teks.split(","))
+
+semua = [menu.strip().lower() for meja in pesanan_per_meja for menu in meja]
+unik = {menu for menu in semua}
+jumlah = {menu: semua.count(menu) for menu in sorted(unik)}
+
+print("Total porsi:", len(semua))
+print("Menu berbeda:", len(unik))
+for menu, porsi in jumlah.items():
+    print(f"{menu}: {porsi}")`}
+  reflect={"`semua.count(menu)` membaca seluruh list untuk setiap menu. Modul bawaan apa yang bisa menghitung semuanya sekaligus?"}
+>
+
+Pelayan warung mengetik pesanan setiap meja dalam satu baris, menu dipisah koma, sampai ia mengetik
+`selesai`. Penulisannya kadang berantakan: huruf besar-kecil dan spasi di sekitar koma.
+
+Cetak jumlah semua porsi, jumlah menu yang berbeda, lalu berapa porsi setiap menu dalam huruf
+kecil, urut abjad:
+
+```
+Total porsi: 5
+Menu berbeda: 4
+es teh: 2
+kopi: 1
+mie ayam: 1
+nasi goreng: 1
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Diskon grosir"
+  tests={[
+    { input: ["beras:60000, telur:28000, minyak:35000", "10"], output: "beras: Rp54000\ntelur: Rp25200\nminyak: Rp31500\nDi atas Rp30000: beras, minyak\nTotal: Rp110700" },
+    { input: ["gula:16000,kopi:12000", "0"], output: "gula: Rp16000\nkopi: Rp12000\nDi atas Rp30000: tidak ada\nTotal: Rp28000" },
+    { input: ["beras:60000", "50"], output: "beras: Rp30000\nDi atas Rp30000: tidak ada\nTotal: Rp30000" },
+  ]}
+  solution={`daftar = input("Daftar harga: ").split(",")
+diskon = int(input("Diskon (persen): "))
+
+harga = {b.split(":")[0].strip(): int(b.split(":")[1]) for b in daftar}
+harga_baru = {b: h * (100 - diskon) // 100 for b, h in harga.items()}
+for b, h in harga_baru.items():
+    print(f"{b}: Rp{h}")
+
+mahal = [b for b, h in harga_baru.items() if h > 30000]
+if mahal:
+    print("Di atas Rp30000:", ", ".join(mahal))
+else:
+    print("Di atas Rp30000: tidak ada")
+print(f"Total: Rp{sum(h for h in harga_baru.values())}")`}
+  reflect={"Comprehension yang membuat `harga` memanggil `split(\":\")` dua kali untuk setiap barang. Bagaimana kamu membuatnya lebih mudah dibaca?"}
+>
+
+Toko grosir memberi diskon yang sama untuk semua barang. Minta daftar harga dalam satu baris
+dengan format `barang:harga`, dipisah koma (kadang ada spasi setelah koma), lalu minta diskon dalam
+persen. Hitung harga baru sebagai bilangan bulat: `harga * (100 - diskon) // 100`.
+
+Cetak harga baru setiap barang sesuai urutan input, barang yang harga barunya **di atas** Rp30000
+(atau `tidak ada`), dan totalnya:
+
+```
+beras: Rp54000
+telur: Rp25200
+minyak: Rp31500
+Di atas Rp30000: beras, minyak
+Total: Rp110700
+```
+
+</Exercise>

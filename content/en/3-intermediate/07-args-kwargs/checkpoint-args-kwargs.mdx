@@ -1,0 +1,146 @@
+---
+title: Skill Check
+slug: checkpoint-args-kwargs
+stage: 3
+module: "Flexible Arguments"
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about flexible arguments."
+---
+
+# Skill Check: Flexible Arguments
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="A receipt with a discount and notes"
+  tests={[
+    { input: ["Budi", "5000 12000 3500", "10", "table=4,takeaway=yes"], output: "Buyer: Budi\nItems: 3\nTotal: Rp20,500\nAfter discount: Rp18,450\ntable: 4\ntakeaway: yes" },
+    { input: ["Ani", "15000", "0", ""], output: "Buyer: Ani\nItems: 1\nTotal: Rp15,000\nAfter discount: Rp15,000" },
+    { input: ["Citra", "8000 8000", "50", "spicy=no"], output: "Buyer: Citra\nItems: 2\nTotal: Rp16,000\nAfter discount: Rp8,000\nspicy: no" },
+  ]}
+  solution={`def receipt(buyer, *prices, discount=0, **notes):
+    total = sum(prices)
+    print("Buyer:", buyer)
+    print("Items:", len(prices))
+    print(f"Total: Rp{total:,}")
+    print(f"After discount: Rp{total - total * discount // 100:,}")
+    for key, value in notes.items():
+        print(f"{key}: {value}")
+
+buyer = input("Buyer: ")
+prices = [int(p) for p in input("Prices: ").split()]
+discount = int(input("Discount (%): "))
+notes_line = input("Notes: ")
+
+notes = {}
+if notes_line:
+    for pair in notes_line.split(","):
+        key, value = pair.split("=")
+        notes[key] = value
+
+receipt(buyer, *prices, discount=discount, **notes)`}
+  reflect={"Why must `discount` be written with its name when you call `receipt`? What happens if you write `receipt(buyer, *prices, discount)`?"}
+>
+
+Write a function `receipt(buyer, *prices, discount=0, **notes)` that prints:
+
+```
+Buyer: Budi
+Items: 3
+Total: Rp20,500
+After discount: Rp18,450
+table: 4
+takeaway: yes
+```
+
+`discount` is a percentage, worked out with `total - total * discount // 100`. Each note goes on its own line.
+
+The program asks for the buyer's name, the prices on one line (separated by spaces), the discount, and the notes on one line like `table=4,takeaway=yes` (an empty line if there are none). Pass everything to `receipt` with `*` and `**`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="An order with your own choices"
+  tests={[
+    { input: ["Mie ayam", "spicy=yes", "size=large", "done"], output: "Mie ayam: size large, spicy yes, ice yes" },
+    { input: ["Bakso", "done"], output: "Bakso: size medium, spicy no, ice yes" },
+    { input: ["Soto", "sambal=lots", "ice=no", "done"], output: "Unknown option sambal\nSoto: size medium, spicy no, ice no" },
+  ]}
+  solution={`def order(menu, *, size, spicy, ice):
+    print(f"{menu}: size {size}, spicy {spicy}, ice {ice}")
+
+defaults = {"size": "medium", "spicy": "no", "ice": "yes"}
+
+menu = input("Menu: ")
+choices = {}
+while True:
+    line = input("Option: ")
+    if line == "done":
+        break
+    key, value = line.split("=")
+    if key in defaults:
+        choices[key] = value
+    else:
+        print(f"Unknown option {key}")
+
+order(menu, **{**defaults, **choices})`}
+  reflect={"What would happen if you didn't check for unknown keys and passed `sambal=lots` straight to `order`? Why is it better to check first?"}
+>
+
+A warung app has default settings `{"size": "medium", "spicy": "no", "ice": "yes"}`. Customers may change some of them.
+
+Write a function `order(menu, *, size, spicy, ice)` that prints `Mie ayam: size large, spicy yes, ice yes`.
+
+The program asks for the menu item, then options one at a time as `key=value`, until the customer types `done`. If the key isn't `size`, `spicy` or `ice`, print `Unknown option sambal` straight away and ignore it. Merge the defaults and the customer's choices with `{**a, **b}`, then call `order` with `**`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Quiz competition winners"
+  tests={[
+    { input: ["Budi:78,Ani:88,Citra:95,Dodi:70"], output: "1st place: Citra (95)\n2nd place: Ani (88)\nOther contestants: Budi, Dodi" },
+    { input: ["Eka:60,Fajar:90"], output: "1st place: Fajar (90)\n2nd place: Eka (60)\nOther contestants: -" },
+    { input: ["Gita:81,Hadi:99,Indah:85"], output: "1st place: Hadi (99)\n2nd place: Indah (85)\nOther contestants: Gita" },
+  ]}
+  solution={`def announce(title, *names):
+    if names:
+        print(f"{title}: {', '.join(names)}")
+    else:
+        print(f"{title}: -")
+
+contestants = []
+for part in input("Contestants: ").split(","):
+    name, score = part.split(":")
+    contestants.append((int(score), name))
+
+ranked = sorted(contestants, reverse=True)
+first, second, *others = ranked
+
+print(f"1st place: {first[1]} ({first[0]})")
+print(f"2nd place: {second[1]} ({second[0]})")
+announce("Other contestants", *[c[1] for c in others])`}
+  reflect={"`first, second, *others = ranked` fails if there's only one contestant. Which error appears, and how would you handle it?"}
+>
+
+The school quiz committee writes every score on one line, for example `Budi:78,Ani:88,Citra:95,Dodi:70` (at least two contestants, no two scores the same). Sort from the highest score, then take the two winners with `first, second, *others = ...`.
+
+Also write a function `announce(title, *names)` that prints `Other contestants: Budi, Dodi`, or `Other contestants: -` if there are no names. Print:
+
+```
+1st place: Citra (95)
+2nd place: Ani (88)
+Other contestants: Budi, Dodi
+```
+
+</Exercise>

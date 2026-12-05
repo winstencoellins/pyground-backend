@@ -1,0 +1,435 @@
+---
+title: Ukuran Lentur dan Container Query
+slug: fluid-sizing
+stage: 5
+module: CSS Modern
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Buat ukuran huruf dan jarak yang menyesuaikan layar dengan clamp(), min(), dan max(), jaga bentuk gambar dengan aspect-ratio, dan pakai container query.
+---
+
+# Ukuran Lentur dan Container Query
+
+Di Tahap 4 kamu membuat halaman responsif dengan media query: "mulai lebar 600px, judulnya
+jadi 48px". Hasilnya bekerja, tapi ukurannya **melompat**. Di 599px judulnya kecil, di 600px
+tiba-tiba besar.
+
+CSS modern punya cara yang lebih halus: ukuran yang **mengalir** mengikuti lebar layar, tanpa
+satu media query pun.
+
+## `clamp()`: kecil, ideal, besar
+
+`clamp()` menerima tiga nilai:
+
+```css
+h1 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+}
+```
+
+- **minimum** `1.75rem`: sekecil apa pun layarnya, tidak boleh lebih kecil dari ini,
+- **ideal** `5vw`: 5% dari lebar layar, jadi tumbuh bersama layar,
+- **maksimum** `3rem`: sebesar apa pun layarnya, berhenti di sini.
+
+Satuan `vw` artinya persen lebar layar (viewport width): `1vw` = 1% lebar layar. Di layar
+400px, `5vw` = 20px, jadi yang dipakai minimumnya, 28px. Di layar 900px, `5vw` = 45px, masih
+di antara batas, jadi dipakai 45px. Di layar 1400px, `5vw` = 70px, terlalu besar, jadi
+dipakai maksimumnya, 48px.
+
+Pindahkan pratinjau di bawah antara ikon monitor (960px) dan ikon ponsel (375px). Judul dan
+jaraknya berubah ukuran pelan mengikuti lebar layar, tidak melompat:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <section class="hero">
+      <h1>Warung Bu Sari</h1>
+      <p>Masakan rumahan sejak 1998.</p>
+    </section>
+  </body>
+</html>`} css={`.hero {
+  background-color: #ccfbf1;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  margin: 0;
+}`} />
+
+## `min()` dan `max()`
+
+Kadang kamu hanya butuh satu batas:
+
+- `min(100%, 40rem)` memilih yang **lebih kecil**. `width: min(100%, 40rem)` artinya "selebar
+  wadahnya, tapi paling lebar 40rem". Satu baris ini menggantikan `width: 100%` plus
+  `max-width: 40rem`.
+- `max(1rem, 3vw)` memilih yang **lebih besar**: "3% lebar layar, tapi paling sedikit 1rem".
+
+## `aspect-ratio`: bentuk yang terjaga
+
+`aspect-ratio: 16 / 9` membuat elemen selalu berbentuk 16 banding 9, berapa pun lebarnya.
+Gambar yang lebarnya `100%` tidak lagi gepeng atau terlalu tinggi. Tambahkan
+`object-fit: cover` supaya gambarnya dipotong rapi, bukan ditarik.
+
+```css
+.foto {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+```
+
+## Container query: menyesuaikan wadah, bukan layar
+
+Media query bertanya: "seberapa lebar **layarnya**?" Tapi sebuah kartu bisa diletakkan di
+kolom utama yang lebar atau di sidebar yang sempit, di layar yang sama. Yang penting bagi kartu
+itu adalah lebar **wadahnya**.
+
+Itulah **container query**. Caranya dua langkah:
+
+1. Tandai wadahnya dengan `container-type: inline-size;`.
+2. Tulis `@container (min-width: 30rem) { ... }`. Isinya berlaku kalau **wadah terdekat** yang
+   ditandai lebarnya minimal 30rem.
+
+Perhatikan kartu yang sama di dua wadah berbeda:
+
+<PageTrace
+  caption="Media query melihat layar. Container query melihat wadah, jadi kartu yang sama bisa tampil beda di kolom lebar dan di sidebar."
+  steps={[
+    {
+      say: "Kolom utama yang lebar dan sidebar yang sempit, masing-masing berisi kartu yang sama. Gambar di atas, teks di bawah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="tata">
+      <main class="wadah">
+        <div class="kartu">
+          <img src="https://placehold.co/64x48" alt="Nasi goreng" width="64" height="48">
+          <p>Nasi goreng spesial dengan telur mata sapi.</p>
+        </div>
+      </main>
+      <aside class="wadah">
+        <div class="kartu">
+          <img src="https://placehold.co/64x48" alt="Es teh" width="64" height="48">
+          <p>Es teh manis segar.</p>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>`,
+      css: `.tata {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 16px;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "container-type: inline-size menandai kedua kolom sebagai wadah yang lebarnya boleh ditanyakan. Tampilannya belum berubah.",
+      css: `.tata {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 16px;
+}
+
+.wadah {
+  container-type: inline-size;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "@container (min-width: 10rem): kartu di kolom utama cukup lebar, jadi gambar dan teksnya berjajar. Kartu di sidebar tetap bertumpuk.",
+      css: `.tata {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 16px;
+}
+
+.wadah {
+  container-type: inline-size;
+}
+
+.kartu {
+  background-color: #fef3c7;
+  padding: 12px;
+}
+
+@container (min-width: 10rem) {
+  .kartu {
+    display: flex;
+    gap: 12px;
+  }
+}`,
+    },
+  ]}
+/>
+
+Dengan media query, kedua kartu akan berubah bersamaan, karena layarnya sama. Dengan container
+query, setiap kartu menyesuaikan tempatnya sendiri.
+
+| | Media query | Container query |
+| --- | --- | --- |
+| Bertanya tentang | Lebar layar | Lebar wadah terdekat |
+| Cocok untuk | Tata letak halaman (kolom, navbar) | Komponen yang dipakai di banyak tempat (kartu) |
+| Persiapan | Tidak perlu | `container-type: inline-size` di wadahnya |
+
+<Callout type="info">
+  Cek jawaban melihat halamanmu di bingkai selebar sekitar 900px. Di lebar itu, `5vw` = 45px.
+  Kamu tidak perlu menghitungnya sendiri: tulis saja nilainya seperti di soal.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Hero yang lentur"
+  steps={[
+    "Di `h1`, ganti `font-size: 2rem;` menjadi `font-size: clamp(1.75rem, 5vw, 3rem);`.",
+    "Di `.hero`, ganti `padding: 16px;` menjadi `padding: clamp(1rem, 4vw, 3rem);`.",
+    "Di `.foto`, tambahkan `aspect-ratio: 16 / 9;` dan `object-fit: cover;`.",
+    "Di `.isi`, tambahkan `width: min(100%, 40rem);` supaya teksnya tidak terlalu lebar.",
+    "Klik Cek jawaban, lalu pindahkan pratinjau ke tampilan ponsel untuk melihat semuanya mengalir.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <section class="hero">
+      <div class="isi">
+        <h1>Warung Bu Sari</h1>
+        <p>Masakan rumahan sejak 1998. Pesan lewat aplikasi atau datang langsung.</p>
+      </div>
+      <img class="foto" src="https://placehold.co/800x600" alt="Warung Bu Sari dari depan">
+    </section>
+  </body>
+</html>`}
+  files={{ "style.css": `.hero {
+  background-color: #ccfbf1;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+.foto {
+  width: 100%;
+}
+
+.isi {
+}` }}
+  checks={[
+    { name: "`h1` memakai `font-size: clamp(1.75rem, 5vw, 3rem)`", selector: "h1", style: { "font-size": "clamp(1.75rem, 5vw, 3rem)" } },
+    { name: "`.hero` memakai `padding: clamp(1rem, 4vw, 3rem)`", selector: ".hero", style: { "padding-top": "clamp(1rem, 4vw, 3rem)", "padding-left": "clamp(1rem, 4vw, 3rem)" } },
+    { name: "`.foto` berbentuk `16 / 9`", selector: ".foto", style: { "aspect-ratio": "16 / 9", "object-fit": "cover" } },
+    { name: "`.isi` memakai `width: min(100%, 40rem)`", selector: ".isi", style: { width: "min(100%, 40rem)" } },
+  ]}
+  hints={[
+    "Urutan di `clamp()` selalu: minimum, ideal, maksimum.",
+    "`aspect-ratio` ditulis dengan garis miring: `16 / 9`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <section class="hero">
+      <div class="isi">
+        <h1>Warung Bu Sari</h1>
+        <p>Masakan rumahan sejak 1998. Pesan lewat aplikasi atau datang langsung.</p>
+      </div>
+      <img class="foto" src="https://placehold.co/800x600" alt="Warung Bu Sari dari depan">
+    </section>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.hero {
+  background-color: #ccfbf1;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+}
+
+.foto {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.isi {
+  width: min(100%, 40rem);
+}` }}
+  reflect="Gambar aslinya 800x600 (4 banding 3), tapi tampil 16 banding 9. Bagian mana yang hilang, dan properti apa yang memutuskannya?"
+>
+
+Bagian pembuka (hero) halaman Bu Sari terlihat bagus di laptop, tapi judulnya kebesaran di
+ponsel dan fotonya terlalu tinggi. Buat ukurannya lentur.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kartu yang tahu tempatnya"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="tata">
+      <main class="wadah">
+        <div class="kartu">
+          <img src="https://placehold.co/64x48" alt="Bolu pandan hijau" width="64" height="48">
+          <p>Bolu pandan lembut, cocok untuk arisan.</p>
+        </div>
+      </main>
+      <aside class="wadah">
+        <div class="kartu">
+          <img src="https://placehold.co/64x48" alt="Klepon dengan kelapa parut" width="64" height="48">
+          <p>Klepon isi gula merah.</p>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.tata {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 16px;
+}
+
+.kartu {
+  background-color: #fce7f3;
+  padding: 12px;
+}` }}
+  checks={[
+    { name: "Kedua `.wadah` memakai `container-type: inline-size`", selector: ".wadah", count: 2, style: { "container-type": "inline-size" } },
+    { name: "Kartu di kolom utama berjajar (`display: flex`)", selector: "main .kartu", style: { display: "flex" } },
+    { name: "Jarak gambar dan teks di kolom utama `12px`", selector: "main .kartu", style: { "column-gap": "12px" } },
+    { name: "Kartu di sidebar tetap bertumpuk (`display: block`)", selector: "aside .kartu", style: { display: "block" } },
+  ]}
+  hints={[
+    "Media query tidak bisa dipakai di sini: layarnya sama untuk kedua kartu.",
+    "Tandai `.wadah` dengan `container-type: inline-size;`, lalu tulis aturan `.kartu` di dalam `@container (min-width: 10rem) { }`.",
+    "Di pratinjau, kolom utama selebar sekitar 180px (lebih dari 10rem = 160px), sidebar hanya 120px.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Bu Rina</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="tata">
+      <main class="wadah">
+        <div class="kartu">
+          <img src="https://placehold.co/64x48" alt="Bolu pandan hijau" width="64" height="48">
+          <p>Bolu pandan lembut, cocok untuk arisan.</p>
+        </div>
+      </main>
+      <aside class="wadah">
+        <div class="kartu">
+          <img src="https://placehold.co/64x48" alt="Klepon dengan kelapa parut" width="64" height="48">
+          <p>Klepon isi gula merah.</p>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.tata {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 16px;
+}
+
+.wadah {
+  container-type: inline-size;
+}
+
+.kartu {
+  background-color: #fce7f3;
+  padding: 12px;
+}
+
+@container (min-width: 10rem) {
+  .kartu {
+    display: flex;
+    gap: 12px;
+  }
+}` }}
+  reflect="Coba ganti `@container` dengan `@media (min-width: 10rem)`. Kenapa kartu di sidebar ikut berjajar dan jadi sesak?"
+>
+
+Bu Rina memakai kartu kue yang sama di kolom utama dan di sidebar. Di wadah yang lebarnya
+minimal `10rem`, gambar dan teks kartu harus berjajar dengan jarak `12px`. Di wadah yang lebih
+sempit, kartu tetap bertumpuk. Kedua kolom ada di layar yang sama, jadi kamu butuh container
+query.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Berapa ukuran huruf dari font-size: clamp(1rem, 5vw, 2rem) di layar selebar 1000px? (1rem = 16px)",
+      options: ["16px", "32px", "50px"],
+      answer: 1,
+      explanation: "5vw di layar 1000px = 50px. Itu melewati maksimum 2rem (32px), jadi yang dipakai 32px.",
+    },
+    {
+      question: "Apa arti width: min(100%, 40rem)?",
+      options: ["Selalu 40rem", "Selebar wadahnya, tapi paling lebar 40rem", "Paling sedikit 40rem"],
+      answer: 1,
+      explanation: "min() memilih yang lebih kecil. Di wadah sempit 100% yang lebih kecil, di wadah lebar 40rem.",
+    },
+    {
+      question: "Kartu yang sama dipakai di kolom lebar dan sidebar sempit. Kamu ingin tampilannya menyesuaikan tempatnya. Apa yang kamu pakai?",
+      options: ["Media query", "Container query", "aspect-ratio"],
+      answer: 1,
+      explanation: "Media query melihat layar, yang sama untuk kedua kartu. Container query melihat lebar wadah masing-masing.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `clamp(min, ideal, max)` membuat ukuran mengalir mengikuti layar, dengan batas bawah dan atas.
+- `min()` memilih nilai terkecil, `max()` nilai terbesar. `width: min(100%, 40rem)` sangat sering dipakai.
+- `aspect-ratio: 16 / 9` menjaga bentuk elemen; `object-fit: cover` memotong gambarnya dengan rapi.
+- Container query: `container-type: inline-size` di wadah, lalu `@container (min-width: ...)`.
+- Media query untuk tata letak halaman, container query untuk komponen yang dipakai di banyak tempat.

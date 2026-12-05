@@ -29,6 +29,20 @@ order_coffee("black coffee", "a little")`} />
 `print()` itself uses this trick. Its `sep` and `end` parameters have default values, which is why
 you rarely need to mention them.
 
+<CodeTrace caption="Watch what sugar holds inside the function: the default, or the argument you sent." code={`def order_coffee(menu, sugar="normal"):
+    print(f"One {menu}, {sugar} sugar")
+
+order_coffee("kopi susu")
+order_coffee("black coffee", "a little")`} steps={[
+  { line: 1, say: "def creates the function and remembers that sugar has the default \"normal\"." },
+  { line: 4, say: "This call sends only one argument, for menu." },
+  { line: 2, say: "No argument came for sugar, so Python uses its default.", vars: { menu: "'kopi susu'", sugar: "'normal'" }, out: "One kopi susu, normal sugar" },
+  { line: 4, say: "The function finishes and Python returns to the calling line.", vars: { "sugar": null, "menu": null } },
+  { line: 5, say: "This time there are two arguments, so sugar gets a value too." },
+  { line: 2, say: "The second argument replaces the default, so sugar holds \"a little\".", vars: { menu: "'black coffee'", sugar: "'a little'" }, out: "One black coffee, a little sugar" },
+  { line: 5, say: "The function finishes again and the program ends.", vars: { "sugar": null, "menu": null } },
+]} />
+
 ## Keyword arguments
 
 When calling a function, you can name the parameter: `parameter_name=value`. This is called a
@@ -91,6 +105,105 @@ defaults to `True` (add 10%). Then call the function using keyword arguments.
 
 print(make_receipt(100000))
 # TODO: call make_receipt with discount=20 and tax=False`} />
+
+<Exercise
+  type="guided"
+  title="Coffee shop orders"
+  steps={[
+    "Click Run. The first line is already right, but the second prints `teh tarik size True`.",
+    "The argument `True` is matched by position, so it goes into `size`, not `ice`. Use a keyword argument: `make_order('teh tarik', ice=True)`.",
+    "The third line prints `with ice`, even though the argument is `'no'`. A non-empty string counts as `True` in an `if`. Remove that third argument, since `ice` already defaults to `False`.",
+    "Run it again, then click Check answer.",
+  ]}
+  starter={`def make_order(drink, size="medium", ice=False):
+    text = f"{drink} size {size}"
+    if ice:
+        text = text + " with ice"
+    return text
+
+print(make_order("iced coffee"))
+print(make_order("teh tarik", True))
+print(make_order("chocolate", "large", "no"))
+`}
+  tests={[
+    { output: "iced coffee size medium\nteh tarik size medium with ice\nchocolate size large" },
+  ]}
+  hints={[
+    "Unnamed arguments fill the parameters in order: drink, then size, then ice.",
+    "Second line: `make_order('teh tarik', ice=True)`. Third line: `make_order('chocolate', 'large')`.",
+  ]}
+  solution={`def make_order(drink, size="medium", ice=False):
+    text = f"{drink} size {size}"
+    if ice:
+        text = text + " with ice"
+    return text
+
+print(make_order("iced coffee"))
+print(make_order("teh tarik", ice=True))
+print(make_order("chocolate", "large"))`}
+  reflect={"Compare `make_order('teh tarik', 'medium', True)` with `make_order('teh tarik', ice=True)`. Which is easier to understand for a friend reading your code, and why?"}
+>
+
+A coffee shop has a function `make_order()` with two defaults: size `medium` and no ice. The program
+should print:
+
+```
+iced coffee size medium
+teh tarik size medium with ice
+chocolate size large
+```
+
+The function is already right. What's wrong is the way it's called. Fix the calls.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Parking fees"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["motorbike", "3"], output: "Parking fee: Rp6,000" },
+    { input: ["car", "2"], output: "Parking fee: Rp10,000" },
+    { input: ["motorbike", "8"], output: "Parking fee: Rp10,000" },
+    { input: ["car", "6"], output: "Parking fee: Rp30,000" },
+    { input: ["car", "10"], output: "Parking fee: Rp30,000" },
+  ]}
+  hints={[
+    "The fee before the cap is `hours * rate_per_hour`. If that's more than `maximum`, return `maximum`.",
+    "For a motorbike, `parking_fee(hours)` is enough, since the defaults are already for motorbikes.",
+    "For a car: `parking_fee(hours, rate_per_hour=5000, maximum=30000)`.",
+  ]}
+  solution={`def parking_fee(hours, rate_per_hour=2000, maximum=10000):
+    fee = hours * rate_per_hour
+    if fee > maximum:
+        return maximum
+    return fee
+
+vehicle = input("Vehicle (motorbike/car): ")
+hours = int(input("Hours parked: "))
+
+if vehicle == "car":
+    fee = parking_fee(hours, rate_per_hour=5000, maximum=30000)
+else:
+    fee = parking_fee(hours)
+
+print(f"Parking fee: Rp{fee:,}")`}
+  reflect="The car park owner wants to add a rate for trucks. What do you need to change? Does the `parking_fee()` function itself need to change?"
+>
+
+The campus car park charges by the hour, but there's a maximum fee per day:
+
+| Vehicle | Rate per hour | Maximum |
+| --- | --- | --- |
+| motorbike | Rp2,000 | Rp10,000 |
+| car | Rp5,000 | Rp30,000 |
+
+Write a function `parking_fee(hours, rate_per_hour=2000, maximum=10000)`. Its defaults are for
+motorbikes; for cars, call it with **keyword arguments**. The program asks for the vehicle
+(`motorbike` or `car`) and the hours parked, then prints `Parking fee: Rp6,000`.
+
+</Exercise>
 
 ## Quiz
 

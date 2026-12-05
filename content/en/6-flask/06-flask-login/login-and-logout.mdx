@@ -1,0 +1,492 @@
+---
+title: Login, Logout and Protected Pages
+slug: login-and-logout
+stage: 6
+module: Authentication with Flask-Login
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Use Flask-Login to remember who is logged in, protect pages, and log out safely.
+---
+
+# Login, Logout and Protected Pages
+
+Passwords are now stored as hashes. Next problem: HTTP is **forgetful**. Every request stands
+on its own, so after Sari logs in, the next request no longer knows who she is. Flask-Login
+solves this by storing the user's id in the **session**, a cookie signed with `SECRET_KEY`, and
+loading that user again on every request.
+
+On your computer, install it first:
+
+<TerminalBlock command="pip install flask-login" output={`Successfully installed flask-login-0.6.3`} />
+
+In the playground, Flask-Login is already available.
+
+## The four parts of Flask-Login
+
+| Part | What it does |
+| --- | --- |
+| `LoginManager(app)` | Plugs Flask-Login into the app |
+| `UserMixin` | Gives the `User` model the attributes it needs, such as `is_authenticated` and `get_id()` |
+| `@login_manager.user_loader` | A function that turns the id from the session back into a `User` object |
+| `login_user`, `logout_user`, `@login_required`, `current_user` | Log in, log out, protect pages, and know who is logged in |
+
+## A first login app
+
+Here is a complete app with a `User` model in SQLite. Read it from the top, then run it:
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "replace-with-random-text"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+with app.app_context():
+    db.create_all()
+    db.session.add(User(username="sari", password_hash=generate_password_hash("coffee12345")))
+    db.session.commit()
+
+@app.post("/login")
+def login():
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    user = db.session.execute(db.select(User).filter_by(username=username)).scalars().first()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return "Wrong username or password", 401
+    login_user(user)
+    return redirect(url_for("profile"))
+
+@app.get("/profile")
+@login_required
+def profile():
+    return f"Hello, {current_user.username}!"
+
+client = app.test_client()
+print(client.get("/profile").status_code)
+r = client.post("/login", data={"username": "sari", "password": "coffee12345"})
+print(r.status_code, r.headers["Location"])
+print(client.get("/profile").get_data(as_text=True))`} />
+
+The result is three lines:
+
+1. `401`: `/profile` is protected by `@login_required`, and nobody is logged in yet.
+2. `302 /profile`: the password matches, `login_user(user)` stores Sari's id in the session, and
+   we redirect to the profile.
+3. `Hello, sari!`: the test client sends the session cookie, `user_loader` loads Sari from the
+   database, and `current_user` is Sari.
+
+Note `class User(UserMixin, db.Model)`: a class may inherit from **two** classes at once. From
+`db.Model`, `User` gets the ability to be a database table, as in the previous module. From
+`UserMixin`, it gets the attributes Flask-Login needs, such as `is_authenticated` and
+`get_id()`, so you don't have to write them yourself.
+
+<CodeTrace caption="user_loader is called on every request to turn the id in the session into a user." code={`from flask import Flask
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "secret-key"
+login_manager = LoginManager(app)
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+login_manager.user_loader(User)
+@app.get("/login/<name>")
+def login(name):
+    login_user(User(name))
+    return "Logged in"
+@app.get("/profile")
+@login_required
+def profile():
+    return "Hello, " + current_user.id
+client = app.test_client()
+print(client.get("/profile").status_code)
+client.get("/login/sari")
+page = client.get("/profile")
+print(page.get_data(as_text=True))`} steps={[
+  { line: 6, say: "To keep this example short, User isn't a database model. Its id is simply the user's name." },
+  { line: 9, say: "This is another way to write @login_manager.user_loader: Flask-Login will call User(id) to load a user." },
+  { line: 19, say: "A request to /profile without logging in. @login_required rejects it before profile even runs.", out: "401" },
+  { line: 20, say: "Now we log in as sari." },
+  { line: 12, say: "login_user stores sari's id in the session. The test client keeps that session cookie." },
+  { line: 13, say: "The view returns plain text. What matters: the session cookie is set." },
+  { line: 21, say: "The next request carries that session cookie." },
+  { line: 8, say: "Flask-Login reads the id from the session and calls user_loader, which is User('sari').", vars: { "self.id": "'sari'" } },
+  { line: 17, say: "@login_required lets it through, and current_user is the user that was just loaded.", vars: { "self.id": null, "current_user.id": "'sari'" } },
+  { line: 22, say: "The response body is printed.", vars: { "current_user.id": null }, out: "Hello, sari" },
+]} />
+
+## Not logged in: send them to the login page
+
+`401` suits an API, but on a website we want visitors to be sent to the login page. Just tell
+Flask-Login the name of the login view with `login_manager.login_view`:
+
+<Playground initialCode={`from flask import Flask
+from flask_login import LoginManager, UserMixin, login_required
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "replace-with-random-text"
+login_manager = LoginManager(app)
+login_manager.login_view = "login"   # name of the login view function
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.get("/login")
+def login():
+    return "Login form"
+
+@app.get("/notes")
+@login_required
+def notes():
+    return "Your class notes"
+
+client = app.test_client()
+r = client.get("/notes")
+print(r.status_code)
+print(r.headers["Location"])`} />
+
+The result is a `302` to `/login?next=%2Fnotes`. The `next` parameter records the page the
+visitor wanted (`%2F` is an encoded `/`), so after login you can send them back there.
+Flask-Login also calls `flash` with the message "Please log in to access this page.", which you
+can show with `get_flashed_messages()` in the login template.
+
+<Callout type="warning">
+  If you use `request.args.get("next")` to redirect after login, make sure it's a path on your
+  own site (starting with `/`, not `//` or `https://`). Otherwise someone could craft a login
+  link that sends victims to a fake site.
+</Callout>
+
+## Logout
+
+`logout_user()` removes the user from the session. The logout route is usually protected with
+`@login_required` too:
+
+<Playground initialCode={`from flask import Flask, redirect, url_for
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "replace-with-random-text"
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.get("/login")
+def login():
+    login_user(User("sari"))   # pretend the login form was correct
+    return "Logged in"
+
+@app.get("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("login"))
+
+@app.get("/notes")
+@login_required
+def notes():
+    return "Notes belonging to " + current_user.id
+
+client = app.test_client()
+client.get("/login")
+print(client.get("/notes").get_data(as_text=True))
+r = client.get("/logout")
+print(r.status_code, r.headers["Location"])
+print(client.get("/notes").status_code)`} />
+
+## `current_user` in templates
+
+Flask-Login automatically passes `current_user` to every template, so the navbar can change
+with the login state. For a visitor who isn't logged in, `current_user` is an anonymous user
+whose `is_authenticated` is `False`. The navbar lives in `templates/base.html`, and the page
+`templates/index.html` inherits it with `{% extends %}`, as in the templates module. All three
+files (including `static/style.css`) are tabs next to `main.py`; on your computer, the
+`templates/` and `static/` folders sit next to `app.py`:
+
+<Playground initialCode={`from flask import Flask, render_template
+from flask_login import LoginManager, UserMixin, login_user
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "replace-with-random-text"
+login_manager = LoginManager(app)
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+login_manager.user_loader(User)
+
+@app.get("/")
+def home():
+    return render_template("index.html")
+
+@app.get("/login")
+def login():
+    login_user(User("sari"))
+    return "OK"
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))
+client.get("/login")
+print(client.get("/").get_data(as_text=True))`} files={{ "templates/base.html": `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}My Notes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    {% if current_user.is_authenticated %}
+      Hello, {{ current_user.id }}
+    {% else %}
+      <a href="{{ url_for('login') }}">Log in</a>
+    {% endif %}
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+`, "templates/index.html": `
+{% extends "base.html" %}
+{% block content %}
+  <h1>Class Notes</h1>
+{% endblock %}
+`, "static/style.css": `
+body { font-family: sans-serif; margin: 2rem; }
+nav { padding-bottom: 0.5rem; border-bottom: 1px solid #ccc; }
+` }} />
+
+The program prints the same page twice. Look at the `<nav>` part: before login it holds the link
+`<a href="/login">Log in</a>`, after login it holds `Hello, sari`. The empty lines around it come
+from the lines holding the `{% if %}`, `{% else %}` and `{% endif %}` tags: the tags disappear when
+the template is rendered, but their line breaks stay. Browsers ignore those empty lines.
+
+## Data belonging to the logged-in user
+
+Combine this with relationships from the database module: every task has a `user_id`, and the
+tasks page only shows tasks that belong to `current_user`.
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, current_user
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "replace-with-random-text"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    tasks = db.relationship("Task", back_populates="owner")
+
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    owner = db.relationship("User", back_populates="tasks")
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+with app.app_context():
+    db.create_all()
+    sari = User(username="sari")
+    budi = User(username="budi")
+    sari.tasks.append(Task(title="Lab report"))
+    sari.tasks.append(Task(title="Read chapter 3"))
+    budi.tasks.append(Task(title="Calculus exercises"))
+    db.session.add_all([sari, budi])
+    db.session.commit()
+
+@app.get("/login/<int:user_id>")
+def login(user_id):
+    login_user(db.session.get(User, user_id))   # short example, no password
+    return "OK"
+
+@app.get("/tasks")
+@login_required
+def task_list():
+    titles = [t.title for t in current_user.tasks]
+    return current_user.username + ": " + ", ".join(titles)
+
+client = app.test_client()
+client.get("/login/1")
+print(client.get("/tasks").get_data(as_text=True))
+client.get("/login/2")
+print(client.get("/tasks").get_data(as_text=True))`} />
+
+<Callout type="info">
+  The owner of a browser can read what's in the session, but can't change it without
+  `SECRET_KEY`, because the cookie is signed. That's why `SECRET_KEY` must be long, random, and
+  secret. In the deployment module you'll read it from an environment variable instead of
+  writing it in the code.
+</Callout>
+
+<Exercise
+  type="guided"
+  title="A locked task list"
+  steps={[
+    "Import `Flask` and `request`, `SQLAlchemy`, and from `flask_login`: `LoginManager`, `UserMixin`, `login_user`, `logout_user`, `login_required`, `current_user`. Also import `generate_password_hash` and `check_password_hash`.",
+    'Create `app`, set `app.config["SECRET_KEY"]` and `app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"`, then create `db = SQLAlchemy(app)` and `login_manager = LoginManager(app)`.',
+    "Create the model `class User(UserMixin, db.Model)` with three columns: `id` (primary key), `username`, and `password_hash`.",
+    "Write a `@login_manager.user_loader` function that returns `db.session.get(User, int(user_id))`.",
+    'Inside `with app.app_context():`, run `db.create_all()`, add the user `sari` with `password_hash=generate_password_hash("coffee12345")`, then `commit`.',
+    'Route `POST /login`: find the user with `filter_by(username=...)` and `.scalars().first()`. If the user is `None` or the password is wrong, return `"Wrong username or password", 401`. If it is right, `login_user(user)` and return `"Logged in"`.',
+    'Routes `GET /logout` and `GET /tasks`, both with `@login_required`. `/logout` calls `logout_user()` and returns `"See you"`; `/tasks` returns `"Tasks for " + current_user.username`.',
+    "Finally, create a test client and print the four lines exactly as in the sample output.",
+  ]}
+  tests={[
+    { output: `Before login: 401
+Login: 200
+Tasks for sari
+After logout: 401` },
+  ]}
+  hints={[
+    'Decorator order matters: `@app.get("/tasks")` on top, `@login_required` right below it, then `def`.',
+    "Without `login_manager.login_view`, a protected page answers `401`, which is exactly what is asked here.",
+    'The third line is printed with `print(client.get("/tasks").get_data(as_text=True))`.',
+  ]}
+  solution={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "replace-with-random-text"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+login_manager = LoginManager(app)
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
+
+with app.app_context():
+    db.create_all()
+    db.session.add(User(username="sari", password_hash=generate_password_hash("coffee12345")))
+    db.session.commit()
+
+@app.post("/login")
+def login():
+    query = db.select(User).filter_by(username=request.form["username"])
+    user = db.session.execute(query).scalars().first()
+    if user is None or not check_password_hash(user.password_hash, request.form["password"]):
+        return "Wrong username or password", 401
+    login_user(user)
+    return "Logged in"
+
+@app.get("/logout")
+@login_required
+def logout():
+    logout_user()
+    return "See you"
+
+@app.get("/tasks")
+@login_required
+def tasks():
+    return "Tasks for " + current_user.username
+
+client = app.test_client()
+print("Before login:", client.get("/tasks").status_code)
+r = client.post("/login", data={"username": "sari", "password": "coffee12345"})
+print("Login:", r.status_code)
+print(client.get("/tasks").get_data(as_text=True))
+client.get("/logout")
+print("After logout:", client.get("/tasks").status_code)`}
+  reflect="An unknown username and a wrong password both get 401 with the same message. What could an attacker learn if the messages were different?"
+>
+
+Write a locked task-list app from scratch:
+
+- A `User` model in SQLite with the columns `id`, `username`, and `password_hash`, plus one user
+  `sari` with the password `coffee12345` (store its hash).
+- `POST /login` checks the username and password from the form. Right: log in, then return
+  `"Logged in"`. Wrong, or the username doesn't exist: `"Wrong username or password"` with status
+  `401`.
+- `GET /tasks` is only for logged-in users, and returns `"Tasks for "` followed by the username.
+- `GET /logout` is only for logged-in users, logs out, and returns `"See you"`.
+
+Then, with the test client: open `/tasks` and print its status code, log in as `sari`, open
+`/tasks` again and print its body, log out, then open `/tasks` once more. The output must be
+exactly:
+
+```
+Before login: 401
+Login: 200
+Tasks for sari
+After logout: 401
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does the function decorated with @login_manager.user_loader do?",
+      options: ["Checks the password at login", "Turns the id stored in the session back into a User object", "Saves a new user to the database"],
+      answer: 1,
+      explanation: "On every request, Flask-Login reads the id from the session and calls user_loader to get the User object.",
+    },
+    {
+      question: "A visitor who isn't logged in opens a page with @login_required, and login_view is set. What happens?",
+      options: ["Status 200 with an empty page", "A 302 redirect to the login page, with a next parameter", "Error 500"],
+      answer: 1,
+      explanation: "With login_view, Flask-Login redirects to the login view. Without login_view, the result is 401.",
+    },
+    {
+      question: "Why does Flask-Login need SECRET_KEY?",
+      options: ["To hash passwords", "To sign the session cookie so its contents can't be forged", "To encrypt the database"],
+      answer: 1,
+      explanation: "The user's id is stored in the session. The signature from SECRET_KEY stops people from swapping it for another user's id.",
+    },
+    {
+      question: "In a template, how do you check whether the visitor is logged in?",
+      options: ["{% if current_user.is_authenticated %}", "{% if login_required %}", "{% if session.password %}"],
+      answer: 0,
+      explanation: "current_user is available in every template. For anonymous visitors, is_authenticated is False.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `LoginManager(app)` plugs in Flask-Login; the app must have a `SECRET_KEY`.
+- The `User` model inherits `UserMixin`, and `@login_manager.user_loader` loads the user from
+  the id in the session (`db.session.get(User, int(user_id))`).
+- `login_user(user)` after the password is checked, `logout_user()` to log out.
+- `@login_required` protects a page: the result is `401`, or a `302` to the login page if
+  `login_manager.login_view` is set.
+- `current_user` tells you who is logged in, in views and in templates.

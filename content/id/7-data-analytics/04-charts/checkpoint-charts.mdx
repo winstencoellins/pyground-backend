@@ -1,0 +1,218 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-charts
+stage: 7
+module: Visualisasi Data
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Visualisasi Data."
+---
+
+# Uji Kemampuan: Visualisasi Data
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. File CSV-nya sudah tersedia di tab sebelah `main.py`. Baca soalnya baik-baik, intip datanya, lalu tulis programmu sendiri.
+
+- Setiap soal meminta grafik **dan** angka. Yang dicek otomatis hanya baris yang dicetak, jadi hasilnya harus persis sama dengan contoh, termasuk teks dan spasinya.
+- Grafiknya untukmu: pilih jenis yang tepat, beri judul dan satuan, dan pastikan gambarnya cocok dengan angkanya.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Analis data sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Tagihan listrik setengah tahun"
+  files={{ "listrik.csv": `bulan,tagihan
+Januari,182000
+Februari,175000
+Maret,196000
+April,231000
+Mei,248000
+Juni,214000` }}
+  solutionFiles={{ "listrik.csv": `bulan,tagihan
+Januari,182000
+Februari,175000
+Maret,196000
+April,231000
+Mei,248000
+Juni,214000` }}
+  tests={[
+    { output: "Tertinggi: Mei (248000)\nTerendah: Februari (175000)\nRata-rata: 207667\nDi atas rata-rata: April, Mei, Juni" },
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("listrik.csv")
+i_max = df["tagihan"].idxmax()
+i_min = df["tagihan"].idxmin()
+rata = df["tagihan"].mean()
+print(f"Tertinggi: {df.loc[i_max, 'bulan']} ({df.loc[i_max, 'tagihan']})")
+print(f"Terendah: {df.loc[i_min, 'bulan']} ({df.loc[i_min, 'tagihan']})")
+print("Rata-rata:", round(rata))
+di_atas = df[df["tagihan"] > rata]
+print("Di atas rata-rata:", ", ".join(di_atas["bulan"]))
+
+plt.plot(df["bulan"], df["tagihan"] // 1000, marker="o")
+plt.title("Tagihan listrik naik menjelang pertengahan tahun")
+plt.ylabel("Tagihan (ribu Rp)")
+plt.tight_layout()
+plt.show()`}
+  reflect={"Kamu memilih grafik garis atau batang? Kenapa pilihan itu cocok untuk data per bulan?"}
+>
+
+Dimas mencatat tagihan listrik rumahnya selama enam bulan di `listrik.csv`. Gambar grafik yang
+menunjukkan perubahan tagihannya dari bulan ke bulan. Cetak bulan dengan tagihan tertinggi dan
+terendah, rata-rata tagihan (dibulatkan ke bilangan bulat terdekat), dan bulan-bulan yang
+tagihannya di atas rata-rata, dipisah koma sesuai urutan di file:
+
+```
+Tertinggi: Mei (248000)
+Terendah: Februari (175000)
+Rata-rata: 207667
+Di atas rata-rata: April, Mei, Juni
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Sebaran nilai ujian"
+  files={{ "nilai.csv": `nama,nilai
+Hana,78
+Irfan,64
+Joko,92
+Kirana,71
+Lina,58
+Made,85
+Nadia,79
+Oscar,74
+Putri,88
+Raka,67
+Sinta,81
+Tegar,72
+Umar,95
+Vina,76
+Wulan,83` }}
+  solutionFiles={{ "nilai.csv": `nama,nilai
+Hana,78
+Irfan,64
+Joko,92
+Kirana,71
+Lina,58
+Made,85
+Nadia,79
+Oscar,74
+Putri,88
+Raka,67
+Sinta,81
+Tegar,72
+Umar,95
+Vina,76
+Wulan,83` }}
+  tests={[
+    { output: "50-60: 1 siswa\n60-70: 2 siswa\n70-80: 6 siswa\n80-90: 4 siswa\n90-100: 2 siswa\nRata-rata: 77.5" },
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("nilai.csv")
+for awal in range(50, 100, 10):
+    akhir = awal + 10
+    jumlah = len(df[(df["nilai"] >= awal) & (df["nilai"] < akhir)])
+    print(f"{awal}-{akhir}: {jumlah} siswa")
+print("Rata-rata:", round(df["nilai"].mean(), 1))
+
+plt.hist(df["nilai"], bins=range(50, 110, 10), edgecolor="white")
+plt.title("Kebanyakan siswa mendapat nilai 70-an")
+plt.xlabel("Nilai")
+plt.ylabel("Jumlah siswa")
+plt.tight_layout()
+plt.show()`}
+  reflect={"Rentang mana yang paling ramai, dan apakah rata-ratanya jatuh di rentang itu juga?"}
+>
+
+Bu Guru ingin melihat sebaran nilai ujian kelasnya di `nilai.csv`. Gambar histogram dengan
+rentang 10 nilai, mulai dari 50 sampai 100. Cetak banyaknya siswa di setiap rentang (minimal
+`awal`, kurang dari `akhir`), lalu rata-rata nilainya dengan satu angka di belakang koma:
+
+```
+50-60: 1 siswa
+60-70: 2 siswa
+70-80: 6 siswa
+80-90: 4 siswa
+90-100: 2 siswa
+Rata-rata: 77.5
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Ke mana uang kos pergi?"
+  files={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-04-01,Makan,85000
+2026-04-02,Transport,24000
+2026-04-03,Jajan,18000
+2026-04-05,Makan,92000
+2026-04-06,Pulsa,50000
+2026-04-08,Laundry,35000
+2026-04-10,Makan,78000
+2026-04-12,Jajan,26000
+2026-04-15,Transport,30000
+2026-04-18,Makan,88000
+2026-04-22,Jajan,21000
+2026-04-25,Transport,18000` }}
+  solutionFiles={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-04-01,Makan,85000
+2026-04-02,Transport,24000
+2026-04-03,Jajan,18000
+2026-04-05,Makan,92000
+2026-04-06,Pulsa,50000
+2026-04-08,Laundry,35000
+2026-04-10,Makan,78000
+2026-04-12,Jajan,26000
+2026-04-15,Transport,30000
+2026-04-18,Makan,88000
+2026-04-22,Jajan,21000
+2026-04-25,Transport,18000` }}
+  tests={[
+    { output: "Makan: 343000\nTransport: 72000\nJajan: 65000\nPulsa: 50000\nLaundry: 35000\nTotal: 565000\nMakan: 60.7% dari total" },
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("pengeluaran.csv")
+per_kategori = df.groupby("kategori")["jumlah"].sum().sort_values(ascending=False)
+for kategori, total in per_kategori.items():
+    print(f"{kategori}: {total}")
+total = per_kategori.sum()
+print("Total:", total)
+terbesar = per_kategori.index[0]
+print(f"{terbesar}: {round(per_kategori[terbesar] / total * 100, 1)}% dari total")
+
+ribu = per_kategori.sort_values() // 1000
+warna = ["tab:orange" if k == terbesar else "lightgray" for k in ribu.index]
+plt.barh(list(ribu.index), ribu.tolist(), color=warna)
+plt.title("Lebih dari separuh uang kos habis untuk makan")
+plt.xlabel("Pengeluaran (ribu Rp)")
+plt.tight_layout()
+plt.show()`}
+  reflect={"Judul grafikmu menyampaikan pesan apa? Kalau grafik itu ditunjukkan ke Bayu tanpa angka, apakah ia tetap menangkap pesannya?"}
+>
+
+Bayu mencatat pengeluaran kosnya selama April di `pengeluaran.csv`. Gambar grafik batang yang
+jujur: total per kategori, diurutkan, dengan satuan, dan kategori terbesar disorot. Cetak total
+setiap kategori dari yang terbesar, total seluruhnya, dan persentase kategori terbesar dari total
+(satu angka di belakang koma):
+
+```
+Makan: 343000
+Transport: 72000
+Jajan: 65000
+Pulsa: 50000
+Laundry: 35000
+Total: 565000
+Makan: 60.7% dari total
+```
+
+</Exercise>

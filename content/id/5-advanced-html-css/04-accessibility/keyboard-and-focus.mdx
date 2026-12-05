@@ -1,0 +1,406 @@
+---
+title: Keyboard dan Fokus
+slug: keyboard-and-focus
+stage: 5
+module: Aksesibilitas
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Buat halaman yang bisa dipakai penuh dengan keyboard, dengan tombol asli, cincin fokus yang terlihat, skip link, dan sr-only.
+---
+
+# Keyboard dan Fokus
+
+Coba sekarang: letakkan mouse-mu jauh-jauh, lalu buka halaman favoritmu hanya dengan keyboard.
+Banyak orang memakai web seperti ini setiap hari, karena cedera, gangguan gerak, atau memang lebih
+cepat. Aturannya sederhana: **semua yang bisa diklik harus bisa dipakai dengan keyboard.**
+
+## Tombol-tombol penting
+
+| Tombol | Fungsi |
+| --- | --- |
+| Tab | Pindah ke elemen berikutnya yang bisa difokus (tautan, tombol, isian) |
+| Shift + Tab | Mundur ke elemen sebelumnya |
+| Enter | Membuka tautan, menekan tombol |
+| Spasi | Menekan tombol, mencentang kotak centang |
+
+Elemen yang sedang menerima ketikan disebut sedang **difokus**. Browser menandainya dengan garis
+di sekelilingnya, disebut *focus outline* atau cincin fokus. Bagi pengguna keyboard, cincin itu
+adalah kursor mereka. Tanpanya, mereka tidak tahu sedang di mana.
+
+## Pakai tombol dan tautan yang asli
+
+Kesalahan paling umum adalah membuat "tombol" dari `<div>`:
+
+```html
+<div class="bg-teal-700 text-white px-4 py-2 cursor-pointer">Pesan sekarang</div>
+```
+
+Terlihat seperti tombol, tapi Tab melewatinya, Enter tidak berbuat apa-apa, dan screen reader
+membacanya sebagai teks biasa. `<button>` dan `<a href>` memberimu semua itu gratis:
+
+- `<a href="...">` untuk **pindah ke halaman lain** (atau ke bagian lain di halaman yang sama).
+- `<button type="button">` untuk **melakukan sesuatu** di halaman ini: membuka menu, menambah ke
+  keranjang. Di dalam formulir, `<button type="submit">` mengirim formulirnya.
+
+Ingat juga: `<a>` tanpa `href` tidak bisa difokus. Tautan selalu butuh `href`.
+
+## Jangan hapus cincin fokus
+
+Cincin fokus bawaan browser kadang dianggap jelek, lalu dihapus dengan `outline-none`. Itu membuat
+halamanmu tidak bisa dipakai dengan keyboard. Kalau mau mengganti gayanya, **ganti, jangan hapus**:
+
+```html
+<button class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">
+  Pesan sekarang
+</button>
+```
+
+`focus-visible:` berlaku saat elemen difokus **dengan keyboard**. Klik dengan mouse biasanya tidak
+memunculkannya, jadi desainernya senang dan pengguna keyboard tetap terbantu. `ring-4` menggambar
+cincin setebal 4px di sekeliling tombol.
+
+## `sr-only` dan skip link
+
+`sr-only` (*screen reader only*) menyembunyikan teks dari mata, tapi tetap dibacakan screen reader.
+Cocok untuk tombol ikon:
+
+```html
+<button type="button">🛒 <span class="sr-only">Keranjang</span></button>
+```
+
+Pasangannya, `focus:not-sr-only`, memunculkan elemen itu lagi saat difokus. Kombinasi ini dipakai
+untuk **skip link**: tautan pertama di halaman yang melompat langsung ke konten utama, supaya
+pengguna keyboard tidak harus menekan Tab melewati semua menu di setiap halaman.
+
+```html
+<a href="#konten" class="sr-only focus:not-sr-only">Lewati ke konten</a>
+...
+<main id="konten">
+```
+
+Perhatikan halaman ini diperbaiki langkah demi langkah:
+
+<PageTrace
+  caption="Tombol asli, cincin fokus pengganti, dan skip link membuat halaman bisa dipakai penuh dengan keyboard."
+  steps={[
+    {
+      say: "Tombol ini sebenarnya <div>. Tab melewatinya, jadi pengguna keyboard tidak bisa memesan sama sekali.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Beranda</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Soto Ayam</h1>
+      <div class="inline-block bg-teal-700 text-white px-4 py-2 rounded-lg cursor-pointer">Pesan sekarang</div>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "Diganti <button type=\"button\">. Tampilannya sama, tapi kini Tab berhenti di sini dan Enter atau Spasi menekannya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Beranda</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Soto Ayam</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Pesan sekarang</button>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "focus-visible:ring-4 menggambar cincin saat tombol difokus dengan keyboard. Di sini ring-4 dipasang tetap, hanya untuk menunjukkan rupanya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Beranda</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Soto Ayam</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg ring-4 ring-teal-300">Pesan sekarang</button>
+    </main>
+  </body>
+</html>`,
+    },
+    {
+      say: "Skip link sebagai elemen pertama di <body>. sr-only menyembunyikannya, dan ia baru muncul saat Tab pertama mencapainya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#konten" class="sr-only focus:not-sr-only">Lewati ke konten</a>
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Beranda</a>
+      <a href="menu.html" class="underline">Menu</a>
+    </nav>
+    <main id="konten" class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Soto Ayam</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Pesan sekarang</button>
+    </main>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Urutan dan `tabindex`
+
+Tab mengikuti **urutan elemen di HTML**, bukan posisinya di layar. Kalau kamu memindahkan sesuatu
+dengan CSS (misalnya `order` di flexbox), urutan Tab-nya tetap mengikuti HTML. Jadi tulis HTML
+dalam urutan yang masuk akal, lalu atur tampilannya dengan CSS.
+
+Atribut `tabindex` mengubah perilaku fokus:
+
+| Nilai | Artinya | Kapan dipakai |
+| --- | --- | --- |
+| `tabindex="0"` | Elemen ikut urutan Tab sesuai posisinya di HTML | Jarang, untuk komponen buatan sendiri yang memang perlu difokus |
+| `tabindex="-1"` | Tidak ikut Tab, tapi bisa difokus lewat JavaScript | Kotak dialog, pesan error |
+| `tabindex="1"` atau lebih | Melompat ke depan antrean Tab | **Hindari.** Urutan jadi kacau dan sulit dirawat |
+
+Kalau kamu memakai `<button>`, `<a href>`, dan isian formulir, kamu hampir tidak pernah butuh
+`tabindex` sama sekali.
+
+Sekarang coba sendiri. Klik di area pratinjau, lalu tekan **Tab** beberapa kali. Perhatikan: skip
+link muncul pertama, `<div>` palsu dilewati, dan tautan yang bergaya `outline-none` hilang jejaknya
+saat difokus.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Coba Tab</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:underline">Lewati ke konten</a>
+    <nav class="space-x-4">
+      <a href="#" class="underline focus-visible:ring-4 focus-visible:ring-amber-300">Beranda</a>
+      <a href="#" class="underline outline-none">Menu (tanpa cincin)</a>
+    </nav>
+    <main id="konten" class="space-y-4">
+      <div class="inline-block bg-gray-300 px-4 py-2 rounded-lg cursor-pointer">div palsu</div>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Tombol asli</button>
+      <button type="button" class="bg-gray-100 px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">
+        🔍 <span class="sr-only">Cari menu</span>
+      </button>
+    </main>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  Pratinjau dan pengecek jawaban tidak menekan Tab untukmu, jadi kelas `focus-visible:` dan
+  `focus:` dicek dari keberadaannya di atribut `class`. Selalu uji sendiri dengan Tab sebelum
+  halamanmu dipakai orang.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Tombol pesan yang bisa dipakai dengan keyboard"
+  steps={[
+    "Ganti `<div>` `Pesan sekarang` dengan `<button type=\"button\">`. Hapus `inline-block` dan `cursor-pointer`, sisanya biarkan.",
+    "Tambahkan `focus-visible:ring-4 focus-visible:ring-teal-300` di tombol itu.",
+    "Sebagai elemen pertama di `<body>`, tambahkan `<a href=\"#konten\" class=\"sr-only focus:not-sr-only\">Lewati ke konten</a>`.",
+    "Beri `<main>` atribut `id=\"konten\"`, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Beranda</a>
+      <a href="menu.html" class="underline">Menu</a>
+      <a href="kontak.html" class="underline">Kontak</a>
+    </nav>
+    <main class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Soto Ayam</h1>
+      <p>Soto ayam kampung dengan koya, Rp15.000.</p>
+      <div class="inline-block bg-teal-700 text-white px-4 py-2 rounded-lg cursor-pointer">Pesan sekarang</div>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`Pesan sekarang` adalah sebuah `<button>`", selector: "button", count: 1, text: "Pesan sekarang" },
+    { name: "Tombol punya `focus-visible:ring-4`", selector: "button[class~=\"focus-visible:ring-4\"]", count: 1 },
+    { name: "Elemen pertama di `<body>` adalah skip link ke `#konten` bertuliskan `Lewati ke konten`", selector: "body > a:first-child", text: "Lewati ke konten", attr: { href: "#konten" } },
+    { name: "Skip link tersembunyi dengan `sr-only`", selector: "a[href=\"#konten\"]", style: { position: "absolute", width: "1px" } },
+    { name: "Skip link muncul saat difokus (`focus:not-sr-only`)", selector: "a[href=\"#konten\"][class~=\"focus:not-sr-only\"]", count: 1 },
+    { name: "`<main>` punya `id=\"konten\"`", selector: "main#konten", count: 1 },
+  ]}
+  hints={[
+    "`href=\"#konten\"` melompat ke elemen yang punya `id=\"konten\"`, tanpa tanda `#` di `id`-nya.",
+    "Kenapa `inline-block` dihapus? `<button>` sudah tampil sebaris sejak awal.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#konten" class="sr-only focus:not-sr-only">Lewati ke konten</a>
+    <nav class="space-x-4">
+      <a href="index.html" class="underline">Beranda</a>
+      <a href="menu.html" class="underline">Menu</a>
+      <a href="kontak.html" class="underline">Kontak</a>
+    </nav>
+    <main id="konten" class="mt-6 space-y-4">
+      <h1 class="text-3xl font-bold">Soto Ayam</h1>
+      <p>Soto ayam kampung dengan koya, Rp15.000.</p>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Pesan sekarang</button>
+    </main>
+  </body>
+</html>`}
+  reflect="Klik pratinjau jawabanmu lalu tekan Tab. Elemen apa yang muncul pertama, dan ke mana fokus berpindah setelah kamu menekan Enter di situ?"
+>
+
+Rizal ingin memesan soto, tapi ia hanya bisa memakai keyboard. Tombol pesannya ternyata `<div>`
+yang dilewati Tab. Perbaiki tombolnya, beri cincin fokus, dan tambahkan skip link.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Navbar yang ramah keyboard"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Batik Laras</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" tabindex="3">Beranda</a>
+        <a href="koleksi.html" tabindex="1">Koleksi</a>
+        <span class="cursor-pointer">Keranjang</span>
+      </nav>
+      <button type="button" class="bg-amber-100 px-3 py-2 rounded-lg outline-none">🔍</button>
+    </header>
+    <main class="mt-6">
+      <h1 class="text-3xl font-bold">Batik Tulis Pekalongan</h1>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "Tidak ada `tabindex` positif", selector: "[tabindex]:not([tabindex=\"0\"]):not([tabindex=\"-1\"])", count: 0 },
+    { name: "`Keranjang` adalah tautan ke `keranjang.html` di dalam `<nav>`", selector: "nav a[href=\"keranjang.html\"]", text: "Keranjang" },
+    { name: "`<nav>` berisi tiga tautan", selector: "nav a", count: 3 },
+    { name: "Tidak ada `outline-none` lagi", selector: "[class~=\"outline-none\"]", count: 0 },
+    { name: "Tombol cari punya `focus-visible:ring-4`", selector: "header button[class~=\"focus-visible:ring-4\"]", count: 1 },
+    { name: "Tombol cari berisi `<span class=\"sr-only\">Cari</span>`", selector: "header button span", text: "Cari", style: { position: "absolute", width: "1px" } },
+  ]}
+  hints={[
+    "Urutan Tab yang benar sudah ada di HTML-mu: Beranda, Koleksi, Keranjang. Cukup hapus semua `tabindex`.",
+    "`<span>` tidak bisa difokus. Tautan butuh `<a>` dengan `href`.",
+    "Ikon 🔍 tidak punya arti bagi screen reader. Tambahkan teks tersembunyi di dalam tombol: `🔍 <span class=\"sr-only\">Cari</span>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Batik Laras</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html">Beranda</a>
+        <a href="koleksi.html">Koleksi</a>
+        <a href="keranjang.html">Keranjang</a>
+      </nav>
+      <button type="button" class="bg-amber-100 px-3 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-amber-400">🔍 <span class="sr-only">Cari</span></button>
+    </header>
+    <main class="mt-6">
+      <h1 class="text-3xl font-bold">Batik Tulis Pekalongan</h1>
+    </main>
+  </body>
+</html>`}
+  reflect="Dengan `tabindex` di starter, ke mana Tab pertama akan berhenti? Kenapa urutan seperti itu membingungkan?"
+>
+
+Navbar Toko Batik Laras sulit dipakai dengan keyboard. Perbaiki tanpa mengubah tampilannya:
+
+- Hapus urutan Tab buatan: tidak boleh ada `tabindex` positif.
+- `Keranjang` harus bisa difokus: jadikan tautan ke `keranjang.html`.
+- Tombol cari kehilangan cincin fokusnya. Hapus `outline-none` dan beri `focus-visible:ring-4`
+  (warnanya bebas).
+- Tombol cari hanya berisi ikon. Tambahkan teks `Cari` yang hanya dibacakan screen reader.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kenapa <div class=\"cursor-pointer\"> bukan pengganti <button>?",
+      options: ["Karena <div> tidak bisa diberi warna", "Karena <div> tidak bisa difokus dengan Tab dan tidak bereaksi pada Enter atau Spasi", "Karena cursor-pointer tidak ada di Tailwind"],
+      answer: 1,
+      explanation: "<button> sudah bisa difokus, ditekan dengan Enter dan Spasi, dan dikenali screen reader sebagai tombol. <div> tidak punya semua itu.",
+    },
+    {
+      question: "Desainer meminta cincin fokus dihapus karena dianggap jelek. Apa yang sebaiknya kamu lakukan?",
+      options: ["Pakai outline-none di semua tombol", "Ganti dengan gaya fokus lain, misalnya focus-visible:ring-4 dengan warna merek", "Biarkan, pengguna keyboard sedikit"],
+      answer: 1,
+      explanation: "Tanpa penanda fokus, pengguna keyboard tidak tahu sedang di mana. Ganti gayanya, jangan hapus. focus-visible hanya muncul saat memakai keyboard.",
+    },
+    {
+      question: "Nilai tabindex mana yang membuat elemen tidak ikut urutan Tab tapi masih bisa difokus lewat JavaScript?",
+      options: ["tabindex=\"0\"", "tabindex=\"-1\"", "tabindex=\"5\""],
+      answer: 1,
+      explanation: "tabindex=\"-1\" mengeluarkan elemen dari urutan Tab. Nilai positif sebaiknya dihindari karena mengacak urutan.",
+    },
+    {
+      question: "Apa yang dilakukan class sr-only?",
+      options: ["Menghapus elemen dari halaman", "Menyembunyikan elemen dari mata, tapi tetap dibacakan screen reader", "Hanya menampilkan elemen di layar kecil"],
+      answer: 1,
+      explanation: "sr-only membuat elemen sangat kecil dan tak terlihat, tapi tetap ada di halaman, jadi screen reader masih membacanya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Semua yang bisa diklik harus bisa dipakai dengan keyboard: Tab, Shift + Tab, Enter, Spasi.
+- Pakai `<a href>` untuk pindah halaman dan `<button>` untuk aksi, bukan `<div>` yang bisa diklik.
+- Jangan hapus cincin fokus. Kalau mau mengubah gayanya, pakai `focus-visible:ring-4` dan warnamu.
+- Skip link `Lewati ke konten` (`sr-only focus:not-sr-only`) melompati menu langsung ke `<main>`.
+- `sr-only` memberi teks untuk screen reader tanpa terlihat, misalnya di tombol ikon.
+- Urutan Tab mengikuti urutan HTML. `tabindex="0"` dan `"-1"` ada gunanya; nilai positif hindari.

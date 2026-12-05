@@ -95,6 +95,28 @@ print(diskon_lebaran(15000))`} />
 `buat_diskon` adalah "pabrik fungsi". Setiap fungsi yang dihasilkan menyimpan nilai `persen`
 miliknya sendiri.
 
+<CodeTrace caption="Perhatikan nilai persen: setiap fungsi hasil buat_diskon tetap mengingat persennya sendiri." code={`def buat_diskon(persen):
+    def hitung(harga):
+        return harga - harga * persen // 100
+    return hitung
+
+diskon_pelajar = buat_diskon(20)
+diskon_lebaran = buat_diskon(50)
+print(diskon_pelajar(15000))
+print(diskon_lebaran(15000))`} steps={[
+  { line: 6, say: "buat_diskon(20) dipanggil, jadi Python masuk ke dalam fungsinya dengan persen = 20." },
+  { line: 2, say: "def di dalam fungsi hanya membuat fungsi hitung, belum menjalankannya.", vars: { persen: "20" } },
+  { line: 4, say: "Fungsi hitung dikembalikan sebagai nilai, tanpa tanda kurung, jadi tidak dipanggil.", vars: { persen: "20" } },
+  { line: 6, say: "diskon_pelajar sekarang menunjuk ke fungsi hitung yang membawa persen = 20.", vars: { "persen": null, "diskon_pelajar.__name__": "'hitung'" } },
+  { line: 7, say: "Panggilan kedua membuat fungsi hitung baru, kali ini membawa persen = 50.", vars: { "diskon_lebaran.__name__": "'hitung'" } },
+  { line: 8, say: "Sekarang diskon_pelajar dipanggil dengan harga 15000." },
+  { line: 3, say: "buat_diskon sudah lama selesai, tapi hitung masih ingat persen = 20. Itulah closure.", vars: { harga: "15000", persen: "20" } },
+  { line: 8, say: "Hasilnya 15000 - 3000 = 12000 kembali ke baris ini lalu dicetak.", out: "12000", vars: { "persen": null, "harga": null } },
+  { line: 9, say: "Fungsi yang sama bentuknya, tapi ini versi dengan persen 50." },
+  { line: 3, say: "Closure yang ini mengingat persen = 50, bukan 20.", vars: { harga: "15000", persen: "50" } },
+  { line: 9, say: "15000 - 7500 = 7500, jadi dua fungsi itu memberi hasil berbeda.", out: "7500", vars: { "persen": null, "harga": null } },
+]} />
+
 Closure juga bisa menyimpan keadaan yang berubah. Gunakan `nonlocal` untuk mengubah variabel
 milik fungsi luar:
 
@@ -113,17 +135,104 @@ print(antrean_warung())`} />
 
 ## Latihan
 
-Buat fungsi `buat_ongkir(tarif_per_km)` yang mengembalikan fungsi untuk menghitung ongkos
-ojek dari jarak. Lalu urutkan daftar pesanan berdasarkan jaraknya dengan `sorted` dan
-`lambda`.
-
-<Playground initialCode={`def buat_ongkir(tarif_per_km):
+<Exercise
+  type="guided"
+  title="Ongkos ojek per km"
+  steps={[
+    "Di dalam `buat_ongkir`, tulis fungsi `hitung(jarak)` yang mengembalikan `jarak * tarif_per_km`, lalu `return hitung` (tanpa kurung).",
+    "Buat `ongkir = buat_ongkir(tarif)`. Sekarang `ongkir(3)` memberi ongkos untuk 3 km.",
+    "Urutkan pesanan dengan `urut = sorted(pesanan, key=lambda p: p[1])`.",
+    "Ganti `print(pesanan)` dengan loop `for nama, jarak in urut:` yang mencetak `Budi 3 km: Rp7,500`. Jalankan dengan `2500`, lalu klik Cek jawaban.",
+  ]}
+  starter={`def buat_ongkir(tarif_per_km):
     # TODO: buat fungsi dalam yang menerima jarak dan mengembalikan ongkos
     pass
 
+tarif = int(input("Tarif per km: "))
 pesanan = [("Ani", 7), ("Budi", 3), ("Citra", 12)]
+
+# TODO: buat fungsi ongkir dari buat_ongkir(tarif)
 # TODO: urutkan pesanan berdasarkan jarak (indeks 1)
-print(pesanan)`} />
+print(pesanan)
+`}
+  tests={[
+    { input: ["2500"], output: "Budi 3 km: Rp7,500\nAni 7 km: Rp17,500\nCitra 12 km: Rp30,000" },
+    { input: ["3000"], output: "Budi 3 km: Rp9,000\nAni 7 km: Rp21,000\nCitra 12 km: Rp36,000" },
+  ]}
+  hints={[
+    "Fungsi dalam tetap ingat `tarif_per_km` walaupun `buat_ongkir` sudah selesai. Itulah closure.",
+    "`return hitung` mengembalikan fungsinya. `return hitung()` malah menjalankannya, dan itu error karena `jarak` belum ada.",
+    "`print(f\"{nama} {jarak} km: Rp{ongkir(jarak):,}\")`",
+  ]}
+  solution={`def buat_ongkir(tarif_per_km):
+    def hitung(jarak):
+        return jarak * tarif_per_km
+    return hitung
+
+tarif = int(input("Tarif per km: "))
+pesanan = [("Ani", 7), ("Budi", 3), ("Citra", 12)]
+
+ongkir = buat_ongkir(tarif)
+urut = sorted(pesanan, key=lambda p: p[1])
+for nama, jarak in urut:
+    print(f"{nama} {jarak} km: Rp{ongkir(jarak):,}")`}
+  reflect={"Kalau ada tarif malam yang lebih mahal, kamu cukup membuat `ongkir_malam = buat_ongkir(4000)`. Apa untungnya dibanding menulis fungsi kedua dengan `def`?"}
+>
+
+Buat fungsi `buat_ongkir(tarif_per_km)` yang mengembalikan fungsi untuk menghitung ongkos ojek
+dari jarak. Program meminta tarif per km, lalu mencetak setiap pesanan, diurutkan dari jarak
+terdekat dengan `sorted` dan `lambda`, dengan format `Budi 3 km: Rp7,500`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Harga sesuai jenis pelanggan"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["15000", "pelajar"], output: "Bayar: Rp12,000" },
+    { input: ["15000", "member"], output: "Bayar: Rp13,500" },
+    { input: ["20000", "biasa"], output: "Bayar: Rp20,000" },
+    { input: ["20000", "vip"], output: "Jenis pelanggan tidak dikenal" },
+  ]}
+  hints={[
+    "Nilai dict boleh berupa fungsi: `{\"pelajar\": lambda h: h * 80 // 100, ...}`.",
+    "Ambil fungsinya dengan `aturan = harga_untuk.get(jenis)`. Kalau hasilnya `None`, jenisnya tidak dikenal.",
+    "Panggil fungsinya seperti biasa: `aturan(harga)`.",
+  ]}
+  solution={`harga_untuk = {
+    "pelajar": lambda h: h * 80 // 100,
+    "member": lambda h: h * 90 // 100,
+    "biasa": lambda h: h,
+}
+
+harga = int(input("Harga: "))
+jenis = input("Jenis pelanggan: ")
+
+aturan = harga_untuk.get(jenis)
+if aturan is None:
+    print("Jenis pelanggan tidak dikenal")
+else:
+    print(f"Bayar: Rp{aturan(harga):,}")`}
+  reflect={"Untuk menambah jenis pelanggan baru, kamu cukup menambah satu baris di dict, tanpa `elif` baru. Apa lagi yang bisa disimpan dengan cara ini di aplikasi kasirmu?"}
+>
+
+Kasir fotokopi punya harga berbeda untuk setiap jenis pelanggan:
+
+| Jenis | Bayar |
+| --- | --- |
+| `pelajar` | 80% dari harga |
+| `member` | 90% dari harga |
+| `biasa` | harga penuh |
+
+Simpan aturannya di **dict yang nilainya fungsi** (boleh `lambda`), jangan pakai `if`/`elif`
+untuk setiap jenis. Hitung dengan pembagian bulat `//`, misalnya `harga * 80 // 100`.
+
+Program meminta harga dan jenis pelanggan, lalu mencetak `Bayar: Rp12,000`. Kalau jenisnya tidak
+ada di dict, cetak `Jenis pelanggan tidak dikenal`.
+
+</Exercise>
 
 ## Kuis
 

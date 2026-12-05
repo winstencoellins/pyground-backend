@@ -1,0 +1,389 @@
+---
+title: Tanggal di pandas
+slug: dates-in-pandas
+stage: 7
+module: Data Waktu
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Ubah teks tanggal menjadi tanggal sungguhan, ambil hari dan bulannya, lalu saring rentang tanggal.
+---
+
+# Tanggal di pandas
+
+Bu Sari punya pertanyaan baru: *hari apa warungnya paling ramai? Berapa porsi yang terjual minggu
+lalu?* Semua jawabannya ada di kolom `tanggal`. Masalahnya, bagi pandas kolom itu masih **teks**
+biasa. Teks `"2026-01-05"` tidak tahu bahwa dirinya hari Senin.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.dtypes)
+print(df.loc[0, "tanggal"])`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Kolom `tanggal` bertipe `str`, sama seperti `menu`. Di pelajaran ini kamu mengubahnya menjadi
+tanggal sungguhan, supaya pandas bisa menjawab pertanyaan tentang waktu.
+
+## pd.to_datetime()
+
+`pd.to_datetime()` mengubah satu kolom teks menjadi kolom tanggal. Simpan hasilnya kembali ke kolom
+yang sama, seperti saat kamu mengganti isi variabel.
+
+<CodeTrace caption="Teks yang sama berubah menjadi Timestamp, lalu pandas bisa menghitung nama hari dan membandingkan tanggal." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+df["hari"] = df["tanggal"].dt.day_name()
+akhir = df[df["tanggal"] >= "2026-01-08"]
+print(len(akhir), "transaksi sejak Kamis")
+print(akhir["porsi"].sum(), "porsi")`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "Catatan dibaca. Tanggal di baris pertama masih teks biasa.", vars: { "df.loc[0, \"tanggal\"]": "'2026-01-05'", "str(df[\"tanggal\"].dtype)": "'str'" } },
+  { line: 4, say: "pd.to_datetime() mengubah setiap teks menjadi Timestamp, tanggal sungguhan. Tipe kolomnya sekarang datetime64.", vars: { "df.loc[0, \"tanggal\"]": "Timestamp('2026-01-05 00:00:00')", "str(df[\"tanggal\"].dtype)": "'datetime64[us]'" } },
+  { line: 5, say: "Karena sudah tanggal, pandas tahu harinya. .dt.day_name() memberi nama hari untuk setiap baris.", vars: { "df.loc[0, \"hari\"]": "'Monday'", "df.loc[9, \"hari\"]": "'Friday'" } },
+  { line: 6, say: "Tanggal bisa dibandingkan seperti angka. Teks \"2026-01-08\" diubah otomatis menjadi tanggal untuk perbandingan ini.", vars: { "len(akhir)": "4" } },
+  { line: 7, say: "Empat transaksi terjadi pada 8 dan 9 Januari.", out: "4 transaksi sejak Kamis" },
+  { line: 8, say: "Porsinya: 3 + 4 + 5 + 1.", out: "13 porsi" },
+]} />
+
+Tipe kolomnya sekarang `datetime64[us]`. Jam `00:00:00` muncul karena setiap tanggal di pandas juga
+menyimpan jam. CSV ini tidak punya jam, jadi semuanya tengah malam.
+
+<Callout type="tip">
+  Kamu juga bisa mengubahnya langsung saat membaca: `pd.read_csv("penjualan.csv", parse_dates=["tanggal"])`.
+  Hasilnya sama dengan `read_csv` lalu `pd.to_datetime`.
+</Callout>
+
+## Mengambil bagian tanggal dengan .dt
+
+Kolom teks punya `.str`. Kolom tanggal punya `.dt`, pintu ke bagian-bagian tanggal:
+
+| Kode | Hasil untuk 2026-01-05 |
+| --- | --- |
+| `.dt.day_name()` | `Monday` (nama hari, dalam bahasa Inggris) |
+| `.dt.dayofweek` | `0` (Senin = 0, Selasa = 1, ..., Minggu = 6) |
+| `.dt.day` | `5` (tanggal) |
+| `.dt.month` | `1` (bulan) |
+| `.dt.year` | `2026` |
+| `.dt.date` | `2026-01-05` (tanggal saja, tanpa jam) |
+
+`day_name()` memakai kurung karena ia metode. Yang lain tanpa kurung.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv", parse_dates=["tanggal"])
+df["hari"] = df["tanggal"].dt.day_name()
+df["urutan_hari"] = df["tanggal"].dt.dayofweek
+df["bulan"] = df["tanggal"].dt.month
+print(df[["tanggal", "hari", "urutan_hari", "bulan"]].head(4))`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## Nama hari dalam bahasa Indonesia
+
+`day_name()` selalu memberi nama dalam bahasa Inggris. Untuk laporan Bu Sari, terjemahkan dengan
+**dictionary** dan `.map()`: setiap nilai dicari di dictionary, lalu diganti dengan pasangannya.
+
+<Playground initialCode={`import pandas as pd
+
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+
+df = pd.read_csv("penjualan.csv", parse_dates=["tanggal"])
+df["hari"] = df["tanggal"].dt.day_name().map(HARI)
+print(df[["tanggal", "hari", "menu"]].head(4))`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Satu Timestamp juga punya metode yang sama: `df["tanggal"].min().day_name()` memberi `'Monday'`, hari
+dari tanggal paling awal.
+
+## Menyaring rentang tanggal
+
+Setelah menjadi tanggal, kolom itu bisa dibandingkan dengan `>=`, `<`, dan teman-temannya. Untuk
+"dari tanggal ini sampai tanggal itu", pakai `.between(awal, akhir)`. Kedua ujungnya ikut dihitung.
+
+Dua tanggal juga bisa dikurangkan. Hasilnya selisih waktu, dan `.days` mengambil jumlah harinya.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv", parse_dates=["tanggal"])
+
+tengah = df[df["tanggal"].between("2026-01-06", "2026-01-08")]
+print(len(tengah), "transaksi pada 6-8 Januari")
+print(tengah["porsi"].sum(), "porsi")
+
+selisih = df["tanggal"].max() - df["tanggal"].min()
+print(selisih)
+print(selisih.days, "hari")`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## Awas: format tanggal Indonesia
+
+Di Indonesia kita menulis tanggal sebagai hari/bulan/tahun: `01/02/2026` berarti 1 Februari.
+pandas, kalau tidak diberi tahu, menebak gaya Amerika (bulan/hari/tahun) dan membacanya sebagai
+**2 Januari**. Jalankan ini dan perhatikan baris pertamanya:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("pengeluaran.csv")
+print(pd.to_datetime(df["tanggal"].head(3)))
+print()
+df["tanggal"] = pd.to_datetime(df["tanggal"], format="%d/%m/%Y")
+print(df["tanggal"].head(3))`} files={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+01/02/2026,Makan,25000
+02/02/2026,Transport,12000
+03/02/2026,Makan,30000
+05/02/2026,Pulsa,50000
+07/02/2026,Makan,42000
+07/02/2026,Nonton,45000
+08/02/2026,Makan,38000
+09/02/2026,Transport,15000
+10/02/2026,Makan,28000
+12/02/2026,Laundry,35000
+14/02/2026,Makan,55000` }} />
+
+Tebakan yang salah itu diam-diam saja: tidak ada error, bulannya keliru. Pada seluruh kolom, pandas
+akhirnya bertemu `14/02/2026`, padahal tidak ada bulan ke-14, dan baru di situ muncul `ValueError`.
+Obatnya: sebutkan formatnya dengan `format="%d/%m/%Y"`. Kode `%d`, `%m`, dan `%Y` sama dengan yang
+kamu pakai di modul `datetime` dulu.
+
+<Callout type="warning">
+  Selalu cek beberapa tanggal pertama setelah `pd.to_datetime`. Tanggal yang salah baca tidak
+  membuat program error, tapi membuat semua hitunganmu tentang waktu keliru.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Hari apa itu?"
+  steps={[
+    "Jalankan programnya dulu. Ketiga baris mencetak `Ellipsis`.",
+    "Di bawah `read_csv`, ubah kolom tanggal: `df[\"tanggal\"] = pd.to_datetime(df[\"tanggal\"])`.",
+    "Ganti `...` pertama dengan nama hari dari tanggal paling awal, dalam bahasa Indonesia: `HARI[df[\"tanggal\"].min().day_name()]`.",
+    "Untuk `...` kedua, saring 6 sampai 8 Januari dengan `.between()`, lalu jumlahkan kolom porsinya.",
+    "Untuk `...` ketiga, kurangkan tanggal terakhir dengan tanggal pertama dan ambil `.days`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+
+df = pd.read_csv("penjualan.csv")
+print("Hari pertama:", ...)
+print("Porsi 6-8 Januari:", ...)
+print("Lama pencatatan:", ..., "hari")
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Hari pertama: Senin\nPorsi 6-8 Januari: 21\nLama pencatatan: 4 hari" },
+  ]}
+  hints={[
+    "`.min()` pada kolom tanggal memberi satu Timestamp, dan Timestamp punya metode `.day_name()` juga.",
+    "`df[df[\"tanggal\"].between(\"2026-01-06\", \"2026-01-08\")]` menyisakan baris 6, 7, dan 8 Januari. Kedua ujungnya ikut.",
+  ]}
+  solution={`import pandas as pd
+
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+
+df = pd.read_csv("penjualan.csv")
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Hari pertama:", HARI[df["tanggal"].min().day_name()])
+tengah = df[df["tanggal"].between("2026-01-06", "2026-01-08")]
+print("Porsi 6-8 Januari:", tengah["porsi"].sum())
+print("Lama pencatatan:", (df["tanggal"].max() - df["tanggal"].min()).days, "hari")`}
+  reflect="Catatan ini mencakup 5 hari kalender (5 sampai 9 Januari), tapi selisihnya 4 hari. Kenapa? Bagaimana kamu menghitung banyaknya hari yang tercatat?"
+>
+
+Bu Sari ingin ringkasan waktu dari catatannya: hari apa catatan dimulai, berapa porsi terjual dari
+6 sampai 8 Januari, dan berapa hari jarak antara transaksi pertama dan terakhir:
+
+```
+Hari pertama: Senin
+Porsi 6-8 Januari: 21
+Lama pencatatan: 4 hari
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Boros di akhir pekan?"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+01/02/2026,Makan,25000
+02/02/2026,Transport,12000
+03/02/2026,Makan,30000
+05/02/2026,Pulsa,50000
+07/02/2026,Makan,42000
+07/02/2026,Nonton,45000
+08/02/2026,Makan,38000
+09/02/2026,Transport,15000
+10/02/2026,Makan,28000
+12/02/2026,Laundry,35000
+14/02/2026,Makan,55000` }}
+  solutionFiles={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+01/02/2026,Makan,25000
+02/02/2026,Transport,12000
+03/02/2026,Makan,30000
+05/02/2026,Pulsa,50000
+07/02/2026,Makan,42000
+07/02/2026,Nonton,45000
+08/02/2026,Makan,38000
+09/02/2026,Transport,15000
+10/02/2026,Makan,28000
+12/02/2026,Laundry,35000
+14/02/2026,Makan,55000` }}
+  tests={[
+    { output: "Pengeluaran akhir pekan: 5 kali\nTotal akhir pekan: 205000\nRentang catatan: 13 hari" },
+  ]}
+  hints={[
+    "Buka tab `pengeluaran.csv`. Tanggalnya ditulis hari/bulan/tahun, jadi kamu perlu `format=\"%d/%m/%Y\"`.",
+    "Sabtu dan Minggu punya `.dt.dayofweek` 5 dan 6, jadi akhir pekan adalah `dayofweek >= 5`.",
+    "Rentang catatan adalah selisih tanggal terakhir dan pertama, dalam hari.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("pengeluaran.csv")
+df["tanggal"] = pd.to_datetime(df["tanggal"], format="%d/%m/%Y")
+libur = df[df["tanggal"].dt.dayofweek >= 5]
+print("Pengeluaran akhir pekan:", len(libur), "kali")
+print("Total akhir pekan:", libur["jumlah"].sum())
+print("Rentang catatan:", (df["tanggal"].max() - df["tanggal"].min()).days, "hari")`}
+  reflect={"Kamu bisa memilih akhir pekan dengan `dayofweek >= 5` atau dengan `.dt.day_name().isin([\"Saturday\", \"Sunday\"])`. Mana yang lebih mudah dibaca temanmu?"}
+>
+
+Bayu merasa uangnya paling cepat habis di akhir pekan. Catatannya ada di `pengeluaran.csv`, dengan
+tanggal gaya Indonesia (hari/bulan/tahun). Hitung berapa kali ia mengeluarkan uang pada hari Sabtu
+atau Minggu, berapa totalnya, dan berapa hari rentang catatannya:
+
+```
+Pengeluaran akhir pekan: 5 kali
+Total akhir pekan: 205000
+Rentang catatan: 13 hari
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("penjualan.csv", parse_dates=["tanggal"])
+print(df["tanggal"].dt.dayofweek.max())`,
+      question: "Catatan penjualan berisi 5 sampai 9 Januari 2026 (Senin sampai Jumat). Apa yang dicetak?",
+      options: ["4", "5", "9", "Friday"],
+      answer: 0,
+      explanation: "dayofweek menghitung dari Senin = 0, jadi Jumat = 4. Nilai terbesarnya 4.",
+    },
+    {
+      question: "Kolom tanggal berisi teks seperti \"25/12/2026\". Cara mana yang membacanya dengan benar?",
+      options: [
+        "pd.to_datetime(df[\"tanggal\"])",
+        "pd.to_datetime(df[\"tanggal\"], format=\"%d/%m/%Y\")",
+        "df[\"tanggal\"].dt.date",
+      ],
+      answer: 1,
+      explanation: "Tanpa format, pandas menebak bulan/hari/tahun. .dt hanya bisa dipakai setelah kolomnya menjadi tanggal.",
+    },
+    {
+      question: "Apa hasil df[df[\"tanggal\"].between(\"2026-01-06\", \"2026-01-08\")]?",
+      options: [
+        "Baris tanggal 6, 7, dan 8 Januari",
+        "Hanya baris tanggal 7 Januari",
+        "Baris tanggal 6 dan 7 Januari",
+      ],
+      answer: 0,
+      explanation: "between() ikut menghitung kedua ujungnya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Tanggal dari CSV awalnya teks (`str`). Ubah dengan `pd.to_datetime(df["tanggal"])` atau `read_csv(..., parse_dates=["tanggal"])`.
+- Tanggal gaya Indonesia (hari/bulan/tahun) butuh `format="%d/%m/%Y"`. Selalu cek hasilnya.
+- `.dt` membuka bagian tanggal: `.dt.day_name()`, `.dt.dayofweek` (Senin = 0), `.dt.day`, `.dt.month`, `.dt.year`, `.dt.date`.
+- Terjemahkan nama hari dengan dictionary dan `.map()`.
+- Saring waktu dengan `>=`, `<`, atau `.between(awal, akhir)` (kedua ujung ikut).
+- Dua tanggal bisa dikurangkan; `.days` memberi selisihnya dalam hari.

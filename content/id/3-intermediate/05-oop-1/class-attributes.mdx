@@ -57,6 +57,28 @@ p3 = Pesanan("Mie ayam")
 print(p3.nomor, p3.menu)
 print("Total pesanan hari ini:", Pesanan.jumlah_dibuat)`} />
 
+<CodeTrace caption="Perhatikan Pesanan.jumlah_dibuat dipakai bersama, sedangkan nomor milik tiap object." code={`class Pesanan:
+    jumlah_dibuat = 0
+    def __init__(self, menu):
+        self.menu = menu
+        Pesanan.jumlah_dibuat += 1
+        self.nomor = Pesanan.jumlah_dibuat
+
+p1 = Pesanan("Nasi goreng")
+p2 = Pesanan("Es teh")
+print("Total:", Pesanan.jumlah_dibuat)`} steps={[
+  { line: 1, say: "Atribut class dibuat sekali saja dan menempel di class Pesanan, bukan di object.", vars: { "Pesanan.jumlah_dibuat": "0" } },
+  { line: 8, say: "Membuat pesanan pertama menjalankan __init__ dengan object baru sebagai self." },
+  { line: 4, say: "menu disimpan di object ini saja.", vars: { "self.menu": "'Nasi goreng'" } },
+  { line: 5, say: "Lewat nama class, penghitung milik bersama naik jadi 1.", vars: { "Pesanan.jumlah_dibuat": "1" } },
+  { line: 6, say: "Object mencatat nomornya sendiri dari penghitung itu.", vars: { "self.nomor": "1" } },
+  { line: 8, say: "Object pertama jadi dan disimpan di p1.", vars: { "self.nomor": null, "self.menu": null, "p1.nomor": "1" } },
+  { line: 5, say: "Pesanan kedua menaikkan penghitung yang sama, jadi sekarang 2.", vars: { "Pesanan.jumlah_dibuat": "2" } },
+  { line: 6, say: "Object kedua mendapat nomor 2.", vars: { "self.nomor": "2" } },
+  { line: 9, say: "p1 tetap nomor 1, karena nomor adalah atribut milik masing-masing object.", vars: { "self.nomor": null, "p2.nomor": "2", "p1.nomor": "1" } },
+  { line: 10, say: "Penghitung di class mencatat semua pesanan yang pernah dibuat.", out: "Total: 2" },
+]} />
+
 <Callout type="warning">
   Menulis `self.jumlah_dibuat += 1` **tidak** mengubah atribut class. Python membaca nilai dari
   class, lalu menyimpan hasilnya sebagai atribut baru milik object itu saja. Untuk mengubah
@@ -144,29 +166,8 @@ telur.total = 1000`} />
 ## Konvensi garis bawah di depan nama
 
 Atribut yang namanya diawali satu garis bawah, misalnya `self._saldo`, artinya "ini urusan
-dalam class, jangan diubah langsung dari luar". Python tidak melarangnya, tapi programmer lain
-akan menghormati tanda itu. Gabungkan dengan `@property` untuk memberi akses baca saja.
-
-<Playground initialCode={`class RekeningBank:
-    def __init__(self, pemilik):
-        self.pemilik = pemilik
-        self._saldo = 0
-
-    @property
-    def saldo(self):
-        return self._saldo
-
-    def setor(self, jumlah):
-        if jumlah <= 0:
-            raise ValueError("Jumlah harus lebih dari 0")
-        self._saldo += jumlah
-
-rek = RekeningBank("Citra")
-rek.setor(50000)
-print(rek.saldo)`} />
-
-Sekarang satu-satunya cara resmi mengubah saldo adalah lewat `setor()`, yang selalu memeriksa
-jumlahnya.
+dalam class, jangan diubah langsung dari luar". Di pelajaran berikutnya, **Enkapsulasi**, kamu
+memakainya bersama `@property` untuk menjaga data object tetap benar.
 
 ## Latihan
 
@@ -188,6 +189,131 @@ budi.nilai.append(80)
 budi.nilai.append(90)
 ani = Siswa("Ani")
 print(budi.nama, budi.nilai)`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki kelompok tugas"
+  steps={[
+    "Klik Jalankan, ketik `Budi, Ani` lalu `Citra`. Bagian jumlah mencetak sesuatu seperti `<bound method ...>`. `jumlah` ditulis sebagai method biasa, padahal dipakai tanpa tanda kurung. Tambahkan `@property` di atasnya.",
+    "Jalankan lagi. Kelompok A dan B sekarang berisi anggota yang sama! `anggota = []` adalah atribut class, jadi list-nya dipakai bersama.",
+    "Hapus `anggota = []` dari badan class, lalu buat `self.anggota = []` di `__init__` supaya setiap kelompok punya list sendiri.",
+    "Jalankan sekali lagi dengan input yang sama, lalu klik Cek jawaban.",
+  ]}
+  starter={`class Kelompok:
+    anggota = []
+
+    def __init__(self, nama):
+        self.nama = nama
+
+    def tambah(self, siswa):
+        self.anggota.append(siswa)
+
+    def jumlah(self):
+        return len(self.anggota)
+
+a = Kelompok("A")
+for siswa in input("Anggota A: ").split(","):
+    a.tambah(siswa.strip())
+
+b = Kelompok("B")
+for siswa in input("Anggota B: ").split(","):
+    b.tambah(siswa.strip())
+
+for k in [a, b]:
+    print(f"Kelompok {k.nama}: {', '.join(k.anggota)} ({k.jumlah} orang)")
+`}
+  tests={[
+    { input: ["Budi, Ani", "Citra"], output: "Kelompok A: Budi, Ani (2 orang)\nKelompok B: Citra (1 orang)" },
+    { input: ["Dodi", "Eka, Fajar, Gita"], output: "Kelompok A: Dodi (1 orang)\nKelompok B: Eka, Fajar, Gita (3 orang)" },
+  ]}
+  hints={[
+    "Dengan `@property`, `k.jumlah` dibaca seperti atribut biasa, tanpa `()`.",
+    "Atribut yang berisi list sebaiknya dibuat di `__init__` lewat `self`, bukan di badan class.",
+  ]}
+  solution={`class Kelompok:
+    def __init__(self, nama):
+        self.nama = nama
+        self.anggota = []
+
+    def tambah(self, siswa):
+        self.anggota.append(siswa)
+
+    @property
+    def jumlah(self):
+        return len(self.anggota)
+
+a = Kelompok("A")
+for siswa in input("Anggota A: ").split(","):
+    a.tambah(siswa.strip())
+
+b = Kelompok("B")
+for siswa in input("Anggota B: ").split(","):
+    b.tambah(siswa.strip())
+
+for k in [a, b]:
+    print(f"Kelompok {k.nama}: {', '.join(k.anggota)} ({k.jumlah} orang)")`}
+  reflect={"Data apa tentang kelompok tugas yang memang cocok dijadikan atribut class, karena sama untuk semua kelompok?"}
+>
+
+Dosen membagi mahasiswa ke dua kelompok tugas kuliah. Program di bawah membuat dua object
+`Kelompok`, mengisi anggotanya dari input (nama dipisah koma), lalu mencetak setiap kelompok. Tapi
+hasilnya salah. Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Nomor pesanan warung"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["3", "nasi goreng,15000,2", "es teh,4000,3", "kerupuk,1000,5"], output: "#1 nasi goreng: Rp30000\n#2 es teh: Rp12000\n#3 kerupuk: Rp5000\nTotal pesanan: 3" },
+    { input: ["1", "mie ayam,12000,1"], output: "#1 mie ayam: Rp12000\nTotal pesanan: 1" },
+    { input: ["0"], output: "Total pesanan: 0" },
+  ]}
+  hints={[
+    "Atribut class `jumlah_dibuat = 0` dipakai bersama. Di `__init__`, tambah lewat nama class: `Pesanan.jumlah_dibuat += 1`, lalu simpan nilainya sebagai `self.nomor`.",
+    "`total` dihitung dari `harga * jumlah`, jadi buat sebagai `@property`.",
+    "Setiap baris input bisa dipotong dengan `split(\",\")` menjadi menu, harga, dan jumlah.",
+  ]}
+  solution={`class Pesanan:
+    jumlah_dibuat = 0
+
+    def __init__(self, menu, harga, jumlah):
+        self.menu = menu
+        self.harga = harga
+        self.jumlah = jumlah
+        Pesanan.jumlah_dibuat += 1
+        self.nomor = Pesanan.jumlah_dibuat
+
+    @property
+    def total(self):
+        return self.harga * self.jumlah
+
+for _ in range(int(input("Jumlah pesanan: "))):
+    menu, harga, jumlah = input("Pesanan: ").split(",")
+    p = Pesanan(menu, int(harga), int(jumlah))
+    print(f"#{p.nomor} {p.menu}: Rp{p.total}")
+
+print("Total pesanan:", Pesanan.jumlah_dibuat)`}
+  reflect={"Apa yang terjadi pada nomor pesanan kalau kamu menulis `self.jumlah_dibuat += 1` di `__init__`? Coba dan jelaskan kenapa."}
+>
+
+Buat class `Pesanan` untuk warung. Setiap pesanan punya menu, harga satuan, dan jumlah porsi.
+Pesanan diberi nomor urut otomatis mulai dari 1 (pakai **atribut class**), dan totalnya dihitung
+dengan **property** `total`.
+
+Program meminta berapa pesanan, lalu setiap pesanan dalam satu baris dengan format
+`menu,harga,jumlah` (misalnya `nasi goreng,15000,2`). Cetak:
+
+```
+#1 nasi goreng: Rp30000
+#2 es teh: Rp12000
+#3 kerupuk: Rp5000
+Total pesanan: 3
+```
+
+</Exercise>
 
 ## Kuis
 

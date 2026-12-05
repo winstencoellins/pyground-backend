@@ -1,0 +1,431 @@
+---
+title: CRUD API dan Penanganan Error
+slug: rest-crud-api
+stage: 6
+module: REST API
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Bangun REST API lengkap untuk satu resource, dengan status code yang tepat dan error yang tetap berbentuk JSON.
+---
+
+# CRUD API dan Penanganan Error
+
+Di pelajaran sebelumnya kamu membuat endpoint JSON satu per satu. Sekarang kita susun menjadi
+API yang **lengkap** untuk satu jenis data (disebut **resource**), yaitu koleksi buku di
+perpustakaan kelas, lengkap dengan Create, Read, Update, dan Delete.
+
+## Aturan REST
+
+REST adalah kebiasaan menyusun URL dan method yang dipakai hampir semua API. Satu resource
+punya dua jenis URL: koleksi (`/api/buku`) dan satu item (`/api/buku/<id>`). Method HTTP-nya
+yang menentukan apa yang terjadi:
+
+| Method dan URL | Artinya | Status kalau berhasil |
+| --- | --- | --- |
+| `GET /api/buku` | Ambil semua buku | `200` |
+| `POST /api/buku` | Tambah buku baru | `201` |
+| `GET /api/buku/3` | Ambil buku nomor 3 | `200` |
+| `PUT /api/buku/3` | Ganti data buku nomor 3 | `200` |
+| `DELETE /api/buku/3` | Hapus buku nomor 3 | `204` |
+
+Dan status untuk hal yang tidak beres: `400` kalau data yang dikirim tidak valid, `404` kalau
+bukunya tidak ada.
+
+## Koleksi: daftar dan tambah
+
+Kita pakai model `Buku` di SQLite. Perhatikan validasi di `tambah_buku`: data dari luar tidak
+boleh langsung dipercaya.
+
+<Playground initialCode={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "judul": self.judul, "penulis": self.penulis}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Buku(judul="Laskar Pelangi", penulis="Andrea Hirata"))
+    db.session.commit()
+
+@app.get("/api/buku")
+def daftar_buku():
+    semua = db.session.execute(db.select(Buku).order_by(Buku.id)).scalars()
+    return {"buku": [b.to_dict() for b in semua]}
+
+@app.post("/api/buku")
+def tambah_buku():
+    data = request.get_json()
+    judul = data.get("judul", "").strip()
+    penulis = data.get("penulis", "").strip()
+    if not judul or not penulis:
+        return {"error": "judul dan penulis wajib diisi"}, 400
+    buku = Buku(judul=judul, penulis=penulis)
+    db.session.add(buku)
+    db.session.commit()
+    return buku.to_dict(), 201
+
+client = app.test_client()
+r = client.post("/api/buku", json={"judul": "Bumi Manusia", "penulis": "Pramoedya Ananta Toer"})
+print(r.status_code, r.get_json())
+r = client.post("/api/buku", json={"judul": "Tanpa Penulis"})
+print(r.status_code, r.get_json())
+print(len(client.get("/api/buku").get_json()["buku"]))`} />
+
+Buku kedua ditolak dengan `400` dan pesan yang jelas, sehingga program pemanggil tahu apa yang
+harus diperbaiki.
+
+## Satu item, dan 404 yang berbentuk JSON
+
+`db.get_or_404(Buku, id)` mengambil buku berdasarkan id, atau langsung menghentikan request
+dengan 404 kalau bukunya tidak ada. Masalahnya, halaman 404 bawaan Flask berupa **HTML**. Untuk
+API, kita ingin error juga berupa JSON. Caranya dengan `@app.errorhandler(404)`:
+
+<Playground initialCode={`from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "judul": self.judul, "penulis": self.penulis}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Buku(judul="Laskar Pelangi", penulis="Andrea Hirata"))
+    db.session.commit()
+
+@app.errorhandler(404)
+def tidak_ditemukan(error):
+    return {"error": "Tidak ditemukan"}, 404
+
+@app.get("/api/buku/<int:id>")
+def detail_buku(id):
+    buku = db.get_or_404(Buku, id)
+    return buku.to_dict()
+
+client = app.test_client()
+r = client.get("/api/buku/1")
+print(r.status_code, r.get_json())
+r = client.get("/api/buku/99")
+print(r.status_code, r.content_type, r.get_json())
+r = client.get("/api/halaman-salah")
+print(r.status_code, r.get_json())`} />
+
+Error handler berlaku untuk **semua** 404 di aplikasi: buku yang tidak ada, maupun URL yang
+salah ketik. Di dalamnya, `abort(404)` dan `db.get_or_404` bekerja dengan cara yang sama:
+keduanya melempar exception yang ditangkap Flask, lalu diteruskan ke handler.
+
+<CodeTrace caption="abort(404) menghentikan view, lalu Flask memanggil error handler yang mengembalikan JSON." code={`from flask import Flask, abort
+app = Flask(__name__)
+buku = {1: "Laskar Pelangi"}
+@app.errorhandler(404)
+def tidak_ditemukan(error):
+    return {"error": "Tidak ditemukan"}, 404
+@app.get("/api/buku/<int:nomor>")
+def ambil_buku(nomor):
+    if nomor not in buku:
+        abort(404)
+    return {"id": nomor, "judul": buku[nomor]}
+client = app.test_client()
+ada = client.get("/api/buku/1")
+print(ada.get_json())
+hilang = client.get("/api/buku/9")
+print(hilang.get_json())`} steps={[
+  { line: 4, say: "Error handler untuk 404 didaftarkan. Fungsinya baru dipanggil kalau ada 404." },
+  { line: 13, say: "Request pertama meminta buku nomor 1." },
+  { line: 9, say: "Buku 1 ada, jadi abort tidak dijalankan.", vars: { "nomor": "1" } },
+  { line: 11, say: "View mengembalikan dict, dan Flask mengubahnya menjadi JSON." },
+  { line: 14, say: "Response sudah kembali. Isinya dicetak sebagai dict.", vars: { "nomor": null }, out: "{'id': 1, 'judul': 'Laskar Pelangi'}" },
+  { line: 15, say: "Request kedua meminta buku nomor 9." },
+  { line: 9, say: "Buku 9 tidak ada di dict.", vars: { "nomor": "9" } },
+  { line: 10, say: "abort(404) melempar exception NotFound. Sisa view tidak dijalankan.", error: "NotFound" },
+  { line: 6, say: "Flask menangkap NotFound dan memanggil tidak_ditemukan. Error-nya pun berbentuk JSON.", vars: { "nomor": null } },
+  { line: 16, say: "Program pemanggil menerima pesan error yang bisa dibaca.", out: "{'error': 'Tidak ditemukan'}" },
+]} />
+
+## Mengubah dan menghapus
+
+`PUT` mengganti data sebuah buku, `DELETE` menghapusnya. Response `DELETE` yang berhasil memakai
+`204 No Content`: berhasil, tetapi tidak ada isi yang dikirim balik.
+
+<Playground initialCode={`from flask import Flask, request
+from flask_sqlalchemy import SQLAlchemy
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
+
+class Buku(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    judul = db.Column(db.String(100), nullable=False)
+    penulis = db.Column(db.String(100), nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "judul": self.judul, "penulis": self.penulis}
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Buku(judul="Laskar Pelangi", penulis="Andrea"))
+    db.session.commit()
+
+@app.errorhandler(404)
+def tidak_ditemukan(error):
+    return {"error": "Tidak ditemukan"}, 404
+
+@app.put("/api/buku/<int:id>")
+def ubah_buku(id):
+    buku = db.get_or_404(Buku, id)
+    data = request.get_json()
+    judul = data.get("judul", "").strip()
+    penulis = data.get("penulis", "").strip()
+    if not judul or not penulis:
+        return {"error": "judul dan penulis wajib diisi"}, 400
+    buku.judul = judul
+    buku.penulis = penulis
+    db.session.commit()
+    return buku.to_dict()
+
+@app.delete("/api/buku/<int:id>")
+def hapus_buku(id):
+    buku = db.get_or_404(Buku, id)
+    db.session.delete(buku)
+    db.session.commit()
+    return "", 204
+
+client = app.test_client()
+r = client.put("/api/buku/1", json={"judul": "Laskar Pelangi", "penulis": "Andrea Hirata"})
+print(r.status_code, r.get_json())
+r = client.delete("/api/buku/1")
+print(r.status_code, repr(r.get_data(as_text=True)))
+r = client.delete("/api/buku/1")
+print(r.status_code, r.get_json())`} />
+
+`repr(...)` dipakai supaya isi yang kosong terlihat sebagai `''`; dengan `print` biasa, teks
+kosong tidak kelihatan sama sekali. Menghapus buku yang sama dua kali menghasilkan `404` di
+percobaan kedua, karena bukunya sudah tidak ada.
+
+<Callout type="info">
+  Selain `PUT`, ada juga `PATCH` untuk mengubah sebagian data saja (misalnya hanya judulnya).
+  Polanya sama: `@app.patch(...)`, lalu ubah hanya kunci yang ada di JSON.
+</Callout>
+
+## Error 400 dengan `abort` dan data yang bukan JSON
+
+Kalau validasi ada di banyak view, `abort(400, description="...")` lebih rapi. Pesannya bisa
+dibaca di error handler lewat `error.description`. Sekalian kita tangani request yang tidak
+membawa JSON sama sekali: `request.get_json(silent=True)` mengembalikan `None`, bukan
+menghentikan request.
+
+<Playground initialCode={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+buku = []
+
+@app.errorhandler(400)
+def permintaan_salah(error):
+    return {"error": error.description}, 400
+
+@app.errorhandler(405)
+def method_salah(error):
+    return {"error": "Method tidak diizinkan"}, 405
+
+@app.post("/api/buku")
+def tambah_buku():
+    data = request.get_json(silent=True)
+    if data is None:
+        abort(400, description="Kirim data dalam format JSON")
+    judul = str(data.get("judul", "")).strip()
+    if not judul:
+        abort(400, description="judul wajib diisi")
+    baru = {"id": len(buku) + 1, "judul": judul}
+    buku.append(baru)
+    return baru, 201
+
+client = app.test_client()
+r = client.post("/api/buku", data="judul=Bumi Manusia")
+print(r.status_code, r.get_json())
+r = client.post("/api/buku", json={"judul": "   "})
+print(r.status_code, r.get_json())
+r = client.post("/api/buku", json={"judul": "Bumi Manusia"})
+print(r.status_code, r.get_json())
+r = client.delete("/api/buku")
+print(r.status_code, r.get_json())`} />
+
+<Callout type="tip">
+  Pilih satu bentuk error, misalnya selalu `{"error": "pesan"}`, dan pakai di seluruh API.
+  Program pemanggil cukup mengecek status code, lalu membaca kunci `error` kalau ada masalah.
+</Callout>
+
+## Mencoba di komputermu
+
+Kamu bisa memanggil API dari script Python lain dengan `requests`, sama seperti di Stage 3
+(kalau belum terpasang: `pip install requests`). Salin Playground pertama ke `app.py` tanpa
+baris-baris test client di bawahnya, lalu jalankan `flask --app app run --debug`. Selama server
+itu berjalan, simpan script ini sebagai `coba_api.py` dan jalankan di terminal kedua. Script ini
+hanya berhasil kalau server-nya sedang berjalan:
+
+```python
+import requests
+
+r = requests.post("http://127.0.0.1:5000/api/buku",
+                  json={"judul": "Bumi Manusia", "penulis": "Pramoedya Ananta Toer"})
+print(r.status_code, r.json())
+```
+
+<TerminalBlock command="python coba_api.py" output={`201 {'id': 2, 'judul': 'Bumi Manusia', 'penulis': 'Pramoedya Ananta Toer'}`} />
+
+<Exercise
+  type="challenge"
+  title="Tambah dan hapus buku"
+  tests={[
+    { input: ["Bumi Manusia"], output: `201 {'id': 2, 'judul': 'Bumi Manusia'}
+204
+404 {'error': 'Tidak ditemukan'}
+{'buku': [{'id': 2, 'judul': 'Bumi Manusia'}]}` },
+    { input: [""], output: `400 {'error': 'judul wajib diisi'}
+204
+404 {'error': 'Tidak ditemukan'}
+{'buku': []}` },
+    { input: ["   "], output: `400 {'error': 'judul wajib diisi'}
+204
+404 {'error': 'Tidak ditemukan'}
+{'buku': []}` },
+  ]}
+  hints={[
+    'Rangka programnya: import, `app`, dict `buku = {1: "Laskar Pelangi"}`, error handler 404, tiga route, lalu bagian test client.',
+    'Untuk GET, ubah dict menjadi list: `[{"id": i, "judul": j} for i, j in buku.items()]`.',
+    "Di POST, bersihkan judul dengan `.strip()` dulu: judul yang hanya berisi spasi juga tidak valid. Id baru bisa dihitung dengan `max(buku) + 1` (id terbesar yang ada, ditambah 1).",
+    'Di DELETE, kalau `id not in buku`, panggil `abort(404)`. Kalau ada, `del buku[id]` lalu `return "", 204`.',
+  ]}
+  solution={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+buku = {1: "Laskar Pelangi"}
+
+@app.errorhandler(404)
+def tidak_ditemukan(error):
+    return {"error": "Tidak ditemukan"}, 404
+
+@app.get("/api/buku")
+def daftar_buku():
+    return {"buku": [{"id": i, "judul": j} for i, j in buku.items()]}
+
+@app.post("/api/buku")
+def tambah_buku():
+    judul = request.get_json().get("judul", "").strip()
+    if not judul:
+        return {"error": "judul wajib diisi"}, 400
+    id_baru = max(buku) + 1
+    buku[id_baru] = judul
+    return {"id": id_baru, "judul": judul}, 201
+
+@app.delete("/api/buku/<int:id>")
+def hapus_buku(id):
+    if id not in buku:
+        abort(404)
+    del buku[id]
+    return "", 204
+
+judul = input()
+client = app.test_client()
+r = client.post("/api/buku", json={"judul": judul})
+print(r.status_code, r.get_json())
+r = client.delete("/api/buku/1")
+print(r.status_code)
+r = client.delete("/api/buku/1")
+print(r.status_code, r.get_json())
+print(client.get("/api/buku").get_json())`}
+  reflect="Kenapa menghapus buku yang sudah dihapus lebih baik dijawab 404 daripada 204 lagi? Apa yang dipelajari program pemanggil dari jawaban itu?"
+>
+
+Tulis dari nol API buku kecil. Supaya program tetap pendek, data disimpan di dict
+`buku = {1: "Laskar Pelangi"}` (kunci = id, nilai = judul), bukan di database.
+
+- `GET /api/buku` mengembalikan `{"buku": [...]}`, berisi dict `{"id": ..., "judul": ...}` untuk
+  setiap buku.
+- `POST /api/buku` menerima JSON `{"judul": "..."}`. Judul yang kosong atau hanya berisi spasi
+  ditolak dengan `{"error": "judul wajib diisi"}` dan status `400`. Kalau valid, simpan dengan id
+  terbesar yang ada ditambah 1, lalu kembalikan `{"id": ..., "judul": ...}` dengan status `201`.
+- `DELETE /api/buku/<id>` menghapus buku dan mengembalikan isi kosong dengan status `204`.
+- Semua 404 dijawab dengan JSON `{"error": "Tidak ditemukan"}` lewat error handler.
+
+Lalu di bagian bawah program:
+
+1. Baca judul dengan `input()` dan kirim `POST` berisi judul itu. Cetak status code dan JSON-nya.
+2. Hapus buku nomor 1 dan cetak status code-nya.
+3. Hapus buku nomor 1 sekali lagi, lalu cetak status code dan JSON-nya.
+4. Cetak JSON dari `GET /api/buku`.
+
+Untuk input `Bumi Manusia` outputnya:
+
+```
+201 {'id': 2, 'judul': 'Bumi Manusia'}
+204
+404 {'error': 'Tidak ditemukan'}
+{'buku': [{'id': 2, 'judul': 'Bumi Manusia'}]}
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Menurut kebiasaan REST, request apa yang dipakai untuk menghapus buku nomor 5?",
+      options: ["GET /api/hapus-buku?id=5", "POST /api/buku/5/hapus", "DELETE /api/buku/5"],
+      answer: 2,
+      explanation: "URL menunjuk resource-nya (/api/buku/5), method DELETE menyatakan aksinya.",
+    },
+    {
+      question: "Klien mengirim POST tanpa judul. Status code apa yang paling tepat?",
+      options: ["201", "400", "404"],
+      answer: 1,
+      explanation: "400 Bad Request berarti data yang dikirim klien tidak valid.",
+    },
+    {
+      question: "Apa guna @app.errorhandler(404) di sebuah API?",
+      options: ["Mencegah semua 404 terjadi", "Mengganti halaman 404 HTML bawaan dengan response JSON", "Mengubah 404 menjadi 200"],
+      answer: 1,
+      explanation: "Handler dipanggil untuk setiap 404, termasuk dari abort(404) dan db.get_or_404, dan bisa mengembalikan JSON.",
+    },
+    {
+      question: "Apa yang dikembalikan view DELETE yang berhasil?",
+      code: `@app.delete("/api/buku/<int:id>")
+def hapus_buku(id):
+    buku = db.get_or_404(Buku, id)
+    db.session.delete(buku)
+    db.session.commit()
+    return "", 204`,
+      options: ["Status 204 dengan isi kosong", "Status 200 dengan JSON buku", "Status 404"],
+      answer: 0,
+      explanation: "204 No Content: berhasil, dan tidak ada isi yang dikirim balik.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- REST: URL menunjuk resource (`/api/buku`, `/api/buku/<id>`), method menentukan aksinya
+  (`GET`, `POST`, `PUT`/`PATCH`, `DELETE`).
+- Status code: `200` berhasil, `201` dibuat, `204` dihapus tanpa isi, `400` data tidak valid,
+  `404` tidak ditemukan.
+- Validasi setiap data yang masuk sebelum disimpan, dan jawab dengan pesan error yang jelas.
+- `db.get_or_404` dan `abort(...)` menghentikan view; `@app.errorhandler(...)` mengubah error
+  menjadi JSON dengan bentuk yang sama di seluruh API.

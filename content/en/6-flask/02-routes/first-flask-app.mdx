@@ -1,0 +1,423 @@
+---
+title: Your First Flask App
+slug: first-flask-app
+stage: 6
+module: Routes and Views
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Build your first Flask app, run it on your computer in debug mode, and test it in the playground with the test client.
+---
+
+# Your First Flask App
+
+In the previous lesson you built a tiny "server": a function that takes a path and returns the
+page content. **Flask** does the same thing for real: it receives a request from the browser,
+finds the function that matches the path, and sends that function's result back as the
+response.
+
+In this lesson we build a website for Bu Ani's warung: first on your own computer, starting
+from an empty folder, then in the Pyground playground.
+
+## Step 1: set up the folder and virtual environment
+
+This step needs Python on your computer. Don't have it yet? Follow the **Python on Your Computer** lesson at the start of Stage 2 first.
+
+We start from an empty folder on your computer. Open a terminal (on Windows: **Command Prompt**
+or **PowerShell**; on macOS: the **Terminal** app), then create a project folder and go into
+it:
+
+<TerminalBlock command="mkdir warung-flask" />
+
+<TerminalBlock command="cd warung-flask" />
+
+Create a **virtual environment** (remember Stage 3: a private place for this project's
+libraries) in a folder called `.venv`:
+
+<TerminalBlock command="python -m venv .venv" />
+
+On macOS and Linux, if the `python` command isn't found, use `python3`.
+
+Then **activate** the virtual environment. The command depends on your operating system.
+
+On Windows:
+
+<TerminalBlock command=".venv\Scripts\activate" />
+
+On macOS or Linux:
+
+<TerminalBlock command="source .venv/bin/activate" />
+
+If it worked, your terminal line starts with `(.venv)`. That means every following `pip` and
+`python` command uses this virtual environment.
+
+<Callout type="warning">
+  In PowerShell (Windows) you may get the error "running scripts is disabled on this system".
+  Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, answer `Y`, then try
+  activating again. Or use Command Prompt instead of PowerShell.
+</Callout>
+
+## Step 2: install Flask
+
+With `(.venv)` active, install Flask:
+
+<TerminalBlock command="pip install flask" output={`...
+Successfully installed blinker-1.9.0 click-8.1.8 flask-3.1.0 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.2 werkzeug-3.1.3`} />
+
+The version numbers on your computer may be slightly different; that's fine. Besides Flask,
+`pip` also installs the libraries Flask needs, such as **Jinja2** (for templates, next module)
+and **Werkzeug** (which handles the details of requests and responses).
+
+## Step 3: write `app.py`
+
+With a text editor (VS Code, for example), create a file called `app.py` inside the
+`warung-flask` folder and put this code in it:
+
+```python
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Welcome to Bu Ani's warung!"
+```
+
+Your folder now looks like this:
+
+<FileTree>
+{`warung-flask/
+├── .venv/
+└── app.py`}
+</FileTree>
+
+Let's go through the code line by line:
+
+- `from flask import Flask` gets the `Flask` class from the library.
+- `app = Flask(__name__)` creates the app object. `__name__` helps Flask find your project
+  folder (useful later for finding templates and image files).
+- `@app.route("/")` is a **decorator** (remember Stage 3!). It means: "when a request comes in
+  for the path `/`, run the function below." This link between a path and a function is called
+  a **route**.
+- `def home():` is a **view function**. Whatever it `return`s is sent to the browser as the
+  page content.
+
+Notice: this code only **sets up** the app. If you run it with `python app.py`, nothing
+happens, because nobody has started a server yet.
+
+## Step 4: run the server
+
+Still in the `warung-flask` folder with `(.venv)` active, run:
+
+<TerminalBlock command="flask --app app run --debug" output={` * Serving Flask app 'app'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 355-754-323`} />
+
+- `--app app` tells Flask which file holds the app (`app.py`, written without `.py`).
+- `--debug` turns on **debug mode** (explained below).
+- The `WARNING` is normal: this server is meant for learning and developing, not for a website
+  many people visit. Running on a real server is covered in the Deployment module.
+
+This terminal is now "busy" running the server. Leave it open.
+
+## Step 5: open it in the browser, then stop it
+
+Open your browser and go to `http://127.0.0.1:5000`. You'll see "Welcome to Bu Ani's
+warung!". Congratulations, that's a website you made yourself. `127.0.0.1` means "this computer
+itself", and `5000` is the **port** number where the server is waiting.
+
+Every time the browser opens a page, the terminal logs the request, for example
+`"GET / HTTP/1.1" 200`: the method, path and status code from the previous lesson.
+
+To **stop** the server, click the terminal window and press **Ctrl+C** (on macOS too).
+
+Tomorrow, to carry on: open a terminal, `cd warung-flask`, activate `.venv` again, then run
+`flask --app app run --debug`. You don't need to install Flask again.
+
+<Callout type="info">
+  Having trouble? The three most common causes:
+
+  - **`flask` is not recognised**: the virtual environment isn't active (no `(.venv)`).
+    Activate it first, or run `python -m flask --app app run --debug`.
+  - **`Address already in use` / port 5000 is in use**: on macOS, the AirPlay Receiver feature
+    uses port 5000. Use another port: `flask --app app run --debug --port 5001`, then open
+    `http://127.0.0.1:5001`.
+  - **`Could not import 'app'`**: you're not in the folder that holds `app.py`, or the file has
+    a different name.
+</Callout>
+
+## Debug mode
+
+With `--debug`:
+
+- The server **restarts automatically** every time you save `app.py`. Try changing the text in
+  `return`, save, then refresh the browser.
+- If there's an error, the browser shows a full error page with the traceback.
+
+<Callout type="warning">
+  Debug mode is only for your own computer. Its error page has a console that can run Python
+  code on your server, so **never** turn it on for a website other people visit.
+</Callout>
+
+## Testing in the playground: the test client
+
+Pyground's playground runs right inside your browser. There is no server and no second
+browser tab to open `http://127.0.0.1:5000`, and you don't need a virtual environment or
+`pip`: Flask is already set up. To send requests, we use a tool built into Flask that
+professional programmers also use to test their apps: the **test client**.
+
+The test client pretends to be a browser. It sends requests straight to the app and hands us
+the response to inspect:
+
+<Callout type="info">
+  The first time you run Flask code in Pyground, the playground first downloads Flask into your
+  browser. This takes a few seconds, so give it a moment. The next Flask programs run much
+  faster.
+</Callout>
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Welcome to Bu Ani's warung!"
+
+client = app.test_client()    # pretend to be a browser
+response = client.get("/")    # same as opening http://127.0.0.1:5000/
+
+print(response.status_code)
+print(response.get_data(as_text=True))`} />
+
+What came back:
+
+- `client.get("/")` sends a `GET` request for the path `/`, just like a browser does when you
+  open a page.
+- `response.status_code` is the status code: `200` means success.
+- `response.get_data(as_text=True)` is the page content as a string.
+
+From now on, every playground example ends with this pattern: create a test client, send a
+request, then `print` what came back. On your computer, a real browser takes the place of the
+test client.
+
+<CodeTrace caption="A request from the test client goes into the view function, and its result comes back as the response." code={`from flask import Flask
+app = Flask(__name__)
+@app.route("/")
+def home():
+    return "Hello from Bu Ani's warung!"
+client = app.test_client()
+response = client.get("/")
+print(response.status_code)
+print(response.get_data(as_text=True))`} steps={[
+  { line: 2, say: "Create the Flask app object. There are no routes yet." },
+  { line: 3, say: "The decorator @app.route(\"/\") registers the function below it for the path /." },
+  { line: 6, say: "Create a test client: a pretend 'browser' for this app." },
+  { line: 7, say: "The test client sends a GET request for /. Flask looks for a matching route..." },
+  { line: 5, say: "...and finds home(). That function runs, and the string it returns becomes the response body." },
+  { line: 8, say: "Back in the program: the response is here. Status code 200 means success.", vars: { "response.status_code": "200" }, out: "200" },
+  { line: 9, say: "The response body is the string home() returned.", out: "Hello from Bu Ani's warung!" },
+]} />
+
+Notice the order: we never call `home()` ourselves. **Flask** calls it when a request for `/`
+arrives.
+
+## Several pages at once
+
+One app can have many routes. Each route has its own path and its own view function:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Welcome to Bu Ani's warung!"
+
+@app.route("/menu")
+def menu():
+    return "Fried rice, chicken noodles, iced tea"
+
+@app.route("/about")
+def about():
+    return "Bu Ani's warung has been open near campus since 2010."
+
+client = app.test_client()
+for path in ["/", "/menu", "/about"]:
+    response = client.get(path)
+    print(path, "->", response.get_data(as_text=True))`} />
+
+Function names can be anything, as long as every view function has a different name.
+
+## A path that doesn't exist: 404
+
+What if the browser asks for a path that has no route? Flask automatically answers with
+`404 Not Found`, without you writing anything:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/menu")
+def menu():
+    return "Fried rice, chicken noodles, iced tea"
+
+client = app.test_client()
+print(client.get("/menu").status_code)
+print(client.get("/drinks").status_code)
+print(client.get("/Menu").status_code)`} />
+
+Paths in Flask are **case-sensitive**: `/Menu` is not the same as `/menu`.
+
+The content of that 404 response is a short HTML page made by Flask (a "404 Not Found" heading
+and a short explanation). Because it's long, the following examples usually print only the
+status code.
+
+## A view function is a normal Python function
+
+Inside a view function you can use everything you've learned: variables, lists, loops,
+f-strings. You can also return HTML, because the browser will show it as a page:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+todays_menu = ["Fried rice", "Chicken soto", "Iced orange"]
+
+@app.route("/menu")
+def menu():
+    items = ", ".join(todays_menu)
+    return f"<h1>Today's menu</h1><p>{items}</p>"
+
+client = app.test_client()
+response = client.get("/menu")
+print(response.status_code)
+print(response.content_type)
+print(response.get_data(as_text=True))`} />
+
+`response.content_type` is `text/html`: Flask tells the browser the content is HTML. Writing
+long HTML inside a string gets messy, though. In the next module you'll learn **templates** to
+fix that.
+
+## Exercise
+
+<Exercise
+  type="guided"
+  title="The warung's website from scratch"
+  steps={[
+    "Import Flask and create `app`: `from flask import Flask`, then `app = Flask(__name__)`.",
+    "Make a `/` route with a view function `home` that returns `Welcome to Bu Ani's warung!`.",
+    "Make a `/contact` route with a view function `contact` that returns `WA: 0812-3456-7890`.",
+    "Create a test client: `client = app.test_client()`.",
+    "For each path in `[\"/\", \"/contact\", \"/promo\"]`, send `client.get(path)` and print the status code. If the status is 200, also print the content with `get_data(as_text=True)`.",
+  ]}
+  tests={[
+    { output: `200
+Welcome to Bu Ani's warung!
+200
+WA: 0812-3456-7890
+404` },
+  ]}
+  hints={[
+    "Each route is three lines: `@app.route(\"/contact\")`, then `def contact():`, then `return \"WA: 0812-3456-7890\"`.",
+    "The loop: `for path in [\"/\", \"/contact\", \"/promo\"]:` and inside it `response = client.get(path)`.",
+    "Print two things: `print(response.status_code)` and `print(response.get_data(as_text=True))`. Flask's 404 page is a long piece of HTML, so only print the content when the status is 200: `if response.status_code == 200:`.",
+  ]}
+  solution={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Welcome to Bu Ani's warung!"
+
+@app.route("/contact")
+def contact():
+    return "WA: 0812-3456-7890"
+
+client = app.test_client()
+for path in ["/", "/contact", "/promo"]:
+    response = client.get(path)
+    print(response.status_code)
+    if response.status_code == 200:
+        print(response.get_data(as_text=True))`}
+  reflect="You didn't write any code for /promo, yet Flask still answered 404. What do you think Flask does every time it receives a request?"
+>
+
+Write, from scratch, a small website for Bu Ani's warung with two pages:
+
+- `/` holds `Welcome to Bu Ani's warung!`
+- `/contact` holds `WA: 0812-3456-7890`
+
+Then test it with the test client: send requests to `/`, `/contact` and `/promo` (which
+doesn't exist). For each request, print the status code; if the status is 200, also print the
+content on the next line. The output must be exactly:
+
+```
+200
+Welcome to Bu Ani's warung!
+200
+WA: 0812-3456-7890
+404
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does @app.route(\"/menu\") above a function mean?",
+      options: [
+        "The function runs right away when the program starts",
+        "The function runs every time a request for the path /menu comes in",
+        "The function renames the path to /menu",
+      ],
+      answer: 1,
+      explanation: "A route links a path to a view function. Flask calls the function when a request for that path arrives.",
+    },
+    {
+      question: "What is the status code of client.get(\"/promo\") if there's no route for /promo?",
+      code: `from flask import Flask
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Hello"
+
+client = app.test_client()
+print(client.get("/promo").status_code)`,
+      options: ["200", "404", "500"],
+      answer: 1,
+      explanation: "Flask automatically answers 404 Not Found for a path that has no route.",
+    },
+    {
+      question: "Why does the playground use app.test_client() instead of flask --app app run?",
+      options: [
+        "Because the playground has no server and no second browser; the test client sends requests straight to the app",
+        "Because flask --app app run only works on Windows",
+        "Because the test client is faster than a browser on your computer",
+      ],
+      answer: 0,
+      explanation: "The test client pretends to be a browser. On your own computer you run flask --app app run --debug and open a browser.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `app = Flask(__name__)` creates the app; `@app.route("/path")` links a path to a **view
+  function**, and its `return` value becomes the response body.
+- On your computer: make a folder, `python -m venv .venv`, activate it (`.venv\Scripts\activate`
+  on Windows, `source .venv/bin/activate` on macOS/Linux), `pip install flask`, write `app.py`,
+  then `flask --app app run --debug` and open `http://127.0.0.1:5000`. Ctrl+C stops the server.
+- Debug mode restarts the server automatically and shows errors, but never use it on a real
+  website.
+- In the playground: `client = app.test_client()`, `response = client.get("/")`, then print
+  `response.status_code` and `response.get_data(as_text=True)`.
+- A path with no route automatically gets `404`.

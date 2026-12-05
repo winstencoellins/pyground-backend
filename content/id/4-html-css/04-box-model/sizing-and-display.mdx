@@ -1,0 +1,371 @@
+---
+title: Ukuran dan Display
+slug: sizing-and-display
+stage: 4
+module: Box Model
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Atur lebar dan tinggi kotak, kenali block, inline, dan inline-block, lalu ketengahkan halaman dengan margin auto.
+---
+
+# Ukuran dan Display
+
+Di pelajaran sebelumnya kamu mengatur jarak di sekitar kotak. Sekarang kita atur **ukuran**
+kotaknya sendiri, dan cara kotak-kotak itu **berbaris**: bertumpuk ke bawah atau berjajar ke
+samping.
+
+## width, max-width, dan height
+
+| Properti | Contoh | Artinya |
+| --- | --- | --- |
+| `width` | `300px`, `50%` | Lebar kotak |
+| `max-width` | `600px` | Lebar paling besar; boleh lebih kecil kalau layarnya sempit |
+| `height` | `100px` | Tinggi kotak |
+
+Nilai `%` dihitung dari lebar kotak **induknya**. `width: 50%` di dalam `<body>` berarti
+setengah lebar halaman.
+
+<Callout type="tip">
+  Untuk lebar halaman, lebih baik pakai `max-width` daripada `width`. Dengan `width: 600px`,
+  layar HP yang hanya 375px harus digeser ke samping. Dengan `max-width: 600px`, kotaknya
+  selebar 600px di laptop dan otomatis menyempit di HP.
+</Callout>
+
+Biasanya `height` tidak perlu diatur: kotak otomatis setinggi isinya. Kalau tingginya kamu
+kunci dan isinya bertambah, teksnya bisa meluber keluar kotak.
+
+## Block, inline, dan inline-block
+
+Setiap elemen punya nilai `display` bawaan yang menentukan cara ia berbaris:
+
+| `display` | Contoh elemen | Perilaku |
+| --- | --- | --- |
+| `block` | `<div>`, `<p>`, `<h1>`, `<ul>` | Mulai di baris baru, melebar sepenuh induknya |
+| `inline` | `<a>`, `<span>`, `<strong>` | Mengalir di dalam baris teks; `width`, `height`, dan margin atas-bawah diabaikan |
+| `inline-block` | (kamu yang mengatur) | Berjajar seperti inline, tapi ukurannya bisa diatur seperti block |
+
+Nilai `display` bisa kamu ubah dengan CSS. Perhatikan menu navigasi ini:
+
+<PageTrace
+  caption="display menentukan apakah kotak bertumpuk ke bawah atau berjajar ke samping."
+  steps={[
+    {
+      say: "Tiga tautan <a> adalah inline: berjajar seperti kata dalam kalimat. Padding-nya ada, tapi width diabaikan.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <nav>
+      <a href="#">Menu</a>
+      <a href="#">Lokasi</a>
+      <a href="#">Kontak</a>
+    </nav>
+  </body>
+</html>`,
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+}`,
+    },
+    {
+      say: "display: block membuat setiap tautan menempati satu baris penuh dan bertumpuk ke bawah.",
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+  display: block;
+}`,
+    },
+    {
+      say: "display: inline-block: berjajar lagi ke samping, tapi kini width: 100px berlaku. Ketiganya sama lebar.",
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+  display: inline-block;
+}`,
+    },
+    {
+      say: "text-align: center merapikan teks di dalam setiap kotak. Jadilah menu navigasi sederhana.",
+      css: `nav a {
+  background-color: teal;
+  color: white;
+  padding: 8px;
+  width: 100px;
+  display: inline-block;
+  text-align: center;
+}`,
+    },
+  ]}
+/>
+
+## Menengahkan dengan margin: 0 auto
+
+Halaman yang enak dibaca biasanya tidak selebar layar laptop, tapi berupa kolom di tengah.
+Caranya: beri kotak `max-width`, lalu `margin: 0 auto;`. Artinya margin atas-bawah `0`, dan
+margin kiri-kanan `auto`: browser membagi sisa ruang sama rata ke kiri dan kanan.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="wadah">
+      <h1>Warung Bu Sari</h1>
+      <p>Nasi goreng paling enak se-kampung, dimasak dengan bumbu rahasia keluarga sejak 1998.</p>
+    </main>
+  </body>
+</html>`} css={`body {
+  background-color: #e5e7eb;
+}
+
+.wadah {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 16px;
+  background-color: white;
+}`} />
+
+<Callout type="warning">
+  `margin: 0 auto` hanya menengahkan kotak **block** yang lebarnya lebih kecil dari induknya.
+  Tanpa `width` atau `max-width`, kotak block sudah selebar induknya, jadi tidak ada sisa ruang
+  untuk dibagi. Untuk menengahkan **teks** di dalam kotak, pakai `text-align: center`.
+</Callout>
+
+## Menyembunyikan dengan display: none
+
+`display: none;` menghilangkan elemen dari tampilan sepenuhnya, seolah tidak ada. Elemennya
+masih ada di HTML, hanya tidak digambar. Ini berguna misalnya untuk menyembunyikan menu yang
+sedang habis.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Nasi goreng</p>
+    <p class="habis">Rendang (habis)</p>
+    <p>Mi goreng</p>
+  </body>
+</html>`} css={`.habis {
+  display: none;
+}`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Halaman warung di tengah"
+  steps={[
+    "Di aturan `.wadah`, tambahkan `max-width: 500px;` dan `margin: 0 auto;`.",
+    "Buat aturan `nav a` dengan `display: inline-block;` dan `width: 90px;`.",
+    "Buat aturan `.habis` dengan `display: none;`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="wadah">
+      <nav>
+        <a href="#">Menu</a>
+        <a href="#">Lokasi</a>
+      </nav>
+      <h1>Warung Bu Sari</h1>
+      <p>Nasi goreng</p>
+      <p class="habis">Rendang</p>
+      <p>Es teh</p>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.wadah {
+  background-color: white;
+  padding: 16px;
+}
+` }}
+  checks={[
+    { name: "`.wadah` punya `max-width: 500px`", selector: ".wadah", style: { "max-width": "500px" } },
+    { name: "Tautan di `nav` selebar `90px` (butuh `display: inline-block`, karena `<a>` inline mengabaikan `width`)", selector: "nav a", style: { width: "90px" } },
+    { name: "`.habis` disembunyikan dengan `display: none`", selector: ".habis", style: { display: "none" } },
+    { name: "Paragraf lain tetap tampil", selector: "p:not(.habis)", count: 2, style: { display: "block" } },
+  ]}
+  hints={[
+    "`max-width` dan `margin` ditulis di dalam aturan `.wadah` yang sudah ada.",
+    "Tanpa `display: inline-block`, `width` pada `<a>` diabaikan karena `<a>` adalah inline.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="wadah">
+      <nav>
+        <a href="#">Menu</a>
+        <a href="#">Lokasi</a>
+      </nav>
+      <h1>Warung Bu Sari</h1>
+      <p>Nasi goreng</p>
+      <p class="habis">Rendang</p>
+      <p>Es teh</p>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.wadah {
+  background-color: white;
+  padding: 16px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+nav a {
+  display: inline-block;
+  width: 90px;
+}
+
+.habis {
+  display: none;
+}` }}
+  reflect="Coba hapus `max-width` tapi biarkan `margin: 0 auto`. Kenapa halamannya tidak lagi di tengah?"
+>
+
+Rapikan halaman warung: isinya jadi kolom di tengah, tautan navigasi sama lebar, dan rendang
+yang sedang habis disembunyikan.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Etalase toko kue"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>Etalase Hari Ini</h1>
+      <span class="kue">Bolu pandan</span>
+      <span class="kue">Lapis legit</span>
+      <span class="kue kosong">Klepon</span>
+      <span class="kue">Kue lumpur</span>
+    </main>
+  </body>
+</html>`}
+  files={{ "style.css": `.kue {
+  background-color: #fce7f3;
+  padding: 12px;
+  margin: 4px;
+}
+` }}
+  checks={[
+    { name: "`<main>` selebar paling besar `640px`", selector: "main", style: { "max-width": "640px" } },
+    { name: "`.kue` selebar `120px` (butuh `display: inline-block`)", selector: ".kue", style: { width: "120px" } },
+    { name: "`.kue` setinggi `60px`", selector: ".kue", style: { height: "60px" } },
+    { name: "Kue `.kosong` tidak tampil", selector: ".kosong", style: { display: "none" } },
+  ]}
+  hints={[
+    "`<span>` adalah inline, jadi `width` dan `height` belum berlaku. Ubah dulu `display`-nya.",
+    "Kue yang kosong punya dua class: `kue` dan `kosong`. Aturan `.kosong` ditulis setelah `.kue` supaya menang.",
+    "Untuk `<main>`, pakai `max-width` lalu `margin: 0 auto` supaya di tengah.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>Etalase Hari Ini</h1>
+      <span class="kue">Bolu pandan</span>
+      <span class="kue">Lapis legit</span>
+      <span class="kue kosong">Klepon</span>
+      <span class="kue">Kue lumpur</span>
+    </main>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `main {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.kue {
+  background-color: #fce7f3;
+  padding: 12px;
+  margin: 4px;
+  display: inline-block;
+  width: 120px;
+  height: 60px;
+}
+
+.kosong {
+  display: none;
+}` }}
+  reflect="`.kue` dan `.kosong` sama-sama mengatur `display` untuk Klepon. Kenapa urutan aturannya di `style.css` penting di sini?"
+>
+
+Toko Kue Mawar memajang kue-kuenya seperti etalase. Di `style.css`:
+
+- `<main>` selebar paling besar `640px` dan berada di tengah halaman.
+- Setiap `.kue` berjajar ke samping dengan ukuran `120px` x `60px`.
+- Kue yang sedang kosong (class `kosong`) tidak tampil.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kamu memberi <span> aturan width: 200px, tapi lebarnya tidak berubah. Kenapa?",
+      options: ["200px terlalu besar", "<span> adalah inline, jadi width diabaikan", "width harus ditulis dalam %"],
+      answer: 1,
+      explanation: "Elemen inline mengabaikan width dan height. Ubah ke display: inline-block atau block.",
+    },
+    {
+      question: "Apa yang dibutuhkan supaya margin: 0 auto menengahkan sebuah <div>?",
+      options: ["text-align: center", "Lebar yang lebih kecil dari induknya, misalnya max-width", "display: inline"],
+      answer: 1,
+      explanation: "auto membagi sisa ruang ke kiri dan kanan. Tanpa lebar yang lebih kecil, tidak ada sisa ruang.",
+    },
+    {
+      question: "Kenapa max-width: 600px lebih ramah HP daripada width: 600px?",
+      options: ["max-width membuat kotak menyempit di layar yang lebih kecil", "max-width lebih cepat dimuat", "Tidak ada bedanya"],
+      answer: 0,
+      explanation: "width memaksa 600px walaupun layarnya hanya 375px. max-width hanya membatasi lebar paling besar.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `width`, `height`, dan `max-width` mengatur ukuran kotak; `%` dihitung dari induknya.
+- Pakai `max-width` untuk lebar halaman supaya tetap pas di HP.
+- `block` bertumpuk dan selebar induk, `inline` mengalir di dalam teks, `inline-block` berjajar tapi bisa diatur ukurannya.
+- `max-width` + `margin: 0 auto` menengahkan kotak block.
+- `display: none` menyembunyikan elemen sepenuhnya.

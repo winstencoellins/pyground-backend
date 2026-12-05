@@ -1,0 +1,402 @@
+---
+title: Formulir yang Aksesibel
+slug: accessible-forms
+stage: 5
+module: Aksesibilitas
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Buat formulir yang jelas bagi semua orang dengan label, fieldset dan legend, tipe input yang tepat, autocomplete, dan pesan error yang terhubung.
+---
+
+# Formulir yang Aksesibel
+
+Formulir adalah tempat orang benar-benar *melakukan* sesuatu: memesan, mendaftar, membayar. Kalau
+formulirnya membingungkan, orang menyerah. Kabar baiknya, hampir semua yang dibutuhkan sudah ada di
+HTML. Kamu tinggal memakainya dengan benar.
+
+## Setiap isian butuh label
+
+Di Tahap 4 kamu sudah memakai `<label for="...">`. Ada dua cara menghubungkan label dengan isiannya:
+
+```html
+<!-- 1. for dan id yang sama -->
+<label for="nama">Nama</label>
+<input type="text" id="nama" name="nama">
+
+<!-- 2. label membungkus isiannya -->
+<label>
+  Nama
+  <input type="text" name="nama">
+</label>
+```
+
+Keduanya membuat screen reader membacakan "Nama, isian teks" saat isian difokus, dan mengklik
+tulisan labelnya ikut memfokuskan isian. Itu juga membantu Mbah Karti yang tangannya gemetar:
+daerah yang bisa diklik jadi lebih luas.
+
+## Placeholder bukan label
+
+Formulir modern sering hanya memakai `placeholder`, tulisan abu-abu di dalam kotak:
+
+```html
+<input type="text" placeholder="Nama lengkap">
+```
+
+Masalahnya:
+
+- Tulisannya **hilang begitu orang mulai mengetik**. Dina, yang sulit berkonsentrasi, lupa kotak
+  ini untuk apa.
+- Warnanya biasanya abu-abu muda, **sulit dibaca** Bu Ani.
+- Tidak semua screen reader membacakannya sebagai nama isian.
+
+Pakai `<label>` yang selalu terlihat. Placeholder boleh tetap ada sebagai **contoh**, misalnya
+`placeholder="nama@contoh.com"`.
+
+## Tipe input dan `autocomplete`
+
+| Atribut | Gunanya |
+| --- | --- |
+| `type="email"` | Keyboard HP menampilkan tombol `@`, dan browser mengecek formatnya |
+| `type="tel"` | Keyboard HP menampilkan angka |
+| `required` | Browser menolak mengirim kalau masih kosong, dan screen reader menyebut "wajib diisi" |
+| `autocomplete="name"`, `"email"`, `"tel"` | Browser bisa mengisi otomatis dari data yang tersimpan |
+
+`autocomplete` terdengar sepele, tapi bagi orang dengan gangguan gerak atau ingatan, tidak perlu
+mengetik ulang nama dan nomor HP itu sangat membantu. WCAG meminta isian data pribadi bisa
+dikenali tujuannya, dan `autocomplete` adalah caranya.
+
+## Kelompok pilihan: `fieldset` dan `legend`
+
+Tiga tombol radio `S`, `M`, `L` tidak berarti apa-apa tanpa pertanyaannya. Bungkus mereka dengan
+`<fieldset>`, dan tulis pertanyaannya di `<legend>`:
+
+```html
+<fieldset>
+  <legend>Ukuran kaos</legend>
+  <label><input type="radio" name="ukuran" value="S"> S</label>
+  <label><input type="radio" name="ukuran" value="M"> M</label>
+  <label><input type="radio" name="ukuran" value="L"> L</label>
+</fieldset>
+```
+
+Screen reader kini membacakan kira-kira "Ukuran kaos, grup. S, tombol radio, 1 dari 3". Ingat, semua radio
+dalam satu grup punya `name` yang sama: itu yang membuat hanya satu yang bisa dipilih.
+
+## Pesan error yang terhubung
+
+Teks merah di bawah isian terlihat jelas bagi mata. Screen reader tidak tahu teks itu milik isian
+mana. Hubungkan keduanya:
+
+```html
+<label for="email">Email</label>
+<input type="email" id="email" name="email" aria-invalid="true" aria-describedby="email-error">
+<p id="email-error">Email belum diisi. Contoh: nama@contoh.com</p>
+```
+
+- `aria-describedby="email-error"` menunjuk `id` pesannya. Saat isian difokus, screen reader
+  membacakan label **dan** pesan itu.
+- `aria-invalid="true"` memberi tahu bahwa isinya salah.
+
+Pesan yang baik bilang **cara memperbaikinya**, bukan sekadar "Input tidak valid". Atribut `aria-`
+lain kita bahas di pelajaran berikutnya.
+
+Perhatikan formulir pendaftaran ini diperbaiki langkah demi langkah:
+
+<PageTrace
+  caption="Label yang terlihat, tipe dan autocomplete yang tepat, lalu pesan error yang terhubung ke isiannya."
+  steps={[
+    {
+      say: "Hanya placeholder. Begitu orang mengetik, petunjuknya hilang, dan screen reader mungkin hanya mendengar 'isian teks'.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Kelas Masak</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <input type="text" name="nama" placeholder="Nama" class="block w-full border border-gray-500 rounded-lg p-2">
+      <input type="text" name="email" placeholder="Email" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Daftar</button>
+    </form>
+  </body>
+</html>`,
+    },
+    {
+      say: "Setiap isian kini punya <label> yang selalu terlihat dan terhubung lewat for dan id.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Kelas Masak</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <label for="nama" class="block font-semibold">Nama</label>
+      <input type="text" id="nama" name="nama" class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="text" id="email" name="email" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Daftar</button>
+    </form>
+  </body>
+</html>`,
+    },
+    {
+      say: "type=\"email\", required, dan autocomplete. Placeholder kembali, tapi kini hanya sebagai contoh.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Kelas Masak</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <label for="nama" class="block font-semibold">Nama</label>
+      <input type="text" id="nama" name="nama" autocomplete="name" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required placeholder="nama@contoh.com" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Daftar</button>
+    </form>
+  </body>
+</html>`,
+    },
+    {
+      say: "Email belum diisi. Pesan error punya id, dan isiannya menunjuk ke sana dengan aria-describedby. aria-invalid menandai isiannya salah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Kelas Masak</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-3">
+      <label for="nama" class="block font-semibold">Nama</label>
+      <input type="text" id="nama" name="nama" autocomplete="name" required value="Rina" class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required placeholder="nama@contoh.com" aria-invalid="true" aria-describedby="email-error" class="block w-full border-2 border-red-700 rounded-lg p-2">
+      <p id="email-error" class="text-red-700">Email belum diisi. Contoh: nama@contoh.com</p>
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Daftar</button>
+    </form>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Coba di editor ini. Klik tulisan `Nomor WhatsApp`: isiannya ikut terfokus. Lalu klik tulisan `S`,
+`M`, atau `L`: radionya ikut terpilih karena dibungkus `<label>`.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan Kaos</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form class="max-w-sm space-y-4">
+      <div>
+        <label for="wa" class="block font-semibold">Nomor WhatsApp</label>
+        <input type="tel" id="wa" name="wa" autocomplete="tel" placeholder="0812..." class="block w-full border border-gray-500 rounded-lg p-2">
+      </div>
+      <fieldset class="border border-gray-500 rounded-lg p-3">
+        <legend class="font-semibold px-1">Ukuran kaos</legend>
+        <label class="mr-4"><input type="radio" name="ukuran" value="S"> S</label>
+        <label class="mr-4"><input type="radio" name="ukuran" value="M"> M</label>
+        <label><input type="radio" name="ukuran" value="L"> L</label>
+      </fieldset>
+      <button class="bg-teal-700 text-white px-4 py-2 rounded-lg">Pesan</button>
+    </form>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Tandai isian wajib dengan teks, bukan hanya warna atau tanda bintang tanpa penjelasan. Misalnya
+  `<label for="nama">Nama (wajib)</label>`, atau jelaskan di atas formulir bahwa tanda `*` berarti
+  wajib diisi.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Formulir pendaftaran kelas masak"
+  steps={[
+    "Di atas isian nama, tambahkan `<label for=\"nama\">Nama</label>`. Lakukan hal yang sama untuk `email` (`Email`) dan `wa` (`Nomor WhatsApp`).",
+    "Ubah isian email menjadi `type=\"email\"` dan isian WhatsApp menjadi `type=\"tel\"`.",
+    "Beri ketiga isian `autocomplete` yang sesuai: `name`, `email`, dan `tel`.",
+    "Beri isian nama dan email atribut `required`, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kelas Masak Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Daftar Kelas Masak</h1>
+    <form action="/daftar" method="post" class="max-w-sm space-y-3">
+      <input type="text" id="nama" name="nama" placeholder="Nama" class="block w-full border border-gray-500 rounded-lg p-2">
+      <input type="text" id="email" name="email" placeholder="Email" class="block w-full border border-gray-500 rounded-lg p-2">
+      <input type="text" id="wa" name="wa" placeholder="Nomor WhatsApp" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Daftar</button>
+    </form>
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada `<label for=\"nama\">`", selector: "label[for=\"nama\"]", count: 1 },
+    { name: "Ada `<label for=\"email\">`", selector: "label[for=\"email\"]", count: 1 },
+    { name: "Ada `<label for=\"wa\">`", selector: "label[for=\"wa\"]", count: 1 },
+    { name: "Isian nama wajib diisi dan punya `autocomplete=\"name\"`", selector: "input#nama[required]", attr: { autocomplete: "name" } },
+    { name: "Isian email bertipe `email`, wajib diisi, dan punya `autocomplete=\"email\"`", selector: "input#email[required]", attr: { type: "email", autocomplete: "email" } },
+    { name: "Isian WhatsApp bertipe `tel` dan punya `autocomplete=\"tel\"`", selector: "input#wa", attr: { type: "tel", autocomplete: "tel" } },
+  ]}
+  hints={[
+    "`for` di label harus sama persis dengan `id` isiannya: `for=\"wa\"` untuk `id=\"wa\"`.",
+    "`required` tidak butuh nilai. Cukup tulis kata itu di dalam tag: `<input ... required>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kelas Masak Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Daftar Kelas Masak</h1>
+    <form action="/daftar" method="post" class="max-w-sm space-y-3">
+      <label for="nama" class="block font-semibold">Nama</label>
+      <input type="text" id="nama" name="nama" autocomplete="name" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required placeholder="nama@contoh.com" class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="wa" class="block font-semibold">Nomor WhatsApp</label>
+      <input type="tel" id="wa" name="wa" autocomplete="tel" class="block w-full border border-gray-500 rounded-lg p-2">
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Daftar</button>
+    </form>
+  </body>
+</html>`}
+  reflect="Isi formulirmu di pratinjau, lalu kosongkan isian nama dan klik Daftar. Apa yang dilakukan browser, padahal kamu tidak menulis satu baris JavaScript pun?"
+>
+
+Formulir kelas masak Bu Sari hanya memakai placeholder. Beri setiap isian label yang terlihat,
+tipe yang tepat, dan bantu browser mengisinya otomatis.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pesan kaos lomba lari"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Lomba Lari 5K</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form action="/kaos" method="post" class="max-w-sm space-y-4">
+      <div>
+        <p class="font-semibold">Ukuran kaos</p>
+        <input type="radio" name="ukuran" value="S"> S
+        <input type="radio" name="ukuran" value="M"> M
+        <input type="radio" name="ukuran" value="L"> L
+      </div>
+      <div>
+        <label for="email" class="block font-semibold">Email</label>
+        <input type="email" id="email" name="email" required class="block w-full border-2 border-red-700 rounded-lg p-2">
+        <p class="text-red-700">Email belum diisi. Contoh: nama@contoh.com</p>
+      </div>
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Pesan</button>
+    </form>
+  </body>
+</html>`}
+  checks={[
+    { name: "Ketiga radio `ukuran` ada di dalam `<fieldset>`", selector: "fieldset input[type=\"radio\"][name=\"ukuran\"]", count: 3 },
+    { name: "`<fieldset>` punya `<legend>` berisi `Ukuran kaos`", selector: "fieldset legend", text: "Ukuran kaos" },
+    { name: "Setiap radio punya `<label>` sendiri", selector: "fieldset label", count: 3 },
+    { name: "Pesan error punya `id=\"email-error\"`", selector: "p#email-error", text: "Email belum diisi. Contoh: nama@contoh.com" },
+    { name: "Isian email menunjuk pesan error dengan `aria-describedby`", selector: "input#email", attr: { "aria-describedby": "email-error" } },
+    { name: "Isian email punya `aria-invalid=\"true\"`", selector: "input#email", attr: { "aria-invalid": "true" } },
+  ]}
+  hints={[
+    "Ganti `<div>` pembungkus radio dengan `<fieldset>`, dan `<p>` pertanyaannya dengan `<legend>`.",
+    "Cara termudah memberi label radio: bungkus radio dan hurufnya, `<label><input type=\"radio\" ...> S</label>`.",
+    "`aria-describedby` berisi `id` pesannya tanpa tanda `#`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Lomba Lari 5K</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <form action="/kaos" method="post" class="max-w-sm space-y-4">
+      <fieldset>
+        <legend class="font-semibold">Ukuran kaos</legend>
+        <label class="mr-4"><input type="radio" name="ukuran" value="S"> S</label>
+        <label class="mr-4"><input type="radio" name="ukuran" value="M"> M</label>
+        <label><input type="radio" name="ukuran" value="L"> L</label>
+      </fieldset>
+      <div>
+        <label for="email" class="block font-semibold">Email</label>
+        <input type="email" id="email" name="email" required aria-invalid="true" aria-describedby="email-error" class="block w-full border-2 border-red-700 rounded-lg p-2">
+        <p id="email-error" class="text-red-700">Email belum diisi. Contoh: nama@contoh.com</p>
+      </div>
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Pesan</button>
+    </form>
+  </body>
+</html>`}
+  reflect="Pesan error ini berwarna merah. Seandainya teksnya dihapus dan hanya garis merah yang tersisa, siapa yang tidak akan tahu ada masalah?"
+>
+
+Formulir kaos lomba lari terlihat lengkap, tapi screen reader kebingungan. Perbaiki:
+
+- Kelompokkan ketiga radio ukuran dengan `<fieldset>`, dengan pertanyaan `Ukuran kaos` sebagai
+  `<legend>`.
+- Setiap radio butuh `<label>`, supaya mengklik hurufnya ikut memilih radionya.
+- Hubungkan pesan error dengan isian email: beri pesannya `id="email-error"`, lalu tandai isian
+  email dengan `aria-describedby` dan `aria-invalid="true"`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kenapa placeholder tidak bisa menggantikan label?",
+      options: ["Placeholder tidak bisa diberi warna", "Placeholder hilang saat orang mengetik dan sering sulit dibaca", "Placeholder tidak dikirim ke server"],
+      answer: 1,
+      explanation: "Begitu ada isinya, placeholder hilang, jadi orang lupa kotak itu untuk apa. Warnanya juga biasanya abu-abu muda yang kontrasnya rendah.",
+    },
+    {
+      question: "Tiga radio untuk metode bayar (Tunai, Transfer, QRIS). Di mana pertanyaan 'Metode bayar' sebaiknya ditulis?",
+      options: ["Di <legend> di dalam <fieldset> yang membungkus ketiganya", "Di placeholder setiap radio", "Di <p> sebelum radio pertama"],
+      answer: 0,
+      explanation: "fieldset mengelompokkan pilihan, dan legend menjadi nama grupnya. Screen reader membacakan legend saat masuk ke grup itu.",
+    },
+    {
+      question: "Apa gunanya aria-describedby=\"sandi-hint\" di sebuah isian?",
+      options: ["Mengganti label isian itu", "Screen reader ikut membacakan teks dari elemen dengan id sandi-hint saat isian difokus", "Membuat isian wajib diisi"],
+      answer: 1,
+      explanation: "aria-describedby menambahkan keterangan, misalnya petunjuk atau pesan error. Labelnya tetap dari <label>.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Setiap isian butuh `<label>`: pakai `for` + `id` yang sama, atau bungkus isiannya dengan label.
+- Placeholder bukan label. Ia boleh dipakai sebagai contoh isi.
+- Pakai `type="email"` dan `type="tel"`, `required` untuk isian wajib, dan `autocomplete`
+  (`name`, `email`, `tel`) supaya browser bisa mengisi otomatis.
+- Kelompok radio atau kotak centang dibungkus `<fieldset>` dengan pertanyaannya di `<legend>`.
+- Pesan error diberi `id`, lalu isiannya ditandai `aria-describedby="id-itu"` dan
+  `aria-invalid="true"`. Tulis cara memperbaikinya, jangan hanya mewarnainya merah.

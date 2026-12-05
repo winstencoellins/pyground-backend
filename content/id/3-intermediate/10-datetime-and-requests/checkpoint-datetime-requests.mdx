@@ -1,0 +1,158 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-datetime-requests
+stage: 3
+module: "datetime dan requests"
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang datetime dan requests."
+---
+
+# Uji Kemampuan: datetime dan requests
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Denda perpustakaan"
+  tests={[
+    { input: ["01/09/2026", "20/09/2026"], output: "Jatuh tempo: Selasa, 15 September 2026\nTerlambat 5 hari, denda Rp5,000" },
+    { input: ["01/09/2026", "15/09/2026"], output: "Jatuh tempo: Selasa, 15 September 2026\nTidak ada denda" },
+    { input: ["25/12/2026", "10/01/2027"], output: "Jatuh tempo: Jumat, 8 Januari 2027\nTerlambat 2 hari, denda Rp2,000" },
+    { input: ["1-9-2026", "20/09/2026"], output: "Format tanggal salah" },
+  ]}
+  solution={`from datetime import datetime, timedelta
+
+HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+         "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+try:
+    pinjam = datetime.strptime(input("Tanggal pinjam: "), "%d/%m/%Y")
+    kembali = datetime.strptime(input("Tanggal kembali: "), "%d/%m/%Y")
+except ValueError:
+    print("Format tanggal salah")
+else:
+    tempo = pinjam + timedelta(days=14)
+    print(f"Jatuh tempo: {HARI[tempo.weekday()]}, {tempo.day} {BULAN[tempo.month - 1]} {tempo.year}")
+    telat = (kembali - tempo).days
+    if telat > 0:
+        print(f"Terlambat {telat} hari, denda Rp{telat * 1000:,}")
+    else:
+        print("Tidak ada denda")`}
+  reflect={"Di tes terakhir, tanggal kembali tidak pernah diminta karena tanggal pinjamnya sudah salah. Apakah itu yang diharapkan pengguna? Bagaimana kalau kamu ingin meminta ulang sampai formatnya benar?"}
+>
+
+Perpustakaan sekolah meminjamkan buku selama 14 hari. Lewat dari itu, dendanya `Rp1,000` per hari.
+
+Program meminta tanggal pinjam dan tanggal kembali, dengan format `hari/bulan/tahun` seperti `01/09/2026`. Cetak:
+
+```
+Jatuh tempo: Selasa, 15 September 2026
+Terlambat 5 hari, denda Rp5,000
+```
+
+Nama hari dan bulan dalam bahasa Indonesia. Kalau buku dikembalikan tepat waktu atau lebih cepat, baris kedua menjadi `Tidak ada denda`. Kalau salah satu tanggal tidak sesuai format, cetak `Format tanggal salah` saja.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Kalkulator kurs"
+  files={{ "kurs.json": `{"diperbarui": "2026-09-05T08:30:00", "kurs": {"USD": 16000, "SGD": 12000, "MYR": 3500}}` }}
+  solutionFiles={{ "kurs.json": `{"diperbarui": "2026-09-05T08:30:00", "kurs": {"USD": 16000, "SGD": 12000, "MYR": 3500}}` }}
+  tests={[
+    { input: ["usd", "50"], output: "Kurs per 05/09/2026 08:30\n50 USD = Rp800,000" },
+    { input: [" MYR ", "120"], output: "Kurs per 05/09/2026 08:30\n120 MYR = Rp420,000" },
+    { input: ["JPY", "1000"], output: "Kurs per 05/09/2026 08:30\nMata uang JPY tidak tersedia" },
+  ]}
+  solution={`import json
+from datetime import datetime
+
+with open("kurs.json") as f:
+    data = json.loads(f.read())
+
+diperbarui = datetime.strptime(data["diperbarui"], "%Y-%m-%dT%H:%M:%S")
+print("Kurs per", diperbarui.strftime("%d/%m/%Y %H:%M"))
+
+kode = input("Mata uang: ").strip().upper()
+jumlah = int(input("Jumlah: "))
+
+kurs = data["kurs"]
+if kode in kurs:
+    print(f"{jumlah} {kode} = Rp{jumlah * kurs[kode]:,}")
+else:
+    print(f"Mata uang {kode} tidak tersedia")`}
+  reflect={"Di aplikasi sungguhan, isi `kurs.json` datang dari `requests.get(...).json()`. Kenapa penting menampilkan kapan kurs itu diperbarui?"}
+>
+
+Kita pura-pura body response dari API kurs sudah disimpan di `kurs.json` (lihat tab-nya). Waktu `diperbarui` ditulis dengan format `2026-09-05T08:30:00`.
+
+Program membaca file itu, lalu meminta kode mata uang (huruf besar kecilnya bisa acak, mungkin ada spasi) dan jumlahnya. Cetak:
+
+```
+Kurs per 05/09/2026 08:30
+50 USD = Rp800,000
+```
+
+Kalau kodenya tidak ada di kurs, baris kedua menjadi `Mata uang JPY tidak tersedia`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pengingat tagihan"
+  tests={[
+    { input: ["15/11/2026", "200", '[{"nama": "Kos", "jatuh_tempo": "2026-11-20"}, {"nama": "Listrik", "jatuh_tempo": "2026-11-15"}, {"nama": "Internet", "jatuh_tempo": "2026-11-13"}]'], output: "Internet: terlambat 2 hari\nListrik: hari ini\nKos: 5 hari lagi" },
+    { input: ["15/11/2026", "500", "Internal Server Error"], output: "Gagal: status 500" },
+    { input: ["15/11/2026", "200", "<html>Maintenance</html>"], output: "Response bukan JSON yang valid" },
+    { input: ["28/12/2026", "200", '[{"nama": "SPP", "jatuh_tempo": "2027-01-10"}]'], output: "SPP: 13 hari lagi" },
+  ]}
+  solution={`import json
+from datetime import datetime
+
+hari_ini = datetime.strptime(input("Hari ini: "), "%d/%m/%Y")
+status_code = int(input("Status code: "))
+body = input("Body: ")
+
+if status_code != 200:
+    print("Gagal: status", status_code)
+else:
+    try:
+        tagihan = json.loads(body)
+    except json.JSONDecodeError:
+        print("Response bukan JSON yang valid")
+    else:
+        daftar = []
+        for t in tagihan:
+            tempo = datetime.strptime(t["jatuh_tempo"], "%Y-%m-%d")
+            daftar.append((tempo, t["nama"]))
+        for tempo, nama in sorted(daftar):
+            sisa = (tempo - hari_ini).days
+            if sisa > 0:
+                print(f"{nama}: {sisa} hari lagi")
+            elif sisa == 0:
+                print(f"{nama}: hari ini")
+            else:
+                print(f"{nama}: terlambat {-sisa} hari")`}
+  reflect={"Tanggal di JSON ditulis `tahun-bulan-hari`. Kenapa banyak API memakai format itu, dan bukan `hari/bulan/tahun` seperti yang biasa kita tulis?"}
+>
+
+Aplikasi pengingat mengambil daftar tagihan dari API. Kita pura-pura menerima response-nya: program meminta tanggal hari ini (`hari/bulan/tahun`), status code, lalu body (satu baris JSON), misalnya:
+
+```json
+[{"nama": "Kos", "jatuh_tempo": "2026-11-20"}, {"nama": "Listrik", "jatuh_tempo": "2026-11-15"}]
+```
+
+Urutkan tagihan dari jatuh tempo paling awal, lalu cetak satu baris untuk setiap tagihan: `Kos: 5 hari lagi`, `Listrik: hari ini`, atau `Internet: terlambat 2 hari`.
+
+Kalau status code-nya bukan `200`, cetak `Gagal: status 500` (dengan angka statusnya). Kalau body-nya bukan JSON yang valid, cetak `Response bukan JSON yang valid`.
+
+</Exercise>

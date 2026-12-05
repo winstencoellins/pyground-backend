@@ -58,6 +58,25 @@ acc.withdraw(25000)
 acc.deposit(10000)
 print("Citra's balance:", acc.balance)`} />
 
+<CodeTrace caption="Watch self.balance inside the method and acc.balance outside: they are the same attribute." code={`class BankAccount:
+    def __init__(self, balance=0):
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+acc = BankAccount()
+acc.deposit(100000)
+print("Balance:", acc.balance)`} steps={[
+  { line: 8, say: "BankAccount() creates a new object and runs __init__; no balance is passed, so the default 0 is used." },
+  { line: 3, say: "The starting balance is stored on the object being built.", vars: { "self.balance": "0" } },
+  { line: 8, say: "The finished object is stored in acc.", vars: { "self.balance": null, "acc.balance": "0" } },
+  { line: 9, say: "acc.deposit(100000) is the same as BankAccount.deposit(acc, 100000), so self holds acc." },
+  { line: 6, say: "The method changes the object's attribute, not a temporary variable, so the change sticks.", vars: { "acc.balance": "100000", amount: "100000", "self.balance": "100000" } },
+  { line: 9, say: "The method is done, but the new balance stays on acc.", vars: { "self.balance": null, "amount": null, "acc.balance": "100000" } },
+  { line: 10, say: "print reads the latest balance from the object.", out: "Balance: 100000" },
+]} />
+
 ## Returning values
 
 Like regular functions, methods can use `return`. That's handy when you need a result, not just
@@ -187,6 +206,128 @@ card = EMoneyCard("Dodi")
 card.top_up(20000)
 card.pay(5000)
 print("Remaining balance:", card.balance)`} />
+
+<Exercise
+  type="guided"
+  title="Fix the piggy bank"
+  steps={[
+    "Click Run and type `50000` then `20000`. The balance is Rp30000, even though the piggy bank already held Rp10000. `deposit()` replaces the balance instead of adding to it. Write `self.balance += amount`.",
+    "Run it again with `5000` then `25000`. The balance goes negative! In `withdraw()`, raise `ValueError(\"Not enough balance\")` when the amount is larger than the balance.",
+    "Also try `10000` then `20000`: taking out the whole balance must be allowed. Then click Check answer.",
+  ]}
+  starter={`class PiggyBank:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance = amount
+
+    def withdraw(self, amount):
+        self.balance -= amount
+
+piggy = PiggyBank("Ani", 10000)
+piggy.deposit(int(input("Deposit: ")))
+try:
+    piggy.withdraw(int(input("Withdraw: ")))
+except ValueError as e:
+    print("Failed:", e)
+
+print(f"{piggy.owner}'s balance: Rp{piggy.balance}")
+`}
+  tests={[
+    { input: ["50000", "20000"], output: "Ani's balance: Rp40000" },
+    { input: ["5000", "25000"], output: "Failed: Not enough balance\nAni's balance: Rp15000" },
+    { input: ["10000", "20000"], output: "Ani's balance: Rp0" },
+  ]}
+  hints={[
+    "`self.balance = amount` throws the old balance away. To add, use `+=`.",
+    "At the start of `withdraw()`: `if amount > self.balance:` then `raise ValueError(\"Not enough balance\")`.",
+  ]}
+  solution={`class PiggyBank:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            raise ValueError("Not enough balance")
+        self.balance -= amount
+
+piggy = PiggyBank("Ani", 10000)
+piggy.deposit(int(input("Deposit: ")))
+try:
+    piggy.withdraw(int(input("Withdraw: ")))
+except ValueError as e:
+    print("Failed:", e)
+
+print(f"{piggy.owner}'s balance: Rp{piggy.balance}")`}
+  reflect={"Why does the balance check live inside `withdraw()`, rather than in the part of the program that calls it?"}
+>
+
+Ani saves her pocket money in a digital piggy bank that already holds Rp10000. The program below
+deposits some money, then tries to take some out. But the balance is wrong, and it can go negative. Find the mistakes and fix
+them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Shopping with pocket money"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["50000", "15000 20000 30000"], output: "Bought Rp15000, Rp35000 left\nBought Rp20000, Rp15000 left\nCould not buy Rp30000: not enough money\nPocket money left: Rp15000" },
+    { input: ["20000", "25000 5000 15000"], output: "Could not buy Rp25000: not enough money\nBought Rp5000, Rp15000 left\nBought Rp15000, Rp0 left\nPocket money left: Rp0" },
+    { input: ["0", "1000"], output: "Could not buy Rp1000: not enough money\nPocket money left: Rp0" },
+  ]}
+  hints={[
+    "Write a `PocketMoney` class with a `balance` attribute and a `spend(self, price)` method.",
+    "`spend()` raises `ValueError` when the price is larger than the balance. If there's enough, subtract it and `return self.balance`.",
+    "Call `spend()` inside `try` for every price, so one failed purchase doesn't stop the others.",
+  ]}
+  solution={`class PocketMoney:
+    def __init__(self, balance):
+        self.balance = balance
+
+    def spend(self, price):
+        if price > self.balance:
+            raise ValueError("not enough money")
+        self.balance -= price
+        return self.balance
+
+wallet = PocketMoney(int(input("Pocket money: ")))
+
+for text in input("Item prices: ").split():
+    price = int(text)
+    try:
+        left = wallet.spend(price)
+        print(f"Bought Rp{price}, Rp{left} left")
+    except ValueError as e:
+        print(f"Could not buy Rp{price}: {e}")
+
+print(f"Pocket money left: Rp{wallet.balance}")`}
+  reflect={"`spend()` returns the remaining balance, even though you could also read `wallet.balance`. When is a method's `return` value more convenient?"}
+>
+
+Write a `PocketMoney` class with a `spend(price)` method that subtracts from the balance and
+returns what's left. If there isn't enough money, the method must raise `ValueError` and leave the
+balance unchanged.
+
+The program asks for the starting pocket money, then the item prices on one line (separated by
+spaces). Try to buy each item in order, then print:
+
+```
+Bought Rp15000, Rp35000 left
+Bought Rp20000, Rp15000 left
+Could not buy Rp30000: not enough money
+Pocket money left: Rp15000
+```
+
+</Exercise>
 
 ## Quiz
 

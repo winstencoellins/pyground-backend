@@ -1,0 +1,170 @@
+---
+title: Skill Check
+slug: checkpoint-error-handling
+stage: 3
+module: Error Handling
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about error handling."
+---
+
+# Skill Check: Error Handling
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Final course grade"
+  tests={[
+    { input: ["80", "75", "90"], output: "Final grade: 82.5" },
+    { input: ["100", "100", "100"], output: "Final grade: 100.0" },
+    { input: ["80", "101", "70"], output: "Scores must be from 0 to 100" },
+    { input: ["80", "seventy", "70"], output: "Scores must be numbers" },
+    { input: ["0", "0", "0"], output: "Final grade: 0.0" },
+  ]}
+  solution={`def final_grade(assignments, midterm, final_exam):
+    for score in [assignments, midterm, final_exam]:
+        if score < 0 or score > 100:
+            raise ValueError("Scores must be from 0 to 100")
+    return (3 * assignments + 3 * midterm + 4 * final_exam) / 10
+
+try:
+    assignments = int(input("Assignments: "))
+    midterm = int(input("Midterm: "))
+    final_exam = int(input("Final exam: "))
+except ValueError:
+    print("Scores must be numbers")
+else:
+    try:
+        print(f"Final grade: {final_grade(assignments, midterm, final_exam):.1f}")
+    except ValueError as e:
+        print(e)`}
+  reflect={"`int()` and your function both raise a `ValueError`, but the messages must differ. How did you tell them apart? Could your own error type make it easier?"}
+>
+
+A course's final grade comes from assignments (30%), the midterm (30%) and the final exam (40%). The
+program asks for those three scores (whole numbers), then prints `Final grade: 82.5`, with one digit
+after the decimal point.
+
+Write a function `final_grade(assignments, midterm, final_exam)` that raises a `ValueError` if any
+score is outside 0 to 100. The program must never stop with an error:
+
+- if any input isn't a number, print `Scores must be numbers`;
+- if any score is outside 0 to 100, print `Scores must be from 0 to 100`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Splitting into groups"
+  tests={[
+    { input: ["32", "5"], output: "Each group has 6 students, 2 left over\n--- done ---" },
+    { input: ["30", "6"], output: "Each group has 5 students, 0 left over\n--- done ---" },
+    { input: ["30", "0"], output: "Number of groups can't be 0\n--- done ---" },
+    { input: ["5", "8"], output: "More groups than students\n--- done ---" },
+    { input: ["thirty", "5"], output: "Enter a number\n--- done ---" },
+  ]}
+  solution={`class TooManyGroups(Exception):
+    pass
+
+def split_groups(students, groups):
+    if groups > students:
+        raise TooManyGroups("More groups than students")
+    return students // groups, students % groups
+
+try:
+    students = int(input("Number of students: "))
+    groups = int(input("Number of groups: "))
+    per_group, left_over = split_groups(students, groups)
+except ValueError:
+    print("Enter a number")
+except ZeroDivisionError:
+    print("Number of groups can't be 0")
+except TooManyGroups as e:
+    print(e)
+else:
+    print(f"Each group has {per_group} students, {left_over} left over")
+finally:
+    print("--- done ---")`}
+  reflect={"You let division by zero raise its own `ZeroDivisionError`, but too many groups needed a `raise`. Why does one need `raise` and the other doesn't?"}
+>
+
+A teacher wants to split students into equal groups. The program asks for the number of students and
+the number of groups, then prints `Each group has 6 students, 2 left over`.
+
+Create your own error type called `TooManyGroups`, and a function `split_groups(students, groups)`
+that raises it when there are more groups than students. Handle every mistake:
+
+- input that isn't a number: print `Enter a number`;
+- 0 groups: print `Number of groups can't be 0`;
+- more groups than students: print `More groups than students`.
+
+Whatever happens, the last line is always `--- done ---`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Importing scores"
+  tests={[
+    { input: ["Ani,85", "Budi,90", "Citra,eighty", "Dodi,75", "done"], output: "Skipped: Citra,eighty\nValid rows: 3\nAverage: 83.3\nHighest: Budi (90)" },
+    { input: ["Eka,101", "Fajar", "done"], output: "Skipped: Eka,101\nSkipped: Fajar\nValid rows: 0" },
+    { input: ["Gita, 100", "done"], output: "Valid rows: 1\nAverage: 100.0\nHighest: Gita (100)" },
+  ]}
+  solution={`def read_row(row):
+    parts = row.split(",")
+    if len(parts) != 2:
+        raise ValueError("format must be name,score")
+    score = int(parts[1])
+    if score < 0 or score > 100:
+        raise ValueError("score must be from 0 to 100")
+    return parts[0], score
+
+names = []
+scores = []
+row = input("Row (or done): ")
+while row != "done":
+    try:
+        name, score = read_row(row)
+    except ValueError:
+        print(f"Skipped: {row}")
+    else:
+        names.append(name)
+        scores.append(score)
+    row = input("Row (or done): ")
+
+print(f"Valid rows: {len(scores)}")
+if len(scores) > 0:
+    average = sum(scores) / len(scores)
+    highest = max(scores)
+    top = names[scores.index(highest)]
+    print(f"Average: {average:.1f}")
+    print(f"Highest: {top} ({highest})")`}
+  reflect={"One broken row doesn't cancel all the data. When is it better to skip a bad row, and when is it better to stop the whole import?"}
+>
+
+A teacher copies scores from a spreadsheet, one row per student in the format `name,score`, for
+example `Ani,85`. The program keeps asking for rows until the user types `done`.
+
+Write a function `read_row(row)` that returns the name and the score, and raises a `ValueError` if
+the row doesn't have exactly two parts, the score isn't a number, or the score is outside 0 to 100.
+A bad row doesn't stop the program: print `Skipped: Citra,eighty` and carry on.
+
+After `done`, print the number of valid rows. If there are any, also print their average (one digit
+after the decimal point) and the student with the highest score:
+
+```
+Skipped: Citra,eighty
+Valid rows: 3
+Average: 83.3
+Highest: Budi (90)
+```
+
+</Exercise>

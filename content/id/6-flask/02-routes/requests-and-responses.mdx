@@ -1,0 +1,350 @@
+---
+title: Request dan Response di Flask
+slug: requests-and-responses
+stage: 6
+module: Route dan View
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Baca data dari request (query string dan method), lalu atur response dengan status code, abort, dan redirect.
+---
+
+# Request dan Response di Flask
+
+Sejauh ini view function kita hanya mengembalikan teks dan selalu berhasil (`200`). Website
+sungguhan perlu lebih dari itu: membaca kata kunci pencarian, membedakan "melihat" dan
+"mengirim" data, memberi tahu kalau sesuatu tidak ada, dan memindahkan pengunjung ke halaman
+lain. Di lesson ini kita mengurus kedua arah: **request** yang masuk dan **response** yang
+keluar.
+
+## Membaca query string dengan `request.args`
+
+Ingat bagian URL dari lesson Bagaimana Web Bekerja: `?kategori=buku` disebut **query string**.
+Flask menyimpan request yang sedang ditangani di objek `request`, dan isi query string ada di
+`request.args`, yang mirip dictionary:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+menu = ["nasi goreng", "mie goreng", "es teh", "teh tarik", "es jeruk"]
+
+@app.route("/cari")
+def cari():
+    kata = request.args.get("q", "")
+    hasil = [m for m in menu if kata in m]
+    return f"Hasil untuk '{kata}': {hasil}"
+
+client = app.test_client()
+print(client.get("/cari?q=teh").get_data(as_text=True))
+print(client.get("/cari?q=goreng").get_data(as_text=True))
+print(client.get("/cari").get_data(as_text=True))`} />
+
+Pakai `.get("q", "")` dengan nilai default, sama seperti dictionary. Kalau pengunjung membuka
+`/cari` tanpa `?q=...`, programmu tidak error dan `kata` menjadi string kosong.
+
+<Callout type="info">
+  `request` bukan variabel global biasa. Flask mengisinya dengan request yang **sedang**
+  ditangani, jadi `request` hanya bisa dipakai di dalam view function (atau fungsi yang
+  dipanggilnya), saat ada request yang berjalan.
+</Callout>
+
+Bedanya dengan route dinamis: bagian **path** (`/buku/<int:id_buku>`) dipakai untuk menunjuk
+satu hal tertentu, sedangkan **query string** (`?q=teh&urut=harga`) dipakai untuk pilihan
+tambahan yang boleh tidak diisi, seperti pencarian dan filter.
+
+<CodeTrace caption="Query string ?q=teh sampai ke view function lewat request.args." code={`from flask import Flask, request
+app = Flask(__name__)
+menu = ["nasi goreng", "es teh", "teh tarik"]
+@app.route("/cari")
+def cari():
+    kata = request.args.get("q", "")
+    hasil = [m for m in menu if kata in m]
+    return f"{len(hasil)} menu cocok"
+client = app.test_client()
+response = client.get("/cari?q=teh")
+print(response.get_data(as_text=True))`} steps={[
+  { line: 3, say: "Daftar menu warung." },
+  { line: 4, say: "Route /cari didaftarkan. Perhatikan: query string tidak ditulis di route." },
+  { line: 9, say: "Membuat test client." },
+  { line: 10, say: "Request ke /cari?q=teh. Flask mencocokkan path /cari; bagian ?q=teh disimpan di request.args." },
+  { line: 6, say: "Di dalam view, request.args.get(\"q\", \"\") membaca nilai q.", vars: { "kata": "'teh'" } },
+  { line: 7, say: "Menyaring menu yang mengandung kata 'teh'.", vars: { "hasil": "['es teh', 'teh tarik']" } },
+  { line: 8, say: "String ini menjadi isi response." },
+  { line: 11, say: "Kembali ke program: kata dan hasil sudah hilang bersama fungsinya, tapi response sudah dikirim.", vars: { "kata": null, "hasil": null }, out: "2 menu cocok" },
+]} />
+
+## Method: GET dan POST
+
+Secara default, route hanya menerima method `GET`. Untuk menerima data yang dikirim (misalnya
+dari formulir), tambahkan `methods=["GET", "POST"]`, lalu cek `request.method` di dalam view:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route("/pesan", methods=["GET", "POST"])
+def pesan():
+    if request.method == "POST":
+        return "Pesananmu sudah kami terima!"
+    return "Silakan isi formulir pesanan."
+
+client = app.test_client()
+print(client.get("/pesan").get_data(as_text=True))
+print(client.post("/pesan").get_data(as_text=True))`} />
+
+Test client punya method untuk setiap method HTTP: `client.get(...)`, `client.post(...)`, dan
+seterusnya. Cara mengirim isi formulir lewat `POST` akan dibahas di modul Formulir.
+
+Flask 2.0 ke atas punya singkatan yang lebih rapi: `@app.get(...)` dan `@app.post(...)`.
+Dengan singkatan ini, kamu bisa memisahkan "melihat" dan "mengirim" ke dua fungsi:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/pesan")
+def form_pesan():
+    return "Silakan isi formulir pesanan."
+
+@app.post("/pesan")
+def kirim_pesan():
+    return "Pesananmu sudah kami terima!"
+
+@app.get("/menu")
+def menu():
+    return "Nasi goreng, es teh"
+
+client = app.test_client()
+print(client.get("/pesan").get_data(as_text=True))
+print(client.post("/pesan").get_data(as_text=True))
+print(client.post("/menu").status_code)`} />
+
+`/menu` hanya menerima `GET`, jadi request `POST` ke sana dijawab `405 Method Not Allowed`.
+
+## Mengatur status code
+
+View function boleh mengembalikan **tuple** `(isi, status_code)`. Ini berguna saat hasilnya
+bukan "berhasil biasa", misalnya `201 Created` setelah sesuatu dibuat, atau `404` kalau datanya
+tidak ada:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+stok = {"bakwan": 5, "risol": 0}
+
+@app.get("/stok/<nama>")
+def cek_stok(nama):
+    if nama not in stok:
+        return "Menu tidak ada", 404
+    return f"Sisa {stok[nama]} porsi"
+
+@app.post("/pesanan")
+def buat_pesanan():
+    return "Pesanan dibuat", 201
+
+client = app.test_client()
+response = client.get("/stok/bakwan")
+print(response.status_code, response.get_data(as_text=True))
+response = client.get("/stok/bakso")
+print(response.status_code, response.get_data(as_text=True))
+response = client.post("/pesanan")
+print(response.status_code, response.get_data(as_text=True))`} />
+
+## `abort`: berhenti dengan error
+
+Kadang kamu ingin berhenti di tengah view function dan langsung membalas dengan error.
+`abort(404)` melakukannya: kode di bawahnya tidak dijalankan lagi, dan Flask mengirim halaman
+error `404`:
+
+<Playground initialCode={`from flask import Flask, abort
+
+app = Flask(__name__)
+
+pesanan = {1: "Nasi goreng", 2: "Mie ayam"}
+
+@app.get("/pesanan/<int:no>")
+def lihat_pesanan(no):
+    if no not in pesanan:
+        abort(404)
+    print("Baris ini hanya jalan kalau pesanannya ada")
+    return pesanan[no]
+
+client = app.test_client()
+print(client.get("/pesanan/2").status_code)
+print(client.get("/pesanan/7").status_code)`} />
+
+`abort` juga bisa dipakai dengan status lain, misalnya `abort(403)` (dilarang) atau
+`abort(400)` (request-nya salah).
+
+## Redirect dan `url_for`
+
+**Redirect** menyuruh browser pindah ke alamat lain. Response-nya berstatus `302` dan punya
+header `Location` yang berisi alamat tujuan. Browser otomatis membuka alamat itu.
+
+Daripada mengetik alamatnya langsung, Flask menyarankan `url_for("nama_fungsi")`: ia
+**membangun** URL dari nama view function. Kalau suatu hari path-nya kamu ubah, semua
+`url_for` ikut benar tanpa perlu diedit satu per satu:
+
+<Playground initialCode={`from flask import Flask, redirect, url_for
+
+app = Flask(__name__)
+
+@app.get("/")
+def beranda():
+    return "Beranda Warung Bu Ani"
+
+@app.get("/pesanan/<int:no>")
+def lihat_pesanan(no):
+    return f"Pesanan nomor {no}"
+
+@app.get("/home")
+def home_lama():
+    return redirect(url_for("beranda"))
+
+@app.get("/pesanan-terakhir")
+def pesanan_terakhir():
+    return redirect(url_for("lihat_pesanan", no=12))
+
+client = app.test_client()
+response = client.get("/home")
+print(response.status_code, response.headers["Location"])
+response = client.get("/pesanan-terakhir")
+print(response.status_code, response.headers["Location"])
+
+response = client.get("/pesanan-terakhir", follow_redirects=True)
+print(response.status_code, response.get_data(as_text=True))`} />
+
+- `url_for("beranda")` menghasilkan `/`.
+- `url_for("lihat_pesanan", no=12)` mengisi variabel route dan menghasilkan `/pesanan/12`.
+- Dengan `follow_redirects=True`, test client mengikuti redirect seperti browser, dan kita
+  langsung mendapat halaman tujuannya.
+
+<Callout type="tip">
+  Isi `url_for` adalah **nama fungsi**, bukan path. `url_for("lihat_pesanan", no=12)` benar,
+  `url_for("/pesanan/12")` salah.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Pesanan warung"
+  steps={[
+    "Impor yang dibutuhkan dan buat `app`: `from flask import Flask, abort, redirect, url_for`, lalu `app = Flask(__name__)`.",
+    "Buat dictionary `pesanan = {1: \"Nasi goreng\", 2: \"Mie ayam\", 3: \"Soto ayam\"}`.",
+    "Buat route `@app.get(\"/pesanan/<int:no>\")` dengan view function `lihat_pesanan(no)`. Kalau `no` tidak ada di `pesanan`, panggil `abort(404)`. Kalau ada, return nama pesanannya.",
+    "Buat route `@app.get(\"/pesanan-terakhir\")` dengan view function `pesanan_terakhir()` yang me-return `redirect(url_for(\"lihat_pesanan\", no=3))`.",
+    "Buat test client, lalu cetak empat baris: status code `/pesanan/1`, status code `/pesanan/9`, status code `/pesanan-terakhir`, dan header `Location` dari response `/pesanan-terakhir`.",
+  ]}
+  tests={[
+    { output: `200
+404
+302
+/pesanan/3` },
+  ]}
+  hints={[
+    "Di dalam `lihat_pesanan`: `if no not in pesanan:` lalu `abort(404)`, dan di bawahnya `return pesanan[no]`.",
+    "Nama fungsi untuk `url_for` adalah `lihat_pesanan`, dan nomornya dikirim sebagai `no=3`.",
+    "Bagian akhir: `print(client.get(\"/pesanan/1\").status_code)`, dan untuk redirect simpan dulu `response = client.get(\"/pesanan-terakhir\")`, lalu `print(response.status_code)` dan `print(response.headers[\"Location\"])`.",
+  ]}
+  solution={`from flask import Flask, abort, redirect, url_for
+
+app = Flask(__name__)
+
+pesanan = {1: "Nasi goreng", 2: "Mie ayam", 3: "Soto ayam"}
+
+@app.get("/pesanan/<int:no>")
+def lihat_pesanan(no):
+    if no not in pesanan:
+        abort(404)
+    return pesanan[no]
+
+@app.get("/pesanan-terakhir")
+def pesanan_terakhir():
+    return redirect(url_for("lihat_pesanan", no=3))
+
+client = app.test_client()
+print(client.get("/pesanan/1").status_code)
+print(client.get("/pesanan/9").status_code)
+response = client.get("/pesanan-terakhir")
+print(response.status_code)
+print(response.headers["Location"])`}
+  reflect="Kalau suatu hari route-nya diubah menjadi /order/<int:no>, baris mana yang perlu kamu ubah? Bagaimana kalau tadi kamu menulis redirect('/pesanan/3')?"
+>
+
+Tulis dari awal aplikasi pesanan untuk Warung Bu Ani. Pesanan disimpan di dictionary
+`{1: "Nasi goreng", 2: "Mie ayam", 3: "Soto ayam"}`.
+
+- `/pesanan/<no>` menampilkan nama pesanannya, atau `404` kalau nomornya tidak ada (pakai
+  `abort`).
+- `/pesanan-terakhir` mengarahkan pengunjung ke pesanan nomor 3 dengan `redirect` dan
+  `url_for`.
+
+Uji dengan test client dan cetak, masing-masing di barisnya sendiri: status code `/pesanan/1`,
+status code `/pesanan/9`, status code `/pesanan-terakhir`, dan header `Location`-nya. Output-nya
+harus persis:
+
+```
+200
+404
+302
+/pesanan/3
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Bagaimana membaca nilai kota dari URL /cari?kota=Medan dengan aman?",
+      options: ["request.kota", "request.args.get(\"kota\", \"\")", "request.args[\"Medan\"]"],
+      answer: 1,
+      explanation: "request.args menyimpan query string. .get dengan default tidak error kalau kota tidak dikirim.",
+    },
+    {
+      question: "Apa yang dicetak program ini?",
+      code: `from flask import Flask
+app = Flask(__name__)
+
+@app.get("/daftar")
+def daftar():
+    return "Formulir pendaftaran"
+
+client = app.test_client()
+print(client.post("/daftar").status_code)`,
+      options: ["200", "404", "405"],
+      answer: 2,
+      explanation: "Route /daftar ada, tapi hanya menerima GET. Method lain dijawab 405 Method Not Allowed.",
+    },
+    {
+      question: "View function me-return redirect(url_for(\"beranda\")). Apa yang diterima browser?",
+      options: [
+        "Isi halaman beranda dengan status 200",
+        "Status 302 dengan header Location berisi alamat beranda",
+        "Status 404",
+      ],
+      answer: 1,
+      explanation: "redirect membuat response 302. Browser membaca header Location lalu membuka alamat itu.",
+    },
+    {
+      question: "Apa yang terjadi pada baris setelah abort(404) di dalam view function?",
+      options: ["Tetap dijalankan", "Tidak dijalankan; Flask langsung membalas 404", "Dijalankan setelah response dikirim"],
+      answer: 1,
+      explanation: "abort menghentikan view function (dengan melempar exception), dan Flask mengubahnya menjadi response error.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `from flask import request`, lalu `request.args.get("q", "")` untuk membaca query string.
+- `methods=["GET", "POST"]` dan `request.method` membedakan method; `@app.get` dan
+  `@app.post` adalah singkatannya. Method yang tidak diizinkan dijawab `405`.
+- Return `(isi, status)` untuk mengatur status code, misalnya `201` atau `404`.
+- `abort(404)` menghentikan view function dan membalas dengan error.
+- `redirect(url_for("nama_fungsi", ...))` mengirim `302` dengan header `Location`.
+  `url_for` membangun URL dari nama fungsi, bukan dari path.

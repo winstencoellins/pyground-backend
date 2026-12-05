@@ -1,0 +1,365 @@
+---
+title: Awalan Responsif
+slug: responsive-prefixes
+stage: 5
+module: Tata Letak Tailwind
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Buat halaman yang menyesuaikan layar dengan awalan sm:, md:, lg:, dan xl:, sebagai pengganti media query.
+---
+
+# Awalan Responsif
+
+Di Tahap 4 kamu membuat halaman responsif dengan **media query**: gaya dasar untuk ponsel, lalu
+`@media (min-width: 600px) { ... }` untuk layar yang lebih lebar. Tailwind memakai cara berpikir
+yang sama, **mobile-first**, tapi tanpa menulis media query sendiri. Kamu cukup menambah
+**awalan** di depan class.
+
+## Class tanpa awalan berlaku di semua ukuran
+
+Ini aturan terpenting di pelajaran ini:
+
+- Class **tanpa awalan**, misalnya `flex-col`, berlaku di **semua** ukuran layar, dari ponsel
+  sampai monitor.
+- Class **dengan awalan**, misalnya `md:flex-row`, berlaku **mulai** lebar tertentu ke atas, dan
+  menimpa class tanpa awalan.
+
+Jadi `flex flex-col md:flex-row` artinya: "bertumpuk di mana-mana, tapi mulai `md` berjajar".
+Persis seperti CSS yang kamu tulis di Tahap 4:
+
+```css
+.menu {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 48rem) {
+  .menu {
+    flex-direction: row;
+  }
+}
+```
+
+## Lima titik batas
+
+Tailwind sudah menyiapkan titik batas (*breakpoint*) yang dipakai hampir semua tim:
+
+| Awalan | Berlaku mulai | Kira-kira |
+| --- | --- | --- |
+| (tanpa awalan) | 0 | Semua layar, termasuk ponsel |
+| `sm:` | 40rem (640px) | Ponsel yang diputar mendatar |
+| `md:` | 48rem (768px) | Tablet |
+| `lg:` | 64rem (1024px) | Laptop |
+| `xl:` | 80rem (1280px) | Monitor lebar |
+
+Setiap awalan berarti "**dari ukuran ini ke atas**". `md:` tidak berarti "hanya tablet": ia juga
+berlaku di laptop dan monitor, kecuali ada `lg:` atau `xl:` yang menimpanya.
+
+<Callout type="warning">
+  Kesalahan yang paling sering: menulis `sm:flex-col` untuk ponsel. Itu justru berarti "mulai
+  640px ke atas". Untuk ponsel, tulis class **tanpa awalan**, lalu tambahkan awalan untuk layar
+  yang lebih lebar.
+</Callout>
+
+## Menu Bu Sari yang responsif
+
+Perhatikan menu Bu Sari dibangun mobile-first. Pratinjau di animasi ini sempit, seperti layar
+ponsel, jadi class `md:` sudah tertulis tapi belum aktif. Itu memang yang diharapkan:
+
+<PageTrace
+  caption="Mobile-first dengan Tailwind: class tanpa awalan untuk ponsel, awalan md: untuk layar mulai 48rem."
+  steps={[
+    {
+      say: "Gaya dasar untuk ponsel: grid satu kolom (grid-cols-1). Kartu bertumpuk dan mudah dibaca.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-1 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Nasi goreng</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Mie ayam</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Es teh</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "md:grid-cols-3 menambah aturan: mulai 48rem, tiga kolom. Pratinjau ini lebih sempit dari 48rem, jadi kartu tetap bertumpuk.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Nasi goreng</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Mie ayam</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Es teh</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Spanduk promo hanya untuk layar lebar: hidden menyembunyikannya di mana-mana, md:block memunculkannya mulai 48rem.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <p class="hidden md:block bg-teal-600 text-white p-4 rounded-lg mb-4">Gratis es teh untuk setiap nasi goreng!</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Nasi goreng</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Mie ayam</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Es teh</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Awalan juga bekerja untuk class lain: p-4 md:p-8 memberi padding lebih lega di layar lebar, dan text-2xl md:text-4xl memperbesar judul.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 md:p-8">
+    <h1 class="text-2xl md:text-4xl font-bold mb-4">Menu Bu Sari</h1>
+    <p class="hidden md:block bg-teal-600 text-white p-4 rounded-lg mb-4">Gratis es teh untuk setiap nasi goreng!</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Nasi goreng</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Mie ayam</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Es teh</div>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Pratinjau di editor punya dua layar. Ikon monitor menampilkan halamanmu di layar laptop selebar
+960px (di atas 48rem, jadi class `md:` aktif), diperkecil supaya muat. Ikon ponsel menampilkannya
+selebar 375px, jadi yang berlaku class tanpa awalan. Pindah-pindah di antara keduanya dan lihat
+susunannya berubah. Di halamanmu sendiri, cukup lebarkan dan sempitkan jendela browser.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 bg-amber-100 p-4 rounded-lg mb-4">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-4">
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+    <p class="hidden md:block bg-teal-600 text-white p-4 rounded-lg mb-4">Gratis es teh untuk setiap nasi goreng!</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div class="bg-amber-100 p-4 rounded-lg">Nasi goreng</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Mie ayam</div>
+      <div class="bg-amber-100 p-4 rounded-lg">Es teh</div>
+    </div>
+  </body>
+</html>`} />
+
+Bandingkan jumlah tulisannya. Di Tahap 4, setiap perubahan butuh blok `@media` terpisah di
+style.css, jauh dari HTML-nya. Di Tailwind, semua aturan untuk satu elemen terkumpul di satu
+atribut `class`, jadi kamu langsung tahu bagaimana elemen itu tampil di setiap ukuran.
+
+<Callout type="tip">
+  Jangan lupa `<meta name="viewport" content="width=device-width, initial-scale=1">` di
+  `<head>`, sama seperti di Tahap 4. Tanpa baris itu, ponsel berpura-pura selebar 980px dan semua
+  awalan `md:` ikut aktif.
+</Callout>
+
+## Latihan
+
+Pemeriksa jawaban melihat halamanmu dalam bingkai sekitar 900px. Itu di atas 48rem, jadi class
+`md:` **aktif** saat dicek, sedangkan `lg:` (64rem) belum.
+
+<Exercise
+  type="guided"
+  title="Navbar yang menyesuaikan layar"
+  steps={[
+    "Beri `<header>` class `flex flex-col`: di ponsel, logo dan tautan bertumpuk.",
+    "Tambahkan `md:flex-row md:justify-between` supaya mulai 48rem keduanya berjajar, logo di kiri dan tautan di kanan.",
+    "Beri `<p>` promo class `hidden md:block`: tersembunyi di ponsel, muncul mulai 48rem.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <header class="bg-amber-100 p-4 gap-2">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-4">
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+    <p class="bg-teal-600 text-white p-4">Gratis es teh untuk setiap nasi goreng!</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<header>` memakai `flex` dan bertumpuk di ponsel (`flex-col`)", selector: "header[class~=\"flex-col\"]", style: { display: "flex" } },
+    { name: "Mulai `md:`, `<header>` berjajar (`md:flex-row`)", selector: "header[class~=\"md:flex-row\"]", style: { "flex-direction": "row" } },
+    { name: "Mulai `md:`, logo dan tautan terdorong ke ujung (`md:justify-between`)", selector: "header[class~=\"md:justify-between\"]", style: { "justify-content": "space-between" } },
+    { name: "Promo tersembunyi di ponsel (`hidden`)", selector: "p[class~=\"hidden\"]" },
+    { name: "Promo muncul mulai `md:` (`md:block`)", selector: "p[class~=\"md:block\"]", style: { display: "block" } },
+  ]}
+  hints={[
+    "Class untuk ponsel ditulis tanpa awalan. Class untuk layar lebar diberi awalan `md:`, misalnya `md:flex-row`.",
+    "Awalan ditulis di setiap class: `md:flex-row md:justify-between`, bukan `md:flex-row-justify-between`.",
+    "`hidden` dan `md:block` ditulis berdua di `<p>` yang sama.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <header class="bg-amber-100 p-4 gap-2 flex flex-col md:flex-row md:justify-between">
+      <span class="text-2xl font-bold">Bu Sari</span>
+      <ul class="flex gap-4">
+        <li>Menu</li>
+        <li>Lokasi</li>
+        <li>Kontak</li>
+      </ul>
+    </header>
+    <p class="hidden md:block bg-teal-600 text-white p-4">Gratis es teh untuk setiap nasi goreng!</p>
+  </body>
+</html>`}
+  reflect="Kenapa `md:justify-between` tidak perlu pasangan tanpa awalan untuk ponsel? Petunjuk: di ponsel, `<header>` memakai `flex-col`."
+>
+
+Navbar Bu Sari harus bertumpuk di ponsel dan berjajar di layar lebar. Promonya hanya muncul di
+layar lebar.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Etalase toko kue di semua layar"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <h1 class="font-bold">Toko Kue Bu Ani</h1>
+    <div class="grid gap-4">
+      <div class="bg-pink-100 p-4 rounded-lg">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "Etalase satu kolom di ponsel (`grid-cols-1`)", selector: "div.grid[class~=\"grid-cols-1\"]" },
+    { name: "Etalase tiga kolom mulai `md:` (`md:grid-cols-3`)", selector: "div.grid[class~=\"md:grid-cols-3\"]", style: { "grid-template-columns": "repeat(3, minmax(0, 1fr))" } },
+    { name: "Etalase empat kolom mulai `lg:` (`lg:grid-cols-4`)", selector: "div.grid[class~=\"lg:grid-cols-4\"]" },
+    { name: "`<body>` berpadding 1rem di ponsel (`p-4`)", selector: "body[class~=\"p-4\"]" },
+    { name: "`<body>` berpadding 2rem mulai `md:` (`md:p-8`)", selector: "body[class~=\"md:p-8\"]", style: { "padding-top": "2rem" } },
+    { name: "Judul `text-2xl` di ponsel dan `text-4xl` mulai `md:`", selector: "h1[class~=\"text-2xl\"][class~=\"md:text-4xl\"]", style: { "font-size": "var(--text-4xl)" } },
+  ]}
+  hints={[
+    "Tulis dulu class untuk ponsel tanpa awalan (`grid-cols-1`, `p-4`, `text-2xl`), baru tambahkan versi `md:` dan `lg:`.",
+    "Satu elemen boleh punya beberapa awalan sekaligus: `grid-cols-1 md:grid-cols-3 lg:grid-cols-4`.",
+    "Pemeriksa melihat bingkai sekitar 900px, jadi ia melihat tiga kolom, bukan empat. `lg:` hanya dicek keberadaannya.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Toko Kue Bu Ani</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 md:p-8">
+    <h1 class="font-bold text-2xl md:text-4xl">Toko Kue Bu Ani</h1>
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-3 lg:grid-cols-4">
+      <div class="bg-pink-100 p-4 rounded-lg">Bolu pandan</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Lapis legit</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Klepon</div>
+      <div class="bg-pink-100 p-4 rounded-lg">Nastar</div>
+    </div>
+  </body>
+</html>`}
+  reflect="Di layar 1100px, berapa kolom yang tampil? Class mana yang menang, padahal `md:grid-cols-3` juga aktif di lebar itu?"
+>
+
+Buat etalase toko kue yang pas di semua layar, mobile-first:
+
+- Etalase satu kolom di ponsel, tiga kolom mulai `md`, dan empat kolom mulai `lg`.
+- `<body>` berpadding 1rem di ponsel dan 2rem mulai `md`.
+- Judul `text-2xl` di ponsel dan `text-4xl` mulai `md`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Di layar ponsel 375px, berapa kolom yang tampil untuk grid-cols-1 md:grid-cols-3?",
+      options: ["1", "3", "Tidak ada, karena grid-cols-1 hanya untuk md"],
+      answer: 0,
+      explanation: "375px lebih kecil dari 48rem (768px), jadi md:grid-cols-3 belum aktif. Yang berlaku class tanpa awalan, grid-cols-1.",
+    },
+    {
+      question: "Apa arti md:flex-row?",
+      options: ["flex-direction: row hanya di tablet", "flex-direction: row mulai 48rem ke atas", "flex-direction: row di bawah 48rem"],
+      answer: 1,
+      explanation: "Setiap awalan berarti dari ukuran itu ke atas, seperti @media (min-width: 48rem).",
+    },
+    {
+      question: "Kamu ingin sebuah tombol hanya tampil di ponsel dan hilang mulai md. Class mana yang benar?",
+      options: ["hidden md:block", "block md:hidden", "sm:block md:hidden"],
+      answer: 1,
+      explanation: "block berlaku di semua ukuran, lalu md:hidden menyembunyikannya mulai 48rem. hidden md:block justru kebalikannya.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Tailwind itu mobile-first: class **tanpa awalan** berlaku di semua ukuran.
+- `sm:` (40rem), `md:` (48rem), `lg:` (64rem), dan `xl:` (80rem) berarti "dari ukuran ini ke atas".
+- `flex-col md:flex-row` dan `grid-cols-1 md:grid-cols-3` adalah pola paling umum.
+- `hidden md:block` menyembunyikan elemen di ponsel, `block md:hidden` kebalikannya.
+- Awalan menggantikan blok `@media (min-width: ...)` dan menyimpan semua aturan di satu atribut `class`.
+- Tetap tulis meta viewport di `<head>`.

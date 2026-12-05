@@ -1,0 +1,406 @@
+---
+title: Kenapa Aksesibilitas?
+slug: why-accessibility
+stage: 5
+module: Aksesibilitas
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Kenali siapa saja yang memakai halamanmu dengan cara berbeda, lalu rapikan landmark, judul, lang, alt, dan teks tautan.
+---
+
+# Kenapa Aksesibilitas?
+
+Halaman yang cantik di layarmu belum tentu bisa dipakai semua orang. **Aksesibilitas** (sering
+disingkat *a11y*: huruf a, 11 huruf, lalu y) artinya halamanmu bisa dipakai siapa pun, dengan cara
+apa pun mereka membukanya.
+
+## Untuk siapa?
+
+Bayangkan orang-orang yang membuka halaman Warung Bu Sari:
+
+- **Pak Darto, tunanetra.** Ia memakai *screen reader*, program yang membacakan halaman dengan
+  suara. Ia tidak melihat warna atau tata letak. Yang ia dengar hanyalah HTML-mu: judul, tautan,
+  tombol, dan teks `alt` gambar.
+- **Bu Ani, penglihatannya kabur.** Ia memperbesar tulisan sampai 200% dan butuh warna teks yang
+  kontras dengan latarnya.
+- **Rizal, tangannya cedera.** Ia tidak bisa memakai mouse, jadi semuanya ia lakukan dengan
+  keyboard: Tab untuk pindah, Enter untuk memilih.
+- **Mbah Karti, tangannya gemetar.** Tombol kecil yang berdempetan membuatnya sering salah tekan.
+- **Dina, sulit berkonsentrasi.** Halaman yang padat dan tautan yang tidak jelas membuatnya
+  bingung harus ke mana.
+- **Kamu sendiri, di bawah terik matahari**, dengan layar HP retak dan satu tangan memegang
+  gelas es teh.
+
+Yang terakhir itu penting: aksesibilitas bukan fitur untuk "sebagian kecil orang". Setiap orang
+pernah berada di situasi terbatas, entah sebentar atau selamanya. Halaman yang aksesibel juga
+lebih mudah dibaca mesin pencari, karena mesin pencari pun "membaca" HTML-mu, bukan tampilannya.
+
+<Callout type="info">
+  Pedoman resmi aksesibilitas web adalah **WCAG** (*Web Content Accessibility Guidelines*) dari
+  W3C. Versi terbarunya WCAG 2.2. Kamu tidak perlu menghafalnya: modul ini mengajarkan
+  kebiasaan-kebiasaan yang paling sering dibutuhkan.
+</Callout>
+
+## Fondasinya: HTML semantik
+
+Di Tahap 4 kamu sudah belajar tag semantik. Sekarang kamu tahu *kenapa* itu penting: screen
+reader memakainya sebagai peta. Pengguna screen reader bisa melompat langsung ke `<main>`, atau
+mendengar daftar semua judul lalu memilih satu.
+
+| Yang ditulis | Gunanya bagi pengguna screen reader |
+| --- | --- |
+| `<header>`, `<nav>`, `<main>`, `<footer>` | **Landmark**: wilayah halaman yang bisa dilompati langsung |
+| Satu `<h1>` | Judul utama halaman, jawaban dari "ini halaman apa?" |
+| `<h2>` lalu `<h3>`, tanpa lompat | Daftar isi. Dari `<h2>` jangan langsung ke `<h4>` |
+| `<html lang="id">` | Screen reader memakai pelafalan bahasa Indonesia, bukan logat Inggris |
+
+Ukuran judul bukan alasan memilih tingkat judul. Butuh `<h2>` yang kecil? Pakai `<h2>` dengan
+class `text-lg`. Tailwind membuat ini gampang, karena preflight sudah menghapus ukuran bawaan
+semua judul.
+
+## Teks `alt`: gambar yang informatif vs dekoratif
+
+Screen reader membacakan atribut `alt` sebagai pengganti gambar. Pertanyaannya: **apa yang hilang
+kalau gambar ini tidak terlihat?**
+
+- **Gambar informatif** (foto menu, grafik, logo): tulis isinya, singkat. `alt="Semangkuk soto
+  ayam dengan perasan jeruk nipis"`. Tidak perlu awalan "Gambar dari...": screen reader sudah
+  menyebut bahwa itu gambar.
+- **Gambar dekoratif** (ornamen, garis pemanis): tulis `alt=""`, kosong. Screen reader akan
+  melewatinya.
+- **Jangan hilangkan atribut `alt` sama sekali.** Tanpa `alt`, banyak screen reader membacakan
+  nama filenya: "garis-batik-final-2 titik png".
+
+## Teks tautan yang berdiri sendiri
+
+Pengguna screen reader sering membuka daftar semua tautan di halaman. Bayangkan daftarnya berbunyi:
+"klik di sini, klik di sini, selengkapnya". Tidak ada yang tahu ke mana tautan itu pergi.
+
+Tulis teks tautan yang masuk akal **tanpa kalimat di sekitarnya**: "Lihat menu", "Unduh daftar
+harga", "Lokasi warung di peta".
+
+Perhatikan halaman Bu Sari dirapikan langkah demi langkah. Tampilannya hampir tidak berubah, tapi
+bagi screen reader halamannya jadi jauh lebih jelas:
+
+<PageTrace
+  caption="Landmark, satu h1, alt yang tepat, dan teks tautan yang jelas membuat halaman bisa dibaca screen reader."
+  steps={[
+    {
+      say: "Semuanya <div>. Mata melihat judul, tapi screen reader hanya mendengar teks biasa tanpa peta. Gambar tanpa alt, dan tautannya 'klik di sini'.",
+      html: `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <div class="text-3xl font-bold">Warung Bu Sari</div>
+    <div>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Soto ayam kampung, Rp15.000. Untuk menu lengkap <a href="menu.html" class="underline">klik di sini</a>.</p>
+    </div>
+    <div class="text-sm">Jl. Melati 5, Bandung</div>
+  </body>
+</html>`,
+    },
+    {
+      say: "lang=\"id\" memberi tahu screen reader bahasa halaman ini, jadi kata-katanya dilafalkan dengan benar.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <div class="text-3xl font-bold">Warung Bu Sari</div>
+    <div>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Soto ayam kampung, Rp15.000. Untuk menu lengkap <a href="menu.html" class="underline">klik di sini</a>.</p>
+    </div>
+    <div class="text-sm">Jl. Melati 5, Bandung</div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Landmark dan satu <h1>. Sekarang pengguna bisa melompat ke <main> atau ke judul. Tampilannya tetap sama karena class-nya tidak berubah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Soto ayam kampung, Rp15.000. Untuk menu lengkap <a href="menu.html" class="underline">klik di sini</a>.</p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`,
+    },
+    {
+      say: "alt menjelaskan isi foto. Kalau gambarnya gagal dimuat, teks alt juga yang tampil di layar.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" alt="Semangkuk soto ayam dengan perasan jeruk nipis" width="300" height="200">
+      <p>Soto ayam kampung, Rp15.000. Untuk menu lengkap <a href="menu.html" class="underline">klik di sini</a>.</p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`,
+    },
+    {
+      say: "Teks tautan kini berdiri sendiri: 'Lihat menu lengkap' tetap jelas walau dibacakan di daftar tautan.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" alt="Semangkuk soto ayam dengan perasan jeruk nipis" width="300" height="200">
+      <p>Soto ayam kampung, Rp15.000. <a href="menu.html" class="underline">Lihat menu lengkap</a></p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Coba di editor ini. Ganti `src` gambar pertama menjadi `soto.jpg` (file yang tidak ada): yang
+tampil adalah teks `alt`-nya. Lalu lihat urutan judulnya: `<h1>`, `<h2>`, `<h3>`, tanpa lompat,
+walaupun `<h3>` sengaja dibuat lebih besar dari biasanya.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-3">
+    <h1 class="text-3xl font-bold">Kos Melati</h1>
+    <img src="https://placehold.co/600x12/teal/teal" alt="" width="600" height="12">
+    <h2 class="text-2xl font-bold">Kamar</h2>
+    <img src="https://placehold.co/300x200?text=Kamar+3" alt="Kamar 3 dengan kasur, lemari, dan jendela besar" width="300" height="200">
+    <h3 class="text-xl font-semibold">Kamar 3</h3>
+    <p>Rp850.000 per bulan. <a href="kamar-3.html" class="underline text-teal-700">Lihat detail Kamar 3</a></p>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Cara cepat mengecek teks tautan: baca semua tautan di halamanmu satu per satu, tanpa kalimat di
+  sekitarnya. Kalau ada yang membuatmu bertanya "ke mana ini?", ganti teksnya.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Halaman Bu Sari yang bisa dibaca semua orang"
+  steps={[
+    "Tambahkan `lang=\"id\"` di tag `<html>`.",
+    "Ganti `<div>` judul dengan `<header>` berisi `<h1 class=\"text-3xl font-bold\">Warung Bu Sari</h1>`.",
+    "Ganti `<div>` isi dengan `<main>`, dan `<div>` alamat dengan `<footer>`.",
+    "Beri foto soto `alt` yang menjelaskan isinya, dan beri garis hiasan `alt=\"\"`.",
+    "Ganti teks tautan `klik di sini` menjadi `Lihat menu`, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <div class="text-3xl font-bold">Warung Bu Sari</div>
+    <img src="https://placehold.co/600x12/orange/orange" width="600" height="12">
+    <div>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" width="300" height="200">
+      <p>Soto ayam kampung, Rp15.000. Menu lainnya: <a href="menu.html" class="underline">klik di sini</a></p>
+    </div>
+    <div class="text-sm">Jl. Melati 5, Bandung</div>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<html>` punya `lang=\"id\"`", selector: "html", attr: { lang: "id" } },
+    { name: "Ada `<header>` berisi satu-satunya `<h1>`: `Warung Bu Sari`", selector: "body h1", count: 1, text: "Warung Bu Sari" },
+    { name: "`<h1>` ada di dalam `<header>`", selector: "header h1", count: 1 },
+    { name: "Ada `<main>`", selector: "main", count: 1 },
+    { name: "Ada `<footer>`", selector: "footer", count: 1 },
+    { name: "Foto soto punya `alt` yang tidak kosong", selector: "img[width=\"300\"][alt]:not([alt=\"\"])", count: 1 },
+    { name: "Garis hiasan punya `alt=\"\"`", selector: "img[height=\"12\"]", attr: { alt: "" } },
+    { name: "Tautan ke `menu.html` bertuliskan `Lihat menu`", selector: "a[href=\"menu.html\"]", text: "Lihat menu" },
+  ]}
+  hints={[
+    "`alt=\"\"` (kosong) dan tanpa `alt` itu berbeda. Yang kosong berarti \"lewati gambar ini\". Yang tidak ada membuat screen reader menebak, biasanya dengan membacakan nama file.",
+    "Class Tailwind ikut pindah ke tag barunya: `<footer class=\"text-sm\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <h1 class="text-3xl font-bold">Warung Bu Sari</h1>
+    </header>
+    <img src="https://placehold.co/600x12/orange/orange" alt="" width="600" height="12">
+    <main>
+      <img src="https://placehold.co/300x200?text=Soto+Ayam" alt="Semangkuk soto ayam dengan perasan jeruk nipis" width="300" height="200">
+      <p>Soto ayam kampung, Rp15.000. Menu lainnya: <a href="menu.html" class="underline">Lihat menu</a></p>
+    </main>
+    <footer class="text-sm">Jl. Melati 5, Bandung</footer>
+  </body>
+</html>`}
+  reflect="Tampilan halamanmu hampir tidak berubah, padahal kamu mengganti hampir semua tag. Siapa yang merasakan perbedaannya?"
+>
+
+Halaman Bu Sari terlihat rapi, tapi bagi screen reader ia hanya tumpukan teks tanpa peta. Rapikan
+HTML-nya tanpa mengubah tampilannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Judul dan tautan Kos Melati"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <img src="https://placehold.co/80x80?text=KM" width="80" height="80">
+      <div class="space-x-4">
+        <a href="index.html" class="underline">Beranda</a>
+        <a href="kontak.html" class="underline">Kontak</a>
+      </div>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Kos Melati</h1>
+      <h1 class="text-xl font-bold">Fasilitas</h1>
+      <p>Wifi, dapur bersama, dan parkir motor.</p>
+      <h4 class="text-xl font-bold">Harga</h4>
+      <p>Mulai Rp850.000 per bulan. Daftar lengkapnya <a href="harga.html" class="underline">di sini</a>.</p>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "Hanya ada satu `<h1>`, berisi `Kos Melati`", selector: "h1", count: 1, text: "Kos Melati" },
+    { name: "`Fasilitas` dan `Harga` adalah dua `<h2>` di dalam `<main>`", selector: "main h2", count: 2 },
+    { name: "Tidak ada `<h3>` sampai `<h6>` yang melompati tingkat", selector: "h3, h4, h5, h6", count: 0 },
+    { name: "Kedua tautan menu ada di dalam `<nav>` di `<header>`", selector: "header nav a", count: 2 },
+    { name: "Logo punya `alt=\"Kos Melati\"`", selector: "header img", attr: { alt: "Kos Melati" } },
+    { name: "Tautan ke `harga.html` bertuliskan `Lihat daftar harga`", selector: "a[href=\"harga.html\"]", text: "Lihat daftar harga" },
+  ]}
+  hints={[
+    "Ganti `<div>` pembungkus tautan menjadi `<nav>`. Class-nya boleh ikut pindah.",
+    "Ukuran tidak berubah walau tag-nya berganti, karena ukurannya datang dari class `text-xl`.",
+    "Kalimatnya boleh kamu ubah supaya tautannya pas: `Mulai Rp850.000 per bulan. <a ...>Lihat daftar harga</a>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header>
+      <img src="https://placehold.co/80x80?text=KM" alt="Kos Melati" width="80" height="80">
+      <nav class="space-x-4">
+        <a href="index.html" class="underline">Beranda</a>
+        <a href="kontak.html" class="underline">Kontak</a>
+      </nav>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Kos Melati</h1>
+      <h2 class="text-xl font-bold">Fasilitas</h2>
+      <p>Wifi, dapur bersama, dan parkir motor.</p>
+      <h2 class="text-xl font-bold">Harga</h2>
+      <p>Mulai Rp850.000 per bulan. <a href="harga.html" class="underline">Lihat daftar harga</a></p>
+    </main>
+  </body>
+</html>`}
+  reflect="Logo itu berisi tulisan `KM`. Kenapa `alt`-nya lebih baik `Kos Melati` daripada `Logo` atau `KM`?"
+>
+
+Halaman Kos Melati punya masalah yang tidak terlihat mata. Perbaiki:
+
+- Hanya boleh ada satu `<h1>` (`Kos Melati`). `Fasilitas` dan `Harga` adalah bagian halaman, jadi
+  keduanya `<h2>`. Ukuran tampilannya tetap `text-xl`.
+- Pembungkus tautan di `<header>` adalah navigasi, jadi pakai tag yang tepat.
+- Logo menampilkan nama kos: beri `alt="Kos Melati"`.
+- Tautan `di sini` harus jelas walau dibaca sendirian: ubah menjadi `Lihat daftar harga`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Sebuah garis ornamen batik dipasang hanya untuk hiasan. Apa alt yang tepat?",
+      options: ["alt=\"garis batik\"", "alt=\"\" (kosong)", "Tidak usah diberi atribut alt"],
+      answer: 1,
+      explanation: "alt kosong memberi tahu screen reader untuk melewati gambar itu. Tanpa atribut alt, screen reader bisa membacakan nama filenya.",
+    },
+    {
+      question: "Teks tautan mana yang paling baik?",
+      options: ["Klik di sini", "Selengkapnya", "Lihat jadwal buka warung"],
+      answer: 2,
+      explanation: "Teks tautan harus jelas tanpa kalimat di sekitarnya, karena pengguna screen reader sering mendengar daftar tautan saja.",
+    },
+    {
+      question: "Kamu butuh judul bagian yang tampil kecil, setelah sebuah <h1>. Tag mana yang dipakai?",
+      options: ["<h4>, karena bawaannya kecil", "<h2> dengan class text-lg", "<p class=\"font-bold\">"],
+      answer: 1,
+      explanation: "Tingkat judul mengikuti struktur, bukan ukuran. Setelah <h1> datang <h2>; ukurannya diatur dengan class.",
+    },
+    {
+      question: "Apa gunanya lang=\"id\" di tag <html>?",
+      options: ["Membuat halaman otomatis diterjemahkan", "Screen reader melafalkan teksnya dengan bahasa Indonesia", "Hanya untuk mesin pencari, tidak berpengaruh ke pengguna"],
+      answer: 1,
+      explanation: "Tanpa lang, screen reader bisa membacakan kata Indonesia dengan pelafalan bahasa lain sehingga sulit dipahami.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Aksesibilitas berarti halamanmu bisa dipakai semua orang: pengguna screen reader, keyboard,
+  penglihatan lemah, gangguan gerak, sulit berkonsentrasi, dan siapa pun di situasi terbatas.
+- Landmark `<header>`, `<nav>`, `<main>`, `<footer>` adalah peta halaman bagi screen reader.
+- Satu `<h1>` per halaman, lalu `<h2>`, `<h3>` tanpa melompati tingkat. Ukuran diatur dengan class.
+- `<html lang="id">` membuat teks dilafalkan dengan benar.
+- Gambar informatif diberi `alt` yang menjelaskan isinya. Gambar dekoratif diberi `alt=""`.
+  Jangan pernah menghilangkan atribut `alt`.
+- Teks tautan harus masuk akal walau dibaca sendirian: "Lihat menu", bukan "klik di sini".

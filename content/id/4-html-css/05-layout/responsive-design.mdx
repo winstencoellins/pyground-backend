@@ -1,0 +1,432 @@
+---
+title: Desain Responsif
+slug: responsive-design
+stage: 4
+module: Tata Letak
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: Buat satu halaman yang rapi di layar ponsel maupun laptop dengan meta viewport, mobile-first, dan media query.
+---
+
+# Desain Responsif
+
+Kebanyakan pelanggan Bu Sari membuka halaman warung dari **ponsel**, bukan laptop. Tiga kartu
+menu berjajar terlihat bagus di layar lebar, tapi di layar selebar 375px kartunya jadi sempit
+sekali dan tulisannya terpotong.
+
+Halaman yang **responsif** menyesuaikan susunannya dengan lebar layar: bertumpuk di ponsel,
+berjajar di laptop. Satu HTML, satu CSS, untuk semua ukuran layar.
+
+<Callout type="info">
+  Panel pratinjau punya tombol **tampilan ponsel** yang mengecilkan halaman menjadi 375px,
+  selebar ponsel pada umumnya. Pakai tombol itu di setiap contoh pelajaran ini, lalu kembalikan
+  ke tampilan lebar untuk membandingkan.
+</Callout>
+
+## Langkah pertama: meta viewport
+
+Tanpa petunjuk apa pun, browser ponsel berpura-pura layarnya selebar laptop (sekitar 980px),
+lalu mengecilkan seluruh halaman. Hasilnya: tulisan kecil sekali dan pengunjung harus
+mencubit layar untuk memperbesar. Baris ini di dalam `<head>` mencegahnya:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+Artinya: "lebar halaman = lebar layar perangkat, jangan diperkecil". Tulis baris ini di
+**setiap** halaman yang kamu buat mulai sekarang.
+
+## Media query
+
+**Media query** adalah aturan CSS yang hanya berlaku kalau syaratnya terpenuhi:
+
+```css
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}
+```
+
+Aturan di dalamnya hanya dipakai kalau layarnya **minimal 600px**. Di layar yang lebih sempit,
+browser melewatinya seolah tidak ada.
+
+Ini disebut **mobile-first**: tulis dulu gaya untuk ponsel (biasanya paling sederhana,
+semuanya bertumpuk), lalu tambahkan media query `min-width` untuk layar yang lebih lebar.
+Perhatikan langkah-langkahnya:
+
+<PageTrace
+  caption="Mobile-first: gaya dasar untuk ponsel, lalu media query menambah susunan untuk layar lebar."
+  steps={[
+    {
+      say: "Gaya dasar untuk ponsel: kartu bertumpuk dalam satu kolom (flex-direction: column).",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Es teh</div>
+    </div>
+  </body>
+</html>`,
+      css: `.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kartu {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "Meta viewport di <head> membuat ponsel memakai lebar aslinya. Tampilannya di sini belum berubah.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Es teh</div>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "Media query: mulai 600px, kartu berjajar. Pratinjau yang lebar menampilkan baris; tampilan ponsel tetap bertumpuk.",
+      css: `.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kartu {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}`,
+    },
+    {
+      say: "Lebar yang lentur: maksimal 720px, tapi boleh lebih sempit kalau layarnya kecil.",
+      css: `.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.kartu {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}`,
+    },
+  ]}
+/>
+
+Coba sendiri. Ganti pratinjau ke tampilan ponsel dan lihat kartunya bertumpuk, lalu kembali ke
+tampilan lebar:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menu Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="kartu">Nasi goreng</div>
+      <div class="kartu">Mie ayam</div>
+      <div class="kartu">Es teh</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kartu {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}`} />
+
+## Lebar yang lentur
+
+Lebar tetap seperti `width: 800px` adalah musuh layar ponsel: halamannya lebih lebar dari
+layar, dan pengunjung harus menggeser ke samping. Pilih yang lentur:
+
+| Daripada | Pakai | Kenapa |
+| --- | --- | --- |
+| `width: 800px` | `max-width: 800px` | Tidak pernah lebih lebar dari 800px, tapi boleh menyempit |
+| `width: 500px` | `width: 90%` | Selalu menyesuaikan dengan pembungkusnya |
+| gambar tanpa aturan | `img { max-width: 100%; }` | Gambar tidak pernah keluar dari wadahnya |
+
+<Callout type="warning">
+  Tombol **Cek jawaban** memeriksa halamanmu di **layar lebar** (sekitar 900px). Jadi di latihan
+  ini, cek memastikan susunan versi lebarnya. Versi ponselnya tetap kamu periksa sendiri dengan
+  tombol tampilan ponsel.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Menu warung di ponsel dan laptop"
+  steps={[
+    "Di dalam `<head>`, di bawah `<meta charset=\"utf-8\">`, tambahkan `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.",
+    "Buka style.css. Gaya dasar `.menu` sudah bertumpuk (mobile-first). Di bagian bawah, tambahkan media query `@media (min-width: 600px) { ... }`.",
+    "Di dalam media query itu, tulis aturan `.menu { flex-direction: row; }`.",
+    "Di aturan `.halaman`, tambahkan `max-width: 800px;` supaya halaman tidak terlalu lebar di laptop.",
+    "Lihat hasilnya di tampilan ponsel dan tampilan lebar, lalu klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="halaman">
+      <h1>Warung Bu Sari</h1>
+      <div class="menu">
+        <div class="kartu">Nasi goreng<br>Rp15.000</div>
+        <div class="kartu">Mie ayam<br>Rp12.000</div>
+        <div class="kartu">Es teh<br>Rp4.000</div>
+      </div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.halaman {
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kartu {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+` }}
+  checks={[
+    { name: "Ada `<meta name=\"viewport\">` dengan `width=device-width`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "Di layar lebar, `.menu` berjajar (`flex-direction: row`)", selector: ".menu", style: { display: "flex", "flex-direction": "row" } },
+    { name: "Jarak antar kartu tetap `12px`", selector: ".menu", style: { "column-gap": "12px" } },
+    { name: "`.halaman` maksimal `800px` (`max-width`)", selector: ".halaman", style: { "max-width": "800px" } },
+  ]}
+  hints={[
+    "Media query membungkus aturan biasa: `@media (min-width: 600px) { .menu { flex-direction: row; } }`. Perhatikan ada dua pasang kurung kurawal.",
+    "Taruh media query di **bawah** aturan `.menu` yang biasa. Kalau dua aturan sama kuatnya, yang ditulis belakangan yang menang.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="halaman">
+      <h1>Warung Bu Sari</h1>
+      <div class="menu">
+        <div class="kartu">Nasi goreng<br>Rp15.000</div>
+        <div class="kartu">Mie ayam<br>Rp12.000</div>
+        <div class="kartu">Es teh<br>Rp4.000</div>
+      </div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.halaman {
+  max-width: 800px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kartu {
+  flex: 1;
+  background-color: #fef3c7;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .menu {
+    flex-direction: row;
+  }
+}` }}
+  reflect="Kenapa media query harus ditulis di bawah aturan `.menu` yang biasa? Apa yang terjadi kalau kamu memindahkannya ke paling atas?"
+>
+
+Halaman menu Bu Sari sudah bertumpuk rapi di ponsel. Sekarang buat kartunya berjajar di layar
+yang lebarnya minimal 600px, dan jaga agar halamannya tidak melebar lebih dari 800px.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kepala halaman kantin sekolah"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kantin SMP 3</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="kepala">
+      <h1>Kantin SMP 3</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#harga">Harga</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  files={{ "style.css": `.kepala {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #dcfce7;
+  padding: 8px 16px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+` }}
+  checks={[
+    { name: "Ada `<meta name=\"viewport\">` dengan `width=device-width`", selector: "head meta[name='viewport'][content*='width=device-width']", count: 1 },
+    { name: "Di layar lebar, `.kepala` berjajar (`flex-direction: row`)", selector: ".kepala", style: { display: "flex", "flex-direction": "row" } },
+    { name: "Di layar lebar, judul di kiri dan menu di kanan (`justify-content: space-between`)", selector: ".kepala", style: { "justify-content": "space-between" } },
+    { name: "Judul dan menu tetap sejajar di tengah (`align-items: center`)", selector: ".kepala", style: { "align-items": "center" } },
+  ]}
+  hints={[
+    "Jangan ubah aturan `.kepala` yang sudah ada: itu gaya ponselnya. Tambahkan media query di bawahnya.",
+    "Pilih batas yang masuk akal, misalnya `@media (min-width: 700px)`.",
+    "Di dalam media query, `.kepala` butuh dua properti: `flex-direction` dan `justify-content`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kantin SMP 3</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="kepala">
+      <h1>Kantin SMP 3</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#harga">Harga</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.kepala {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #dcfce7;
+  padding: 8px 16px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+@media (min-width: 700px) {
+  .kepala {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}` }}
+  reflect="Di tampilan ponsel, judul dan menu bertumpuk di tengah. Properti mana yang membuatnya di tengah, padahal arahnya kolom?"
+>
+
+Kepala halaman kantin sekolah sudah rapi di ponsel: judul di atas, menu di bawahnya, semua di
+tengah. Buat halaman ini siap untuk ponsel (meta viewport), lalu di layar yang lebar jadikan
+judul di kiri dan menu di kanan dalam satu baris.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa akibatnya kalau halaman tidak punya <meta name=\"viewport\">?",
+      options: ["Halaman tidak tampil di ponsel", "Ponsel menampilkan halaman selebar laptop lalu mengecilkannya", "CSS tidak berlaku"],
+      answer: 1,
+      explanation: "Tanpa meta viewport, browser ponsel berpura-pura layarnya sekitar 980px lalu memperkecil seluruh halaman.",
+    },
+    {
+      question: "Kapan aturan di dalam @media (min-width: 600px) berlaku?",
+      options: ["Kalau layar paling lebar 600px", "Kalau layar minimal 600px", "Selalu, di semua layar"],
+      answer: 1,
+      explanation: "min-width: 600px artinya lebar layar minimal 600px. Di layar yang lebih sempit, aturannya dilewati.",
+    },
+    {
+      question: "Mana yang paling aman untuk layar ponsel?",
+      options: ["width: 900px", "max-width: 900px", "min-width: 900px"],
+      answer: 1,
+      explanation: "max-width membatasi lebar di layar besar, tapi tetap boleh menyempit di ponsel.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Selalu tulis `<meta name="viewport" content="width=device-width, initial-scale=1">` di `<head>`.
+- Mobile-first: gaya dasar untuk ponsel, lalu `@media (min-width: …)` untuk layar yang lebih lebar.
+- Pakai lebar yang lentur (`max-width`, `%`) daripada lebar tetap dalam px.
+- Periksa halamanmu dengan tombol tampilan ponsel di pratinjau, bukan hanya di layar lebar.

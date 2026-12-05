@@ -1,0 +1,441 @@
+---
+title: Jinja2 Templates
+slug: jinja-templates
+stage: 6
+module: Jinja2 Templates
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Keep HTML apart from Python code with Jinja2 template files in the templates/ folder, including variables, if, for, filters and autoescaping.
+---
+
+# Jinja2 Templates
+
+In the previous module, our view functions built HTML inside f-strings. For one line that's
+fine. But real pages have dozens of lines of HTML, and mixing them with Python code makes both
+hard to read.
+
+Flask comes with **Jinja2**, a **template** language: HTML files with "holes" that get filled
+with data from Python. The Python code handles the data, the template files handle the look.
+
+## The `templates/` folder
+
+Templates are saved as `.html` files in a folder called `templates/`, right next to `app.py`:
+
+<FileTree>
+{`warung-flask/
+├── .venv/
+├── app.py
+└── templates/
+    └── home.html`}
+</FileTree>
+
+In a view function, `render_template("home.html", ...)` looks for that file in the
+`templates/` folder, fills in its holes, and returns the finished HTML. The folder must be
+called exactly `templates` (lowercase, with an `s`), because that's where Flask looks.
+
+The playgrounds in this lesson have several **tabs**: `main.py` is your program (on your
+computer, that's `app.py`), and tabs like `templates/home.html` are template files. Before the
+program runs, those files are saved in the same folder as `main.py`, exactly like the layout
+above.
+
+## Variables: `{{ ... }}`
+
+Everything between `{{` and `}}` is replaced with the value of a variable you pass to
+`render_template`. Open the `templates/home.html` tab to see the template:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/")
+def home():
+    return render_template("home.html", warung_name="Warung Bu Ani", opening_time="07.00")
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`} files={{ "templates/home.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ warung_name }}</title>
+  </head>
+  <body>
+    <h1>{{ warung_name }}</h1>
+    <p>Opens at {{ opening_time }}</p>
+  </body>
+</html>` }} />
+
+This template is a complete HTML page, like any HTML file. The argument
+`warung_name="Warung Bu Ani"` makes a variable `warung_name` available in the template, and the
+same variable can be used more than once (here in `<title>` and `<h1>`). Inside `{{ }}` you can also reach into dictionaries and object attributes, for
+example `{{ item.name }}` or `{{ item["price"] }}`.
+
+On your computer, create a `templates` folder inside `warung-flask`, create `home.html` in it
+with the same content, and copy the route into `app.py` (without the test client part). Run
+`flask --app app run --debug` and open `http://127.0.0.1:5000`. With `--debug`, changes to a
+template file show up as soon as you refresh the browser.
+
+<Callout type="info">
+  Flask also has `render_template_string`, which takes a template as a string inside the
+  Python code. In real projects, templates are almost always saved as files in `templates/`,
+  and that's the way we use.
+</Callout>
+
+<CodeTrace caption="The view function sends data to templates/hello.html; Jinja2 fills in the holes and the result becomes the response." code={`from flask import Flask, render_template
+app = Flask(__name__)
+@app.get("/hello/<name>")
+def hello(name):
+    guest = name.title()
+    return render_template("hello.html", guest=guest)
+client = app.test_client()
+response = client.get("/hello/sari")
+print(response.get_data(as_text=True))`} files={{ "templates/hello.html": `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hello</title></head>
+<body><p>Hello, {{ guest }}!</p></body>
+</html>` }} steps={[
+  { line: 3, say: "The dynamic route /hello/<name> is registered." },
+  { line: 7, say: "Create the test client." },
+  { line: 8, say: "Request for /hello/sari. Flask calls hello with name = 'sari'." },
+  { line: 5, say: "Python prepares the data: the first letter becomes a capital.", vars: { "name": "'sari'", "guest": "'Sari'" } },
+  { line: 6, say: "render_template opens templates/hello.html, replaces {{ guest }} with Sari, and the HTML is returned." },
+  { line: 9, say: "The response holds the filled-in HTML.", vars: { "name": null, "guest": null }, out: "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Hello</title></head>\n<body><p>Hello, Sari!</p></body>\n</html>" },
+]} />
+
+## Branching: `{% if %}`
+
+Jinja2 statements go between `{%` and `%}`. `if` looks like Python, but it must be closed with
+`{% endif %}`, because templates don't use indentation to mark blocks:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/stock/<name>/<int:stock>")
+def check_stock(name, stock):
+    return render_template("stock.html", name=name, stock=stock)
+
+client = app.test_client()
+print(client.get("/stock/fritters/12").get_data(as_text=True))
+print(client.get("/stock/samosas/0").get_data(as_text=True))`} files={{ "templates/stock.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ name }} stock</title>
+  </head>
+  <body>
+    {% if stock > 0 %}
+    <p>{{ name }} stock: available ({{ stock }})</p>
+    {% else %}
+    <p>{{ name }} stock: sold out</p>
+    {% endif %}
+  </body>
+</html>` }} />
+
+Notice the blank lines in `<body>`: the lines where `{% if %}`, `{% else %}` and `{% endif %}`
+are written still leave a line break in the output. That's normal and harmless, because
+browsers ignore blank lines in HTML.
+
+## Loops: `{% for %}`
+
+`{% for %}` repeats part of the template for each item and is closed with `{% endfor %}`.
+Perfect for building lists:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/menu")
+def menu():
+    data = [
+        {"name": "Fried rice", "price": 15000},
+        {"name": "Chicken noodles", "price": 12000},
+        {"name": "Iced tea", "price": 4000},
+    ]
+    return render_template("menu.html", menu=data)
+
+client = app.test_client()
+print(client.get("/menu").get_data(as_text=True))`} files={{ "templates/menu.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+  </head>
+  <body>
+    <h1>Today's menu</h1>
+    <ul>
+      {% for m in menu %}
+      <li>{{ m.name }}: Rp{{ m.price }}</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>` }} />
+
+As in the `if` example, the lines where `{% for %}` and `{% endfor %}` are written leave blank
+lines in the output.
+
+## Filters: changing values with `|`
+
+A **filter** changes a value before it's shown. Write it after a `|`, and filters can be
+chained:
+
+| Filter | What it does | Example result |
+| --- | --- | --- |
+| `upper` | all capitals | `{{ "iced tea"\|upper }}` gives `ICED TEA` |
+| `title` | capitalise each word | `{{ "chicken noodles"\|title }}` gives `Chicken Noodles` |
+| `length` | number of items or letters | `{{ menu\|length }}` gives `3` |
+| `default` | a fallback when the variable wasn't passed | `{{ note\|default("-") }}` |
+| `join` | joins a list | `{{ menu\|join(", ") }}` |
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/tasks")
+def task_list():
+    return render_template(
+        "tasks.html",
+        heading="Tasks for this week",
+        tasks=["Lab report", "Calculus quiz", "Presentation"],
+    )
+
+client = app.test_client()
+print(client.get("/tasks").get_data(as_text=True))`} files={{ "templates/tasks.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ heading }}</title>
+  </head>
+  <body>
+    <h1>{{ heading|upper }}</h1>
+    <p>{{ tasks|length }} tasks: {{ tasks|join(", ") }}</p>
+    <p>Note: {{ note|default("none") }}</p>
+  </body>
+</html>` }} />
+
+We didn't pass a `note` variable, so the `default` filter uses its fallback.
+
+## Autoescaping: why `<script>` doesn't run
+
+Imagine a comments page on the warung's website, and a prankster writes a comment containing
+JavaScript code. If that comment were shown as is, the browser of **every** visitor would run
+that code. An attack like this is called **XSS** (Cross-Site Scripting).
+
+`.html` templates in Flask protect you automatically. Special HTML characters inside `{{ }}`
+are turned into safe versions (`<` becomes `&lt;`, `>` becomes `&gt;`), so the browser shows
+them as plain text instead of running them. This is called **autoescaping**:
+
+<Playground initialCode={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+@app.get("/comment")
+def comment():
+    text = request.args.get("text", "")
+    return render_template("comment.html", text=text)
+
+client = app.test_client()
+print(client.get("/comment", query_string={"text": "<script>alert('hi')</script>"}).get_data(as_text=True))`} files={{ "templates/comment.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Comments</title>
+  </head>
+  <body>
+    <h1>Comments</h1>
+    <p class="comment">{{ text }}</p>
+  </body>
+</html>` }} />
+
+`query_string={...}` is how the test client sends a query string without you building
+`?text=...` yourself. Look at the `<p class="comment">` line in the output: `<` and `>` have
+been changed, and the single quote `'` is turned into `&#39;` too. The browser still shows it as a normal `'`, so visitors see the comment as plain
+text, exactly as it was typed.
+
+Compare this with the f-strings in the previous module, such as `return f"Hello, {name}!"`.
+F-strings do **not** escape anything, so strange text in the URL is sent back as is. That's
+another reason to show visitor data through templates.
+
+<Callout type="warning">
+  There's a `|safe` filter that turns autoescaping off for one value. Never use it for data
+  that comes from visitors (comments, names, form contents). Only use it for HTML you wrote
+  yourself.
+</Callout>
+
+You may have noticed that every template in this lesson repeats the same skeleton:
+`<!DOCTYPE html>`, `<head>`, `<title>` and `<body>`. In the next lesson, **template
+inheritance** removes that repetition.
+
+## Exercise
+
+<Exercise
+  type="challenge"
+  title="Coursework to-do list"
+  files={{ "templates/tasks.html": "" }}
+  htmlOutput={true}
+  tests={[
+    { input: ["calculus,physics,chemistry"], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+</head>
+<body>
+<h1>Your tasks (3)</h1>
+<ul>
+<li>CALCULUS</li>
+<li>PHYSICS</li>
+<li>CHEMISTRY</li>
+</ul>
+</body>
+</html>` },
+    { input: ["biology"], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+</head>
+<body>
+<h1>Your tasks (1)</h1>
+<ul>
+<li>BIOLOGY</li>
+</ul>
+</body>
+</html>` },
+    { input: [""], output: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+</head>
+<body>
+<p>Hooray, no tasks!</p>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "The `main.py` skeleton: import `Flask`, `render_template` and `request`; create `app`; one `/tasks` route; then a test client, `client.get(\"/tasks\", query_string={\"list\": input()})`, and `print(response.get_data(as_text=True))`.",
+    "In the view function: `text = request.args.get(\"list\", \"\")`, then `tasks = [t for t in text.split(\",\") if t]`. The `if t` part drops empty strings, because `\"\".split(\",\")` gives `['']`. Then `return render_template(\"tasks.html\", tasks=tasks)`.",
+    "Start `templates/tasks.html` from a complete page skeleton like the examples in this lesson (`<!DOCTYPE html>`, `<html lang=\"en\">`, `<head>` with `<meta charset=\"utf-8\">` and `<title>Tasks</title>`, then `<body>`).",
+    "Inside `<body>`: `{% if tasks %}` ... `{% else %}` ... `{% endif %}`, each on its own line. An empty list counts as false, just like in Python.",
+    "Number of tasks: `{{ tasks|length }}`. Each `<li>`: `{% for t in tasks %}`, then `<li>{{ t|upper }}</li>`, then `{% endfor %}`.",
+  ]}
+  solution={`from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+@app.get("/tasks")
+def task_list():
+    text = request.args.get("list", "")
+    tasks = [t for t in text.split(",") if t]
+    return render_template("tasks.html", tasks=tasks)
+
+client = app.test_client()
+response = client.get("/tasks", query_string={"list": input()})
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/tasks.html": `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Tasks</title>
+  </head>
+  <body>
+    {% if tasks %}
+    <h1>Your tasks ({{ tasks|length }})</h1>
+    <ul>
+      {% for t in tasks %}
+      <li>{{ t|upper }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Hooray, no tasks!</p>
+    {% endif %}
+  </body>
+</html>` }}
+  reflect="All the display rules (the count, the capitals, the empty message) live in the template file, not in Python. What's the benefit of keeping data code and display code apart like this?"
+>
+
+Write, from scratch, a study notes app with one page, `/tasks`. There are two files:
+
+- **`main.py`**: create `app` and the `/tasks` route. The task list is sent through a query
+  string called `list`, separated by commas, for example `?list=calculus,physics,chemistry`.
+  The view function reads it with `request.args`, splits it into a list (ignore empty parts),
+  then renders `tasks.html`. At the bottom, read the value for `list` with `input()`, send it
+  with `client.get("/tasks", query_string={"list": ...})`, then print the page content.
+- **`templates/tasks.html`**: a complete HTML page with the `<title>` `Tasks`. If there are
+  tasks, fill `<body>` with an `<h1>` heading showing how many, then a
+  `<ul>` with one `<li>` per task in capitals. If there are none, show
+  `<p>Hooray, no tasks!</p>`. All these display rules live in the template, not in Python.
+
+For the input `calculus,physics,chemistry`, the output is:
+
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+</head>
+<body>
+<h1>Your tasks (3)</h1>
+<ul>
+<li>CALCULUS</li>
+<li>PHYSICS</li>
+<li>CHEMISTRY</li>
+</ul>
+</body>
+</html>
+```
+
+Indentation and blank lines in the printed HTML don't count for the check, but each element
+should be on its own line as shown above.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "In templates/menu.html, the <body> holds <p>{{ menu|length }} dishes, {{ menu[0]|upper }}</p>. What is inside that <p> in this program's output?",
+      code: `from flask import Flask, render_template
+app = Flask(__name__)
+
+@app.get("/")
+def home():
+    return render_template("menu.html", menu=["soto", "rawon"])
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))`,
+      options: ["2 dishes, SOTO", "2 dishes, soto", "9 dishes, SOTO"],
+      answer: 0,
+      explanation: "length counts the list's items (2), and upper turns 'soto' into 'SOTO'.",
+    },
+    {
+      question: "Why doesn't the browser run a {{ comment }} that contains <script>?",
+      options: [
+        "Because Flask deletes all comments",
+        "Because autoescaping turns < and > into &lt; and &gt;",
+        "Because browsers can't run JavaScript",
+      ],
+      answer: 1,
+      explanation: "Autoescaping makes HTML characters show as plain text, which prevents XSS attacks.",
+    },
+    {
+      question: "Where does Flask look for the file in render_template(\"menu.html\")?",
+      options: ["In the static/ folder", "In the templates/ folder next to app.py", "In any folder"],
+      answer: 1,
+      explanation: "Flask looks for templates in the templates/ folder next to the app's file.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Templates are `.html` files in the `templates/` folder (next to `app.py`), and
+  `render_template("name.html", variable=value)` fills one in and returns the HTML.
+- `{{ variable }}` shows a value; `{% if %}`/`{% endif %}` and `{% for %}`/`{% endfor %}` handle
+  logic.
+- Filters such as `upper`, `title`, `length`, `default` and `join` change values with `|`.
+- Autoescaping turns `<` and `>` into safe text, preventing XSS. Avoid `|safe` for visitor
+  data.

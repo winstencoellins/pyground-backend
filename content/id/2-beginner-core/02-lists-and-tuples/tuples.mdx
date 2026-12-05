@@ -51,6 +51,18 @@ print(nama)
 print(umur)
 print(kelas)`} />
 
+<CodeTrace caption="Perhatikan unpacking mengisi tiga variabel sekaligus, lalu tuple menolak diubah." code={`siswa = ("Citra", 17, "XI IPA 2")
+nama, umur, kelas = siswa
+print(nama)
+print(umur)
+siswa[1] = 18`} steps={[
+  { line: 1, say: "Tuple menyimpan tiga data yang setiap posisinya punya arti.", vars: { siswa: "('Citra', 17, 'XI IPA 2')" } },
+  { line: 2, say: "Unpacking membagikan isi tuple ke variabel di kiri sesuai urutannya.", vars: { nama: "'Citra'", umur: "17", kelas: "'XI IPA 2'" } },
+  { line: 3, say: "nama berisi isi pertama tuple.", out: "Citra" },
+  { line: 4, say: "umur berisi isi kedua tuple.", out: "17" },
+  { line: 5, say: "Tuple tidak bisa diubah setelah dibuat, jadi Python berhenti dengan TypeError.", error: "TypeError" },
+]} />
+
 Trik terkenal dengan unpacking adalah menukar dua variabel tanpa variabel bantuan:
 
 <Playground initialCode={`a = 1
@@ -79,17 +91,100 @@ print(tuple(jadwal))`} />
 
 ## Latihan
 
-Daftar produk di bawah disimpan sebagai list berisi tuple `(nama, harga)`. Tampilkan setiap
-produk dengan unpacking, lalu hitung total harganya.
-
-<Playground initialCode={`produk = [("Pensil", 3000), ("Buku", 12000), ("Penghapus", 2000)]
+<Exercise
+  type="guided"
+  title="Daftar harga alat tulis"
+  steps={[
+    "`for nama, harga in produk` sudah membongkar setiap tuple menjadi dua variabel. Hapus `pass`.",
+    "Cetak setiap produk dengan format `Pensil: Rp3,000` memakai f-string dan `:,`.",
+    "Tambahkan `harga` ke `total` di setiap putaran.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`produk = [("Pensil", 3000), ("Buku", 12000), ("Penghapus", 2000)]
 total = 0
 
 for nama, harga in produk:
     # Tampilkan nama dan harga, lalu tambahkan harga ke total
     pass
 
-print("Total:", total)`} />
+print(f"Total: Rp{total:,}")
+`}
+  tests={[
+    { output: "Pensil: Rp3,000\nBuku: Rp12,000\nPenghapus: Rp2,000\nTotal: Rp17,000" },
+  ]}
+  hints={[
+    "`print(f'{nama}: Rp{harga:,}')`",
+    "`total = total + harga`",
+  ]}
+  solution={`produk = [("Pensil", 3000), ("Buku", 12000), ("Penghapus", 2000)]
+total = 0
+
+for nama, harga in produk:
+    print(f"{nama}: Rp{harga:,}")
+    total = total + harga
+
+print(f"Total: Rp{total:,}")`}
+  reflect="Kenapa setiap produk disimpan sebagai tuple, sementara kumpulan produknya disimpan sebagai list?"
+>
+
+Daftar produk koperasi sekolah disimpan sebagai list berisi tuple `(nama, harga)`. Tampilkan
+setiap produk dengan unpacking, lalu total harganya:
+
+```
+Pensil: Rp3,000
+Buku: Rp12,000
+Penghapus: Rp2,000
+Total: Rp17,000
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Jadwal kuliah"
+  starter={`# Tulis programmu di sini
+jadwal = [
+    ("Senin", "08:00", "Kalkulus"),
+    ("Selasa", "10:00", "Basis Data"),
+    ("Senin", "13:00", "Fisika"),
+    ("Kamis", "08:00", "Statistika"),
+]
+`}
+  tests={[
+    { input: ["Senin"], output: "08:00 Kalkulus\n13:00 Fisika" },
+    { input: ["Kamis"], output: "08:00 Statistika" },
+    { input: ["Sabtu"], output: "Tidak ada kuliah hari Sabtu" },
+  ]}
+  hints={[
+    "Bongkar setiap tuple langsung di `for`: `for hari, jam, matkul in jadwal:`.",
+    "Untuk tahu apakah ada yang cocok, siapkan `ada = False` sebelum loop dan ubah menjadi `True` saat ketemu.",
+    "Setelah loop selesai, kalau `ada` masih `False`, cetak pesan tidak ada kuliah.",
+  ]}
+  solution={`jadwal = [
+    ("Senin", "08:00", "Kalkulus"),
+    ("Selasa", "10:00", "Basis Data"),
+    ("Senin", "13:00", "Fisika"),
+    ("Kamis", "08:00", "Statistika"),
+]
+
+dicari = input("Hari: ")
+ada = False
+for hari, jam, matkul in jadwal:
+    if hari == dicari:
+        print(jam, matkul)
+        ada = True
+
+if not ada:
+    print("Tidak ada kuliah hari", dicari)`}
+  reflect="Bagaimana kalau pengguna mengetik `senin` dengan huruf kecil? Apa yang bisa kamu ubah supaya kuliahnya tetap ketemu?"
+>
+
+Jadwal kuliah disimpan sebagai list berisi tuple `(hari, jam, mata kuliah)`, sudah tersedia di
+editor. Minta nama hari, lalu cetak setiap kuliah pada hari itu sesuai urutan di jadwal, dengan
+format `08:00 Kalkulus`. Kalau tidak ada kuliah, cetak `Tidak ada kuliah hari Sabtu` (dengan nama
+hari yang diketik).
+
+</Exercise>
 
 ## Kuis
 

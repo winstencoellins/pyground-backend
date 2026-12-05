@@ -1,0 +1,195 @@
+---
+title: Skill Check
+slug: checkpoint-page-structure
+stage: 4
+module: Page Structure
+order: 4
+isFree: true
+estimatedMinutes: 25
+description: "Solve 3 problems without help to test what you know about page structure."
+---
+
+# Skill Check: Page Structure
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your page yourself, starting from `<!DOCTYPE html>`.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden requirements: everything that's checked is in the problem and the list of requirements.
+- The sample answer unlocks once every requirement is met, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="A cake shop page"
+  checks={[
+    { name: "A `<header>` with the `<h1>` `Bu Rina's Cake Shop`", selector: "body > header h1", count: 1, text: "Bu Rina's Cake Shop" },
+    { name: "A `<nav>` inside the `<header>` with three links", selector: "header nav a", count: 3 },
+    { name: "One `<main>` with two `<section>` elements", selector: "body > main > section", count: 2 },
+    { name: "Each `<section>` starts with an `<h2>` heading", selector: "main > section > h2:first-child", count: 2 },
+    { name: "A `<footer>` reading `Open Monday to Saturday`", selector: "body > footer", count: 1, text: "Open Monday to Saturday" },
+    { name: "No `<div>` at all", selector: "body div", count: 0 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+  </head>
+  <body>
+    <header>
+      <h1>Bu Rina's Cake Shop</h1>
+      <nav>
+        <a href="#cakes">Cakes</a>
+        <a href="#order">Order</a>
+        <a href="#address">Address</a>
+      </nav>
+    </header>
+    <main>
+      <section id="cakes">
+        <h2>Our Cakes</h2>
+        <p>Pandan sponge, lapis legit, and pineapple tarts.</p>
+      </section>
+      <section id="address">
+        <h2>Address</h2>
+        <p>Jl. Kenanga No. 12.</p>
+      </section>
+    </main>
+    <footer>Open Monday to Saturday</footer>
+  </body>
+</html>`}
+  reflect="Your page doesn't use a single `<div>`. Was any part hard to name with a semantic tag?"
+>
+
+Bu Rina runs a cake shop and wants a neatly structured web page:
+
+- A `<header>` with the main heading `Bu Rina's Cake Shop` and a `<nav>` with **three links**.
+- One `<main>` with **two `<section>` elements**, each starting with an `<h2>` heading. Their
+  content is up to you.
+- A `<footer>` that holds only `Open Monday to Saturday`.
+- Don't use `<div>` at all.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Class test scores"
+  checks={[
+    { name: "`<caption>` says `Math Test Scores`", selector: "table > caption", count: 1, text: "Math Test Scores" },
+    { name: "`<thead>` has one row with three `<th>`", selector: "table > thead > tr > th", count: 3 },
+    { name: "The first column is titled `Name`", selector: "thead th:first-child", text: "Name" },
+    { name: "The last column is titled `Result`", selector: "thead th:last-child", text: "Result" },
+    { name: "`<tbody>` has five rows", selector: "table > tbody > tr", count: 5 },
+    { name: "Each data row has three `<td>`", selector: "tbody td", count: 15 },
+    { name: "At least one student's result is `Retake`", selector: "tbody td:last-child", text: "Retake" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Test Scores</title>
+  </head>
+  <body>
+    <table>
+      <caption>Math Test Scores</caption>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Score</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Andi</td>
+          <td>85</td>
+          <td>Pass</td>
+        </tr>
+        <tr>
+          <td>Bunga</td>
+          <td>92</td>
+          <td>Pass</td>
+        </tr>
+        <tr>
+          <td>Citra</td>
+          <td>68</td>
+          <td>Retake</td>
+        </tr>
+        <tr>
+          <td>Dimas</td>
+          <td>77</td>
+          <td>Pass</td>
+        </tr>
+        <tr>
+          <td>Eka</td>
+          <td>74</td>
+          <td>Pass</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>`}
+  reflect="If a sixth student joins, what do you need to add to the table?"
+>
+
+The teacher wants the test scores on the class website. Build a table titled `Math Test Scores`
+with three columns: `Name`, `Score`, `Result`.
+
+- The column headings go in `<thead>`, the data in `<tbody>`.
+- Add **five students**. Names and scores are up to you.
+- The result is `Pass` or `Retake`, and at least one student gets `Retake`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Canteen suggestion box"
+  checks={[
+    { name: "`<form>` is sent to `/feedback` with `method=\"post\"`", selector: "form", count: 1, attr: { action: "/feedback", method: "post" } },
+    { name: "A text field `name=\"name\"`", selector: "form input[name=\"name\"]", count: 1, attr: { type: "text" } },
+    { name: "A `<select name=\"grade\">` with three `<option>` elements", selector: "form select[name=\"grade\"] option", count: 3 },
+    { name: "A required `<textarea name=\"message\">`", selector: "form textarea[name=\"message\"][required]", count: 1 },
+    { name: "A `<label>` for the name field (`for=\"name\"`)", selector: "form label[for=\"name\"]", count: 1 },
+    { name: "The name field has `id=\"name\"`", selector: "form input#name", count: 1 },
+    { name: "A `Send Suggestion` button with `type=\"submit\"`", selector: "form button", count: 1, attr: { type: "submit" }, text: "Send Suggestion" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Suggestion Box</title>
+  </head>
+  <body>
+    <h1>Canteen Suggestion Box</h1>
+    <form action="/feedback" method="post">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name">
+
+      <label for="grade">Grade</label>
+      <select id="grade" name="grade">
+        <option value="7">Grade 7</option>
+        <option value="8">Grade 8</option>
+        <option value="9">Grade 9</option>
+      </select>
+
+      <label for="message">Suggestion</label>
+      <textarea id="message" name="message" required></textarea>
+
+      <button type="submit">Send Suggestion</button>
+    </form>
+  </body>
+</html>`}
+  reflect={"In the Flask stage, the server will read `request.form[\"message\"]`. What happens if your `<textarea>` uses `name=\"suggestion\"` instead?"}
+>
+
+The school canteen is opening an online suggestion box. Build a form that is sent to `/feedback`
+with `method="post"`, containing:
+
+- a text field named `name`, with a `<label>` linked to it,
+- a `grade` choice (`<select>`) with three options: grades 7, 8, and 9,
+- a `<textarea>` named `message` that is **required**,
+- a submit button that says `Send Suggestion`.
+
+Use the field names exactly as above, because the server looks for fields with those names.
+
+</Exercise>

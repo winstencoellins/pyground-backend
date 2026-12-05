@@ -1,0 +1,150 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-tailwind-layout
+stage: 5
+module: Tata Letak Tailwind
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Tata Letak Tailwind."
+---
+
+# Uji Kemampuan: Tata Letak Tailwind
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis halamanmu sendiri.
+
+- Halamanmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Tidak ada pemeriksaan tersembunyi: semua syarat tertulis di soal dan di daftar cek.
+- Tulis halaman lengkap di `index.html`, termasuk baris CDN Tailwind di `<head>`. Semua gaya ditulis dengan class Tailwind, tanpa `style.css`.
+- Pemeriksa melihat halamanmu dalam bingkai sekitar 900px, tanpa mouse, dan dalam mode terang. Jadi class `md:` aktif, `lg:` belum, dan class `hover:`, `focus-visible:`, atau `dark:` dicek keberadaannya.
+- Contoh jawaban baru terbuka setelah semua cek lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Navbar bengkel motor"
+  checks={[
+    { name: "Ada `<header>` berisi `<nav>` dengan tiga `<a>`", selector: "header nav a", count: 3 },
+    { name: "`<header>` memakai `flex` dan bertumpuk di ponsel (`flex-col`)", selector: "header[class~=\"flex-col\"]", style: { display: "flex" } },
+    { name: "Mulai `md:`, `<header>` berjajar dengan isi terdorong ke ujung", selector: "header[class~=\"md:flex-row\"][class~=\"md:justify-between\"]", style: { "flex-direction": "row", "justify-content": "space-between" } },
+    { name: "Mulai `md:`, isi `<header>` sejajar di tengah (`md:items-center`)", selector: "header[class~=\"md:items-center\"]", style: { "align-items": "center" } },
+    { name: "`<nav>` menjajarkan tautannya dengan jarak 1rem", selector: "header nav", style: { display: "flex", "column-gap": "1rem" } },
+    { name: "Setiap tautan berubah menjadi `orange-600` saat disentuh (`hover:text-orange-600`)", selector: "nav a[class~=\"hover:text-orange-600\"]", count: 3 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bengkel Pak Joko</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 bg-gray-100 p-4">
+      <span class="text-2xl font-bold">Bengkel Pak Joko</span>
+      <nav class="flex gap-4">
+        <a href="#" class="hover:text-orange-600">Servis</a>
+        <a href="#" class="hover:text-orange-600">Suku cadang</a>
+        <a href="#" class="hover:text-orange-600">Kontak</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  reflect="Kenapa `md:justify-between` tidak perlu ditulis untuk ponsel? Apa yang dilakukan `justify-between` di flex yang bertumpuk?"
+>
+
+Buat navbar untuk bengkel motor. `<header>` berisi nama bengkel dan sebuah `<nav>` dengan
+**tiga** tautan `<a>`.
+
+- Di ponsel, nama bengkel dan `<nav>` bertumpuk (flex kolom).
+- Mulai `md`, keduanya berjajar: nama di kiri, `<nav>` di kanan, sejajar di tengah.
+- Tautan di `<nav>` berjajar dengan jarak 1rem.
+- Setiap tautan berwarna `orange-600` saat disentuh mouse.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Galeri batik"
+  checks={[
+    { name: "Ada `<section>` berisi enam `<div>`", selector: "section > div", count: 6 },
+    { name: "`<section>` memakai grid satu kolom di ponsel (`grid-cols-1`)", selector: "section[class~=\"grid-cols-1\"]", style: { display: "grid" } },
+    { name: "`<section>` tiga kolom mulai `md:`", selector: "section[class~=\"md:grid-cols-3\"]" },
+    { name: "`<section>` berjarak 1.5rem di antara kartu", selector: "section", style: { "column-gap": "1.5rem", "row-gap": "1.5rem" } },
+    { name: "Kartu pertama selebar dua kolom mulai `md:` (`md:col-span-2`)", selector: "section > div:first-child[class~=\"md:col-span-2\"]", style: { "grid-column-start": "span 2" } },
+    { name: "Setiap kartu menaruh isinya di tengah (`grid place-items-center`)", selector: "section > div[class~=\"place-items-center\"]", count: 6, style: { display: "grid", "justify-items": "center", "align-items": "center" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Galeri Batik</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4">
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="md:col-span-2 grid place-items-center h-32 bg-indigo-200 rounded-lg">Parang</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Kawung</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Mega mendung</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Truntum</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Sekar jagad</div>
+      <div class="grid place-items-center h-32 bg-indigo-100 rounded-lg">Sidomukti</div>
+    </section>
+  </body>
+</html>`}
+  reflect="Di ponsel, kartu pertama memakai `md:col-span-2`, bukan `col-span-2`. Apa yang terjadi di grid satu kolom kalau kamu menulis `col-span-2` tanpa awalan?"
+>
+
+Buat galeri enam motif batik di dalam satu `<section>`, satu kartu `<div>` per motif.
+
+- Satu kolom di ponsel, tiga kolom mulai `md`, dengan jarak 1.5rem.
+- Kartu pertama selebar dua kolom, tapi hanya mulai `md`.
+- Setiap kartu menaruh nama motifnya tepat di tengah dengan grid.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Baris pesanan kopi"
+  checks={[
+    { name: "Ada satu `<article>` berisi `<img>`, `<div>`, dan `<button>`", selector: "article > img + div + button", count: 1 },
+    { name: "`<article>` menjajarkan isinya, sejajar di tengah, dengan jarak 1rem", selector: "article", style: { display: "flex", "align-items": "center", "column-gap": "1rem" } },
+    { name: "`<img>` tidak mengecil (`shrink-0`)", selector: "article > img", style: { "flex-shrink": "0" } },
+    { name: "`<div>` mengambil sisa ruang (`flex-1`)", selector: "article > div", style: { "flex-grow": "1" } },
+    { name: "`<article>` berlatar putih, dan `gray-800` di mode gelap", selector: "article[class~=\"dark:bg-gray-800\"]", style: { "background-color": "var(--color-white)" } },
+    { name: "`<button>` berlatar `amber-700`, menggelap ke `amber-800` saat disentuh", selector: "button[class~=\"hover:bg-amber-800\"]", style: { "background-color": "var(--color-amber-700)" } },
+    { name: "`<button>` punya garis fokus keyboard (`focus-visible:outline-2`)", selector: "button[class~=\"focus-visible:outline-2\"]" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kopi Senja</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 bg-gray-100 dark:bg-gray-950">
+    <article class="flex items-center gap-4 bg-white dark:bg-gray-800 p-4 rounded-xl">
+      <img src="kopi.jpg" alt="Segelas es kopi susu" class="size-16 shrink-0 rounded-lg bg-amber-200">
+      <div class="flex-1">
+        <h2 class="font-bold dark:text-white">Es kopi susu gula aren</h2>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Rp18.000</p>
+      </div>
+      <button class="bg-amber-700 text-white px-4 py-2 rounded-lg hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-amber-900">Tambah</button>
+    </article>
+  </body>
+</html>`}
+  reflect="Tombol ini mengubah warna saat disentuh dan memberi garis saat dipilih dengan Tab. Coba gunakan halamanmu hanya dengan keyboard: apakah kamu selalu tahu posisimu?"
+>
+
+Buat satu baris pesanan di kedai kopi dalam sebuah `<article>`, berisi berurutan: `<img>` foto
+kopi (boleh `src` bebas, dengan `alt`), `<div>` berisi nama dan harga, lalu `<button>` tambah.
+
+- `<article>` menjajarkan isinya, sejajar di tengah, dengan jarak 1rem.
+- Foto tidak boleh mengecil, dan `<div>` mengambil sisa ruang.
+- `<article>` berlatar putih, dan `gray-800` di mode gelap.
+- Tombol berlatar `amber-700`, menjadi `amber-800` saat disentuh, dan punya garis fokus
+  `focus-visible:outline-2` untuk pengguna keyboard.
+
+</Exercise>

@@ -1,0 +1,313 @@
+---
+title: Grafik yang Jujur
+slug: honest-charts
+stage: 7
+module: Visualisasi Data
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Grafik bisa menipu tanpa satu angka pun salah. Pelajari empat kebiasaan supaya grafikmu jujur dan mudah dibaca.
+---
+
+# Grafik yang Jujur
+
+Grafik bisa **menipu** walaupun semua angkanya benar. Kadang sengaja (iklan suka begini), tapi
+lebih sering tidak sengaja, karena pembuatnya membiarkan pengaturan bawaan begitu saja.
+
+Pembaca grafik melihat **bentuk**, bukan angka: batang mana yang lebih panjang, garis mana yang
+naik. Tugasmu memastikan bentuk itu bercerita sama dengan angkanya. Ada empat kebiasaan yang
+membantu.
+
+## 1. Sumbu grafik batang mulai dari 0
+
+Pembeli warung Bu Sari: 480 orang di bulan Januari, 510 orang di bulan Februari. Naik sedikit.
+Jalankan grafik ini:
+
+<Playground initialCode={`import matplotlib.pyplot as plt
+
+bulan = ["Januari", "Februari"]
+pembeli = [480, 510]
+
+plt.figure(figsize=(6, 3.5))
+plt.bar(bulan, pembeli)
+plt.ylim(450, 520)
+plt.title("Pembeli per bulan")
+plt.ylabel("Pembeli (orang)")
+plt.tight_layout()
+plt.show()`} />
+
+Batang Februari terlihat **dua kali** lebih tinggi. Penyebabnya `plt.ylim(450, 520)`: sumbu
+tegak mulai dari 450, jadi bagian bawah kedua batang dipotong. Hitung sendiri seberapa jauh
+gambarnya melebih-lebihkan:
+
+<CodeTrace caption="Panjang batang yang terlihat dihitung dari bawah sumbu, bukan dari 0." code={`pembeli = {"Januari": 480, "Februari": 510}
+bawah = 450
+asli = pembeli["Februari"] / pembeli["Januari"]
+tampak = (pembeli["Februari"] - bawah) / (pembeli["Januari"] - bawah)
+print("Beda asli:", round(asli, 2), "kali")
+print("Beda yang terlihat:", round(tampak, 2), "kali")`} steps={[
+  { line: 1, say: "Jumlah pembeli dua bulan.", vars: { pembeli: "{'Januari': 480, 'Februari': 510}" } },
+  { line: 2, say: "Sumbu tegak grafik tadi mulai dari 450.", vars: { bawah: "450" } },
+  { line: 3, say: "Perbandingan sebenarnya: 510 dibagi 480.", vars: { asli: "1.0625" } },
+  { line: 4, say: "Yang terlihat hanya bagian di atas 450: batang Februari 60, batang Januari 30.", vars: { tampak: "2.0" } },
+  { line: 5, say: "Kenyataannya Februari hanya sekitar 6% lebih ramai.", out: "Beda asli: 1.06 kali" },
+  { line: 6, say: "Tapi grafiknya membuat Februari tampak dua kali lipat.", out: "Beda yang terlihat: 2.0 kali" },
+]} />
+
+Sekarang hapus baris `plt.ylim(450, 520)` di Playground tadi dan jalankan lagi. Kedua batang
+hampir sama tinggi, dan memang begitulah kenyataannya.
+
+Orang membaca grafik batang dari **panjang** batangnya, jadi sumbunya harus mulai dari 0.
+matplotlib sudah melakukannya untuk `plt.bar()`, selama kamu tidak mengubahnya dengan `ylim`.
+
+<Callout type="info">
+  Grafik garis boleh tidak mulai dari 0. Di grafik garis, mata membaca **naik turunnya**, bukan
+  panjang. Memperbesar bagian yang menarik (misalnya suhu badan 36 sampai 39 derajat) itu wajar,
+  asal angka di sumbunya jelas.
+</Callout>
+
+## 2. Tulis satuannya
+
+"Pendapatan: 180" itu 180 rupiah, 180 ribu, atau 180 juta? Tulis satuannya di label sumbu:
+`plt.ylabel("Pendapatan (ribu Rp)")`.
+
+Angka besar juga sulit dibaca. Kalau angkanya ratusan ribu, matplotlib kadang menulis `1e5` di
+pojok sumbu, dan pembacamu harus menebak artinya. Lebih baik bagi dulu dengan 1000 dan tulis
+"ribu Rp" di labelnya.
+
+## 3. Urutkan batangnya
+
+Kalau kelompoknya tidak punya urutan alami (menu, kategori, kota), urutkan batangnya dari besar
+ke kecil dengan `sort_values()`. Peringkatnya langsung terbaca tanpa harus membandingkan satu per
+satu.
+
+Kalau kelompoknya **punya** urutan sendiri (bulan, hari, rentang umur), jangan diurutkan menurut
+nilai. Januari harus tetap sebelum Februari.
+
+## 4. Satu pesan, warna seperlunya
+
+Setiap grafik sebaiknya menjawab **satu** pertanyaan. Tulis jawabannya di judul, dan pakai warna
+hanya untuk menunjuk hal yang penting. Semua batang berwarna-warni membuat mata bingung harus
+melihat ke mana.
+
+Contoh berikut memakai keempat kebiasaan sekaligus:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = (df.groupby("menu")["pendapatan"].sum() // 1000).sort_values()
+print(per_menu)
+
+warna = ["tab:orange" if m == "Nasi Goreng" else "lightgray" for m in per_menu.index]
+
+plt.figure(figsize=(6, 3.5))
+plt.barh(list(per_menu.index), per_menu.tolist(), color=warna)
+plt.title("Nasi Goreng menyumbang separuh lebih pendapatan")
+plt.xlabel("Pendapatan (ribu Rp)")
+plt.tight_layout()
+plt.show()`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Beberapa hal yang perlu diperhatikan:
+
+- `// 1000` membagi dan membulatkan ke bawah, jadi angkanya tetap bilangan bulat dalam ribuan.
+- Batang mendatar (`barh`) digambar dari bawah ke atas, jadi urutan **naik** (`sort_values()`)
+  menaruh yang terbesar di paling atas.
+- `color=` menerima satu warna untuk setiap batang. List comprehension membuat Nasi Goreng oranye
+  dan sisanya abu-abu.
+- Judulnya bukan "Pendapatan per menu", tapi **pesannya**. Pembaca langsung tahu harus melihat apa.
+
+<Callout type="tip">
+  Sebelum membagikan grafik, tanyakan: Apakah batangnya mulai dari 0? Ada satuannya? Urutannya
+  membantu? Apa satu pesan yang ingin kusampaikan, dan apakah judul serta warnanya menunjuk ke sana?
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Perbaiki grafik pendapatan"
+  steps={[
+    "Jalankan programnya. Batang Soto Ayam terlihat hampir hilang karena `ylim`, angkanya sulit dibaca, dan urutannya acak.",
+    "Hapus baris `plt.ylim(40000, 190000)`.",
+    "Ubah baris `per_menu` menjadi `per_menu = (df.groupby(\"menu\")[\"pendapatan\"].sum() // 1000).sort_values(ascending=False)`.",
+    "Ubah f-string di loop menjadi `f\"{menu}: {total} ribu Rp\"`.",
+    "Tambahkan `plt.ylabel(\"Pendapatan (ribu Rp)\")` sebelum `plt.show()`, jalankan, lalu klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum()
+
+for menu, total in per_menu.items():
+    print(f"{menu}: {total}")
+
+per_menu.plot(kind="bar", rot=0)
+plt.ylim(40000, 190000)
+plt.show()
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Nasi Goreng: 180 ribu Rp\nMie Ayam: 65 ribu Rp\nEs Teh: 60 ribu Rp\nSoto Ayam: 42 ribu Rp" },
+  ]}
+  hints={[
+    "Bagian `df.groupby(...)[...].sum() // 1000` dibungkus kurung dulu, baru `.sort_values(ascending=False)` dipanggil pada hasilnya.",
+    "Untuk batang tegak, urutan menurun (`ascending=False`) menaruh yang terbesar di kiri.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = (df.groupby("menu")["pendapatan"].sum() // 1000).sort_values(ascending=False)
+
+for menu, total in per_menu.items():
+    print(f"{menu}: {total} ribu Rp")
+
+per_menu.plot(kind="bar", rot=0)
+plt.ylabel("Pendapatan (ribu Rp)")
+plt.show()`}
+  reflect="Dengan ylim tadi, Soto Ayam tampak hampir nol, padahal pendapatannya 42 ribu. Keputusan apa yang mungkin salah diambil Bu Sari dari grafik pertama?"
+>
+
+Grafik pendapatan per menu ini menyesatkan. Perbaiki: sumbu mulai dari 0, satuan ribu Rp, batang
+diurutkan dari yang terbesar. Angka yang dicetak juga ikut urutan itu:
+
+```
+Nasi Goreng: 180 ribu Rp
+Mie Ayam: 65 ribu Rp
+Es Teh: 60 ribu Rp
+Soto Ayam: 42 ribu Rp
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Bulan teramai"
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+# Tulis programmu di sini
+`}
+  files={{ "kunjungan.csv": `bulan,pembeli
+Januari,480
+Februari,510
+Maret,495
+April,530` }}
+  solutionFiles={{ "kunjungan.csv": `bulan,pembeli
+Januari,480
+Februari,510
+Maret,495
+April,530` }}
+  tests={[
+    { output: "Terbanyak: April (530)\nTersedikit: Januari (480)\nBeda asli: 1.1 kali\nKalau sumbu mulai dari 450: 2.67 kali" },
+  ]}
+  hints={[
+    "`df[\"pembeli\"].idxmax()` memberi index barisnya. Ambil nama bulannya dengan `df.loc[index, \"bulan\"]`.",
+    "Beda yang terlihat dihitung seperti di CodeTrace: kurangi kedua angka dengan 450 dulu, baru dibagi. Bulatkan dengan `round(..., 2)`.",
+    "Bulan punya urutan sendiri, jadi jangan diurutkan menurut jumlah pembeli. Sorot April dengan warna, sisanya abu-abu.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("kunjungan.csv")
+i_max = df["pembeli"].idxmax()
+i_min = df["pembeli"].idxmin()
+terbanyak = df.loc[i_max, "pembeli"]
+tersedikit = df.loc[i_min, "pembeli"]
+print(f"Terbanyak: {df.loc[i_max, 'bulan']} ({terbanyak})")
+print(f"Tersedikit: {df.loc[i_min, 'bulan']} ({tersedikit})")
+print("Beda asli:", round(terbanyak / tersedikit, 2), "kali")
+print("Kalau sumbu mulai dari 450:", round((terbanyak - 450) / (tersedikit - 450), 2), "kali")
+
+warna = ["tab:orange" if i == i_max else "lightgray" for i in df.index]
+plt.bar(df["bulan"], df["pembeli"], color=warna)
+plt.title("April bulan teramai")
+plt.ylabel("Pembeli (orang)")
+plt.show()`}
+  reflect="Bulan teramai hanya sekitar 10% lebih ramai dari bulan tersepi. Kalau kamu ingin pembaca melihat beda kecil itu dengan jelas tanpa memotong sumbu, cara apa yang bisa kamu pakai?"
+>
+
+Bu Sari ingin grafik batang pembeli per bulan dari `kunjungan.csv`, dengan bulan teramai disorot.
+Cetak bulan terbanyak dan tersedikit, perbandingan keduanya yang sebenarnya, dan perbandingan yang
+**terlihat** kalau sumbu tegaknya dipotong mulai dari 450 (keduanya 2 angka di belakang koma):
+
+```
+Terbanyak: April (530)
+Tersedikit: Januari (480)
+Beda asli: 1.1 kali
+Kalau sumbu mulai dari 450: 2.67 kali
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Sebuah iklan menampilkan grafik batang: produk A 92%, produk B 88%. Batang A terlihat tiga kali lebih tinggi. Apa yang kemungkinan terjadi?",
+      options: ["Angkanya salah", "Sumbu tegaknya tidak mulai dari 0", "Grafiknya memakai warna yang berbeda"],
+      answer: 1,
+      explanation: "Kalau sumbu mulai dari, misalnya, 86, yang terlihat hanya 6 dan 2. Angkanya benar, tapi panjang batangnya menipu.",
+    },
+    {
+      question: "Kamu menggambar grafik batang penjualan per bulan, Januari sampai Juni. Sebaiknya batangnya diurutkan bagaimana?",
+      options: ["Dari penjualan terbesar ke terkecil", "Menurut urutan bulan", "Menurut abjad nama bulan"],
+      answer: 1,
+      explanation: "Bulan punya urutan alami. Mengacaknya demi peringkat membuat pembaca kehilangan alur waktu.",
+    },
+    {
+      code: `pembeli = [80, 100]
+bawah = 60
+print((pembeli[1] - bawah) / (pembeli[0] - bawah))`,
+      question: "Program ini menghitung berapa kali lebih tinggi batang kedua terlihat kalau sumbu mulai dari 60. Apa yang dicetak?",
+      options: ["1.25", "2.0", "40"],
+      answer: 1,
+      explanation: "Yang terlihat 100 - 60 = 40 dan 80 - 60 = 20, jadi 40 / 20 = 2.0. Padahal bedanya hanya 1.25 kali.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Grafik **batang** selalu mulai dari 0. Jangan memotong sumbunya dengan `plt.ylim()`.
+- Tulis **satuan** di label sumbu, dan sederhanakan angka besar (misalnya dibagi 1000, "ribu Rp").
+- **Urutkan** batang dengan `sort_values()`, kecuali kelompoknya punya urutan sendiri (bulan, hari).
+- **Satu pesan** per grafik: tulis di judul, dan pakai warna hanya untuk menyorot yang penting
+  (`color=` dengan satu warna per batang).

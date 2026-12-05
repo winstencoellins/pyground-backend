@@ -1,0 +1,190 @@
+---
+title: Skill Check
+slug: checkpoint-accessibility
+stage: 5
+module: Accessibility
+order: 5
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems on your own to test what you learned in Accessibility."
+---
+
+# Skill Check: Accessibility
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, plan first, then write your own page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden checks: every requirement is in the problem and in the checklist.
+- Write the full page in `index.html`, including Tailwind's CDN line in `<head>`. All styling is done with Tailwind classes, no `style.css`.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real programmers do it too.
+
+<Exercise
+  type="apply"
+  title="Bengkel Pak Joko's profile page"
+  checks={[
+    { name: "`<html>` has `lang=\"en\"`", selector: "html", attr: { lang: "en" } },
+    { name: "The first element in `<body>` is a skip link to `#content` saying `Skip to content`", selector: "body > a:first-child", text: "Skip to content", attr: { href: "#content" } },
+    { name: "The skip link is hidden (`sr-only`) and appears on focus (`focus:not-sr-only`)", selector: "a[href=\"#content\"][class~=\"focus:not-sr-only\"]", style: { position: "absolute", width: "1px" } },
+    { name: "There is a `<header>`, a `<main id=\"content\">`, and a `<footer>`", selector: "body > header ~ main#content ~ footer", count: 1 },
+    { name: "There is only one `<h1>`, saying `Bengkel Pak Joko`", selector: "h1", count: 1, text: "Bengkel Pak Joko" },
+    { name: "The `<h1>` is inside the `<header>`", selector: "header h1", count: 1 },
+    { name: "There are two `<h2>` inside `<main>`", selector: "main h2", count: 2 },
+    { name: "No heading skips a level", selector: "h3, h4, h5, h6", count: 0 },
+    { name: "The workshop photo in `<main>` has a non-empty `alt`", selector: "main img[alt]:not([alt=\"\"])", count: 1 },
+    { name: "The decorative line in the `<header>` has `alt=\"\"`", selector: "header img", attr: { alt: "" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bengkel Pak Joko</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <a href="#content" class="sr-only focus:not-sr-only">Skip to content</a>
+    <header class="space-y-2">
+      <h1 class="text-3xl font-bold">Bengkel Pak Joko</h1>
+      <img src="https://placehold.co/600x8/gray/gray" alt="" width="600" height="8">
+    </header>
+    <main id="content" class="mt-6 space-y-3">
+      <h2 class="text-xl font-bold">Services</h2>
+      <p>Oil changes, brake service, and motorbike tire repair.</p>
+      <img src="https://placehold.co/300x200?text=Workshop" alt="Pak Joko changing the oil of a scooter" width="300" height="200">
+      <h2 class="text-xl font-bold">Opening Hours</h2>
+      <p>Monday to Saturday, 8 am to 5 pm.</p>
+    </main>
+    <footer class="mt-6 text-sm text-gray-700">Jl. Kenanga 12, Yogyakarta</footer>
+  </body>
+</html>`}
+  reflect="Read your page out loud as if you were a screen reader: only the text, headings, and `alt`. Does the page still make sense?"
+>
+
+Build a profile page for Bengkel Pak Joko, a motorbike workshop, that works for everyone.
+
+- The page is in English.
+- The first element in `<body>` is a `Skip to content` link to `#content`, hidden until focused.
+- The page is made of a `<header>`, then a `<main id="content">`, then a `<footer>`, directly
+  inside `<body>`.
+- The only `<h1>`, `Bengkel Pak Joko`, is in the `<header>`, together with a decorative line image.
+- `<main>` holds two sections with `<h2>` headings (for example `Services` and `Opening Hours`) and
+  one photo of the workshop. No other heading levels.
+- The workshop photo gets an `alt` describing it. The decorative line gets the right `alt` for a
+  decorative image.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Independence Day games sign-up form"
+  checks={[
+    { name: "There is a `<form>` with the fields `name`, `email`, and `wa`", selector: "form input#name, form input#email, form input#wa", count: 3 },
+    { name: "All three fields have a matching `<label for>`", selector: "label[for=\"name\"], label[for=\"email\"], label[for=\"wa\"]", count: 3 },
+    { name: "The name field is required and has `autocomplete=\"name\"`", selector: "input#name[required]", attr: { autocomplete: "name" } },
+    { name: "The email field is of type `email`, required, and has `autocomplete=\"email\"`", selector: "input#email[required]", attr: { type: "email", autocomplete: "email" } },
+    { name: "The WhatsApp field is of type `tel` with `autocomplete=\"tel\"` and a hint via `aria-describedby=\"wa-hint\"`", selector: "input#wa", attr: { type: "tel", autocomplete: "tel", "aria-describedby": "wa-hint" } },
+    { name: "There is a hint with `id=\"wa-hint\"`", selector: "#wa-hint", count: 1 },
+    { name: "There is a `<fieldset>` with a `<legend>` saying `Choose a game`", selector: "fieldset legend", text: "Choose a game" },
+    { name: "The `<fieldset>` holds three radios named `game`, each inside a `<label>`", selector: "fieldset label input[type=\"radio\"][name=\"game\"]", count: 3 },
+    { name: "There is a `<button type=\"submit\">` saying `Sign up`", selector: "form button[type=\"submit\"]", text: "Sign up" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>17 August Games</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Sign Up for the 17 August Games</h1>
+    <form action="/signup" method="post" class="max-w-sm space-y-3">
+      <label for="name" class="block font-semibold">Name</label>
+      <input type="text" id="name" name="name" autocomplete="name" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="email" class="block font-semibold">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required class="block w-full border border-gray-500 rounded-lg p-2">
+      <label for="wa" class="block font-semibold">WhatsApp number</label>
+      <input type="tel" id="wa" name="wa" autocomplete="tel" aria-describedby="wa-hint" class="block w-full border border-gray-500 rounded-lg p-2">
+      <p id="wa-hint" class="text-sm text-gray-700">We'll send the schedule over WhatsApp.</p>
+      <fieldset class="border border-gray-500 rounded-lg p-3">
+        <legend class="font-semibold px-1">Choose a game</legend>
+        <label class="block"><input type="radio" name="game" value="sack"> Sack race</label>
+        <label class="block"><input type="radio" name="game" value="kerupuk"> Kerupuk eating</label>
+        <label class="block"><input type="radio" name="game" value="tug"> Tug of war</label>
+      </fieldset>
+      <button type="submit" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Sign up</button>
+    </form>
+  </body>
+</html>`}
+  reflect="The WhatsApp field isn't required. How does a screen reader user find out why the number is asked for?"
+>
+
+Build a sign-up form for the 17 August neighborhood games that's clear to everyone.
+
+- Three fields with the `id`s `name`, `email`, and `wa`, each with a connected `<label for>`.
+- Name and email are required. Email is of type `email`, WhatsApp of type `tel`. All three have the
+  matching `autocomplete`: `name`, `email`, `tel`.
+- Below the WhatsApp field is a hint with `id="wa-hint"`, and the field is connected to it with
+  `aria-describedby`.
+- The game choice is three radios named `game`, each wrapped in a `<label>`, inside a `<fieldset>`
+  with the `<legend>` `Choose a game`.
+- The submit button says `Sign up`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Toko Kue Bu Tini's navbar"
+  checks={[
+    { name: "There is a `<nav>` with three links", selector: "nav a[href]", count: 3 },
+    { name: "The `Cookies` link has `aria-current=\"page\"`", selector: "nav a[aria-current=\"page\"]", count: 1, text: "Cookies" },
+    { name: "There is a button with `aria-label=\"Cart\"`", selector: "button[aria-label=\"Cart\"]", count: 1 },
+    { name: "The cart button's icon is wrapped in `<span aria-hidden=\"true\">`", selector: "button[aria-label=\"Cart\"] span[aria-hidden=\"true\"]", count: 1 },
+    { name: "The `Categories` button has `aria-expanded=\"false\"` and `aria-controls=\"categories\"`", selector: "button[aria-expanded=\"false\"]", text: "Categories", attr: { "aria-controls": "categories" } },
+    { name: "There is a `<ul id=\"categories\" hidden>`", selector: "ul#categories[hidden]", count: 1 },
+    { name: "Every `<button>` has `focus-visible:ring-4`", selector: "button:not([class~=\"focus-visible:ring-4\"])", count: 0 },
+    { name: "There are two `<button>`s", selector: "button", count: 2 },
+    { name: "No positive `tabindex` and no `outline-none`", selector: "[tabindex]:not([tabindex=\"0\"]):not([tabindex=\"-1\"]), [class~=\"outline-none\"]", count: 0 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cookies - Toko Kue Bu Tini</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" class="underline">Home</a>
+        <a href="cookies.html" aria-current="page" class="underline font-bold">Cookies</a>
+        <a href="contact.html" class="underline">Contact</a>
+      </nav>
+      <button type="button" aria-label="Cart" class="bg-amber-100 px-3 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-amber-400"><span aria-hidden="true">🛒</span></button>
+    </header>
+    <main class="mt-6 space-y-2">
+      <h1 class="text-3xl font-bold">Cookies</h1>
+      <button type="button" aria-expanded="false" aria-controls="categories" class="bg-teal-700 text-white px-4 py-2 rounded-lg focus-visible:ring-4 focus-visible:ring-teal-300">Categories</button>
+      <ul id="categories" hidden>
+        <li>Nastar</li>
+        <li>Kastengel</li>
+        <li>Putri salju</li>
+      </ul>
+    </main>
+  </body>
+</html>`}
+  reflect="How many `role` attributes did you write in your answer? What keeps this page clear to screen readers without a single `role`?"
+>
+
+Build the top of the `Cookies` page for Toko Kue Bu Tini, a cake shop.
+
+- A `<nav>` with three links. One of them is `Cookies`, the page that's open, and screen readers
+  must know that.
+- A cart button holding only a 🛒 icon. The button is named `Cart`, and its icon is hidden from
+  screen readers.
+- A `Categories` button that controls a `<ul id="categories" hidden>` (any items). Write its
+  starting state: closed.
+- Only those two buttons exist, and both have a `focus-visible:ring-4` focus ring (any color).
+- No positive `tabindex` and no `outline-none`.
+
+</Exercise>

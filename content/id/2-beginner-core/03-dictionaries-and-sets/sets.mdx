@@ -43,6 +43,20 @@ unik = set(pengunjung)
 print("Pengunjung berbeda:", len(unik))
 print(sorted(unik))`} />
 
+<CodeTrace caption="Perhatikan nama kembar hilang, dan add tidak menambah nama yang sudah ada. Isi set ditampilkan lewat sorted() karena set tidak berurutan." code={`pengunjung = ["Ani", "Budi", "Ani", "Citra"]
+unik = set(pengunjung)
+print("Pengunjung berbeda:", len(unik))
+unik.add("Dodi")
+unik.add("Ani")
+print(sorted(unik))`} steps={[
+  { line: 1, say: "List boleh berisi data kembar, jadi Ani tercatat dua kali.", vars: { pengunjung: "['Ani', 'Budi', 'Ani', 'Citra']" } },
+  { line: 2, say: "Set hanya menyimpan isi yang unik, jadi Ani yang kedua dibuang.", vars: { "sorted(unik)": "['Ani', 'Budi', 'Citra']" } },
+  { line: 3, say: "Karena duplikat sudah hilang, len menghitung orang yang berbeda saja.", out: "Pengunjung berbeda: 3" },
+  { line: 4, say: "Dodi belum ada di set, jadi add menambahkannya.", vars: { "sorted(unik)": "['Ani', 'Budi', 'Citra', 'Dodi']" } },
+  { line: 5, say: "Ani sudah ada, jadi add tidak mengubah apa-apa dan tidak error.", vars: { "sorted(unik)": "['Ani', 'Budi', 'Citra', 'Dodi']" } },
+  { line: 6, say: "sorted mengubah set menjadi list terurut supaya mudah dibaca.", out: "['Ani', 'Budi', 'Citra', 'Dodi']" },
+]} />
+
 ## Menambah, menghapus, dan mengecek isi
 
 - `add(x)` menambah satu isi (kalau sudah ada, tidak terjadi apa-apa).
@@ -97,17 +111,100 @@ print(antrean[0], lokasi_sekolah[1], harga["bakso"], "Ani" in sudah_bayar)`} />
 
 ## Latihan
 
-Dua kelas membawa daftar buah untuk acara sekolah. Cari buah yang dibawa kedua kelas, buah
-yang hanya dibawa kelas A, dan semua jenis buah tanpa duplikat.
-
-<Playground initialCode={`kelas_a = ["apel", "jeruk", "mangga", "apel"]
+<Exercise
+  type="guided"
+  title="Buah untuk acara sekolah"
+  steps={[
+    "Jalankan dan baca hasilnya. Ketiga baris memakai operator yang tertukar.",
+    "Buah yang dibawa **kedua** kelas adalah irisan: `&`.",
+    "Buah yang hanya dibawa kelas A adalah `a - b` (urutannya penting!). Semua jenis buah adalah gabungan: `|`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`kelas_a = ["apel", "jeruk", "mangga", "apel"]
 kelas_b = ["mangga", "pisang", "jeruk", "pisang"]
 
-# 1. Ubah kedua list menjadi set
+a = set(kelas_a)
+b = set(kelas_b)
 
-# 2. Cetak irisan, selisih (hanya kelas A), dan gabungan
+print("Dibawa kedua kelas:", sorted(a | b))
+print("Hanya kelas A:", sorted(b - a))
+print("Semua jenis buah:", sorted(a & b))
+`}
+  tests={[
+    { output: "Dibawa kedua kelas: ['jeruk', 'mangga']\nHanya kelas A: ['apel']\nSemua jenis buah: ['apel', 'jeruk', 'mangga', 'pisang']" },
+  ]}
+  hints={[
+    "`b - a` artinya isi `b` yang tidak ada di `a`, jadi hasilnya buah yang hanya dibawa kelas B.",
+    "Irisan `a & b`, selisih `a - b`, gabungan `a | b`.",
+  ]}
+  solution={`kelas_a = ["apel", "jeruk", "mangga", "apel"]
+kelas_b = ["mangga", "pisang", "jeruk", "pisang"]
 
-print(kelas_a, kelas_b)`} />
+a = set(kelas_a)
+b = set(kelas_b)
+
+print("Dibawa kedua kelas:", sorted(a & b))
+print("Hanya kelas A:", sorted(a - b))
+print("Semua jenis buah:", sorted(a | b))`}
+  reflect="Kenapa setiap hasil dibungkus `sorted()` sebelum dicetak? Apa yang bisa terjadi kalau set dicetak langsung?"
+>
+
+Dua kelas membawa buah untuk acara sekolah. Program seharusnya mencetak buah yang dibawa kedua
+kelas, buah yang hanya dibawa kelas A, dan semua jenis buah tanpa duplikat:
+
+```
+Dibawa kedua kelas: ['jeruk', 'mangga']
+Hanya kelas A: ['apel']
+Semua jenis buah: ['apel', 'jeruk', 'mangga', 'pisang']
+```
+
+Hasilnya masih salah. Perbaiki.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Absen kerja bakti"
+  starter={`# Tulis programmu di sini
+terdaftar = {"Ani", "Budi", "Citra", "Dodi", "Eka"}
+`}
+  tests={[
+    { input: ["Ani", "Budi", "Ani", "Eka", "selesai"], output: "Jumlah hadir: 3\nTidak hadir: ['Citra', 'Dodi']" },
+    { input: ["Budi", "Zaki", "selesai"], output: "Jumlah hadir: 1\nTidak hadir: ['Ani', 'Citra', 'Dodi', 'Eka']" },
+    { input: ["Eka", "Dodi", "Citra", "Budi", "Ani", "selesai"], output: "Jumlah hadir: 5\nTidak hadir: []" },
+  ]}
+  hints={[
+    "Mulai dengan set kosong `hadir = set()`, lalu `add()` setiap nama. Nama yang diketik dua kali otomatis hanya tersimpan sekali.",
+    "Yang hadir **dan** terdaftar adalah irisan `hadir & terdaftar`.",
+    "Yang tidak hadir adalah `terdaftar - hadir`. Bungkus dengan `sorted()` supaya urut.",
+  ]}
+  solution={`terdaftar = {"Ani", "Budi", "Citra", "Dodi", "Eka"}
+hadir = set()
+
+while True:
+    nama = input("Nama: ")
+    if nama == "selesai":
+        break
+    hadir.add(nama)
+
+print("Jumlah hadir:", len(hadir & terdaftar))
+print("Tidak hadir:", sorted(terdaftar - hadir))`}
+  reflect="Zaki datang padahal tidak terdaftar. Operasi set apa yang menampilkan nama-nama seperti Zaki?"
+>
+
+Daftar peserta kerja bakti kelas sudah tersedia di editor. Setiap orang yang datang mengetik
+namanya, dan ada yang tidak sengaja mengetik dua kali. Ketik `selesai` untuk berhenti. Lalu
+cetak:
+
+```
+Jumlah hadir: 3
+Tidak hadir: ['Citra', 'Dodi']
+```
+
+`Jumlah hadir` hanya menghitung peserta yang terdaftar, masing-masing sekali. `Tidak hadir`
+diurutkan sesuai abjad.
+
+</Exercise>
 
 ## Kuis
 

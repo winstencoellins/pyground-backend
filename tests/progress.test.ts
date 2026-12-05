@@ -72,11 +72,14 @@ describe("GET /api/progress", () => {
     expect(body.completed.map((c) => c.slug).sort()).toEqual(["for-loops", "try-except"]);
     expect(body.stages).toEqual([
       { stage: 1, total: 19, completed: 0, percent: 0 },
-      { stage: 2, total: 19, completed: 1, percent: 5 },
-      { stage: 3, total: 27, completed: 1, percent: 4 },
-      { stage: 4, total: 1, completed: 0, percent: 0 },
+      { stage: 2, total: 26, completed: 1, percent: 4 },
+      { stage: 3, total: 41, completed: 1, percent: 2 },
+      { stage: 4, total: 20, completed: 0, percent: 0 },
+      { stage: 5, total: 28, completed: 0, percent: 0 },
+      { stage: 6, total: 27, completed: 0, percent: 0 },
+      { stage: 7, total: 20, completed: 0, percent: 0 },
     ]);
-    expect(body.overall).toBe(3); // 2 of 66 lessons
+    expect(body.overall).toBe(1); // 2 of 157 lessons, rounded
     expect(body.streak).toEqual({ current: 1, longest: 1, activeToday: true });
   });
 
@@ -88,7 +91,7 @@ describe("GET /api/progress", () => {
       await call("/api/progress", { headers: { cookie: student.cookie } })
     ).json()) as Progress;
     expect(body.completed.map((c) => c.slug)).toEqual(["what-is-programming"]);
-    expect(body.overall).toBe(2); // 1 of 61 lessons
+    expect(body.overall).toBe(1); // 1 of 157 lessons
   });
 
   it("requires a session", async () => {

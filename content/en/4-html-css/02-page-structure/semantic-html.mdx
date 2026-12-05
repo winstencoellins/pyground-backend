@@ -1,0 +1,315 @@
+---
+title: Semantic HTML
+slug: semantic-html
+stage: 4
+module: Page Structure
+order: 1
+isFree: true
+estimatedMinutes: 15
+description: Split a page into header, nav, main, and footer so people, browsers, and screen readers can all make sense of it.
+---
+
+# Semantic HTML
+
+Real pages have clear parts: a top bar with the site name, a navigation menu, the main content,
+and a footer at the bottom. HTML has a dedicated tag for each of those parts. Tags like these are
+called **semantic**: their name says what the content *means*, not how it looks.
+
+Look at the example below. It looks plain, but every part already has a name.
+
+<WebPlayground html={`<header>
+  <h1>Warung Bu Sari</h1>
+</header>
+<main>
+  <p>The best fried rice in the village.</p>
+</main>
+<footer>
+  <p>Jl. Melati No. 5</p>
+</footer>`} />
+
+## The semantic tags
+
+| Tag | What goes inside |
+| --- | --- |
+| `<header>` | The top of the page: site name, logo, often the menu too |
+| `<nav>` | The main group of navigation links |
+| `<main>` | The main content of the page (only **one** per page) |
+| `<section>` | One themed part, usually starting with an `<h2>` heading |
+| `<article>` | Content that stands on its own: a news item, a recipe, one review |
+| `<footer>` | The bottom of the page: address, contact, copyright |
+
+These tags don't change how the page looks at all. Swap `<header>` for `<div>` and the page looks
+exactly the same. So why bother?
+
+- **Screen readers** (used by blind people) can jump straight to `<main>` or `<nav>`.
+- **Search engines** understand better which part is your main content.
+- **You** (and your teammates) read the code faster. `</footer>` is much clearer than the tenth
+  `</div>`.
+
+## Building the page
+
+Watch how the Warung Bu Sari page gets split into parts:
+
+<PageTrace
+  caption="The page is split into header, nav, main, and footer. Each part has its own job."
+  steps={[
+    {
+      say: "<header> holds the stall's name. It's the very top of the page.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+  </header>
+</body>`,
+    },
+    {
+      say: "<nav> inside the header holds links to the parts of the page.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#location">Location</a>
+    </nav>
+  </header>
+</body>`,
+    },
+    {
+      say: "<main> wraps the main content. Inside it, each <section> is one part with an <h2> heading.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#location">Location</a>
+    </nav>
+  </header>
+  <main>
+    <section id="menu">
+      <h2>Menu</h2>
+      <p>Fried rice, fried noodles, iced tea.</p>
+    </section>
+    <section id="location">
+      <h2>Location</h2>
+      <p>Jl. Melati No. 5, near the mosque.</p>
+    </section>
+  </main>
+</body>`,
+    },
+    {
+      say: "<footer> closes the page with contact info.",
+      html: `<body>
+  <header>
+    <h1>Warung Bu Sari</h1>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#location">Location</a>
+    </nav>
+  </header>
+  <main>
+    <section id="menu">
+      <h2>Menu</h2>
+      <p>Fried rice, fried noodles, iced tea.</p>
+    </section>
+    <section id="location">
+      <h2>Location</h2>
+      <p>Jl. Melati No. 5, near the mosque.</p>
+    </section>
+  </main>
+  <footer>
+    <p>WhatsApp: 0812-3456-7890</p>
+  </footer>
+</body>`,
+    },
+  ]}
+/>
+
+## `<section>` or `<article>`?
+
+Ask yourself: **if this part were cut out and put on another page, would it still make sense?**
+If yes, it's an `<article>` (say, one news item on the school noticeboard). If it's only a piece
+of this page (like the "Location" part), it's a `<section>`.
+
+<WebPlayground html={`<main>
+  <h1>School Canteen News</h1>
+  <article>
+    <h2>New on the menu: coconut ice</h2>
+    <p>From Monday, the canteen sells young coconut ice.</p>
+  </article>
+  <article>
+    <h2>Canteen closed Friday</h2>
+    <p>There's a school clean-up day, so the canteen is closed.</p>
+  </article>
+</main>`} />
+
+<Callout type="tip">
+  `<div>` (for blocks) and `<span>` (for a bit of text) are wrappers with **no meaning**. They're
+  still useful, mostly for CSS later on. But use them as a last resort: first check whether a
+  semantic tag fits.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Tidy up the stall's page"
+  steps={[
+    "Change the first `<div>` (the one with the `<h1>`) into a `<header>`. Don't forget its closing tag.",
+    "Wrap both links in a `<nav>`, still inside the `<header>`.",
+    "Change the second `<div>` (the one with the menu paragraph) into a `<main>`.",
+    "Change the last `<div>` into a `<footer>`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <div>
+      <h1>Warung Bu Sari</h1>
+      <a href="#menu">Menu</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div>
+      <p id="menu">Fried rice, fried noodles, iced tea.</p>
+    </div>
+    <div>
+      <p id="contact">WhatsApp: 0812-3456-7890</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "One `<header>` containing the `<h1>` `Warung Bu Sari`", selector: "body > header h1", count: 1, text: "Warung Bu Sari" },
+    { name: "Both links are in a `<nav>` inside the `<header>`", selector: "header nav a", count: 2 },
+    { name: "One `<main>` containing the menu paragraph", selector: "body > main p", count: 1, text: "Fried rice, fried noodles, iced tea." },
+    { name: "A `<footer>` with the WhatsApp number", selector: "body > footer p", text: "WhatsApp: 0812-3456-7890" },
+    { name: "No `<div>` left", selector: "body div", count: 0 },
+  ]}
+  hints={[
+    "Change both the opening and the closing tag: `<div>` ... `</div>` becomes `<header>` ... `</header>`.",
+    "`<nav>` wraps both `<a>` tags: `<nav>` above the first link, `</nav>` below the second.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <header>
+      <h1>Warung Bu Sari</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <p id="menu">Fried rice, fried noodles, iced tea.</p>
+    </main>
+    <footer>
+      <p id="contact">WhatsApp: 0812-3456-7890</p>
+    </footer>
+  </body>
+</html>`}
+  reflect="The page looks exactly the same before and after your changes. So what actually changed?"
+>
+
+Bu Sari's nephew made a page for the stall, but wrapped every part in a `<div>`. Swap them for
+semantic tags so each part has a name.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="School canteen noticeboard"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Canteen News</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "A `<header>` containing the `<h1>` `Canteen News`", selector: "body > header h1", count: 1, text: "Canteen News" },
+    { name: "One `<main>`", selector: "body > main", count: 1 },
+    { name: "Two `<article>` elements inside `<main>`", selector: "main > article", count: 2 },
+    { name: "Each `<article>` has an `<h2>` heading and a paragraph", selector: "main > article > h2 + p", count: 2 },
+    { name: "A `<footer>` reading `Harapan Middle School Canteen`", selector: "body > footer", text: "Harapan Middle School Canteen" },
+  ]}
+  hints={[
+    "Inside `<body>`, the order is: `<header>`, then `<main>`, then `<footer>`.",
+    "One news item = one `<article>` with an `<h2>` and a `<p>` right below it.",
+    "The `<footer>` holds only the text `Harapan Middle School Canteen`, nothing else.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Canteen News</title>
+  </head>
+  <body>
+    <header>
+      <h1>Canteen News</h1>
+    </header>
+    <main>
+      <article>
+        <h2>New on the menu: coconut ice</h2>
+        <p>From Monday, the canteen sells young coconut ice.</p>
+      </article>
+      <article>
+        <h2>Canteen closed Friday</h2>
+        <p>There's a school clean-up day, so the canteen is closed.</p>
+      </article>
+    </main>
+    <footer>Harapan Middle School Canteen</footer>
+  </body>
+</html>`}
+  reflect="Why does each news item use `<article>` and not `<section>`?"
+>
+
+Build the school canteen's noticeboard page:
+
+- A `<header>` with the main heading `Canteen News`.
+- A `<main>` with **two news items**. Each item is an `<article>` with an `<h2>` heading and one
+  paragraph right below it. The headings and text are up to you.
+- A `<footer>` that holds only `Harapan Middle School Canteen`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What happens to the page's look when you replace a <div> with a <header>?",
+      options: ["The text becomes big and bold", "Nothing changes at all", "That part moves to the top of the page"],
+      answer: 1,
+      explanation: "Semantic tags describe what the content means, not how it looks. Looks are set with CSS.",
+    },
+    {
+      question: "How many <main> elements can a page have?",
+      options: ["One", "One per section", "As many as you like"],
+      answer: 0,
+      explanation: "<main> is the page's main content, so there's only one.",
+    },
+    {
+      question: "A recipe on a cooking blog, one you could share on its own in a WhatsApp group, fits best in...",
+      options: ["<section>", "<article>", "<nav>"],
+      answer: 1,
+      explanation: "Content that still makes sense when cut out of its page is an <article>.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **Semantic** tags describe what their content means: `<header>`, `<nav>`, `<main>`,
+  `<section>`, `<article>`, `<footer>`.
+- The look doesn't change, but the page becomes easier to understand for screen readers, search
+  engines, and the people reading the code.
+- Only one `<main>` per page. `<article>` is for content that can stand on its own.
+- `<div>` and `<span>` are the last resort, when no semantic tag fits.

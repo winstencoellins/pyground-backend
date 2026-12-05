@@ -1,0 +1,353 @@
+---
+title: Spacing and Sizing
+slug: spacing-and-sizing
+stage: 5
+module: Tailwind Basics
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Set padding, margin, width and height with Tailwind's spacing scale, then center a card with mx-auto.
+---
+
+# Spacing and Sizing
+
+In Stage 4 you learned the *box model*: padding inside the box, margin outside it, and `width`
+and `max-width` for its size. All of that still applies in Tailwind. The difference is that you
+no longer type `padding: 24px`; you pick a number from a **scale**.
+
+## The spacing scale
+
+Tailwind has one base unit: **0.25rem** (4px). The number after a class is a multiple of it.
+
+| Class | Math | Result |
+| --- | --- | --- |
+| `p-1` | 1 x 0.25rem | 0.25rem (4px) |
+| `p-2` | 2 x 0.25rem | 0.5rem (8px) |
+| `p-4` | 4 x 0.25rem | 1rem (16px) |
+| `p-6` | 6 x 0.25rem | 1.5rem (24px) |
+| `p-8` | 8 x 0.25rem | 2rem (32px) |
+| `p-12` | 12 x 0.25rem | 3rem (48px) |
+
+Remember one rule: **the number divided by 4 = rem**. So `p-8` is 2rem and `m-3` is 0.75rem.
+
+Why is a scale better than any number you like? Without one, one card gets `padding: 15px`,
+another `17px`, a button `14px`. The differences are barely visible, but the page feels untidy.
+With a scale, the whole team picks from the same numbers, so the spacing always matches.
+
+## Padding and margin per side
+
+The letter after `p` or `m` picks the side:
+
+| Class | CSS | Side |
+| --- | --- | --- |
+| `p-4` | `padding: 1rem` | All four sides |
+| `px-4` | `padding-left` and `padding-right` | Left and right (x axis) |
+| `py-2` | `padding-top` and `padding-bottom` | Top and bottom (y axis) |
+| `pt-4`, `pr-4`, `pb-4`, `pl-4` | one side | *top*, *right*, *bottom*, *left* |
+| `m-4`, `mt-8`, `mb-2` | `margin` | Same pattern, for margin |
+| `mx-auto` | `margin-left: auto; margin-right: auto` | Centers a box |
+
+`mx-auto` is the `margin: 0 auto` trick from Stage 4: a box can only be centered when it's
+narrower than the screen. So pair it with a width class, for example `max-w-md`.
+
+There's also `space-y-4`: written on the **wrapper** box, it puts 1rem between the elements
+inside it, without giving each one its own margin.
+
+## Width and height
+
+| Class | CSS | Note |
+| --- | --- | --- |
+| `w-64` | `width: 16rem` | Uses the same spacing scale |
+| `w-full` | `width: 100%` | As wide as its wrapper |
+| `w-1/2` | `width: 50%` | Fractions: `w-1/3`, `w-2/3`, `w-3/4` |
+| `h-32` | `height: 8rem` | Height |
+| `size-12` | `width` and `height` 3rem | Square, good for icons or profile pictures |
+| `max-w-sm` | `max-width: 24rem` | `md` 28rem, `lg` 32rem, `xl` 36rem, `2xl` 42rem |
+
+For cards and text, `max-w-` is usually a better fit than `w-`: on wide screens the box doesn't
+stretch forever, and on a phone it still shrinks with the screen.
+
+Watch a boarding house card get laid out step by step:
+
+<PageTrace
+  caption="Padding, a max width, mx-auto and space-y turn a box stuck to the edge into a tidy card in the middle."
+  steps={[
+    {
+      say: "A card with a cream background, but the text touches the edges and the box is as wide as the screen.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100">
+      <h2 class="text-2xl font-bold">Room 3</h2>
+      <p>Private bathroom, electricity included.</p>
+      <p>Rp850,000 per month</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "p-6 adds 1.5rem of padding on all four sides. The text now has room to breathe.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6">
+      <h2 class="text-2xl font-bold">Room 3</h2>
+      <p>Private bathroom, electricity included.</p>
+      <p>Rp850,000 per month</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "max-w-sm caps the width at 24rem. The box gets narrower, but it still sticks to the left.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-sm">
+      <h2 class="text-2xl font-bold">Room 3</h2>
+      <p>Private bathroom, electricity included.</p>
+      <p>Rp850,000 per month</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "mx-auto splits the leftover space evenly between left and right, so the card is centered. mt-8 adds 2rem above it.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-sm mx-auto mt-8">
+      <h2 class="text-2xl font-bold">Room 3</h2>
+      <p>Private bathroom, electricity included.</p>
+      <p>Rp850,000 per month</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "space-y-2 on the wrapper puts 0.5rem between the heading and each paragraph.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-sm mx-auto mt-8 space-y-2">
+      <h2 class="text-2xl font-bold">Room 3</h2>
+      <p>Private bathroom, electricity included.</p>
+      <p>Rp850,000 per month</p>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Values off the scale
+
+Sometimes your design needs a number that isn't on the scale, like a banner that must be exactly
+350px wide. Put the value in square brackets: `w-[350px]`. This is called an **arbitrary value**.
+Use it sparingly: if every element uses square brackets, you lose the benefit of the scale.
+
+Change the numbers in this editor. Try `size-12` to `size-20`, `w-1/2` to `w-3/4`, and `py-2` to
+`py-6`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Sizes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 space-y-4">
+    <div class="size-12 bg-teal-600 rounded-lg"></div>
+    <div class="w-1/2 bg-teal-200 p-2">Half width</div>
+    <div class="w-[350px] bg-amber-200 p-2">Exactly 350px</div>
+    <p class="bg-rose-100 px-4 py-2">px-4 py-2: wider at the sides</p>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  Not sure which number to use? Start with `2`, `4`, `6` or `8`. Those four cover most pages, and
+  your page automatically looks consistent.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Center the menu card"
+  steps={[
+    "Give the `<div>` the class `p-6` so the text doesn't touch the edges.",
+    "Add `max-w-md mx-auto` so the card is at most 28rem wide and centered.",
+    "Add `mt-8` for 2rem of space above it.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100">
+      <h2 class="text-2xl font-bold">Today's Menu</h2>
+      <p>Fried rice, chicken soto and sweet iced tea.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "The `<div>` has `p-6` padding (1.5rem)", selector: "div", style: { "padding-top": "1.5rem", "padding-left": "1.5rem" } },
+    { name: "The `<div>` max width is `max-w-md` (28rem)", selector: "div", style: { "max-width": "var(--container-md)" } },
+    { name: "The `<div>` is centered (`mx-auto`)", selector: "div", style: { "margin-left": "auto", "margin-right": "auto" } },
+    { name: "The `<div>` sits 2rem from the top (`mt-8`)", selector: "div", style: { "margin-top": "2rem" } },
+  ]}
+  hints={[
+    "All classes go in the same `class` attribute, separated by spaces: `class=\"bg-amber-100 p-6 ...\"`.",
+    "`mx-auto` only visibly works when the box is narrower than the screen, which is why it pairs with `max-w-md`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div class="bg-amber-100 p-6 max-w-md mx-auto mt-8">
+      <h2 class="text-2xl font-bold">Today's Menu</h2>
+      <p>Fried rice, chicken soto and sweet iced tea.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="Try removing `max-w-md` from your answer. Why does the card no longer look centered, even though `mx-auto` is still there?"
+>
+
+Bu Sari's menu card is stuck in the top left corner and as wide as the screen. Give it room
+inside, limit its width, and put it in the middle.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Canteen menu board"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>School Canteen</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <main class="bg-teal-50">
+      <div class="bg-teal-600"></div>
+      <h1 class="text-3xl font-bold">School Canteen</h1>
+      <p class="bg-white">Chicken soto Rp12,000</p>
+      <p class="bg-white">Orange juice Rp5,000</p>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<main>` is at most 32rem wide (`max-w-lg`)", selector: "main", style: { "max-width": "var(--container-lg)" } },
+    { name: "`<main>` is centered", selector: "main", style: { "margin-left": "auto", "margin-right": "auto" } },
+    { name: "`<main>` has 2rem of padding", selector: "main", style: { "padding-top": "2rem", "padding-left": "2rem" } },
+    { name: "The logo `<div>` is 4rem x 4rem", selector: "main > div", style: { width: "4rem", height: "4rem" } },
+    { name: "Each `<p>` has 1rem of padding left and right and 0.5rem top and bottom", selector: "main > p", style: { "padding-left": "1rem", "padding-right": "1rem", "padding-top": "0.5rem", "padding-bottom": "0.5rem" } },
+    { name: "There is 1rem between the items in `<main>` (`space-y-4`)", selector: "main > h1", style: { "margin-bottom": "1rem" } },
+  ]}
+  hints={[
+    "Remember the rule: the number divided by 4 = rem. 2rem means `8`, 1rem means `4`, 0.5rem means `2`.",
+    "A 4rem square can be written `size-16`. Padding left-right and top-bottom uses `px-` and `py-`.",
+    "`space-y-4` goes on `<main>`, not on each child.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>School Canteen</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <main class="bg-teal-50 max-w-lg mx-auto p-8 space-y-4">
+      <div class="bg-teal-600 size-16"></div>
+      <h1 class="text-3xl font-bold">School Canteen</h1>
+      <p class="bg-white px-4 py-2">Chicken soto Rp12,000</p>
+      <p class="bg-white px-4 py-2">Orange juice Rp5,000</p>
+    </main>
+  </body>
+</html>`}
+  reflect="You used `space-y-4` once on `<main>`. How many margin classes would you have written without it?"
+>
+
+Tidy up the canteen menu board using only spacing and sizing classes (the colors are already
+there):
+
+- `<main>` is at most 32rem wide, centered, with 2rem of padding.
+- The logo `<div>` is a 4rem square.
+- Each menu `<p>` has 1rem of padding left and right and 0.5rem top and bottom.
+- There is 1rem between all the items in `<main>`, written once on `<main>`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "How much padding does p-6 give?",
+      options: ["6px", "1.5rem (24px)", "6rem"],
+      answer: 1,
+      explanation: "6 x 0.25rem = 1.5rem, which is 24px when the base size is 16px.",
+    },
+    {
+      question: "You put mx-auto on a <div> with no width class, but the box doesn't look centered. Why?",
+      options: ["mx-auto is only for text", "The box is as wide as the screen, so there's no leftover space to split", "You need my-auto"],
+      answer: 1,
+      explanation: "mx-auto splits the leftover space on the left and right. Limit the width first, for example with max-w-md.",
+    },
+    {
+      question: "Which class adds padding only on the left and right?",
+      options: ["py-4", "px-4", "pl-4"],
+      answer: 1,
+      explanation: "x is the horizontal axis (left and right). py is top-bottom, pl is left only.",
+    },
+    {
+      question: "What does w-[350px] mean?",
+      options: ["Exactly 350px wide, off the scale", "350 x 0.25rem wide", "At most 350px wide"],
+      answer: 0,
+      explanation: "Square brackets hold an arbitrary value: the CSS is exactly width: 350px.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Tailwind's spacing scale steps by 0.25rem: **the number divided by 4 = rem** (`p-4` = 1rem).
+- `p-`/`m-` for all sides, `px-`/`py-` per axis, `pt-`/`mb-` and friends per side.
+- `mx-auto` centers a box whose width is limited, for example with `max-w-md`.
+- `space-y-4` on a wrapper spaces out its children.
+- `w-full`, `w-1/2`, `h-32`, `size-12` and `max-w-sm` to `max-w-2xl` set sizes.
+- Values off the scale go in square brackets, like `w-[350px]`. Use them sparingly.

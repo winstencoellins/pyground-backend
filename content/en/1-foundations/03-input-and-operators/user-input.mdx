@@ -52,6 +52,16 @@ print("Next year you will be", age + 1)`} />
 
 Read `int(input(...))` from the inside out: get the input, then turn it into an `int`.
 
+<CodeTrace caption="The user types 17. Watch age change from text into a number." input={["17"]} code={`age = input("How old are you? ")
+print(type(age))
+age = int(age)
+print("Next year you will be", age + 1)`} steps={[
+  { line: 1, say: "input() shows the question, waits for an answer, then stores it as the text '17'.", out: "How old are you? 17", vars: { age: "'17'" } },
+  { line: 2, say: "Even though the user typed digits, input() always gives back a str.", out: "<class 'str'>" },
+  { line: 3, say: "int() turns the text '17' into the number 17 so you can calculate with it.", vars: { age: "17" } },
+  { line: 4, say: "Now age + 1 is number addition: 17 + 1 = 18.", out: "Next year you will be 18" },
+]} />
+
 ## A small program: bill splitter
 
 Combine everything you've learned so far: variables, data types, operators, and input.

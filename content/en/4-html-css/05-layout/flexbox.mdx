@@ -1,0 +1,401 @@
+---
+title: Flexbox
+slug: flexbox
+stage: 4
+module: Layout
+order: 1
+isFree: true
+estimatedMinutes: 20
+description: Line elements up in a row or a column with display flex, then control their spacing and alignment.
+---
+
+# Flexbox
+
+So far, block elements like `<div>` and `<section>` have always stacked from top to bottom.
+But web pages often need things **side by side**: a navigation menu in the top right, menu
+cards next to each other, a button lined up with a heading.
+
+CSS has **flexbox** for that. Write `display: flex` on the wrapping element, and all of its
+direct children line up in a row.
+
+Try changing `display: flex` to `display: block` in the style.css tab, then change it back.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Iced tea</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: flex;
+  gap: 12px;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`} />
+
+## Container and items
+
+Flexbox always involves two parties:
+
+- the **flex container**: the element with `display: flex` (here `.menu`),
+- the **flex items**: its direct children (here each `.card`).
+
+All the alignment settings go on the **container**, not on the children. Watch how the row of
+cards changes each time one line of CSS is added:
+
+<PageTrace
+  caption="Every flexbox property goes on the container and rearranges all of its children at once."
+  steps={[
+    {
+      say: "Without flexbox, the three <div>s stack downwards, because <div> is a block element.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Iced tea</div>
+    </div>
+  </body>
+</html>`,
+      css: `.menu {
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "display: flex turns .menu into a flex container. Its children immediately line up in a row.",
+      css: `.menu {
+  display: flex;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "gap adds space between the cards, no margins on each card needed.",
+      css: `.menu {
+  display: flex;
+  gap: 12px;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "justify-content positions items along the row (left to right). center puts all the cards in the middle.",
+      css: `.menu {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+    {
+      say: "align-items works in the other direction (top to bottom). center puts the cards right in the middle of the grey box.",
+      css: `.menu {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  min-height: 120px;
+  background-color: #f1f5f9;
+}
+
+.card {
+  background-color: #fef3c7;
+  padding: 12px;
+}`,
+    },
+  ]}
+/>
+
+| Property (on the container) | Common values | Meaning |
+| --- | --- | --- |
+| `justify-content` | `flex-start`, `center`, `space-between` | Position along the main axis |
+| `align-items` | `stretch` (default), `center`, `flex-start` | Position along the cross axis |
+| `gap` | `12px`, `1rem` | Space between items |
+
+`space-between` is perfect for a navbar: the first item sticks to the left, the last to the
+right, and the rest share the space in between.
+
+## Direction, wrapping, and sharing space
+
+Flexbox defaults to a **row**. With `flex-direction: column` the items stack downwards again,
+but you can still use `gap`, `justify-content`, and `align-items`. Careful: once the direction
+is a column, `justify-content` works top to bottom and `align-items` left to right.
+
+With many items, flexbox squeezes them all onto one line until they get too narrow.
+`flex-wrap: wrap` lets items move onto a new line.
+
+Finally, `flex: 1` goes on an **item**, not on the container. It means: take an equal share
+of the leftover space. Three cards with `flex: 1` become equally wide and fill the row.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="menu">
+      <div class="card">Fried rice</div>
+      <div class="card">Chicken noodles</div>
+      <div class="card">Iced tea</div>
+      <div class="card">Orange juice</div>
+      <div class="card">Crackers</div>
+    </div>
+  </body>
+</html>`} css={`.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.card {
+  flex: 1;
+  min-width: 150px;
+  background-color: #fef3c7;
+  padding: 12px;
+}`} />
+
+Make the preview panel narrower, or delete `flex-wrap: wrap`, to see the difference.
+
+<Callout type="tip">
+  Not sure which property to use? Ask yourself: "am I arranging **the children**, or sizing
+  **one child**?" Arranging goes on the container (`display`, `justify-content`,
+  `align-items`, `gap`, `flex-wrap`). Sizing one child goes on that item (`flex: 1`).
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The warung navbar"
+  steps={[
+    "Open the style.css tab. In the `.navbar` rule, add `display: flex;`.",
+    "Still in `.navbar`, add `justify-content: space-between;` so the title sits on the left and the menu on the right.",
+    "Also add `align-items: center;` so the title and the menu line up vertically.",
+    "In the `nav` rule, add `display: flex;` and `gap: 16px;` so the three links are neatly spaced.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <h1>Warung Bu Sari</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  files={{ "style.css": `.navbar {
+  background-color: #fef3c7;
+  padding: 8px 16px;
+}
+
+nav {
+}` }}
+  checks={[
+    { name: "`.navbar` uses `display: flex`", selector: ".navbar", style: { display: "flex" } },
+    { name: "`.navbar` uses `justify-content: space-between`", selector: ".navbar", style: { "justify-content": "space-between" } },
+    { name: "`.navbar` uses `align-items: center`", selector: ".navbar", style: { "align-items": "center" } },
+    { name: "`nav` uses `display: flex`", selector: "nav", style: { display: "flex" } },
+    { name: "The links in `nav` are `16px` apart (`gap`)", selector: "nav", style: { "column-gap": "16px" } },
+  ]}
+  hints={[
+    "All of these go on a container: `.navbar` wraps the `<h1>` and the `<nav>`, `nav` wraps the three `<a>`s.",
+    "The end result: `.navbar { display: flex; justify-content: space-between; align-items: center; ... }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <h1>Warung Bu Sari</h1>
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#hours">Opening hours</a>
+        <a href="#order">Order</a>
+      </nav>
+    </header>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fef3c7;
+  padding: 8px 16px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}` }}
+  reflect="This page has two flex containers: `.navbar` and `nav`. What happens if you remove `display: flex` from `.navbar` only?"
+>
+
+Bu Sari wants the warung's name in the top left and the navigation menu in the top right,
+like an online shop. The HTML is done; only the CSS is missing.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="The cake shop window"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Today's cakes</h1>
+    <div class="window">
+      <div class="cake">Pandan sponge</div>
+      <div class="cake">Layer cake</div>
+      <div class="cake">Klepon</div>
+      <div class="cake">Coconut crepe</div>
+      <div class="cake">Kue lumpur</div>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.window {
+}
+
+.cake {
+  min-width: 140px;
+  background-color: #fce7f3;
+  padding: 16px;
+}` }}
+  checks={[
+    { name: "`.window` uses `display: flex`", selector: ".window", style: { display: "flex" } },
+    { name: "Cakes may move to a new line (`flex-wrap: wrap`)", selector: ".window", style: { "flex-wrap": "wrap" } },
+    { name: "Cakes are `12px` apart (`gap`)", selector: ".window", style: { "column-gap": "12px", "row-gap": "12px" } },
+    { name: "Each `.cake` takes an equal share of the space (`flex: 1`)", selector: ".cake", count: 5, style: { "flex-grow": "1" } },
+  ]}
+  hints={[
+    "The first three properties go on `.window`, the last one on `.cake`.",
+    "`gap: 12px;` sets the space sideways and downwards at once.",
+    "`flex: 1;` on `.cake` makes every cake take the same share of the leftover space.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Today's cakes</h1>
+    <div class="window">
+      <div class="cake">Pandan sponge</div>
+      <div class="cake">Layer cake</div>
+      <div class="cake">Klepon</div>
+      <div class="cake">Coconut crepe</div>
+      <div class="cake">Kue lumpur</div>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.window {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cake {
+  flex: 1;
+  min-width: 140px;
+  background-color: #fce7f3;
+  padding: 16px;
+}` }}
+  reflect="Make the preview narrower. Why do the cakes that drop to the next line get wider than the ones in the top row?"
+>
+
+Bu Rina sells traditional cakes. Line up all five cakes side by side, `12px` apart. On a
+narrow screen, cakes may move to the next line. Each cake takes an equal share of the leftover
+space, so every row is always completely filled.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "You want the three <a>s inside a <nav> side by side. Where do you write display: flex?",
+      options: ["On every <a>", "On the <nav>", "On the <body>"],
+      answer: 1,
+      explanation: "display: flex goes on the container. Its direct children (the three <a>s) are what line up.",
+    },
+    {
+      question: "In a row flex container, which property centers the items vertically?",
+      options: ["justify-content: center", "align-items: center", "flex-wrap: center"],
+      answer: 1,
+      explanation: "justify-content works along the main axis (left to right for a row), align-items along the cross axis (top to bottom).",
+    },
+    {
+      question: "What does flex: 1 on an item mean?",
+      options: ["The item may only take 1 line", "The item takes an equal share of the leftover space", "The item comes first"],
+      answer: 1,
+      explanation: "flex: 1 makes the item grow to fill leftover space. If every item has flex: 1, they are all equally wide.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `display: flex` on a container lines its direct children up in a row.
+- `justify-content` controls the main axis, `align-items` the cross axis, `gap` the space between items.
+- `flex-direction: column` makes the direction downwards; `flex-wrap: wrap` allows new lines.
+- `flex: 1` goes on an item: that item takes an equal share of the leftover space.

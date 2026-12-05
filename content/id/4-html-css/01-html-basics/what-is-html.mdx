@@ -1,0 +1,261 @@
+---
+title: Apa Itu HTML?
+slug: what-is-html
+stage: 4
+module: Dasar HTML
+order: 1
+isFree: true
+estimatedMinutes: 15
+description: Kenali tag, elemen, dan kerangka sebuah halaman web, bahasa yang nanti dikirim Flask ke browser.
+---
+
+# Apa Itu HTML?
+
+Setiap halaman web yang kamu buka, dari toko online sampai halaman pelajaran ini, dikirim ke
+browser dalam bentuk **HTML** (*HyperText Markup Language*). HTML bukan bahasa pemrograman
+seperti Python: ia tidak menghitung atau mengambil keputusan. HTML **menandai isi**: bagian ini
+judul, bagian ini paragraf, bagian ini tautan.
+
+Kenapa belajar HTML sebelum Flask? Karena nanti setiap halaman yang dibalas aplikasi Flask-mu
+adalah HTML. Kalau kamu sudah lancar menulisnya, template Flask tinggal soal mengisi data.
+
+Ubah teks di editor di bawah. Tampilannya langsung berubah, tanpa tombol Jalankan.
+
+<WebPlayground html={`<h1>Warung Bu Sari</h1>
+<p>Nasi goreng paling enak se-kampung.</p>`} />
+
+## Tag dan elemen
+
+HTML terdiri dari **tag**: kata di dalam kurung sudut. Kebanyakan tag berpasangan:
+
+- **tag pembuka** `<p>` menandai awal,
+- **tag penutup** `</p>` (dengan garis miring) menandai akhir,
+- isi di antaranya adalah **konten**.
+
+Tag pembuka + konten + tag penutup disebut satu **elemen**. Jadi `<p>Halo</p>` adalah satu
+elemen paragraf.
+
+| Tag | Artinya |
+| --- | --- |
+| `<h1>` | Judul utama halaman |
+| `<p>` | Paragraf |
+| `<strong>` | Teks penting (biasanya tebal) |
+| `<em>` | Teks yang ditekankan (biasanya miring) |
+
+Elemen boleh berada **di dalam** elemen lain, asal ditutup dengan urutan yang benar:
+`<p>Pesan <strong>sekarang</strong>!</p>`. Yang dibuka terakhir, ditutup pertama.
+
+## Kerangka halaman
+
+Halaman HTML yang lengkap punya kerangka tetap. Perhatikan bagaimana kerangka ini disusun
+langkah demi langkah:
+
+<PageTrace
+  caption="Kerangka halaman HTML disusun dari luar ke dalam, lalu kontennya diisi di dalam body."
+  steps={[
+    {
+      say: "<!DOCTYPE html> memberi tahu browser bahwa ini halaman HTML modern.",
+      html: `<!DOCTYPE html>`,
+    },
+    {
+      say: "<html> membungkus seluruh halaman. lang=\"id\" memberi tahu bahasanya.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+</html>`,
+    },
+    {
+      say: "<head> berisi info tentang halaman. <title> muncul di tab browser, bukan di halaman.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+</html>`,
+    },
+    {
+      say: "<body> berisi semua yang tampil di layar. Masih kosong, jadi halamannya juga kosong.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+  </body>
+</html>`,
+    },
+    {
+      say: "Judul dan paragraf di dalam body langsung tampil di halaman.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Buka setiap hari, <strong>pukul 07.00</strong>.</p>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+<Callout type="info">
+  `<meta charset="utf-8">` tidak punya tag penutup. Beberapa tag memang berdiri sendiri karena
+  tidak membungkus konten apa pun. Kamu akan bertemu lagi dengan `<img>` dan `<input>`.
+</Callout>
+
+Indentasi di HTML hanya untuk memudahkan manusia membaca, browser tidak peduli. Tapi biasakan
+tetap rapi: elemen di dalam elemen lain menjorok 2 spasi.
+
+## Browser itu pemaaf
+
+Coba hapus tag penutup `</strong>` di editor ini dan lihat apa yang terjadi.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Buka setiap hari, <strong>pukul 07.00</strong>.</p>
+    <p>Pesan lewat WhatsApp.</p>
+  </body>
+</html>`} />
+
+Tidak ada pesan error seperti di Python. Browser menebak maksudmu, dan tebakannya sering salah:
+teks sesudahnya ikut tebal. Karena itu **selalu tutup tag yang kamu buka**.
+
+<Callout type="warning">
+  Python berhenti dan menunjuk baris yang salah. HTML tidak. Kalau tampilan halamanmu aneh,
+  periksa dulu apakah ada tag yang lupa ditutup.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Halaman pertama warung"
+  steps={[
+    "Di dalam `<title>`, tulis `Warung Bu Sari`.",
+    "Di dalam `<body>`, tambahkan judul utama `<h1>` berisi `Warung Bu Sari`.",
+    "Di bawahnya tambahkan paragraf `<p>` berisi `Nasi goreng paling enak se-kampung.`",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title></title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "`<title>` berisi `Warung Bu Sari`", selector: "head title", text: "Warung Bu Sari" },
+    { name: "Ada satu `<h1>` berisi `Warung Bu Sari`", selector: "body h1", count: 1, text: "Warung Bu Sari" },
+    { name: "Ada `<p>` berisi `Nasi goreng paling enak se-kampung.`", selector: "body p", text: "Nasi goreng paling enak se-kampung." },
+  ]}
+  hints={[
+    "Teks judul tab ditulis di antara `<title>` dan `</title>`.",
+    "Tulis `<h1>Warung Bu Sari</h1>` lalu `<p>...</p>` di antara `<body>` dan `</body>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Nasi goreng paling enak se-kampung.</p>
+  </body>
+</html>`}
+  reflect="Judul di `<title>` dan di `<h1>` sama-sama `Warung Bu Sari`, tapi muncul di tempat berbeda. Di mana masing-masing terlihat?"
+>
+
+Bu Sari ingin warungnya punya halaman web. Kerangkanya sudah ada, tinggal isinya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pengumuman jam buka"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pengumuman</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Pengumuman`", selector: "body h1", count: 1, text: "Pengumuman" },
+    { name: "Ada dua paragraf `<p>`", selector: "body p", count: 2 },
+    { name: "Paragraf pertama berbunyi `Warung tutup hari Minggu.`", selector: "body p:first-of-type", text: "Warung tutup hari Minggu." },
+    { name: "Kata `Minggu` dibungkus `<strong>`", selector: "body p strong", text: "Minggu" },
+    { name: "Paragraf kedua berbunyi `Senin buka seperti biasa.`", selector: "body p:last-of-type", text: "Senin buka seperti biasa." },
+  ]}
+  hints={[
+    "Satu `<h1>` lalu dua `<p>`, semuanya di dalam `<body>`.",
+    "`<strong>` ada di dalam paragraf pertama, hanya membungkus satu kata: `<p>Warung tutup hari <strong>Minggu</strong>.</p>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pengumuman</title>
+  </head>
+  <body>
+    <h1>Pengumuman</h1>
+    <p>Warung tutup hari <strong>Minggu</strong>.</p>
+    <p>Senin buka seperti biasa.</p>
+  </body>
+</html>`}
+  reflect="Kalau `</strong>` lupa ditulis, kenapa paragraf kedua ikut tebal padahal kamu tidak menyuruhnya?"
+>
+
+Buat halaman pengumuman: judul utama `Pengumuman`, lalu dua paragraf. Paragraf pertama
+`Warung tutup hari Minggu.` dengan kata **Minggu** ditebalkan memakai `<strong>`. Paragraf
+kedua `Senin buka seperti biasa.`
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Bagian mana yang tampil di layar browser?",
+      options: ["Isi <head>", "Isi <body>", "Isi <title>"],
+      answer: 1,
+      explanation: "Semua yang tampil di halaman ditulis di dalam <body>. <title> muncul di tab browser.",
+    },
+    {
+      question: "Mana penulisan yang benar?",
+      options: ["<p>Pesan <strong>sekarang</p></strong>", "<p>Pesan <strong>sekarang</strong></p>", "<p>Pesan <strong>sekarang<p>"],
+      answer: 1,
+      explanation: "Yang dibuka terakhir (<strong>) harus ditutup pertama.",
+    },
+    {
+      question: "Apa yang terjadi kalau kamu lupa menutup sebuah tag?",
+      options: ["Browser menampilkan error", "Browser menebak, dan tampilannya bisa berantakan", "Halaman tidak muncul sama sekali"],
+      answer: 1,
+      explanation: "HTML tidak punya pesan error seperti Python. Browser menebak maksudmu.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- HTML menandai isi halaman dengan **tag**; tag pembuka + konten + tag penutup = **elemen**.
+- Kerangka halaman: `<!DOCTYPE html>`, `<html>`, `<head>` (info halaman), `<body>` (yang tampil).
+- Elemen boleh bersarang; yang dibuka terakhir ditutup pertama.
+- Browser tidak menampilkan error, jadi selalu tutup tag yang kamu buka.

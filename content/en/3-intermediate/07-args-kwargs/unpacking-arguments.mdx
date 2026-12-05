@@ -31,6 +31,17 @@ kos_info(*data)                      # the short way`} />
 unpacked and sent as positional arguments. This works for tuples too, and even with
 `print()`:
 
+<CodeTrace caption="Watch the items of the data list spread across the function's three parameters." code={`def kos_info(name, city, price):
+    print(f"Kos {name} in {city}, Rp{price:,} per month")
+
+data = ["Melati", "Yogyakarta", 850000]
+kos_info(*data)`} steps={[
+  { line: 1, say: "def stores a function that asks for three separate arguments." },
+  { line: 4, say: "The data sits in one list, not three variables.", vars: { data: "['Melati', 'Yogyakarta', 850000]" } },
+  { line: 5, say: "The * unpacks the list into three arguments, as if you wrote kos_info('Melati', 'Yogyakarta', 850000)." },
+  { line: 2, say: "The list items land in the parameters in order.", vars: { name: "'Melati'", city: "'Yogyakarta'", price: "850000" }, out: "Kos Melati in Yogyakarta, Rp850,000 per month" },
+]} />
+
 <Playground initialCode={`menu = ["nasi goreng", "mie ayam", "soto"]
 print(menu)
 print(*menu)
@@ -102,10 +113,16 @@ transfer(50000, "Ani")`} />
 
 ## Exercise
 
-Merge the default settings with Citra's choices, then pass the result to the `order`
-function with `**`. After that, unpack `scores` into the highest score and the rest.
-
-<Playground initialCode={`def order(menu, size, spicy):
+<Exercise
+  type="guided"
+  title="Citra's order and the top score"
+  steps={[
+    "Merge the two dicts with `final = {**defaults, **citra_choice}`. The dict written last wins.",
+    "Call `order(**final)`. The dict's keys are matched with the parameter names `menu`, `size` and `spicy`.",
+    "Unpack the scores with `highest, *rest = scores`.",
+    "Print `Highest: 98` and `Rest: [85, 80, 72]`. Remove `pass`, run it, then click Check answer.",
+  ]}
+  starter={`def order(menu, size, spicy):
     print(f"{menu} size {size}, spicy: {spicy}")
 
 defaults = {"menu": "mie ayam", "size": "medium", "spicy": False}
@@ -115,7 +132,73 @@ citra_choice = {"spicy": True}
 
 scores = [98, 85, 80, 72]
 # TODO: highest, *rest = ...
-pass`} />
+pass
+`}
+  tests={[
+    { output: "mie ayam size medium, spicy: True\nHighest: 98\nRest: [85, 80, 72]" },
+  ]}
+  hints={[
+    "If you write `{**citra_choice, **defaults}`, the `spicy` value from the defaults wins. Order matters.",
+    "A starred variable always holds a list, so `print(\"Rest:\", rest)` prints `[85, 80, 72]`.",
+  ]}
+  solution={`def order(menu, size, spicy):
+    print(f"{menu} size {size}, spicy: {spicy}")
+
+defaults = {"menu": "mie ayam", "size": "medium", "spicy": False}
+citra_choice = {"spicy": True}
+
+final = {**defaults, **citra_choice}
+order(**final)
+
+scores = [98, 85, 80, 72]
+highest, *rest = scores
+print("Highest:", highest)
+print("Rest:", rest)`}
+  reflect={"What happens if `citra_choice` contains the key `\"ice\": True`? Try it and read the error. How could you prevent it?"}
+>
+
+Merge the default settings with Citra's choices, then pass the result to the `order`
+function with `**`. After that, unpack `scores` into the highest score and the rest, and print
+`Highest: 98` and `Rest: [85, 80, 72]`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="The photocopy queue"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["Budi,Ani,Citra,Dodi"], output: "Queue: Budi | Ani | Citra | Dodi\nServing: Budi\nWaiting: 3 people" },
+    { input: ["Eka"], output: "Queue: Eka\nServing: Eka\nWaiting: 0 people" },
+  ]}
+  hints={[
+    "`input().split(\",\")` gives a list of names.",
+    "`print(\"Queue:\", \" | \".join(queue))` works. Careful: `sep` in `print(*queue, sep=...)` would also go after the text `Queue:`.",
+    "`first, *rest = queue` still works for one name. `rest` becomes an empty list.",
+  ]}
+  solution={`queue = input("Queue: ").split(",")
+
+first, *rest = queue
+print("Queue:", " | ".join(queue))
+print("Serving:", first)
+print("Waiting:", len(rest), "people")`}
+  reflect={"What happens to `first, *rest = queue` if the list is truly empty? When could that happen in this program?"}
+>
+
+The photocopy shop in front of the school writes its queue on one line, names separated by
+commas without spaces, for example `Budi,Ani,Citra,Dodi`. The first person is being served and
+the rest are waiting.
+
+Use `first, *rest = ...`, then print:
+
+```
+Queue: Budi | Ani | Citra | Dodi
+Serving: Budi
+Waiting: 3 people
+```
+
+</Exercise>
 
 ## Quiz
 

@@ -1,0 +1,382 @@
+---
+title: Buttons and Badges
+slug: buttons-and-badges
+stage: 5
+module: Tailwind Components
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Build a consistent button with variants, sizes and states, then make small pill-shaped badges.
+---
+
+# Buttons and Badges
+
+You can already color, space and lay out a page with Tailwind. Now we start building
+**components**: small pieces of interface that get used again and again across many pages. The
+first component almost every site has is the **button**.
+
+## A recipe for a consistent button
+
+A tidy button is always set from the same five parts:
+
+| Part | Class | Why |
+| --- | --- | --- |
+| Padding | `px-4 py-2` | Wider on the sides so the text has room |
+| Corners | `rounded-lg` | Soft corners, neither sharp nor fully round |
+| Font weight | `font-semibold` | Button text should be easy to spot |
+| Colors | `bg-teal-600 text-white` | Dark background, white text, high contrast |
+| State | `hover:bg-teal-700` | The button reacts when the pointer touches it |
+
+The key is **consistency**: every button on your site uses the same padding, corners and
+weight. Only the color (the variant) and sometimes the size change.
+
+Watch the button come together one class at a time:
+
+<PageTrace
+  caption="A plain button turns into a tidy primary button, then gets copied into secondary and danger variants."
+  steps={[
+    {
+      say: "A button after Tailwind's preflight: no background, no border, just text. It doesn't look like a button yet.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Buttons</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button>Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "px-4 py-2 gives the text some room, and bg-teal-600 text-white adds high-contrast colors.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Buttons</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button class="px-4 py-2 bg-teal-600 text-white">Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "rounded-lg softens the corners and font-semibold thickens the text. Now it's clearly a button.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Buttons</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "States: hover:bg-teal-700 darkens the button under the pointer, and focus-visible:outline-* draws a ring when it's picked with Tab. Nothing changes in the picture, because there's no pointer.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Buttons</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">Order now</button>
+  </body>
+</html>`,
+    },
+    {
+      say: "Variants: copy the same classes and change only the colors. Secondary uses a border and no background, danger uses red.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Buttons</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 flex gap-3">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">Order now</button>
+    <button class="px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">See menu</button>
+    <button class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Delete</button>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Variants: primary, secondary, danger
+
+A page usually has a few kinds of buttons. Each one tells the user how important the action is:
+
+- **Primary**: solid background, `bg-teal-600 text-white`. The most important action on the
+  screen, such as `Order now`. Try to keep it to one per section.
+- **Secondary** (*outline*): a border with no background, `border border-teal-600
+  text-teal-700`. Other, less important actions, such as `See menu`.
+- **Danger**: red, `bg-red-600 text-white`. Actions that delete or cancel something.
+
+Padding, corners and weight stay the same in all three. That's what makes the buttons look like
+one family.
+
+## Sizes
+
+Sometimes you need a small button in a table or a big one in the main part of the page. Change
+the padding and the text size together:
+
+| Size | Classes |
+| --- | --- |
+| Small | `px-3 py-1.5 text-sm` |
+| Medium (default) | `px-4 py-2` |
+| Large | `px-6 py-3 text-lg` |
+
+## States: hover, focus and disabled
+
+A good button reacts to what the user does. The state prefixes from the previous module work
+here:
+
+| Prefix | Applies when | Example |
+| --- | --- | --- |
+| `hover:` | The pointer is over the button | `hover:bg-teal-700` |
+| `focus-visible:` | The button is picked with the keyboard (the Tab key) | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600` |
+| `disabled:` | The button has the `disabled` attribute | `disabled:opacity-50 disabled:cursor-not-allowed` |
+
+`focus-visible:` only shows up when someone uses the keyboard, so it doesn't bother mouse users,
+but people who can't use a mouse still see which button is selected. We go deeper in the
+Accessibility module.
+
+`disabled:` applies when the element really is disabled: `<button disabled>`. That button can't
+be clicked, and `opacity-50` fades it so the user understands.
+
+<Callout type="warning">
+  Use `<button>` for actions (send, delete, open) and `<a href>` for going to another page. Both
+  can take exactly the same classes, so the look doesn't need to decide for you. The `disabled`
+  attribute only exists on `<button>` (and other form elements), not on `<a>`.
+</Callout>
+
+## Badges: small pill-shaped labels
+
+A **badge** (or *pill*) is a small label like `New`, `Sold out` or `20% off`. The recipe:
+
+```html
+<span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">New</span>
+```
+
+- `rounded-full` makes the ends fully round, like a pill.
+- `px-2.5 py-0.5 text-xs` keeps it small, much smaller than a button, so nobody mistakes it for
+  something clickable.
+- A light background (shade 100) with dark text (shade 800) of the same color.
+
+Play with variants, sizes and badges in this editor. Remove the `disabled` attribute and watch
+the last button go back to normal:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Buttons and badges</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <button class="px-3 py-1.5 text-sm rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Small</button>
+      <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Medium</button>
+      <button class="px-6 py-3 text-lg rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Large</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <button class="px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50">Secondary</button>
+      <button class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700">Delete</button>
+      <button disabled class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white disabled:opacity-50 disabled:cursor-not-allowed">Sold out</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">New</span>
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-100 text-amber-800">20% off</span>
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700">Sold out</span>
+    </div>
+  </body>
+</html>`} />
+
+## The same classes again and again? That's a component
+
+Look at the buttons above again. `px-4 py-2 rounded-lg font-semibold` shows up on every one. At
+first that feels wasteful, but the repetition is actually a **signal**: you've found a
+component. Every button follows the same recipe.
+
+In plain HTML, the simplest approach is to **copy** a finished button whenever you need a new
+one, then change its text and colors. Modern code editors help too: you can edit several places
+at once.
+
+Later, in the Flask stage, you'll write this button **just once** in a Jinja *template* (with a
+*macro* or an *include*) and use it anywhere. Change one place and every button follows. So get
+used to it now: one recipe, reused, never rewritten with slightly different numbers.
+
+<Callout type="tip">
+  Keep your component recipes in one easy-to-find place, such as a note or a `components.html`
+  file. When you need a button, copy it from there, not from another page that may have drifted a
+  little.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Three buttons for Warung Bu Sari"
+  steps={[
+    "Give the `Order now` button the classes `px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700`.",
+    "Give the `See menu` button the classes `px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50`.",
+    "Give the `Cancel order` button the classes `px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 flex gap-3">
+    <button>Order now</button>
+    <button>See menu</button>
+    <button>Cancel order</button>
+  </body>
+</html>`}
+  checks={[
+    { name: "`Order now` has a `teal-600` background with white text", selector: "button", text: "Order now", style: { "background-color": "var(--color-teal-600)", color: "white" } },
+    { name: "`Order now` darkens to `teal-700` on hover", selector: "button[class~=\"hover:bg-teal-700\"]", text: "Order now" },
+    { name: "`See menu` has a 1px `teal-600` border with `teal-700` text", selector: "button", text: "See menu", style: { "border-top-width": "1px", "border-top-color": "var(--color-teal-600)", color: "var(--color-teal-700)" } },
+    { name: "`Cancel order` has a `red-600` background with white text", selector: "button", text: "Cancel order", style: { "background-color": "var(--color-red-600)", color: "white" } },
+    { name: "All three buttons have `px-4 py-2` padding", selector: "button:not([class~=\"px-4\"]), button:not([class~=\"py-2\"])", count: 0 },
+    { name: "All three buttons are `rounded-lg` and semibold", selector: "button:not([class~=\"rounded-lg\"]), button:not([class~=\"font-semibold\"])", count: 0 },
+  ]}
+  hints={[
+    "All three buttons start their classes with the same part: `px-4 py-2 rounded-lg font-semibold`. Write it once, then copy it.",
+    "The secondary button has no `bg-`: it uses `border border-teal-600` and `text-teal-700` text.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 flex gap-3">
+    <button class="px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Order now</button>
+    <button class="px-4 py-2 rounded-lg font-semibold border border-teal-600 text-teal-700 hover:bg-teal-50">See menu</button>
+    <button class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-700">Cancel order</button>
+  </body>
+</html>`}
+  reflect="If Bu Sari wants every button a little bigger, how many places do you have to change? What does that mean for a site with 20 pages?"
+>
+
+Bu Sari needs three buttons on her order page: a primary button to order, a secondary button to
+see the menu, and a danger button to cancel the order. All three should look like one family.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Product card with badges"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-2xl font-bold">Pandan Sponge Cake</h1>
+    <div class="flex gap-2">
+      <span>New</span>
+      <span>Sold out</span>
+    </div>
+    <div class="flex gap-3">
+      <button>Order for tomorrow</button>
+      <button disabled>Buy now</button>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "The `New` badge is fully round (`rounded-full`)", selector: "span[class~=\"rounded-full\"]", text: "New" },
+    { name: "The `New` badge is small: `text-xs`, `px-2.5` padding", selector: "span", text: "New", style: { "font-size": "var(--text-xs)", "padding-left": "0.625rem", "padding-right": "0.625rem" } },
+    { name: "The `New` badge has a `green-100` background with `green-800` text", selector: "span", text: "New", style: { "background-color": "var(--color-green-100)", color: "var(--color-green-800)" } },
+    { name: "The `Sold out` badge is fully round, with a `gray-100` background and `gray-700` text", selector: "span[class~=\"rounded-full\"]", text: "Sold out", style: { "background-color": "var(--color-gray-100)", color: "var(--color-gray-700)" } },
+    { name: "`Order for tomorrow` is a large button: `px-6 py-3 text-lg`, `teal-600` background", selector: "button", text: "Order for tomorrow", style: { "padding-left": "1.5rem", "padding-top": "0.75rem", "font-size": "var(--text-lg)", "background-color": "var(--color-teal-600)" } },
+    { name: "The disabled button is faded (`opacity-50`) with a `not-allowed` cursor", selector: "button[disabled]", style: { opacity: "0.5", cursor: "not-allowed" } },
+  ]}
+  hints={[
+    "The badge recipe: `rounded-full px-2.5 py-0.5 text-xs font-medium`, then add its colors.",
+    "The large size changes padding and text together: `px-6 py-3 text-lg`.",
+    "The second button already has the `disabled` attribute. Its styles use the `disabled:` prefix, for example `disabled:opacity-50`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-2xl font-bold">Pandan Sponge Cake</h1>
+    <div class="flex gap-2">
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800">New</span>
+      <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700">Sold out</span>
+    </div>
+    <div class="flex gap-3">
+      <button class="px-6 py-3 text-lg rounded-lg font-semibold bg-teal-600 text-white hover:bg-teal-700">Order for tomorrow</button>
+      <button disabled class="px-6 py-3 text-lg rounded-lg font-semibold bg-teal-600 text-white disabled:opacity-50 disabled:cursor-not-allowed">Buy now</button>
+    </div>
+  </body>
+</html>`}
+  reflect="Badges use `text-xs` and small padding, buttons use `text-lg` and big padding. Why does it matter that a badge doesn't look like a button?"
+>
+
+Toko Kue Mawar is showing its fresh pandan sponge cake, but today's stock has sold out.
+
+- Turn `New` and `Sold out` into pill-shaped badges (`rounded-full`), small (`text-xs`, `px-2.5`
+  padding). `New` is `green-100` with `green-800` text, `Sold out` is `gray-100` with `gray-700`
+  text.
+- Make `Order for tomorrow` a large primary button (`px-6 py-3 text-lg`) with a `teal-600`
+  background.
+- The `Buy now` button is already disabled. Make it look faded (`opacity-50`) with a
+  `not-allowed` cursor, only while it's disabled.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "On one site, where should the primary and secondary buttons differ?",
+      options: ["Their padding and corners", "Only their colors", "Their text size and weight"],
+      answer: 1,
+      explanation: "Padding, corners and weight stay the same so the buttons look like one family. Variants differ by color: a solid background for primary, a border for secondary.",
+    },
+    {
+      question: "When does disabled:opacity-50 apply?",
+      options: ["When the pointer is over the button", "When the button has the disabled attribute", "Always, on every button"],
+      answer: 1,
+      explanation: "The disabled: prefix only applies to elements that really are disabled, such as <button disabled>.",
+    },
+    {
+      question: "You see px-4 py-2 rounded-lg font-semibold on every button. What does that mean?",
+      options: ["The code is wrong and should be deleted", "It's a component: one recipe used again and again", "Tailwind isn't suited to buttons"],
+      answer: 1,
+      explanation: "Repeated classes signal a component. In plain HTML you copy it; in Flask later you write it once in a Jinja template.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A consistent button: `px-4 py-2 rounded-lg font-semibold` plus colors and `hover:`.
+- Variants differ by color: primary `bg-teal-600 text-white`, secondary `border` with no
+  background, danger `bg-red-600`.
+- Sizes change padding and text together: `px-3 py-1.5 text-sm` up to `px-6 py-3 text-lg`.
+- `hover:`, `focus-visible:` and `disabled:` make buttons react to the user.
+- Badges: `rounded-full px-2.5 py-0.5 text-xs` with a light background and dark text.
+- Repeated classes mean a component: copy the recipe now, write it once in Jinja later.

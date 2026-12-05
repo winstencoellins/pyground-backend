@@ -1,0 +1,327 @@
+---
+title: Box Model
+slug: box-model
+stage: 4
+module: Box Model
+order: 1
+isFree: true
+estimatedMinutes: 20
+description: Setiap elemen adalah kotak berlapis konten, padding, border, dan margin. Pelajari cara mengatur jaraknya.
+---
+
+# Box Model
+
+Bagi browser, **setiap elemen adalah kotak**. Judul, paragraf, tombol: semuanya kotak persegi
+panjang, walaupun kadang tidak terlihat. Kalau kamu paham bentuk kotak ini, mengatur jarak di
+halaman jadi mudah. Inilah yang disebut **box model**.
+
+## Empat lapisan kotak
+
+Dari dalam ke luar, setiap kotak punya empat lapisan:
+
+| Lapisan | Properti | Artinya |
+| --- | --- | --- |
+| Konten | `width`, `height` | Teks atau gambar di dalamnya |
+| Padding | `padding` | Jarak antara konten dan border, ikut berwarna latar |
+| Border | `border` | Garis tepi kotak |
+| Margin | `margin` | Jarak di luar border, ke kotak lain (selalu transparan) |
+
+Bayangkan sebuah bingkai foto: fotonya adalah **konten**, kertas putih di sekeliling foto adalah
+**padding**, bingkai kayunya adalah **border**, dan jarak antara bingkai dengan bingkai lain di
+dinding adalah **margin**.
+
+Perhatikan lapisan-lapisan itu ditambahkan satu per satu pada kartu menu ini:
+
+<PageTrace
+  caption="Konten, lalu padding, border, dan margin ditambahkan dari dalam ke luar."
+  steps={[
+    {
+      say: "Dua kartu menu dengan latar kuning. Kotaknya pas sekali dengan teks, menempel satu sama lain.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="kartu">Nasi goreng Rp15.000</div>
+    <div class="kartu">Mi goreng Rp13.000</div>
+  </body>
+</html>`,
+      css: `.kartu {
+  background-color: #fef3c7;
+}`,
+    },
+    {
+      say: "padding: 16px memberi ruang di dalam kotak. Latar kuningnya ikut melebar.",
+      css: `.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+}`,
+    },
+    {
+      say: "border: 2px solid #d97706 menggambar garis tepi oranye: tebal 2px, garis penuh.",
+      css: `.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+  border: 2px solid #d97706;
+}`,
+    },
+    {
+      say: "margin-bottom: 12px memberi jarak di luar border, sehingga kedua kartu tidak lagi menempel.",
+      css: `.kartu {
+  background-color: #fef3c7;
+  padding: 16px;
+  border: 2px solid #d97706;
+  margin-bottom: 12px;
+}`,
+    },
+  ]}
+/>
+
+<Callout type="tip">
+  Padding atau margin? Kalau jaraknya harus ikut berwarna latar (ruang di dalam tombol), pakai
+  **padding**. Kalau jaraknya memisahkan dua kotak, pakai **margin**.
+</Callout>
+
+## Border
+
+`border: 2px solid #d97706;` adalah singkatan dari tiga hal: **tebal**, **gaya garis**, dan
+**warna**. Gaya garis yang sering dipakai: `solid` (penuh), `dashed` (putus-putus), `dotted`
+(titik-titik). Tanpa gaya garis, border tidak tampil sama sekali.
+
+Mau sudut membulat? Tambahkan `border-radius: 8px;`.
+
+## Shorthand: 1, 2, atau 4 nilai
+
+`padding` dan `margin` bisa diatur per sisi dengan **longhand**: `padding-top`,
+`padding-right`, `padding-bottom`, `padding-left` (begitu juga `margin-...`). Tapi biasanya kita
+memakai **shorthand** (singkatan):
+
+| Penulisan | Artinya |
+| --- | --- |
+| `padding: 10px;` | Keempat sisi 10px |
+| `padding: 10px 20px;` | Atas-bawah 10px, kiri-kanan 20px |
+| `padding: 5px 10px 15px 20px;` | Atas 5, kanan 10, bawah 15, kiri 20 |
+
+Urutan empat nilai mengikuti **jarum jam** mulai dari atas: atas, kanan, bawah, kiri.
+
+Ubah nilai-nilainya di sini dan perhatikan kotaknya:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Tombol</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Lapar? Pesan sekarang.</p>
+    <a class="tombol" href="#">Pesan via WA</a>
+  </body>
+</html>`} css={`.tombol {
+  background-color: teal;
+  color: white;
+  padding: 10px 20px;
+  border: 2px solid darkslategray;
+  border-radius: 8px;
+}`} />
+
+## box-sizing: border-box
+
+Ada satu jebakan. Secara bawaan, `width` hanya mengukur **konten**. Kotak dengan `width: 200px`,
+`padding: 20px`, dan `border: 5px` sebenarnya selebar 200 + 20 + 20 + 5 + 5 = **250px**.
+Membingungkan!
+
+`box-sizing: border-box;` mengubah aturannya: `width` sudah **termasuk** padding dan border.
+Kotak `width: 200px` benar-benar selebar 200px, padding-nya yang menyesuaikan ke dalam.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>box-sizing</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="kotak">Bawaan (content-box)</div>
+    <div class="kotak rapi">border-box</div>
+  </body>
+</html>`} css={`.kotak {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid teal;
+  margin-bottom: 10px;
+}
+
+.rapi {
+  box-sizing: border-box;
+}`} />
+
+<Callout type="info">
+  Banyak programmer menulis `* { box-sizing: border-box; }` di baris pertama setiap file CSS.
+  Selektor `*` memilih **semua** elemen, jadi semua kotak memakai cara hitung yang lebih masuk
+  akal.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Kartu promo"
+  steps={[
+    "Di aturan `.promo`, tambahkan `padding: 20px;`.",
+    "Tambahkan `border: 3px dashed crimson;`.",
+    "Tambahkan `margin-bottom: 24px;` supaya paragraf di bawahnya tidak menempel.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Promo</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="promo">Beli 2 nasi goreng, gratis 1 es teh!</div>
+    <p>Berlaku setiap hari Jumat.</p>
+  </body>
+</html>`}
+  files={{ "style.css": `.promo {
+  background-color: #fee2e2;
+}
+` }}
+  checks={[
+    { name: "`.promo` punya padding `20px` di semua sisi", selector: ".promo", style: { "padding-top": "20px", "padding-right": "20px", "padding-bottom": "20px", "padding-left": "20px" } },
+    { name: "Border `.promo` bergaya `dashed`", selector: ".promo", style: { "border-top-style": "dashed" } },
+    { name: "Border `.promo` berwarna `crimson`", selector: ".promo", style: { "border-top-color": "crimson" } },
+    { name: "`.promo` punya `margin-bottom: 24px`", selector: ".promo", style: { "margin-bottom": "24px" } },
+  ]}
+  hints={[
+    "Ketiga deklarasi ditulis di dalam aturan `.promo` yang sudah ada, di bawah `background-color`.",
+    "Urutan nilai border: tebal, gaya, warna: `border: 3px dashed crimson;`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Promo</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="promo">Beli 2 nasi goreng, gratis 1 es teh!</div>
+    <p>Berlaku setiap hari Jumat.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.promo {
+  background-color: #fee2e2;
+  padding: 20px;
+  border: 3px dashed crimson;
+  margin-bottom: 24px;
+}` }}
+  reflect="Latar merah muda ikut melebar saat kamu menambah padding, tapi tidak saat kamu menambah margin. Kenapa?"
+>
+
+Bu Sari punya promo Jumat. Buat kotak promonya lebih lega dan mencolok dengan padding, border
+putus-putus, dan margin.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Tombol pesan"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Toko Kue Mawar</h1>
+    <a class="tombol" href="#">Pesan kue</a>
+  </body>
+</html>`}
+  files={{ "style.css": `.tombol {
+  background-color: #be185d;
+  color: white;
+}
+` }}
+  checks={[
+    { name: "`<h1>` memakai `box-sizing: border-box` (aturan untuk semua elemen)", selector: "h1", style: { "box-sizing": "border-box" } },
+    { name: "`.tombol` juga memakai `border-box`", selector: ".tombol", style: { "box-sizing": "border-box" } },
+    { name: "Padding atas dan bawah `.tombol` `12px`", selector: ".tombol", style: { "padding-top": "12px", "padding-bottom": "12px" } },
+    { name: "Padding kiri dan kanan `.tombol` `24px`", selector: ".tombol", style: { "padding-left": "24px", "padding-right": "24px" } },
+    { name: "Sudut `.tombol` membulat `6px`", selector: ".tombol", style: { "border-top-left-radius": "6px" } },
+  ]}
+  hints={[
+    "Selektor `*` memilih semua elemen: `* { box-sizing: border-box; }`.",
+    "Shorthand dengan dua nilai: yang pertama atas-bawah, yang kedua kiri-kanan.",
+    "Sudut membulat diatur dengan `border-radius`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Toko Kue Mawar</h1>
+    <a class="tombol" href="#">Pesan kue</a>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `* {
+  box-sizing: border-box;
+}
+
+.tombol {
+  background-color: #be185d;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 6px;
+}` }}
+  reflect="Kamu menulis `padding: 12px 24px;`. Bagaimana menulis hal yang sama dengan empat nilai?"
+>
+
+Buat tautan `Pesan kue` terlihat seperti tombol. Di `style.css`:
+
+- Semua elemen memakai `box-sizing: border-box` (satu aturan untuk semuanya).
+- Tombol punya padding `12px` atas-bawah dan `24px` kiri-kanan, ditulis dengan **shorthand** dua nilai.
+- Sudut tombol membulat `6px`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Lapisan mana yang ikut berwarna latar elemen?",
+      options: ["Margin", "Padding", "Keduanya"],
+      answer: 1,
+      explanation: "Latar mengisi konten dan padding. Margin selalu transparan.",
+    },
+    {
+      question: "Apa arti margin: 10px 20px;?",
+      options: ["Atas 10px, bawah 20px", "Atas-bawah 10px, kiri-kanan 20px", "Kiri 10px, kanan 20px"],
+      answer: 1,
+      explanation: "Dengan dua nilai, yang pertama untuk atas-bawah dan yang kedua untuk kiri-kanan.",
+    },
+    {
+      question: "Sebuah kotak punya width: 300px, padding: 10px, border: 2px solid. Tanpa border-box, berapa lebar totalnya?",
+      options: ["300px", "312px", "324px"],
+      answer: 2,
+      explanation: "300 + 10 + 10 (padding kiri-kanan) + 2 + 2 (border kiri-kanan) = 324px. Dengan border-box, tetap 300px.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Setiap elemen adalah kotak: **konten**, **padding**, **border**, **margin** (dari dalam ke luar).
+- Padding ikut berwarna latar; margin transparan dan memisahkan kotak.
+- `border: tebal gaya warna;`, misalnya `2px solid teal`.
+- Shorthand: 1 nilai = semua sisi, 2 nilai = atas-bawah dan kiri-kanan, 4 nilai = atas, kanan, bawah, kiri.
+- `box-sizing: border-box` membuat `width` sudah termasuk padding dan border.

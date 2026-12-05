@@ -1,0 +1,158 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-functions
+stage: 2
+module: Fungsi
+order: 5
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Fungsi."
+---
+
+# Uji Kemampuan: Fungsi
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Diskon member koperasi"
+  tests={[
+    { input: ["15000", "2", "tidak"], output: "Total bayar: Rp30,000" },
+    { input: ["15000", "2", "ya"], output: "Total bayar: Rp27,000" },
+    { input: ["7500", "3", "  YA "], output: "Total bayar: Rp20,250" },
+    { input: ["12000", "0", "ya"], output: "Total bayar: Rp0" },
+  ]}
+  solution={`def hitung_bayar(harga, jumlah, diskon=0):
+    total = harga * jumlah
+    return total - total * diskon // 100
+
+harga = int(input("Harga satuan: "))
+jumlah = int(input("Jumlah: "))
+member = input("Member? (ya/tidak): ").strip().lower()
+
+if member == "ya":
+    bayar = hitung_bayar(harga, jumlah, diskon=10)
+else:
+    bayar = hitung_bayar(harga, jumlah)
+
+print(f"Total bayar: Rp{bayar:,}")`}
+  reflect={"Koperasi ingin member emas dapat diskon 20 persen. Bagian mana yang perlu kamu ubah, dan apakah fungsi `hitung_bayar()` ikut berubah?"}
+>
+
+Koperasi sekolah memberi **diskon 10 persen** untuk member. Buat fungsi
+`hitung_bayar(harga, jumlah, diskon=0)` yang mengembalikan total setelah diskon (potongannya
+dibulatkan ke bawah dengan `//`). Untuk member, panggil dengan argumen kata kunci `diskon=10`.
+
+Program meminta harga satuan, jumlah barang, dan status member (`ya` atau `tidak`), lalu mencetak
+`Total bayar: Rp27,000`. Status member bisa diketik dengan huruf besar atau spasi berlebih.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Rekap nilai kelas"
+  tests={[
+    { input: ["80", "90", "75", "selesai"], output: "Rata-rata: 81.7\nTertinggi: 90\nTerendah: 75\nPredikat: Tuntas" },
+    { input: ["70", "80", "selesai"], output: "Rata-rata: 75.0\nTertinggi: 80\nTerendah: 70\nPredikat: Tuntas" },
+    { input: ["60", "selesai"], output: "Rata-rata: 60.0\nTertinggi: 60\nTerendah: 60\nPredikat: Remedial" },
+    { input: ["selesai"], output: "Belum ada nilai" },
+  ]}
+  solution={`def ringkasan(daftar):
+    rata_rata = sum(daftar) / len(daftar)
+    return rata_rata, max(daftar), min(daftar)
+
+def predikat(rata_rata, kkm=75):
+    if rata_rata >= kkm:
+        return "Tuntas"
+    return "Remedial"
+
+nilai = []
+teks = input("Nilai (atau selesai): ")
+while teks != "selesai":
+    nilai.append(int(teks))
+    teks = input("Nilai (atau selesai): ")
+
+if len(nilai) == 0:
+    print("Belum ada nilai")
+else:
+    rata, tinggi, rendah = ringkasan(nilai)
+    print(f"Rata-rata: {rata:.1f}")
+    print(f"Tertinggi: {tinggi}")
+    print(f"Terendah: {rendah}")
+    print(f"Predikat: {predikat(rata)}")`}
+  reflect={"Kenapa pengecekan list kosong lebih cocok di luar `ringkasan()`? Apa yang terjadi kalau list kosong tetap dikirim ke fungsi itu?"}
+>
+
+Wali kelas ingin rekap nilai ulangan. Program terus meminta nilai (bilangan bulat) sampai
+pengguna mengetik `selesai`, lalu mencetak:
+
+```
+Rata-rata: 81.7
+Tertinggi: 90
+Terendah: 75
+Predikat: Tuntas
+```
+
+Rata-rata dicetak dengan satu angka di belakang koma. Predikatnya `Tuntas` kalau rata-rata
+mencapai KKM 75, selain itu `Remedial`. Kalau tidak ada nilai sama sekali, cetak `Belum ada nilai`.
+
+Pakai dua fungsi: `ringkasan(daftar)` yang **mengembalikan** rata-rata, nilai tertinggi, dan nilai
+terendah sekaligus, dan `predikat(rata_rata, kkm=75)`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Buku tabungan"
+  tests={[
+    { input: ["50000", "setor 20000", "tarik 5000", "tarik 100000", "selesai"], output: "Setor Rp20,000. Saldo Rp70,000\nTarik Rp5,000. Saldo Rp65,000\nSaldo tidak cukup. Saldo Rp65,000\nSaldo akhir: Rp65,000" },
+    { input: ["10000", "tarik 10000", "selesai"], output: "Tarik Rp10,000. Saldo Rp0\nSaldo akhir: Rp0" },
+    { input: ["0", "selesai"], output: "Saldo akhir: Rp0" },
+  ]}
+  solution={`def setor(saldo, jumlah):
+    return saldo + jumlah
+
+def tarik(saldo, jumlah):
+    if jumlah > saldo:
+        return saldo, False
+    return saldo - jumlah, True
+
+saldo = int(input("Saldo awal: "))
+teks = input("Transaksi: ")
+while teks != "selesai":
+    bagian = teks.split()
+    jumlah = int(bagian[1])
+    if bagian[0] == "setor":
+        saldo = setor(saldo, jumlah)
+        print(f"Setor Rp{jumlah:,}. Saldo Rp{saldo:,}")
+    else:
+        saldo, berhasil = tarik(saldo, jumlah)
+        if berhasil:
+            print(f"Tarik Rp{jumlah:,}. Saldo Rp{saldo:,}")
+        else:
+            print(f"Saldo tidak cukup. Saldo Rp{saldo:,}")
+    teks = input("Transaksi: ")
+
+print(f"Saldo akhir: Rp{saldo:,}")`}
+  reflect={"Fungsi `setor()` dan `tarik()` tidak menyentuh variabel global sama sekali. Bagaimana kamu memakainya untuk mengelola tabungan dua siswa dalam satu program?"}
+>
+
+Buat buku tabungan siswa. Program meminta saldo awal, lalu terus meminta transaksi sampai
+pengguna mengetik `selesai`. Transaksi ditulis seperti `setor 20000` atau `tarik 5000`.
+
+- Setelah setor, cetak `Setor Rp20,000. Saldo Rp70,000`.
+- Setelah tarik, cetak `Tarik Rp5,000. Saldo Rp65,000`.
+- Kalau penarikan lebih besar dari saldo, saldo tidak berubah dan cetak
+  `Saldo tidak cukup. Saldo Rp65,000`.
+
+Terakhir, cetak `Saldo akhir: Rp65,000`. Buat fungsi `setor(saldo, jumlah)` dan
+`tarik(saldo, jumlah)` yang mengembalikan saldo baru (fungsi `tarik` juga mengembalikan apakah
+penarikannya berhasil). Jangan memakai `global`.
+
+</Exercise>

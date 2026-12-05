@@ -19,7 +19,7 @@ Python dengan library **`requests`**.
 
 Setiap kali browser membuka halaman, ia mengirim **request** ke server dan menerima
 **response**. (Kamu akan membahas ini lebih dalam di pelajaran *Bagaimana Web Bekerja* pada
-Tahap 4.) Sebuah **HTTP API** bekerja dengan cara yang sama, bedanya server tidak membalas
+Tahap 6.) Sebuah **HTTP API** bekerja dengan cara yang sama, bedanya server tidak membalas
 dengan halaman web, melainkan dengan **data**, biasanya dalam format **JSON**.
 
 Response dari API punya dua bagian penting:
@@ -45,6 +45,22 @@ for item in data["menu"]:
 
 `json.loads()` mengubah teks JSON menjadi dict dan list Python. Perhatikan juga `true` di JSON
 menjadi `True` di Python.
+
+<CodeTrace caption="Perhatikan body berubah dari teks biasa menjadi dict yang bisa diambil isinya." code={`import json
+
+status_code = 200
+body = '{"warung": "Warung Bu Ani", "buka": true}'
+if status_code == 200:
+    data = json.loads(body)
+    print("Nama:", data["warung"])
+    print("Buka?", data["buka"])`} steps={[
+  { line: 3, say: "Anggap ini status code dari server; 200 artinya request berhasil.", vars: { status_code: "200" } },
+  { line: 4, say: "Body response datang sebagai teks, jadi belum bisa diambil isinya dengan kunci.", vars: { "type(body)": "<class 'str'>" } },
+  { line: 5, say: "Cek status code dulu, karena body dari response yang gagal biasanya bukan data yang kamu mau." },
+  { line: 6, say: "json.loads mengubah teks JSON menjadi dict Python, dan true menjadi True.", vars: { data: "{'warung': 'Warung Bu Ani', 'buka': True}", "type(data)": "<class 'dict'>" } },
+  { line: 7, say: "Sekarang isinya bisa diambil dengan kunci seperti dict biasa.", out: "Nama: Warung Bu Ani" },
+  { line: 8, say: "Nilai true dari JSON sudah menjadi boolean Python.", out: "Buka? True" },
+]} />
 
 <Callout type="warning">
   Playground di browser tidak bisa mengakses internet. Semua contoh `requests` di bawah ditulis
@@ -167,13 +183,18 @@ for body in responses:
 
 ## Latihan
 
-Sebuah API kurs mengirim response di bawah. Hitung berapa Rupiah yang kamu dapat untuk 50
-dolar AS dan 20 dolar Singapura, lalu tampilkan hasilnya. Jangan lupa periksa dulu
-`status_code`-nya.
+<Exercise
+  type="guided"
+  title="Tukar uang ke Rupiah"
+  steps={[
+    "Status code-nya kamu ketik sendiri, supaya bisa mencoba response yang berhasil dan yang gagal.",
+    "Kalau `status_code` bukan `200`, cetak `Gagal mengambil kurs, status 503` (pakai angka status yang diketik).",
+    "Selain itu, ubah `body` menjadi dict dengan `data = json.loads(body)`. Kurs ada di `data[\"kurs\"]`.",
+    "Untuk setiap `kode, jumlah` di `uang_asing.items()`, cetak misalnya `50 USD = Rp800,000`. Hapus `pass`, lalu klik Cek jawaban.",
+  ]}
+  starter={`import json
 
-<Playground initialCode={`import json
-
-status_code = 200
+status_code = int(input("Status code: "))
 body = '{"dasar": "IDR", "kurs": {"USD": 16000, "SGD": 12000, "MYR": 3500}}'
 
 uang_asing = {"USD": 50, "SGD": 20}
@@ -181,7 +202,97 @@ uang_asing = {"USD": 50, "SGD": 20}
 # TODO: kalau status_code bukan 200, tampilkan pesan error
 # TODO: ubah body menjadi dict dengan json.loads()
 # TODO: untuk setiap mata uang di uang_asing, hitung nilainya dalam Rupiah
-pass`} />
+pass
+`}
+  tests={[
+    { input: ["200"], output: "50 USD = Rp800,000\n20 SGD = Rp240,000" },
+    { input: ["503"], output: "Gagal mengambil kurs, status 503" },
+  ]}
+  hints={[
+    "`body` masih berupa teks. `data[\"kurs\"]` baru bisa dipakai setelah `json.loads(body)`.",
+    "Nilai Rupiah-nya `jumlah * kurs[kode]`.",
+    "`print(f\"{jumlah} {kode} = Rp{jumlah * kurs[kode]:,}\")`",
+  ]}
+  solution={`import json
+
+status_code = int(input("Status code: "))
+body = '{"dasar": "IDR", "kurs": {"USD": 16000, "SGD": 12000, "MYR": 3500}}'
+
+uang_asing = {"USD": 50, "SGD": 20}
+
+if status_code != 200:
+    print("Gagal mengambil kurs, status", status_code)
+else:
+    data = json.loads(body)
+    kurs = data["kurs"]
+    for kode, jumlah in uang_asing.items():
+        print(f"{jumlah} {kode} = Rp{jumlah * kurs[kode]:,}")`}
+  reflect={"Di program sungguhan, `status_code` dan `body` datang dari `response.status_code` dan `response.text`. Baris mana saja yang perlu kamu ubah untuk memakai `requests.get()` di komputermu?"}
+>
+
+Sebuah API kurs mengirim response di bawah. Hitung berapa Rupiah yang kamu dapat untuk 50
+dolar AS dan 20 dolar Singapura, lalu tampilkan hasilnya seperti `50 USD = Rp800,000`. Jangan
+lupa periksa dulu `status_code`-nya: kalau bukan `200`, cetak
+`Gagal mengambil kurs, status 503` dengan angka status yang diterima.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Prakiraan cuaca"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["200", '{"kota": "Bandung", "prakiraan": [{"hari": "Senin", "suhu": 22}, {"hari": "Selasa", "suhu": 25}, {"hari": "Rabu", "suhu": 21}]}'], output: "Prakiraan Bandung:\n- Senin: 22 derajat\n- Selasa: 25 derajat\n- Rabu: 21 derajat\nTerpanas: Selasa (25 derajat)" },
+    { input: ["404", "Not Found"], output: "Gagal: status 404" },
+    { input: ["200", "Server sedang perbaikan"], output: "Response bukan JSON yang valid" },
+  ]}
+  hints={[
+    "Periksa `status_code` dulu. Body baru diubah dengan `json.loads()` kalau statusnya `200`.",
+    "Bungkus `json.loads(body)` dengan `try`/`except json.JSONDecodeError`.",
+    "Hari terpanas: `max(data[\"prakiraan\"], key=lambda p: p[\"suhu\"])`, atau loop biasa sambil menyimpan yang tertinggi.",
+  ]}
+  solution={`import json
+
+status_code = int(input("Status code: "))
+body = input("Body: ")
+
+if status_code != 200:
+    print("Gagal: status", status_code)
+else:
+    try:
+        data = json.loads(body)
+    except json.JSONDecodeError:
+        print("Response bukan JSON yang valid")
+    else:
+        print(f"Prakiraan {data['kota']}:")
+        for p in data["prakiraan"]:
+            print(f"- {p['hari']}: {p['suhu']} derajat")
+        panas = max(data["prakiraan"], key=lambda p: p["suhu"])
+        print(f"Terpanas: {panas['hari']} ({panas['suhu']} derajat)")`}
+  reflect={"Bagaimana kalau API membalas JSON yang valid, tapi tanpa kunci `prakiraan`? Error apa yang muncul, dan bagaimana kamu menanganinya?"}
+>
+
+Kita pura-pura menerima response dari API cuaca: program meminta status code, lalu body-nya
+(satu baris teks). Contoh body:
+
+```json
+{"kota": "Bandung", "prakiraan": [{"hari": "Senin", "suhu": 22}, {"hari": "Selasa", "suhu": 25}]}
+```
+
+Cetak:
+
+```
+Prakiraan Bandung:
+- Senin: 22 derajat
+- Selasa: 25 derajat
+Terpanas: Selasa (25 derajat)
+```
+
+Kalau status code-nya bukan `200`, cetak `Gagal: status 404` (dengan angka statusnya). Kalau
+body-nya bukan JSON yang valid, cetak `Response bukan JSON yang valid`.
+
+</Exercise>
 
 ## Kuis
 

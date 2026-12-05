@@ -1,0 +1,278 @@
+---
+title: Links and Images
+slug: links-and-images
+stage: 4
+module: HTML Basics
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: Connect pages with links and show images along with their alternative text.
+---
+
+# Links and Images
+
+What makes the web a *web* is **links**: pages connected to each other. In this lesson you'll
+make links with `<a>` and show images with `<img>`. Both need **attributes**, extra information
+written inside the opening tag.
+
+## Attributes
+
+You've already seen an attribute: `lang="en"` in `<html lang="en">`. It always looks like
+`name="value"`, written in the opening tag, after the tag name:
+
+```html
+<a href="https://wa.me/6281234567890">Order on WhatsApp</a>
+```
+
+Here `href` is the attribute's name and the WhatsApp address is its value. The text between `<a>`
+and `</a>` is what the visitor clicks.
+
+## Links with `<a>`
+
+`<a>` (*anchor*) makes a link. Its destination goes in the `href` attribute. These are the three
+kinds of destination you'll use most:
+
+| `href` | Kind | Meaning |
+| --- | --- | --- |
+| `https://wa.me/6281234567890` | Absolute | A full address, can point to any site. |
+| `menu.html` | Relative | Another file in the same folder as this page. |
+| `#opening-hours` | Anchor | Another part of the same page: the element with `id="opening-hours"`. |
+
+Watch how the warung's contact page is put together:
+
+<PageTrace
+  caption="Attributes go in the opening tag: href for a link's destination, src and alt for an image."
+  steps={[
+    {
+      say: "Start with a heading and a paragraph.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Order from home, we deliver.</p>`,
+    },
+    {
+      say: "An absolute link: href holds a full address starting with https://.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Order from home, we deliver.</p>
+<p><a href="https://wa.me/6281234567890">Order on WhatsApp</a></p>`,
+    },
+    {
+      say: "A relative link: menu.html is another file in the same folder.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Order from home, we deliver.</p>
+<p><a href="https://wa.me/6281234567890">Order on WhatsApp</a></p>
+<p><a href="menu.html">See the full menu</a></p>`,
+    },
+    {
+      say: "<img> shows the image from src. alt describes what's in it. No closing tag.",
+      html: `<h1>Warung Bu Sari</h1>
+<p>Order from home, we deliver.</p>
+<p><a href="https://wa.me/6281234567890">Order on WhatsApp</a></p>
+<p><a href="menu.html">See the full menu</a></p>
+<img src="https://placehold.co/300x200" alt="A plate of special fried rice" width="300" height="200">`,
+    },
+  ]}
+/>
+
+This editor only has one file, so a relative link like `menu.html` has nowhere to go yet. On a
+real site, that file sits in the same folder as the page.
+
+### Opening in a new tab: `target` and `rel`
+
+Add `target="_blank"` to open a link in a new tab. It's usually used for other sites, so visitors
+don't leave your page. Pair it with `rel="noopener"` so the other site can't tamper with your
+page's tab:
+
+```html
+<a href="https://maps.google.com" target="_blank" rel="noopener">See the map</a>
+```
+
+### Anchor links
+
+Click `See opening hours` in the preview. The browser scrolls the page to the heading with the
+matching `id`. Note: the `href` value starts with `#`, the `id` value doesn't.
+
+<WebPlayground html={`<p><a href="#opening-hours">See opening hours</a></p>
+<h1>Warung Bu Sari</h1>
+<p>Fried rice, fried noodles, chicken soto.</p>
+<p>Iced sweet tea, iced orange.</p>
+<p>Order on WhatsApp.</p>
+<p>Free delivery in the neighborhood.</p>
+<p>Catering for arisan gatherings.</p>
+<p>Catering for office events.</p>
+<p>Boxed rice meals available.</p>
+<p>Pay in cash or by bank transfer.</p>
+<h2 id="opening-hours">Opening hours</h2>
+<p>Monday to Saturday, 7 a.m. to 9 p.m.</p>`} />
+
+<Callout type="warning">
+  Every `id` must be **unique** on a page. Two elements with `id="opening-hours"` leave the
+  browser unsure where to jump.
+</Callout>
+
+## Images with `<img>`
+
+`<img>` stands alone, with no closing tag. The important attributes:
+
+- `src`: the image file's address (absolute or relative, just like `href`).
+- `alt`: replacement text that describes what's in the image.
+- `width` and `height`: the size in pixels, without `px`.
+
+Try changing `width` and `height` below. Then break the `src` (delete one letter, say) and see
+what shows up.
+
+<WebPlayground html={`<h1>Today's menu</h1>
+<img src="https://placehold.co/300x200" alt="A plate of special fried rice" width="300" height="200">
+<p>Special fried rice, Rp18,000.</p>`} />
+
+If the image fails to load, the `alt` text shows instead. But `alt` matters far more than that:
+screen readers read it aloud to blind visitors, and search engines use it to understand the
+image. Describe what you **see**, not just `image` or `photo`.
+
+<Callout type="tip">
+  `width` and `height` let the browser reserve space for the image before it finishes
+  downloading, so the text below doesn't jump around. More flexible sizing comes later, with CSS.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="The warung's contact page"
+  steps={[
+    "In the first paragraph, turn the text `Order on WhatsApp` into an `<a>` link with `href=\"https://wa.me/6281234567890\"`.",
+    "In the second paragraph, turn the text `See the full menu` into a link to `menu.html`.",
+    "Below them, add an `<img>` with `src=\"https://placehold.co/300x200\"`, `alt=\"The front of Warung Bu Sari\"`, `width=\"300\"`, and `height=\"200\"`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Contact Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Contact Warung Bu Sari</h1>
+    <p>Order on WhatsApp</p>
+    <p>See the full menu</p>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "There is a link `Order on WhatsApp` to `https://wa.me/6281234567890`", selector: "body a", text: "Order on WhatsApp", attr: { href: "https://wa.me/6281234567890" } },
+    { name: "There is a link `See the full menu` to `menu.html`", selector: "body a", text: "See the full menu", attr: { href: "menu.html" } },
+    { name: "There is one `<img>` with the right `src`", selector: "body img", count: 1, attr: { src: "https://placehold.co/300x200" } },
+    { name: "The `<img>` has `alt` set to `The front of Warung Bu Sari`", selector: "body img", attr: { alt: "The front of Warung Bu Sari" } },
+    { name: "The `<img>` has `width=\"300\"` and `height=\"200\"`", selector: "body img", attr: { width: "300", height: "200" } },
+  ]}
+  hints={[
+    "The link wraps its text: `<p><a href=\"...\">Order on WhatsApp</a></p>`.",
+    "A relative link only needs the file name: `href=\"menu.html\"`.",
+    "`<img>` has no closing tag: `<img src=\"...\" alt=\"...\" width=\"300\" height=\"200\">`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Contact Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Contact Warung Bu Sari</h1>
+    <p><a href="https://wa.me/6281234567890">Order on WhatsApp</a></p>
+    <p><a href="menu.html">See the full menu</a></p>
+    <img src="https://placehold.co/300x200" alt="The front of Warung Bu Sari" width="300" height="200">
+  </body>
+</html>`}
+  reflect="Imagine the warung photo fails to load, or a screen reader reads it aloud. What would the visitor see or hear if `alt` were empty?"
+>
+
+Customers keep asking how to order. Build a contact page with a WhatsApp link, a link to the
+menu, and a photo of the warung.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="The cake shop page"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+  </head>
+  <body>
+    <h1>Bu Rina's Cake Shop</h1>
+    <p>Layer cake, pandan sponge cake, and klepon every morning.</p>
+
+    <h2>Address</h2>
+    <p>Jl. Kenanga No. 12, Yogyakarta.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "There is a link `See the address` to `#address`", selector: "body a", text: "See the address", attr: { href: "#address" } },
+    { name: "The `<h2>` Address has `id=\"address\"`", selector: "body h2#address", text: "Address" },
+    { name: "There is an `<img>` with `src=\"https://placehold.co/400x300\"`", selector: "body img", attr: { src: "https://placehold.co/400x300" } },
+    { name: "The `<img>` has `alt` set to `Colorful layer cake`", selector: "body img", attr: { alt: "Colorful layer cake" } },
+    { name: "There is a link `Open in maps` to `https://maps.google.com` that opens in a new tab with `rel=\"noopener\"`", selector: "body a", text: "Open in maps", attr: { href: "https://maps.google.com", target: "_blank", rel: "noopener" } },
+  ]}
+  hints={[
+    "An anchor link: `href=\"#address\"` on the `<a>`, and `id=\"address\"` (no `#`) on the `<h2>`.",
+    "The map link needs three attributes: `href`, `target=\"_blank\"`, and `rel=\"noopener\"`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Rina's Cake Shop</title>
+  </head>
+  <body>
+    <h1>Bu Rina's Cake Shop</h1>
+    <p>Layer cake, pandan sponge cake, and klepon every morning.</p>
+    <p><a href="#address">See the address</a></p>
+    <img src="https://placehold.co/400x300" alt="Colorful layer cake" width="400" height="300">
+    <h2 id="address">Address</h2>
+    <p>Jl. Kenanga No. 12, Yogyakarta.</p>
+    <p><a href="https://maps.google.com" target="_blank" rel="noopener">Open in maps</a></p>
+  </body>
+</html>`}
+  reflect="The `#address` link stays on the same page; the map link opens a new tab. When would you choose a new tab?"
+>
+
+Bu Rina runs a cake shop and wants her page to be more useful. Finish the page:
+
+- Below the first paragraph, a link `See the address` that jumps to the `Address` heading. Give that heading `id="address"`.
+- A cake photo: `src="https://placehold.co/400x300"`, with `alt` set to `Colorful layer cake`.
+- At the very bottom, a link `Open in maps` to `https://maps.google.com` that opens in a new tab, with `rel="noopener"`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which attribute sets where a link goes?",
+      options: ["src", "href", "alt"],
+      answer: 1,
+      explanation: "<a> uses href for its destination. src is what <img> uses for the image's address.",
+    },
+    {
+      question: "You write <a href=\"#contact\">Contact</a>. Where does the link jump to?",
+      options: ["To the file contact.html", "To the element with id=\"contact\" on the same page", "To the site contact.com"],
+      answer: 1,
+      explanation: "An href starting with # points to the element with that id on the same page.",
+    },
+    {
+      question: "Which alt is best for a photo of a bowl of chicken soto?",
+      options: ["alt=\"image\"", "alt=\"photo1.jpg\"", "alt=\"A bowl of chicken soto with a boiled egg\""],
+      answer: 2,
+      explanation: "alt describes what you see, for screen readers and for when the image fails to load.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **Attributes** go in the opening tag, in the form `name="value"`.
+- `<a href="...">` makes a link: absolute (`https://...`), relative (`menu.html`), or anchor (`#id`).
+- `target="_blank"` opens a new tab; pair it with `rel="noopener"`.
+- `<img>` has no closing tag: `src` for the image's address, `alt` to describe it, `width`/`height` for its size.
+- Always write an `alt` that describes what's visible.

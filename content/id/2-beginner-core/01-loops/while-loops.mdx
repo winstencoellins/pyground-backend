@@ -22,6 +22,25 @@ while hitung <= 5:
     hitung += 1
 print("Selesai!")`} />
 
+<CodeTrace caption="Perhatikan Python kembali ke baris while setiap putaran, sampai syaratnya False." code={`hitung = 1
+while hitung <= 3:
+    print("Putaran ke", hitung)
+    hitung += 1
+print("Selesai!")`} steps={[
+  { line: 1, say: "hitung dimulai dari 1.", vars: { hitung: "1" } },
+  { line: 2, say: "1 <= 3 itu True, jadi Python masuk ke blok loop.", vars: { "hitung <= 3": "True" } },
+  { line: 3, say: "Blok loop mencetak putaran sekarang.", out: "Putaran ke 1" },
+  { line: 4, say: "hitung naik jadi 2. Tanpa baris ini, loop tidak akan pernah berhenti.", vars: { hitung: "2" } },
+  { line: 2, say: "Kembali ke atas: 2 <= 3 masih True.", vars: { "hitung <= 3": "True" } },
+  { line: 3, say: "Putaran kedua.", out: "Putaran ke 2" },
+  { line: 4, say: "hitung naik jadi 3.", vars: { hitung: "3" } },
+  { line: 2, say: "3 <= 3 masih True, karena 3 sama dengan 3.", vars: { "hitung <= 3": "True" } },
+  { line: 3, say: "Putaran ketiga.", out: "Putaran ke 3" },
+  { line: 4, say: "hitung naik jadi 4.", vars: { "hitung <= 3": "False", hitung: "4" } },
+  { line: 2, say: "4 <= 3 itu False, jadi loop berhenti dan blok dilewati.", vars: { "hitung <= 3": "False" } },
+  { line: 5, say: "Program lanjut ke baris setelah loop.", out: "Selesai!" },
+]} />
+
 Cara kerjanya:
 
 1. Cek syarat `hitung <= 5`. Kalau `True`, jalankan blok di bawahnya.
@@ -75,12 +94,83 @@ print(f"Target tercapai dalam {minggu} minggu, tabungan Rp{tabungan:,}")`} />
 
 ## Latihan
 
-Buat hitung mundur peluncuran roket dari 10 sampai 1, lalu tampilkan `Meluncur!`.
+<Exercise
+  type="guided"
+  title="Hitung mundur tahun baru"
+  steps={[
+    "Klik Jalankan dan ketik `3`. Angka berapa yang tidak muncul?",
+    "Lihat syarat `while`. Saat `detik` berisi 1, apakah `1 > 1` bernilai `True`?",
+    "Ubah syaratnya supaya loop tetap berjalan saat `detik` bernilai 1, lalu klik Cek jawaban.",
+  ]}
+  starter={`detik = int(input("Mulai dari: "))
 
-<Playground initialCode={`detik = 10
+while detik > 1:
+    print(detik)
+    detik -= 1
+print("Selamat Tahun Baru!")
+`}
+  tests={[
+    { input: ["3"], output: "3\n2\n1\nSelamat Tahun Baru!" },
+    { input: ["5"], output: "5\n4\n3\n2\n1\nSelamat Tahun Baru!" },
+    { input: ["1"], output: "1\nSelamat Tahun Baru!" },
+  ]}
+  hints={[
+    "Loop berhenti begitu syaratnya `False`, dan `1 > 1` itu `False`.",
+    "Pakai `detik > 0` atau `detik >= 1`.",
+  ]}
+  solution={`detik = int(input("Mulai dari: "))
 
-# Tulis while di sini
-`} />
+while detik > 0:
+    print(detik)
+    detik -= 1
+print("Selamat Tahun Baru!")`}
+  reflect="Apa yang terjadi kalau baris `detik -= 1` dihapus? Kenapa itu berbahaya?"
+>
+
+Program ini meminta angka awal, lalu menghitung mundur sampai 1 dan menutupnya dengan
+`Selamat Tahun Baru!`. Tapi angka 1 tidak pernah muncul. Perbaiki programnya. Untuk angka `3`:
+
+```
+3
+2
+1
+Selamat Tahun Baru!
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Kasir warung"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["5000", "12000", "3000", "0"], output: "3 barang, total Rp20,000" },
+    { input: ["15000", "0"], output: "1 barang, total Rp15,000" },
+    { input: ["0"], output: "0 barang, total Rp0" },
+  ]}
+  hints={[
+    "Kamu tidak tahu ada berapa barang, jadi pakai `while`, bukan `for`.",
+    "Minta harga pertama **sebelum** loop, lalu minta harga berikutnya di **akhir** blok loop. Syaratnya: `harga != 0`.",
+    "Siapkan dua variabel sebelum loop: `total = 0` dan `jumlah = 0`.",
+  ]}
+  solution={`total = 0
+jumlah = 0
+
+harga = int(input("Harga: "))
+while harga != 0:
+    total += harga
+    jumlah += 1
+    harga = int(input("Harga: "))
+
+print(f"{jumlah} barang, total Rp{total:,}")`}
+  reflect="Kalau pembeli langsung mengetik `0`, loop tidak pernah berjalan. Apa yang tercetak, dan apakah itu masuk akal?"
+>
+
+Kasir warung mengetik harga barang satu per satu. Angka `0` berarti belanjaan sudah habis.
+Setelah itu cetak jumlah barang dan total belanja dengan format `3 barang, total Rp20,000`.
+
+</Exercise>
 
 ## Kuis
 

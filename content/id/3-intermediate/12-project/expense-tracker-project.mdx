@@ -214,6 +214,23 @@ print("Sama dengan aslinya?", dimuat == daftar)`} />
 `Pengeluaran(**data)` membongkar dict menjadi argumen bernama, persis seperti `**kwargs` yang
 sudah kamu pelajari.
 
+<CodeTrace caption="Perhatikan baris['tanggal'] berubah dari date menjadi string saat disimpan, lalu kembali menjadi date saat dimuat." code={`import json
+from datetime import date
+
+baris = {"keterangan": "Nasi padang", "tanggal": date(2026, 11, 2)}
+baris["tanggal"] = baris["tanggal"].isoformat()
+teks = json.dumps(baris)
+dimuat = json.loads(teks)
+dimuat["tanggal"] = date.fromisoformat(dimuat["tanggal"])
+print(dimuat["tanggal"].strftime("%d/%m/%Y"))`} steps={[
+  { line: 4, say: "Satu pengeluaran dalam bentuk dict, tanggalnya masih objek date.", vars: { "baris['tanggal']": "datetime.date(2026, 11, 2)" } },
+  { line: 5, say: "JSON tidak mengenal date, jadi tanggalnya diubah dulu menjadi string dengan isoformat().", vars: { "baris['tanggal']": "'2026-11-02'" } },
+  { line: 6, say: "Sekarang semua isinya bisa ditulis sebagai teks JSON, itulah yang masuk ke file.", vars: { teks: "'{\"keterangan\": \"Nasi padang\", \"tanggal\": \"2026-11-02\"}'" } },
+  { line: 7, say: "Saat dimuat, JSON hanya mengembalikan string, jadi tanggalnya belum bisa dihitung.", vars: { "dimuat['tanggal']": "'2026-11-02'" } },
+  { line: 8, say: "date.fromisoformat() membaca string itu kembali menjadi objek date.", vars: { "dimuat['tanggal']": "datetime.date(2026, 11, 2)" } },
+  { line: 9, say: "Karena sudah date lagi, method seperti strftime bisa dipakai.", out: "02/11/2026" },
+]} />
+
 <Callout type="info">
   Saat memuat file, data dari JSON juga melewati `__post_init__`. Jadi kalau seseorang mengedit
   file dan menulis jumlah negatif, `JumlahTidakValid` tetap akan muncul.

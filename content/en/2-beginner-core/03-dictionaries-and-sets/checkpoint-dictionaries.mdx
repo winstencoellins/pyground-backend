@@ -1,0 +1,152 @@
+---
+title: Skill Check
+slug: checkpoint-dictionaries
+stage: 2
+module: Dictionaries and Sets
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about dictionaries and sets."
+---
+
+# Skill Check: Dictionaries and Sets
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Chat abbreviation translator"
+  tests={[
+    { input: ["i luv u thx bro"], output: "i love you thanks bro\nReplaced: 3 words" },
+    { input: ["hello everyone"], output: "hello everyone\nReplaced: 0 words" },
+    { input: ["PLS Call ME asap"], output: "please call me as soon as possible\nReplaced: 2 words" },
+  ]}
+  solution={`short = {"u": "you", "luv": "love", "thx": "thanks", "pls": "please", "asap": "as soon as possible"}
+
+message = input("Message: ").lower()
+result = []
+replaced = 0
+
+for word in message.split():
+    if word in short:
+        replaced += 1
+    result.append(short.get(word, word))
+
+print(" ".join(result))
+print(f"Replaced: {replaced} words")`}
+  reflect={"`get(word, word)` uses the word itself as the default. What happens if you use `short[word]` instead?"}
+>
+
+Build a chat abbreviation translator. Store these abbreviations in a dictionary:
+
+| Abbreviation | Meaning |
+| --- | --- |
+| `u` | `you` |
+| `luv` | `love` |
+| `thx` | `thanks` |
+| `pls` | `please` |
+| `asap` | `as soon as possible` |
+
+Ask for one message, make it all lowercase, then replace every word that is an abbreviation. Print
+the resulting message (one space between words), then how many words were replaced:
+
+```
+i love you thanks bro
+Replaced: 3 words
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Scores per course"
+  tests={[
+    { input: ["Calculus", "80", "Physics", "75", "Calculus", "90", "done"], output: "Calculus: count 2, average 85.0\nPhysics: count 1, average 75.0" },
+    { input: ["Chemistry", "70", "Chemistry", "75", "Chemistry", "81", "done"], output: "Chemistry: count 3, average 75.3" },
+    { input: ["done"], output: "No scores yet" },
+  ]}
+  solution={`scores = {}
+
+while True:
+    course = input("Course: ")
+    if course == "done":
+        break
+    score = int(input("Score: "))
+    if course not in scores:
+        scores[course] = []
+    scores[course].append(score)
+
+if len(scores) == 0:
+    print("No scores yet")
+
+for course, marks in scores.items():
+    average = sum(marks) / len(marks)
+    print(f"{course}: count {len(marks)}, average {average:.1f}")`}
+  reflect={"Each course keeps a list of scores, not just the total. What else could you work out because that list is kept?"}
+>
+
+A university student records their assignment scores. The program keeps asking for a course name
+and then the score, until the course name `done` is typed. A course can come up many times.
+
+Print each course in the order it first appeared, with how many scores it has (`count`) and their average
+(one decimal place):
+
+```
+Calculus: count 2, average 85.0
+Physics: count 1, average 75.0
+```
+
+If there are no scores at all, print `No scores yet`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Class captain election"
+  tests={[
+    { input: ["Ani", "Budi", "Eka", "Citra", "Fajar", "Budi", "done"], output: "Budi: 2\nCitra: 1\nValid votes: 3" },
+    { input: ["Ani", "Budi", "Ani", "Citra", "done"], output: "Ani has already voted\nBudi: 1\nValid votes: 1" },
+    { input: ["done"], output: "Valid votes: 0" },
+  ]}
+  solution={`voted = set()
+votes = {}
+
+while True:
+    voter = input("Voter name: ")
+    if voter == "done":
+        break
+    choice = input("Choice: ")
+    if voter in voted:
+        print(voter, "has already voted")
+        continue
+    voted.add(voter)
+    votes[choice] = votes.get(choice, 0) + 1
+
+for candidate in sorted(votes):
+    print(f"{candidate}: {votes[candidate]}")
+print("Valid votes:", len(voted))`}
+  reflect={"Why are the people who voted kept in a set, while the vote counts are kept in a dictionary?"}
+>
+
+A class elects its captain. Each voter types **their name**, then the **name of the candidate**
+they choose. Type `done` as the voter name to close the election.
+
+Everyone may vote only once. If someone tries again, their choice is still asked for but not
+counted: print `Ani has already voted`.
+
+At the end, print the votes for each candidate who got any, sorted by candidate name, then the
+number of valid votes:
+
+```
+Budi: 2
+Citra: 1
+Valid votes: 3
+```
+
+</Exercise>

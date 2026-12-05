@@ -60,6 +60,20 @@ print("My age is " + age)`} />
 The result is a `TypeError`: Python doesn't know whether you want to add or join. In the next
 lesson you'll learn how to convert data types to fix this.
 
+<CodeTrace caption="Watch the difference between 17 and '17': the type decides what + does." code={`age = 17
+text = "17"
+print(age + 3)
+print(text + "3")
+print(type(text))
+print("My age is " + age)`} steps={[
+  { line: 1, say: "Without quotes, 17 is stored as a number (int).", vars: { age: "17" } },
+  { line: 2, say: "With quotes, \"17\" is stored as text (str), even though it holds digits.", vars: { text: "'17'" } },
+  { line: 3, say: "Two numbers are added: 17 + 3 = 20.", out: "20" },
+  { line: 4, say: "Two pieces of text aren't added, they're joined, so the result is 173.", out: "173" },
+  { line: 5, say: "type() proves that text is a str.", out: "<class 'str'>" },
+  { line: 6, say: "Text and a number can't be mixed with +, so Python refuses with a TypeError.", error: "TypeError" },
+]} />
+
 ## Booleans
 
 `bool` has only two values: `True` and `False`. The first letter **must be uppercase**. Booleans

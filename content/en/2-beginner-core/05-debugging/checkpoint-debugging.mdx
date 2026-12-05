@@ -1,0 +1,190 @@
+---
+title: Skill Check
+slug: checkpoint-debugging
+stage: 2
+module: Debugging
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about debugging."
+---
+
+# Skill Check: Debugging
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Report card average"
+  tests={[
+    { input: ["80", "90", "70"], output: "Average: 80.0 (passed)" },
+    { input: ["75", "75", "75"], output: "Average: 75.0 (passed)" },
+    { input: ["60", "70", "80"], output: "Average: 70.0 (remedial)" },
+    { input: ["74", "75", "75"], output: "Average: 74.7 (remedial)" },
+  ]}
+  solution={`def average(scores):
+    return sum(scores) / len(scores)
+
+scores = []
+for i in range(3):
+    scores.append(int(input("Score: ")))
+
+result = average(scores)
+if result >= 75:
+    print(f"Average: {result:.1f} (passed)")
+else:
+    print(f"Average: {result:.1f} (remedial)")`}
+  reflect={"Some bugs raise an error, and some quietly give a wrong result. Which did you find first, and which test helped you find the rest?"}
+>
+
+Your friend wrote a program for the average of three report card scores, with a pass mark of 75 (an
+average of 75 or more passes). It's full of bugs:
+
+```python
+def average(scores):
+    return sum(scores) / 2
+
+scores = []
+for i in range(3):
+    scores.append(input("Score: "))
+
+result = average(scores)
+if result > 75:
+    print("Average: " + result + " (passed)")
+else:
+    print("Average: " + result + " (remedial)")
+```
+
+Write a correct version. The program asks for three scores (whole numbers), then prints the average
+with one digit after the decimal point, for example `Average: 80.0 (passed)` or
+`Average: 70.0 (remedial)`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Photocopy queue"
+  tests={[
+    { input: ["Ani", "Budi", "Citra", "done"], output: "1. Ani\n2. Budi\n3. Citra\nPeople in queue: 3" },
+    { input: ["Dodi", "done"], output: "1. Dodi\nPeople in queue: 1" },
+    { input: ["done"], output: "Queue is empty" },
+  ]}
+  solution={`queue = []
+name = input("Name: ")
+while name != "done":
+    queue.append(name)
+    name = input("Name: ")
+
+if len(queue) == 0:
+    print("Queue is empty")
+else:
+    for i in range(len(queue)):
+        print(f"{i + 1}. {queue[i]}")
+    print("People in queue:", len(queue))`}
+  reflect={"The numbering bug and the count bug don't raise any error. Why are tests with one name and with no names at all so helpful for bugs like these?"}
+>
+
+A photocopy shop keeps a queue. The user types names one at a time until `done`, then the program
+prints a list numbered from 1, and how many people there are:
+
+```
+1. Ani
+2. Budi
+3. Citra
+People in queue: 3
+```
+
+If nobody is queuing, print `Queue is empty`. Here's the existing program, which is still wrong:
+
+```python
+queue = []
+name = input("Name: ")
+while name != "done":
+    queue.append(name)
+    name = input("Name: ")
+
+for i in range(len(queue) + 1):
+    print(f"{i}. {queue[i]}")
+print("People in queue:", len(queue) - 1)
+```
+
+Write a correct version.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Sharing the profit"
+  tests={[
+    { input: ["100000", "3"], output: "Each member gets Rp33,333\nLeft for the cash box: Rp1" },
+    { input: ["90000", "4"], output: "Each member gets Rp22,500\nLeft for the cash box: Rp0" },
+    { input: ["100000", "0"], output: "No members yet" },
+    { input: ["one hundred thousand", "3"], output: "Input must be a whole number" },
+    { input: ["100000", "three"], output: "Input must be a whole number" },
+  ]}
+  solution={`def share(profit, members):
+    return profit // members, profit % members
+
+def report(profit, members):
+    each, left = share(profit, members)
+    print(f"Each member gets Rp{each:,}")
+    print(f"Left for the cash box: Rp{left:,}")
+
+profit = input("Profit: ")
+members = input("Number of members: ")
+
+if not profit.isdigit() or not members.isdigit():
+    print("Input must be a whole number")
+elif int(members) == 0:
+    print("No members yet")
+else:
+    report(int(profit), int(members))`}
+  reflect={"The traceback points at the division inside `share()`, but you fixed it in the main code. Why is that the better place?"}
+>
+
+A school cake-selling group splits its profit evenly between all members (rounded down), and what's
+left goes into the cash box. Your friend's program:
+
+```python
+def share(profit, members):
+    return profit // members
+
+def report(profit, members):
+    each = share(profit, members)
+    print(f"Each member gets Rp{each:,}")
+
+profit = int(input("Profit: "))
+members = int(input("Number of members: "))
+report(profit, members)
+```
+
+When the number of members is `0`, they get this traceback:
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 10, in <module>
+    report(profit, members)
+  File "main.py", line 5, in report
+    each = share(profit, members)
+  File "main.py", line 2, in share
+    return profit // members
+ZeroDivisionError: integer division or modulo by zero
+```
+
+Write a version that never stops with an error, and also prints what's left for the cash box:
+
+```
+Each member gets Rp33,333
+Left for the cash box: Rp1
+```
+
+If either input isn't a whole number, print `Input must be a whole number`. If the number of members
+is `0`, print `No members yet`.
+
+</Exercise>

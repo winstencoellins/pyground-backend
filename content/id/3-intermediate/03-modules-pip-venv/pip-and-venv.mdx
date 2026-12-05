@@ -34,6 +34,8 @@ Di komputermu, cek juga dari terminal:
 
 <TerminalBlock command="python --version" output={`Python 3.12.4`} />
 
+Kalau perintah ini error, ulangi dulu pelajaran **Python di Komputermu** di awal Stage 2.
+
 ## Kenapa perlu virtual environment?
 
 Bayangkan kamu punya dua proyek: tugas sekolah yang butuh `requests` versi 2.28, dan
@@ -86,6 +88,17 @@ Dengan venv aktif, install library:
 ...
 Successfully installed certifi charset-normalizer idna requests urllib3`} />
 
+<CodeTrace caption="Beginilah yang terjadi kalau kamu meng-import library yang belum di-install dengan pip." code={`try:
+    import kasir_ajaib
+    print("Library sudah terpasang")
+except ModuleNotFoundError:
+    print("Belum ada. Jalankan: pip install kasir_ajaib")`} steps={[
+  { line: 1, say: "Kita coba dulu, karena import bisa gagal kalau library-nya belum ada." },
+  { line: 2, say: "Python mencari kasir_ajaib di library yang terpasang dan tidak menemukannya.", error: "ModuleNotFoundError" },
+  { line: 4, say: "Error-nya ModuleNotFoundError, jadi blok except ini yang berjalan; baris 3 dilewati." },
+  { line: 5, say: "Obatnya: install library-nya dengan pip di venv yang aktif, lalu import akan berhasil.", out: "Belum ada. Jalankan: pip install kasir_ajaib" },
+]} />
+
 Beberapa perintah pip lain yang sering dipakai:
 
 ```bash
@@ -131,6 +144,106 @@ Lalu jalankan kode ini di komputermu dengan venv aktif. Kalau `sys.prefix` berbe
 di_venv = sys.prefix != sys.base_prefix
 print("Sedang di dalam venv?", di_venv)
 # TODO: kalau di_venv True, tampilkan lokasi venv (sys.prefix)`} />
+
+<Exercise
+  type="guided"
+  title="Cari versi di requirements.txt"
+  files={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1` }}
+  solutionFiles={{ "requirements.txt": `Flask==3.0.3
+requests==2.32.3
+python-dotenv==1.0.1` }}
+  steps={[
+    "Buka tab `requirements.txt`. Setiap baris berisi nama library, dua tanda sama dengan, lalu versinya.",
+    "Kembali ke `main.py`, klik Jalankan, dan ketik `flask`. Hasilnya `belum tercatat`, padahal Flask ada. Input sudah dibuat huruf kecil, tapi `nama` dari file belum. Bandingkan dengan `nama.lower()`.",
+    "Jalankan lagi dengan `requests`. Ada baris kosong setelah hasilnya, karena `versi` masih membawa karakter baris baru. Bersihkan `baris` dengan `strip()` sebelum dipotong.",
+    "Coba juga `numpy`, lalu klik Cek jawaban.",
+  ]}
+  starter={`cari = input("Nama library: ").strip().lower()
+ketemu = False
+
+with open("requirements.txt", encoding="utf-8") as f:
+    for baris in f:
+        nama, versi = baris.split("==")
+        if nama == cari:
+            print(nama, "versi", versi)
+            ketemu = True
+
+if not ketemu:
+    print(cari, "belum tercatat")
+`}
+  tests={[
+    { input: ["requests"], output: "requests versi 2.32.3" },
+    { input: ["flask"], output: "Flask versi 3.0.3" },
+    { input: ["numpy"], output: "numpy belum tercatat" },
+  ]}
+  hints={[
+    "`\"Flask\" == \"flask\"` bernilai `False`. Samakan dulu hurufnya.",
+    "Tulis `nama, versi = baris.strip().split(\"==\")` lalu `if nama.lower() == cari:`.",
+  ]}
+  solution={`cari = input("Nama library: ").strip().lower()
+ketemu = False
+
+with open("requirements.txt", encoding="utf-8") as f:
+    for baris in f:
+        nama, versi = baris.strip().split("==")
+        if nama.lower() == cari:
+            print(nama, "versi", versi)
+            ketemu = True
+
+if not ketemu:
+    print(cari, "belum tercatat")`}
+  reflect={"pip sendiri tidak membedakan `Flask` dan `flask`. Kenapa program yang membaca `requirements.txt` sebaiknya juga begitu?"}
+>
+
+Sebelum memasang library di venv baru, kamu ingin tahu versi berapa yang dicatat proyek ini di
+`requirements.txt` (lihat tabnya). Program di bawah meminta nama library lalu mencari versinya,
+tapi Flask tidak pernah ketemu. Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Tulis requirements.txt sendiri"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["flask 3.0.3", "requests 2.32.3", "selesai"], output: "flask==3.0.3\nrequests==2.32.3\nTersimpan 2 library" },
+    { input: ["pytest 8.3.2", "selesai"], output: "pytest==8.3.2\nTersimpan 1 library" },
+    { input: ["selesai"], output: "Tersimpan 0 library" },
+  ]}
+  hints={[
+    "Pakai `while True:` dan `break` saat input-nya `selesai`.",
+    "Untuk setiap library, `nama, versi = teks.split()` lalu tulis `print(f\"{nama}=={versi}\", file=f)` ke file yang dibuka dengan mode `\"w\"`.",
+    "Setelah blok `with` selesai, buka lagi file-nya untuk dibaca, cetak setiap baris (jangan lupa `strip()`), dan hitung jumlahnya.",
+  ]}
+  solution={`with open("requirements.txt", "w", encoding="utf-8") as f:
+    while True:
+        teks = input("Library dan versi: ")
+        if teks == "selesai":
+            break
+        nama, versi = teks.split()
+        print(f"{nama}=={versi}", file=f)
+
+jumlah = 0
+with open("requirements.txt", encoding="utf-8") as f:
+    for baris in f:
+        print(baris.strip())
+        jumlah += 1
+
+print("Tersimpan", jumlah, "library")`}
+  reflect={"Di komputermu, `pip freeze > requirements.txt` mengerjakan ini untukmu. Apa untungnya menulis versi yang persis, seperti `==3.0.3`, dibanding hanya nama library-nya?"}
+>
+
+Kamu ingin mencatat library proyek tugas kuliahmu tanpa `pip freeze`. Buat program yang terus
+meminta input berupa nama library dan versinya, dipisah spasi (misalnya `flask 3.0.3`), sampai
+pengguna mengetik `selesai`.
+
+Tulis setiap library ke `requirements.txt` dalam format `flask==3.0.3`. Setelah itu, baca lagi
+file-nya, cetak isinya baris demi baris, lalu cetak `Tersimpan 2 library`.
+
+</Exercise>
 
 ## Kuis
 

@@ -1,0 +1,426 @@
+---
+title: Aplikasi Flask Pertama
+slug: first-flask-app
+stage: 6
+module: Route dan View
+order: 1
+isFree: false
+estimatedMinutes: 25
+description: Buat aplikasi Flask pertamamu, jalankan di komputer dengan mode debug, dan uji di playground dengan test client.
+---
+
+# Aplikasi Flask Pertama
+
+Di lesson sebelumnya kamu membuat "server" kecil: sebuah fungsi yang menerima path lalu
+mengembalikan isi halaman. **Flask** melakukan hal yang sama, tapi sungguhan: ia menerima
+request dari browser, mencari fungsi yang cocok dengan path-nya, lalu mengirim hasil fungsi itu
+sebagai response.
+
+Di lesson ini kita membuat website untuk Warung Bu Ani: pertama di komputermu sendiri, mulai
+dari folder kosong, lalu di playground Pyground.
+
+## Langkah 1: siapkan folder dan virtual environment
+
+Langkah ini butuh Python di komputermu. Belum punya? Ikuti dulu pelajaran **Python di Komputermu** di awal Stage 2.
+
+Kita mulai dari folder kosong di komputermu. Buka terminal (di Windows: **Command Prompt**
+atau **PowerShell**; di macOS: aplikasi **Terminal**), lalu buat folder proyek dan masuk ke
+dalamnya:
+
+<TerminalBlock command="mkdir warung-flask" />
+
+<TerminalBlock command="cd warung-flask" />
+
+Buat **virtual environment** (ingat Stage 3: tempat khusus untuk library proyek ini) di folder
+bernama `.venv`:
+
+<TerminalBlock command="python -m venv .venv" />
+
+Di macOS dan Linux, kalau perintah `python` tidak ditemukan, pakai `python3`.
+
+Lalu **aktifkan** virtual environment-nya. Perintahnya berbeda menurut sistem operasi.
+
+Di Windows:
+
+<TerminalBlock command=".venv\Scripts\activate" />
+
+Di macOS atau Linux:
+
+<TerminalBlock command="source .venv/bin/activate" />
+
+Kalau berhasil, baris terminalmu diawali `(.venv)`. Itu tanda semua perintah `pip` dan
+`python` berikutnya memakai virtual environment ini.
+
+<Callout type="warning">
+  Di PowerShell (Windows) kamu mungkin mendapat error "running scripts is disabled on this
+  system". Jalankan sekali `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, jawab `Y`,
+  lalu coba aktifkan lagi. Cara lain: pakai Command Prompt, bukan PowerShell.
+</Callout>
+
+## Langkah 2: install Flask
+
+Dengan `(.venv)` aktif, install Flask:
+
+<TerminalBlock command="pip install flask" output={`...
+Successfully installed blinker-1.9.0 click-8.1.8 flask-3.1.0 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.2 werkzeug-3.1.3`} />
+
+Nomor versinya di komputermu mungkin sedikit berbeda, tidak apa-apa. Selain Flask, `pip`
+juga memasang library yang dibutuhkan Flask, misalnya **Jinja2** (untuk template, modul
+berikutnya) dan **Werkzeug** (yang mengurus detail request dan response).
+
+## Langkah 3: tulis `app.py`
+
+Dengan text editor (misalnya VS Code), buat file bernama `app.py` di dalam folder
+`warung-flask`, lalu isi dengan kode ini:
+
+```python
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def beranda():
+    return "Selamat datang di Warung Bu Ani!"
+```
+
+Susunan foldermu sekarang:
+
+<FileTree>
+{`warung-flask/
+├── .venv/
+└── app.py`}
+</FileTree>
+
+Mari kita bedah kodenya per baris:
+
+- `from flask import Flask` mengambil class `Flask` dari library.
+- `app = Flask(__name__)` membuat objek aplikasi. `__name__` membantu Flask tahu di mana
+  folder proyekmu berada (nanti berguna untuk mencari template dan file gambar).
+- `@app.route("/")` adalah **decorator** (ingat Stage 3!). Artinya: "kalau ada request ke path
+  `/`, jalankan fungsi di bawah ini." Hubungan path dan fungsi ini disebut **route**.
+- `def beranda():` adalah **view function**. Apa pun yang ia `return` dikirim ke browser
+  sebagai isi halaman.
+
+Perhatikan: kode ini hanya **menyiapkan** aplikasi. Kalau kamu menjalankannya dengan
+`python app.py`, tidak terjadi apa-apa, karena belum ada yang menyalakan server.
+
+## Langkah 4: jalankan server
+
+Masih di folder `warung-flask` dengan `(.venv)` aktif, jalankan:
+
+<TerminalBlock command="flask --app app run --debug" output={` * Serving Flask app 'app'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 355-754-323`} />
+
+- `--app app` memberi tahu Flask file mana yang berisi aplikasi (`app.py`, ditulis tanpa `.py`).
+- `--debug` menyalakan **mode debug** (dijelaskan di bawah).
+- Tulisan `WARNING` itu normal: server ini khusus untuk belajar dan mengembangkan, bukan untuk
+  website yang dibuka banyak orang. Cara menjalankan di server sungguhan dibahas di modul
+  Deployment.
+
+Terminal ini sekarang "sibuk" menjalankan server. Biarkan terbuka.
+
+## Langkah 5: buka di browser, lalu hentikan
+
+Buka browser dan ketik alamat `http://127.0.0.1:5000`. Kamu akan melihat tulisan "Selamat
+datang di Warung Bu Ani!". Selamat, itu website buatanmu sendiri. `127.0.0.1` artinya
+"komputer ini sendiri", dan `5000` adalah nomor **port** tempat server menunggu.
+
+Setiap kali browser membuka halaman, terminal mencatat request-nya, misalnya
+`"GET / HTTP/1.1" 200`: method, path, dan status code dari lesson sebelumnya.
+
+Untuk **menghentikan** server, klik jendela terminal lalu tekan **Ctrl+C** (juga di macOS).
+
+Besok, kalau ingin lanjut: buka terminal, `cd warung-flask`, aktifkan lagi `.venv`, lalu
+jalankan `flask --app app run --debug`. Flask tidak perlu di-install ulang.
+
+<Callout type="info">
+  Ada masalah? Tiga penyebab paling umum:
+
+  - **`flask` tidak dikenali**: virtual environment belum aktif (tidak ada `(.venv)`).
+    Aktifkan dulu, atau jalankan `python -m flask --app app run --debug`.
+  - **`Address already in use` / port 5000 sedang dipakai**: di macOS, fitur AirPlay Receiver
+    memakai port 5000. Pakai port lain: `flask --app app run --debug --port 5001`, lalu buka
+    `http://127.0.0.1:5001`.
+  - **`Could not import 'app'`**: kamu tidak berada di folder yang berisi `app.py`, atau
+    nama file-nya berbeda.
+</Callout>
+
+## Mode debug
+
+Dengan `--debug`:
+
+- Server **otomatis restart** setiap kali kamu menyimpan `app.py`. Coba ubah teks di
+  `return`, simpan, lalu refresh browser.
+- Kalau ada error, browser menampilkan halaman error lengkap dengan traceback-nya.
+
+<Callout type="warning">
+  Mode debug hanya untuk komputermu sendiri. Halaman error-nya punya konsol yang bisa
+  menjalankan kode Python di servermu, jadi **jangan pernah** menyalakannya di website yang
+  dibuka orang lain.
+</Callout>
+
+## Menguji di playground: test client
+
+Playground di Pyground berjalan langsung di browser-mu. Tidak ada server dan tidak ada tab
+browser kedua untuk membuka `http://127.0.0.1:5000`, dan kamu tidak perlu membuat virtual
+environment atau menjalankan `pip`: Flask sudah disiapkan. Untuk mengirim request, kita memakai alat bawaan Flask yang
+juga dipakai programmer profesional untuk menguji aplikasinya: **test client**.
+
+Test client berpura-pura menjadi browser. Ia mengirim request langsung ke aplikasi, lalu
+memberi kita response-nya untuk diperiksa:
+
+<Callout type="info">
+  Saat pertama kali kamu menjalankan kode Flask di Pyground, playground mengunduh Flask ke
+  browser-mu dulu. Ini butuh beberapa detik, jadi tunggu sebentar. Program Flask berikutnya berjalan
+  jauh lebih cepat.
+</Callout>
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def beranda():
+    return "Selamat datang di Warung Bu Ani!"
+
+client = app.test_client()    # pura-pura jadi browser
+response = client.get("/")    # sama seperti membuka http://127.0.0.1:5000/
+
+print(response.status_code)
+print(response.get_data(as_text=True))`} />
+
+Hasilnya:
+
+- `client.get("/")` mengirim request `GET` ke path `/`, sama seperti browser saat kamu membuka
+  halaman.
+- `response.status_code` adalah status code-nya: `200` berarti berhasil.
+- `response.get_data(as_text=True)` adalah isi halaman sebagai string.
+
+Mulai sekarang, setiap contoh di playground diakhiri dengan pola ini: buat test client, kirim
+request, lalu `print` apa yang kembali. Di komputermu, bagian test client itu digantikan oleh
+browser sungguhan.
+
+<CodeTrace caption="Request dari test client masuk ke view function, lalu hasilnya kembali sebagai response." code={`from flask import Flask
+app = Flask(__name__)
+@app.route("/")
+def beranda():
+    return "Halo dari Warung Bu Ani!"
+client = app.test_client()
+response = client.get("/")
+print(response.status_code)
+print(response.get_data(as_text=True))`} steps={[
+  { line: 2, say: "Membuat objek aplikasi Flask. Belum ada route apa pun." },
+  { line: 3, say: "Decorator @app.route(\"/\") mendaftarkan fungsi di bawahnya untuk path /." },
+  { line: 6, say: "Membuat test client: 'browser' pura-pura untuk aplikasi ini." },
+  { line: 7, say: "Test client mengirim request GET ke /. Flask mencari route yang cocok..." },
+  { line: 5, say: "...dan menemukan beranda(). Fungsi ini dijalankan, dan string yang di-return menjadi isi response." },
+  { line: 8, say: "Kembali ke program: response sudah ada. Status code 200 berarti berhasil.", vars: { "response.status_code": "200" }, out: "200" },
+  { line: 9, say: "Isi response adalah string yang di-return oleh beranda().", out: "Halo dari Warung Bu Ani!" },
+]} />
+
+Perhatikan urutannya: kita tidak pernah memanggil `beranda()` sendiri. **Flask** yang
+memanggilnya ketika ada request ke `/`.
+
+## Beberapa halaman sekaligus
+
+Satu aplikasi bisa punya banyak route. Setiap route punya path dan view function sendiri:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def beranda():
+    return "Selamat datang di Warung Bu Ani!"
+
+@app.route("/menu")
+def menu():
+    return "Nasi goreng, mie ayam, es teh"
+
+@app.route("/tentang")
+def tentang():
+    return "Warung Bu Ani buka sejak 2010 di dekat kampus."
+
+client = app.test_client()
+for path in ["/", "/menu", "/tentang"]:
+    response = client.get(path)
+    print(path, "->", response.get_data(as_text=True))`} />
+
+Nama fungsi boleh apa saja, asal setiap view function punya nama yang berbeda.
+
+## Path yang tidak ada: 404
+
+Bagaimana kalau browser meminta path yang tidak punya route? Flask otomatis membalas dengan
+`404 Not Found`, tanpa kamu perlu menulis apa pun:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/menu")
+def menu():
+    return "Nasi goreng, mie ayam, es teh"
+
+client = app.test_client()
+print(client.get("/menu").status_code)
+print(client.get("/minuman").status_code)
+print(client.get("/Menu").status_code)`} />
+
+Path di Flask **peka huruf besar-kecil**: `/Menu` tidak sama dengan `/menu`.
+
+Isi response 404 itu adalah halaman HTML pendek buatan Flask (judul "404 Not Found" dan
+sedikit penjelasan). Karena panjang, di contoh-contoh berikutnya kita biasanya hanya mencetak
+status code-nya.
+
+## View function adalah fungsi Python biasa
+
+Di dalam view function kamu bebas memakai semua yang sudah kamu pelajari: variabel, list,
+perulangan, f-string. Kamu juga boleh mengembalikan HTML, karena browser akan menampilkannya
+sebagai halaman:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+menu_hari_ini = ["Nasi goreng", "Soto ayam", "Es jeruk"]
+
+@app.route("/menu")
+def menu():
+    daftar = ", ".join(menu_hari_ini)
+    return f"<h1>Menu hari ini</h1><p>{daftar}</p>"
+
+client = app.test_client()
+response = client.get("/menu")
+print(response.status_code)
+print(response.content_type)
+print(response.get_data(as_text=True))`} />
+
+`response.content_type` adalah `text/html`: Flask memberi tahu browser bahwa isinya HTML.
+Menulis HTML panjang di dalam string memang merepotkan. Di modul berikutnya kamu akan belajar
+**template** untuk mengatasinya.
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Website warung dari nol"
+  steps={[
+    "Impor Flask dan buat `app`: `from flask import Flask`, lalu `app = Flask(__name__)`.",
+    "Buat route `/` dengan view function `beranda` yang me-return `Selamat datang di Warung Bu Ani!`.",
+    "Buat route `/kontak` dengan view function `kontak` yang me-return `WA: 0812-3456-7890`.",
+    "Buat test client: `client = app.test_client()`.",
+    "Untuk setiap path di `[\"/\", \"/kontak\", \"/promo\"]`, kirim `client.get(path)`, lalu cetak status code-nya. Kalau status-nya 200, cetak juga isinya dengan `get_data(as_text=True)`.",
+  ]}
+  tests={[
+    { output: `200
+Selamat datang di Warung Bu Ani!
+200
+WA: 0812-3456-7890
+404` },
+  ]}
+  hints={[
+    "Setiap route terdiri dari tiga baris: `@app.route(\"/kontak\")`, lalu `def kontak():`, lalu `return \"WA: 0812-3456-7890\"`.",
+    "Perulangannya: `for path in [\"/\", \"/kontak\", \"/promo\"]:` lalu di dalamnya `response = client.get(path)`.",
+    "Cetak dua hal: `print(response.status_code)` dan `print(response.get_data(as_text=True))`. Halaman 404 dari Flask berisi HTML yang panjang, jadi cetak isinya hanya kalau status-nya 200: `if response.status_code == 200:`.",
+  ]}
+  solution={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def beranda():
+    return "Selamat datang di Warung Bu Ani!"
+
+@app.route("/kontak")
+def kontak():
+    return "WA: 0812-3456-7890"
+
+client = app.test_client()
+for path in ["/", "/kontak", "/promo"]:
+    response = client.get(path)
+    print(response.status_code)
+    if response.status_code == 200:
+        print(response.get_data(as_text=True))`}
+  reflect="Kamu tidak menulis kode apa pun untuk /promo, tapi Flask tetap membalas 404. Menurutmu, apa yang dilakukan Flask setiap kali menerima request?"
+>
+
+Tulis dari awal website kecil untuk Warung Bu Ani dengan dua halaman:
+
+- `/` berisi `Selamat datang di Warung Bu Ani!`
+- `/kontak` berisi `WA: 0812-3456-7890`
+
+Lalu uji dengan test client: kirim request ke `/`, `/kontak`, dan `/promo` (yang tidak ada).
+Untuk setiap request, cetak status code-nya; kalau status-nya 200, cetak juga isinya di baris
+berikutnya. Output-nya harus persis:
+
+```
+200
+Selamat datang di Warung Bu Ani!
+200
+WA: 0812-3456-7890
+404
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa arti @app.route(\"/menu\") di atas sebuah fungsi?",
+      options: [
+        "Fungsi itu langsung dijalankan saat program dimulai",
+        "Fungsi itu dijalankan setiap ada request ke path /menu",
+        "Fungsi itu mengganti nama path menjadi /menu",
+      ],
+      answer: 1,
+      explanation: "route menghubungkan path dengan view function. Flask memanggil fungsinya saat request ke path itu datang.",
+    },
+    {
+      question: "Apa status code dari client.get(\"/promo\") kalau tidak ada route untuk /promo?",
+      code: `from flask import Flask
+app = Flask(__name__)
+
+@app.route("/")
+def beranda():
+    return "Halo"
+
+client = app.test_client()
+print(client.get("/promo").status_code)`,
+      options: ["200", "404", "500"],
+      answer: 1,
+      explanation: "Flask otomatis membalas 404 Not Found untuk path yang tidak punya route.",
+    },
+    {
+      question: "Kenapa playground memakai app.test_client(), bukan flask --app app run?",
+      options: [
+        "Karena playground tidak punya server dan browser kedua; test client mengirim request langsung ke aplikasi",
+        "Karena flask --app app run hanya boleh dipakai di Windows",
+        "Karena test client lebih cepat daripada browser di komputer",
+      ],
+      answer: 0,
+      explanation: "Test client berpura-pura menjadi browser. Di komputermu sendiri, kamu menjalankan flask --app app run --debug dan membuka browser.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `app = Flask(__name__)` membuat aplikasi; `@app.route("/path")` menghubungkan path dengan
+  **view function**, dan nilai `return`-nya menjadi isi response.
+- Di komputer: buat folder, `python -m venv .venv`, aktifkan (`.venv\Scripts\activate` di
+  Windows, `source .venv/bin/activate` di macOS/Linux), `pip install flask`, tulis `app.py`,
+  lalu `flask --app app run --debug` dan buka `http://127.0.0.1:5000`. Ctrl+C menghentikan
+  server.
+- Mode debug me-restart server otomatis dan menampilkan error, tapi jangan dipakai di website
+  sungguhan.
+- Di playground: `client = app.test_client()`, `response = client.get("/")`, lalu cetak
+  `response.status_code` dan `response.get_data(as_text=True)`.
+- Path tanpa route otomatis mendapat `404`.

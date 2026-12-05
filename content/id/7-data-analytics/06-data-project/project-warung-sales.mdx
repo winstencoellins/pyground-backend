@@ -1,0 +1,1491 @@
+---
+title: "Proyek: Laporan Penjualan Warung Bu Sari"
+slug: project-warung-sales
+stage: 7
+module: Proyek
+order: 1
+isFree: false
+estimatedMinutes: 60
+description: Olah tiga bulan catatan penjualan yang berantakan menjadi laporan, dua grafik, dan tiga rekomendasi untuk Bu Sari.
+---
+
+# Proyek: Laporan Penjualan Warung Bu Sari
+
+Bu Sari datang dengan permintaan besar. Anaknya mengetik ulang buku catatan warung dari Januari
+sampai Maret 2026 ke `penjualan.csv`. Bu Sari ingin tahu tiga hal: **menu apa yang perlu dijaga,
+menu apa yang perlu dievaluasi, dan kapan ia harus menyiapkan bahan lebih banyak.**
+
+Ini pekerjaan analis data yang utuh, dari data mentah sampai saran. Kamu akan memakai semua yang
+sudah kamu pelajari:
+
+1. **Kenali** datanya: ukuran, tipe, nilai kosong, duplikat.
+2. **Bersihkan**: rapikan teks, perbaiki angka, buang baris yang tidak bisa dipercaya.
+3. **Olah**: pendapatan per menu, per bulan, dan per hari.
+4. **Gambarkan** dua grafik yang jujur.
+5. **Simpulkan** tiga rekomendasi yang dihitung dari data, bukan dari tebakan.
+
+Setiap langkah adalah satu latihan. Kode awal setiap latihan adalah jawaban langkah sebelumnya,
+jadi programmu tumbuh sedikit demi sedikit menjadi satu laporan lengkap.
+
+## Data mentah
+
+Jalankan dan lihat 12 baris pertamanya. Bisakah kamu menemukan beberapa masalah sebelum pandas
+memberitahumu? Buka juga tab `penjualan.csv` dan gulir ke bawah.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.head(12))
+print()
+print(df.dtypes)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }} />
+
+Beberapa hal yang mungkin kamu lihat: ` mie ayam` dengan spasi dan huruf kecil, harga `Rp15.000`
+yang membuat seluruh kolom `harga` menjadi teks, dan kolom `porsi` yang menjadi `float64`. Yang
+terakhir itu tanda ada sel kosong (`NaN`) di dalamnya.
+
+## Cara kerja pembersihan
+
+Sebelum mengerjakan data lengkapnya, lihat urutan pembersihan pada enam baris contoh. Setiap langkah
+menangani satu masalah, dan banyaknya baris hanya berkurang ketika kamu memutuskan sebuah baris tidak
+bisa dipercaya.
+
+<CodeTrace caption="Teks dan angka diperbaiki di tempat. Baris hanya dibuang kalau isinya tidak bisa dipercaya." code={`import pandas as pd
+
+df = pd.read_csv("contoh.csv")
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+print(len(df), "baris bersih")
+print(list(df["menu"]))`} files={{ "contoh.csv": `tanggal,menu,porsi,harga
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-02-13,Es Teh,,4000
+2026-02-25,Es Teh,-3,4000` }} steps={[
+  { line: 3, say: "Enam baris dibaca. Nama menu baris 1 berantakan, dan harga baris 0 ditulis dengan Rp dan titik.", vars: { "len(df)": "6", "df.loc[1, \"menu\"]": "' mie ayam'", "df.loc[0, \"harga\"]": "'Rp15.000'" } },
+  { line: 4, say: "strip() membuang spasi di tepi, title() membuat huruf awal setiap kata kapital.", vars: { "df.loc[1, \"menu\"]": "'Mie Ayam'" } },
+  { line: 5, say: "\"Rp\" dan titik dibuang, lalu teksnya diubah menjadi angka. Sekarang harga bisa dikalikan.", vars: { "df.loc[0, \"harga\"]": "np.int64(15000)" } },
+  { line: 6, say: "Satu baris tidak punya porsi. Berapa porsinya tidak bisa ditebak, jadi baris itu dibuang.", vars: { "len(df)": "5" } },
+  { line: 7, say: "Porsi -3 mustahil. Mungkin salah ketik, tapi tidak jelas angka aslinya, jadi baris itu juga dibuang.", vars: { "len(df)": "4" } },
+  { line: 8, say: "Es Teh tanggal 19 Januari tercatat dua kali persis sama. Salinannya dibuang.", vars: { "len(df)": "3" } },
+  { line: 9, say: "Dari enam baris, tiga yang bisa dipercaya.", out: "3 baris bersih" },
+  { line: 10, say: "Nama menunya sudah rapi.", out: "['Nasi Goreng', 'Mie Ayam', 'Es Teh']" },
+]} />
+
+Urutannya penting: teks dirapikan **sebelum** mencari duplikat. `mie ayam` dan `Mie Ayam` di tanggal
+yang sama baru terlihat kembar setelah keduanya ditulis dengan cara yang sama.
+
+<Callout type="info">
+  Membuang baris berarti kehilangan data. Di dunia nyata, sebelum membuang, tanyakan dulu ke pemilik
+  datanya. Mungkin Bu Sari masih ingat porsi yang kosong itu. Di proyek ini kita anggap ia sudah
+  tidak ingat.
+</Callout>
+
+## Langkah 1: kenali datanya
+
+<Exercise
+  type="guided"
+  title="Langkah 1: kenali datanya"
+  steps={[
+    "Cetak ukuran tabel: `print(\"Ukuran:\", df.shape)`.",
+    "Cetak tipe kolom harga: `print(\"Tipe harga:\", df[\"harga\"].dtype)`.",
+    "Hitung porsi yang kosong dengan `df[\"porsi\"].isna().sum()` dan baris yang persis kembar dengan `df.duplicated().sum()`.",
+    "Hitung berapa nama menu yang berbeda dengan `df[\"menu\"].nunique()` (*number of unique*: banyaknya nilai unik).",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Ukuran: (55, 4)\nTipe harga: str\nPorsi kosong: 2\nBaris kembar: 1\nNama menu berbeda: 9" }]}
+  hints={[
+    "Labelnya harus persis sama dengan contoh, termasuk titik dua dan spasinya.",
+    "Bu Sari hanya menjual 5 menu. Kalau `nunique()` memberi angka lebih besar, ada nama yang ditulis berbeda-beda.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())`}
+  reflect={"Bu Sari hanya punya 5 menu, tapi ada 9 nama berbeda. Coba cetak `df[\"menu\"].value_counts()`. Variasi penulisan apa saja yang kamu temukan?"}
+>
+
+Sebelum membersihkan apa pun, catat dulu kondisi datanya. Angka-angka ini nanti menjadi pembanding:
+setelah dibersihkan, semuanya harus masuk akal.
+
+```
+Ukuran: (55, 4)
+Tipe harga: str
+Porsi kosong: 2
+Baris kembar: 1
+Nama menu berbeda: 9
+```
+
+</Exercise>
+
+## Langkah 2: bersihkan
+
+<Exercise
+  type="guided"
+  title="Langkah 2: bersihkan"
+  steps={[
+    "Di bawah kode yang sudah ada, rapikan menu: `df[\"menu\"] = df[\"menu\"].str.strip().str.title()`.",
+    "Ubah harga menjadi angka: buang `\"Rp\"` dan `\".\"` dengan `.str.replace()`, lalu bungkus dengan `pd.to_numeric()`.",
+    "Buang baris tanpa porsi (`dropna(subset=[\"porsi\"])`), baris dengan porsi 0 atau kurang, lalu duplikatnya (`drop_duplicates()`). Simpan setiap hasilnya kembali ke `df`.",
+    "Porsi sekarang tanpa `NaN`, jadi ubah ke bilangan bulat: `df[\"porsi\"] = df[\"porsi\"].astype(int)`. Ubah juga `tanggal` dengan `pd.to_datetime()`.",
+    "Cetak `\"Setelah dibersihkan:\"` dengan `df.shape`, dan sekali lagi banyaknya nama menu berbeda.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Ukuran: (55, 4)\nTipe harga: str\nPorsi kosong: 2\nBaris kembar: 1\nNama menu berbeda: 9\nSetelah dibersihkan: (50, 4)\nNama menu berbeda: 5" }]}
+  hints={[
+    "Rapikan teks **sebelum** `drop_duplicates()`. Ada satu baris kembar yang baru terlihat setelah namanya dirapikan.",
+    "Dari 55 baris: 2 tanpa porsi, 1 porsi negatif, dan 2 kembar. Jadi tersisa 50.",
+    "`.str.replace(\"Rp\", \"\").str.replace(\".\", \"\")` bisa disambung dalam satu baris.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())`}
+  reflect="Tadi `duplicated()` hanya menemukan 1 baris kembar, tapi yang terbuang 2. Dari mana yang kedua?"
+>
+
+Perbaiki yang bisa diperbaiki, buang yang tidak bisa dipercaya. Hasilnya harus 50 baris dengan
+tepat 5 menu:
+
+```
+Setelah dibersihkan: (50, 4)
+Nama menu berbeda: 5
+```
+
+</Exercise>
+
+## Langkah 3: pendapatan per menu
+
+<Exercise
+  type="guided"
+  title="Langkah 3: pendapatan per menu"
+  steps={[
+    "Buat kolom baru: `df[\"pendapatan\"] = df[\"porsi\"] * df[\"harga\"]`.",
+    "Kelompokkan per menu, jumlahkan pendapatannya, dan urutkan dari yang terbesar. Simpan ke `per_menu`.",
+    "Cetak baris kosong, lalu `\"Pendapatan per menu:\"`, lalu loop `per_menu.items()` dan cetak `f\"- {menu}: {total:,}\"`.",
+    "Gambar grafik batang: `per_menu.plot(kind=\"bar\", figsize=(6, 3.5))`, beri judul dan label sumbu-Y, `plt.tight_layout()`, lalu `plt.show()`.",
+    "Klik Cek jawaban. Yang dicek teks yang dicetak; grafiknya untuk kamu dan Bu Sari.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Ukuran: (55, 4)\nTipe harga: str\nPorsi kosong: 2\nBaris kembar: 1\nNama menu berbeda: 9\nSetelah dibersihkan: (50, 4)\nNama menu berbeda: 5\n\nPendapatan per menu:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000" }]}
+  hints={[
+    "`df.groupby(\"menu\")[\"pendapatan\"].sum().sort_values(ascending=False)`",
+    "Judul grafik yang baik menyebut pesannya, misalnya menu mana yang paling menghasilkan.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Pendapatan per menu
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum().sort_values(ascending=False)
+print()
+print("Pendapatan per menu:")
+for menu, total in per_menu.items():
+    print(f"- {menu}: {total:,}")
+
+per_menu.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng dan Mie Ayam paling menghasilkan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()`}
+  reflect="Es Teh paling sering terjual dalam porsi, tapi pendapatannya kalah jauh dari Nasi Goreng. Apa artinya untuk Bu Sari: apakah Es Teh tidak penting?"
+>
+
+Hitung pendapatan setiap baris, jumlahkan per menu dari yang terbesar, dan gambarkan sebagai grafik
+batang (batang yang sudah terurut lebih mudah dibaca). Tambahan yang dicetak:
+
+```
+Pendapatan per menu:
+- Nasi Goreng: 1,290,000
+- Mie Ayam: 819,000
+- Soto Ayam: 630,000
+- Es Teh: 416,000
+- Es Jeruk: 165,000
+```
+
+</Exercise>
+
+## Langkah 4: pendapatan per bulan
+
+<Exercise
+  type="guided"
+  title="Langkah 4: pendapatan per bulan"
+  steps={[
+    "Buat dictionary `BULAN = {1: \"Januari\", 2: \"Februari\", 3: \"Maret\"}`.",
+    "Kelompokkan per bulan kalender: `bulanan = df.resample(\"ME\", on=\"tanggal\")[\"pendapatan\"].sum()`.",
+    "Cetak baris kosong, `\"Pendapatan per bulan:\"`, lalu setiap bulan dengan `f\"- {BULAN[tanggal.month]}: {total:,}\"`.",
+    "Gambar grafik garis dengan `bulanan.plot(kind=\"line\", marker=\"o\", figsize=(6, 3.5))`, beri judul, lalu `plt.show()`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Pendapatan per menu
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum().sort_values(ascending=False)
+print()
+print("Pendapatan per menu:")
+for menu, total in per_menu.items():
+    print(f"- {menu}: {total:,}")
+
+per_menu.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng dan Mie Ayam paling menghasilkan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Ukuran: (55, 4)\nTipe harga: str\nPorsi kosong: 2\nBaris kembar: 1\nNama menu berbeda: 9\nSetelah dibersihkan: (50, 4)\nNama menu berbeda: 5\n\nPendapatan per menu:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000\n\nPendapatan per bulan:\n- Januari: 1,012,000\n- Februari: 1,081,000\n- Maret: 1,227,000" }]}
+  hints={[
+    "Label hasil `resample` adalah Timestamp akhir bulan, dan `.month`-nya menjadi kunci untuk `BULAN`.",
+    "Kolom `tanggal` harus sudah bertipe tanggal (Langkah 2), kalau tidak `resample` error.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Pendapatan per menu
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum().sort_values(ascending=False)
+print()
+print("Pendapatan per menu:")
+for menu, total in per_menu.items():
+    print(f"- {menu}: {total:,}")
+
+per_menu.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng dan Mie Ayam paling menghasilkan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Pendapatan per bulan
+BULAN = {1: "Januari", 2: "Februari", 3: "Maret"}
+bulanan = df.resample("ME", on="tanggal")["pendapatan"].sum()
+print()
+print("Pendapatan per bulan:")
+for tanggal, total in bulanan.items():
+    print(f"- {BULAN[tanggal.month]}: {total:,}")
+
+bulanan.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Pendapatan naik setiap bulan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()`}
+  reflect="Pendapatan naik setiap bulan. Tapi catatan ini hanya mencakup sebagian hari setiap bulan. Bagaimana kamu memastikan kenaikan itu bukan karena Bu Sari lebih rajin mencatat di bulan Maret?"
+>
+
+Apakah warung Bu Sari makin ramai? Hitung pendapatan per bulan dan gambarkan sebagai grafik garis:
+
+```
+Pendapatan per bulan:
+- Januari: 1,012,000
+- Februari: 1,081,000
+- Maret: 1,227,000
+```
+
+</Exercise>
+
+## Langkah 5: hari terbaik
+
+<Exercise
+  type="guided"
+  title="Langkah 5: hari terbaik"
+  steps={[
+    "Buat dictionary `HARI` yang menerjemahkan nama hari bahasa Inggris ke bahasa Indonesia (`\"Monday\": \"Senin\"`, dan seterusnya).",
+    "Buat kolom `hari` dengan `df[\"tanggal\"].dt.day_name().map(HARI)`.",
+    "Jumlahkan pendapatan per hari: `per_hari = df.groupby(\"hari\")[\"pendapatan\"].sum()`.",
+    "Cetak baris kosong, lalu hari teramai dan tersepi dengan `.idxmax()`/`.max()` dan `.idxmin()`/`.min()`, seperti contoh.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Pendapatan per menu
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum().sort_values(ascending=False)
+print()
+print("Pendapatan per menu:")
+for menu, total in per_menu.items():
+    print(f"- {menu}: {total:,}")
+
+per_menu.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng dan Mie Ayam paling menghasilkan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Pendapatan per bulan
+BULAN = {1: "Januari", 2: "Februari", 3: "Maret"}
+bulanan = df.resample("ME", on="tanggal")["pendapatan"].sum()
+print()
+print("Pendapatan per bulan:")
+for tanggal, total in bulanan.items():
+    print(f"- {BULAN[tanggal.month]}: {total:,}")
+
+bulanan.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Pendapatan naik setiap bulan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Ukuran: (55, 4)\nTipe harga: str\nPorsi kosong: 2\nBaris kembar: 1\nNama menu berbeda: 9\nSetelah dibersihkan: (50, 4)\nNama menu berbeda: 5\n\nPendapatan per menu:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000\n\nPendapatan per bulan:\n- Januari: 1,012,000\n- Februari: 1,081,000\n- Maret: 1,227,000\n\nHari teramai: Sabtu (852,000)\nHari tersepi: Rabu (234,000)" }]}
+  hints={[
+    "`f\"Hari teramai: {per_hari.idxmax()} ({per_hari.max():,})\"`",
+    "Nama hari harus dalam bahasa Indonesia, jadi periksa ejaan dictionary `HARI`-mu: `Jumat`, bukan `Jum'at`.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Pendapatan per menu
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum().sort_values(ascending=False)
+print()
+print("Pendapatan per menu:")
+for menu, total in per_menu.items():
+    print(f"- {menu}: {total:,}")
+
+per_menu.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng dan Mie Ayam paling menghasilkan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Pendapatan per bulan
+BULAN = {1: "Januari", 2: "Februari", 3: "Maret"}
+bulanan = df.resample("ME", on="tanggal")["pendapatan"].sum()
+print()
+print("Pendapatan per bulan:")
+for tanggal, total in bulanan.items():
+    print(f"- {BULAN[tanggal.month]}: {total:,}")
+
+bulanan.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Pendapatan naik setiap bulan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Hari terbaik
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+df["hari"] = df["tanggal"].dt.day_name().map(HARI)
+per_hari = df.groupby("hari")["pendapatan"].sum()
+print()
+print(f"Hari teramai: {per_hari.idxmax()} ({per_hari.max():,})")
+print(f"Hari tersepi: {per_hari.idxmin()} ({per_hari.min():,})")`}
+  reflect="Rabu tersepi, tapi Bu Sari hanya mencatat 2 hari Rabu, sedangkan Senin 5 hari. Apakah total per hari adil untuk membandingkan? Apa yang lebih adil?"
+>
+
+Kapan Bu Sari perlu bahan ekstra? Cari hari dengan total pendapatan terbesar dan terkecil:
+
+```
+Hari teramai: Sabtu (852,000)
+Hari tersepi: Rabu (234,000)
+```
+
+</Exercise>
+
+## Langkah 6: rekomendasi
+
+<Exercise
+  type="guided"
+  title="Langkah 6: tiga rekomendasi"
+  steps={[
+    "Hitung `total = per_menu.sum()`, lalu menu teratas dan terbawah dengan `per_menu.idxmax()` dan `per_menu.idxmin()`.",
+    "Hitung persentase setiap menu itu dari total: `round(per_menu.max() / total * 100)`.",
+    "Cetak baris kosong, judul `\"Rekomendasi untuk Bu Sari:\"`, lalu tiga rekomendasi persis seperti contoh. Jangan ketik nama menu dan harinya langsung; ambil dari hasil hitunganmu.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Pendapatan per menu
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum().sort_values(ascending=False)
+print()
+print("Pendapatan per menu:")
+for menu, total in per_menu.items():
+    print(f"- {menu}: {total:,}")
+
+per_menu.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng dan Mie Ayam paling menghasilkan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Pendapatan per bulan
+BULAN = {1: "Januari", 2: "Februari", 3: "Maret"}
+bulanan = df.resample("ME", on="tanggal")["pendapatan"].sum()
+print()
+print("Pendapatan per bulan:")
+for tanggal, total in bulanan.items():
+    print(f"- {BULAN[tanggal.month]}: {total:,}")
+
+bulanan.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Pendapatan naik setiap bulan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Hari terbaik
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+df["hari"] = df["tanggal"].dt.day_name().map(HARI)
+per_hari = df.groupby("hari")["pendapatan"].sum()
+print()
+print(f"Hari teramai: {per_hari.idxmax()} ({per_hari.max():,})")
+print(f"Hari tersepi: {per_hari.idxmin()} ({per_hari.min():,})")
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-03,Mie Ayam,6,13000
+2026-01-03,Nasi Goreng,9,Rp15.000
+2026-01-06, mie ayam,7,13000
+2026-01-06,Es Jeruk,4,5000
+2026-01-09,Soto Ayam,4,14000
+2026-01-09,Mie Ayam,6,13000
+2026-01-12,Es Jeruk,4,5000
+2026-01-12,Soto Ayam,3,14000
+2026-01-16,Soto Ayam,2,14000
+2026-01-16,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Es Teh,10,4000
+2026-01-19,Mie Ayam,5,13000
+2026-01-23,Es Teh,10,4000
+2026-01-23,Soto Ayam,4,14000
+2026-01-27,Soto Ayam,4,14000
+2026-01-27,Es Teh,8,4000
+2026-01-30,Soto Ayam,5,14000
+2026-01-30,Mie Ayam,5,13000
+2026-02-02,Es Teh,10,4000
+2026-02-02,Soto Ayam,6,14000
+2026-02-05,Es Jeruk,3,5000
+2026-02-05,Es Teh,9,4000
+2026-02-09,es teh ,12,4000
+2026-02-09,Soto Ayam,2,14000
+2026-02-13,Soto Ayam,3,14000
+2026-02-13,Nasi Goreng,5,15000
+2026-02-13,Es Teh,,4000
+2026-02-17,Nasi Goreng,7,15000
+2026-02-17,Es Jeruk,5,5000
+2026-02-21,Mie Ayam,12,Rp13.000
+2026-02-21,Nasi Goreng,9,15000
+2026-02-25,Soto Ayam,3,14000
+2026-02-25,Mie Ayam,4,13000
+2026-02-25,Es Teh,-3,4000
+2026-02-28,Es Teh,12,4000
+2026-02-28,Nasi Goreng,10,15000
+2026-03-03,Soto Ayam,4,14000
+2026-03-03,Mie Ayam,5,13000
+2026-03-07,NASI GORENG,9,Rp15.000
+2026-03-07,Es Jeruk,3,5000
+2026-03-11,Nasi Goreng,8,15000
+2026-03-11,Es Jeruk,4,5000
+2026-03-15,Mie Ayam,8,13000
+2026-03-15,mie ayam,8,13000
+2026-03-15,Es Jeruk,8,5000
+2026-03-19,Nasi Goreng,10,15000
+2026-03-19,Es Teh,9,4000
+2026-03-19,Soto Ayam,,14000
+2026-03-23,Mie Ayam,5,13000
+2026-03-23,Es Jeruk,2,5000
+2026-03-26,Soto Ayam,5,14000
+2026-03-26,Nasi Goreng,8,15000
+2026-03-29,Es Teh,14,4000
+2026-03-29,Nasi Goreng,11,15000` }}
+  tests={[{ output: "Ukuran: (55, 4)\nTipe harga: str\nPorsi kosong: 2\nBaris kembar: 1\nNama menu berbeda: 9\nSetelah dibersihkan: (50, 4)\nNama menu berbeda: 5\n\nPendapatan per menu:\n- Nasi Goreng: 1,290,000\n- Mie Ayam: 819,000\n- Soto Ayam: 630,000\n- Es Teh: 416,000\n- Es Jeruk: 165,000\n\nPendapatan per bulan:\n- Januari: 1,012,000\n- Februari: 1,081,000\n- Maret: 1,227,000\n\nHari teramai: Sabtu (852,000)\nHari tersepi: Rabu (234,000)\n\nRekomendasi untuk Bu Sari:\n1. Jaga stok Nasi Goreng: 39% dari pendapatan.\n2. Evaluasi Es Jeruk: hanya 5% dari pendapatan.\n3. Siapkan bahan ekstra setiap Sabtu." }]}
+  hints={[
+    "`round()` tanpa angka kedua membulatkan ke bilangan bulat: `round(38.86)` adalah `39`.",
+    "Rekomendasi ketiga memakai `per_hari.idxmax()` dari Langkah 5.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", df.shape)
+print("Tipe harga:", df["harga"].dtype)
+print("Porsi kosong:", df["porsi"].isna().sum())
+print("Baris kembar:", df.duplicated().sum())
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Bersihkan
+df["menu"] = df["menu"].str.strip().str.title()
+df["harga"] = pd.to_numeric(df["harga"].str.replace("Rp", "").str.replace(".", ""))
+df = df.dropna(subset=["porsi"])
+df = df[df["porsi"] > 0]
+df = df.drop_duplicates()
+df["porsi"] = df["porsi"].astype(int)
+df["tanggal"] = pd.to_datetime(df["tanggal"])
+print("Setelah dibersihkan:", df.shape)
+print("Nama menu berbeda:", df["menu"].nunique())
+
+# Pendapatan per menu
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum().sort_values(ascending=False)
+print()
+print("Pendapatan per menu:")
+for menu, total in per_menu.items():
+    print(f"- {menu}: {total:,}")
+
+per_menu.plot(kind="bar", figsize=(6, 3.5))
+plt.title("Nasi Goreng dan Mie Ayam paling menghasilkan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Pendapatan per bulan
+BULAN = {1: "Januari", 2: "Februari", 3: "Maret"}
+bulanan = df.resample("ME", on="tanggal")["pendapatan"].sum()
+print()
+print("Pendapatan per bulan:")
+for tanggal, total in bulanan.items():
+    print(f"- {BULAN[tanggal.month]}: {total:,}")
+
+bulanan.plot(kind="line", marker="o", figsize=(6, 3.5))
+plt.title("Pendapatan naik setiap bulan")
+plt.ylabel("Rupiah")
+plt.tight_layout()
+plt.show()
+
+# Hari terbaik
+HARI = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu",
+}
+df["hari"] = df["tanggal"].dt.day_name().map(HARI)
+per_hari = df.groupby("hari")["pendapatan"].sum()
+print()
+print(f"Hari teramai: {per_hari.idxmax()} ({per_hari.max():,})")
+print(f"Hari tersepi: {per_hari.idxmin()} ({per_hari.min():,})")
+
+# Rekomendasi
+total = per_menu.sum()
+teratas = per_menu.idxmax()
+terbawah = per_menu.idxmin()
+print()
+print("Rekomendasi untuk Bu Sari:")
+print(f"1. Jaga stok {teratas}: {round(per_menu.max() / total * 100)}% dari pendapatan.")
+print(f"2. Evaluasi {terbawah}: hanya {round(per_menu.min() / total * 100)}% dari pendapatan.")
+print(f"3. Siapkan bahan ekstra setiap {per_hari.idxmax()}.")`}
+  reflect="Kalau bulan depan Bu Sari memberimu file April, berapa baris programmu yang perlu diubah? Itulah gunanya menghitung rekomendasi dari data, bukan mengetiknya."
+>
+
+Laporan yang baik berakhir dengan saran yang bisa dijalankan. Tulis tiga rekomendasi yang setiap
+angka dan namanya **dihitung** dari data, supaya laporanmu tetap benar kalau datanya diganti:
+
+```
+Rekomendasi untuk Bu Sari:
+1. Jaga stok Nasi Goreng: 39% dari pendapatan.
+2. Evaluasi Es Jeruk: hanya 5% dari pendapatan.
+3. Siapkan bahan ekstra setiap Sabtu.
+```
+
+</Exercise>
+
+Selamat! Programmu sekarang membaca catatan yang berantakan dan menghasilkan laporan lengkap:
+kondisi data, pendapatan per menu dan per bulan, hari tersibuk, dua grafik, dan tiga saran. Ganti
+`penjualan.csv` dengan catatan bulan berikutnya, jalankan lagi, dan laporannya ikut diperbarui.
+
+## Analisis datamu sendiri
+
+Cara kerja yang sama berlaku untuk data apa pun. Coba catat **pengeluaranmu sendiri** selama
+seminggu atau sebulan (tanggal, kategori, jumlah), lalu tanyakan:
+
+- Kategori apa yang paling menguras uangmu?
+- Apakah kamu lebih boros di akhir pekan?
+- Apakah pengeluaranmu naik dari minggu ke minggu?
+
+Ide lain: nilai ulanganmu per pelajaran, jam tidurmu, langkah harianmu dari aplikasi ponsel, atau
+data terbuka dari situs pemerintah (misalnya data.go.id).
+
+## Apa selanjutnya?
+
+- **Data yang lebih besar**: file Excel (`pd.read_excel`) dan ribuan baris. Semua yang kamu pelajari
+  tetap berlaku.
+- **Statistik**: median, korelasi, dan cara mengetahui apakah sebuah perbedaan cukup besar untuk
+  dipercaya.
+- **Jupyter Notebook**: tempat analis data bekerja sehari-hari, kode dan grafik dalam satu halaman.
+- **Web**: kalau kamu sudah belajar Flask, tampilkan laporan seperti ini di halaman web.
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kenapa teks menu dirapikan sebelum drop_duplicates()?",
+      options: [
+        "Karena drop_duplicates() tidak bisa dipakai pada teks",
+        "Karena baris yang sama tapi ditulis berbeda (\" mie ayam\" dan \"Mie Ayam\") baru terlihat kembar setelah dirapikan",
+        "Karena urutannya tidak penting",
+      ],
+      answer: 1,
+      explanation: "drop_duplicates() hanya membuang baris yang persis sama. Rapikan teksnya dulu supaya penulisan yang berbeda menjadi sama.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df["porsi"].dtype)`,
+      question: "Kolom porsi berisi angka bulat, tapi ada dua sel kosong. Apa yang dicetak?",
+      options: ["int64", "float64", "str"],
+      answer: 1,
+      explanation: "NaN adalah float, jadi kolom angka yang punya sel kosong menjadi float64. Setelah dropna, ubah kembali dengan astype(int).",
+    },
+    {
+      question: "Mana rekomendasi yang paling bisa dipertanggungjawabkan?",
+      options: [
+        "\"Tutup warung hari Rabu\", karena Rabu tersepi dari 2 hari yang tercatat",
+        "\"Jaga stok Nasi Goreng\", karena menyumbang 39% pendapatan selama 3 bulan",
+        "\"Hapus Es Teh\", karena harganya paling murah",
+      ],
+      answer: 1,
+      explanation: "Rekomendasi kedua didukung banyak data. Yang pertama dari terlalu sedikit hari, yang ketiga mengabaikan bahwa Es Teh laris dan sering dibeli bersama makanan.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Alur analisis data: kenali, bersihkan, olah, gambarkan, simpulkan.
+- Catat kondisi data sebelum membersihkan (`shape`, `isna().sum()`, `duplicated().sum()`, `nunique()`), supaya kamu tahu apa yang berubah.
+- Rapikan teks dan angka dulu, baru buang duplikat. Buang baris hanya kalau isinya tidak bisa dipercaya, dan sebutkan alasannya.
+- `groupby` per menu, `resample("ME")` per bulan, dan `dt.day_name()` per hari menjawab pertanyaan yang berbeda.
+- Grafik untuk manusia, angka yang dicetak untuk dicek. Beri judul yang menyebut pesannya.
+- Rekomendasi dihitung dari data, sehingga laporanmu tetap benar saat datanya diganti.

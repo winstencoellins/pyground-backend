@@ -1,0 +1,328 @@
+---
+title: Selecting Rows and Columns
+slug: selecting-rows-and-columns
+stage: 7
+module: Getting to Know Data
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Take the columns you need and filter the rows that meet a condition.
+---
+
+# Selecting Rows and Columns
+
+Bu Sari's questions are rarely about the *whole* log. Usually they're more specific: *how many
+portions of Es Teh did I sell? Which sales were big ones?* To answer them, you need to pick the
+**columns** that matter and filter the **rows** that meet a condition.
+
+## Selecting columns
+
+Take one column with one pair of square brackets, and you get a Series. Take several columns
+with a **list** of column names inside the square brackets, and you get a slimmer DataFrame.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df["item"].head(3))
+print()
+print(df[["item", "portions"]].head(3))`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="warning">
+  `df[["item", "portions"]]` uses **two** pairs of square brackets: the outer pair selects, the
+  inner pair is a list of column names. `df["item", "portions"]` with one pair raises an error.
+</Callout>
+
+You can also loop over a Series with `for`, just like a list: `for item in df["item"]:` gives you
+one value per row.
+
+## Filtering rows with a condition
+
+Comparing a column with a value gives you a Series of `True`/`False`, one for each row. Put that
+Series inside square brackets, and pandas keeps only the rows that are `True`.
+
+<CodeTrace caption="The condition is checked for every row at once, then only the True rows remain." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+busy = df["portions"] >= 4
+big = df[busy]
+print(len(big), "sales")
+print(big["portions"].sum(), "portions")`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "The log is read: 10 sales.", vars: { "len(df)": "10" } },
+  { line: 4, say: "Every portions value is compared with 4. The result is one True/False per row.", vars: { "list(busy)": "[False, True, False, True, True, False, False, True, True, False]" } },
+  { line: 5, say: "df[busy] keeps only the True rows. df itself doesn't change.", vars: { "len(big)": "5", "list(big.index)": "[1, 3, 4, 7, 8]" } },
+  { line: 6, say: "len() of the filtered table = the number of rows that passed.", out: "5 sales" },
+  { line: 7, say: "The portions column of the filtered table is added up: 5 + 4 + 6 + 4 + 5.", out: "24 portions" },
+]} />
+
+Notice that the rows that passed keep their index `1, 3, 4, 7, 8`; they aren't renumbered. Usually
+both steps are written on one line: `df[df["portions"] >= 4]`.
+
+Every comparison operator you know works: `==`, `!=`, `>`, `<`, `>=`, `<=`. For text, for example
+`df[df["item"] == "Es Teh"]`.
+
+## Combining conditions
+
+For two conditions at once, pandas uses `&` (and) and `|` (or), **not** `and` / `or`. Every
+condition must be wrapped in parentheses.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+
+# Es Teh AND at least 5 portions
+print(df[(df["item"] == "Es Teh") & (df["portions"] >= 5)])
+print()
+# 1 portion OR price 15000
+print(df[(df["portions"] == 1) | (df["price"] == 15000)])`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="warning">
+  Without parentheses, `df["item"] == "Es Teh" & df["portions"] >= 5` raises an error, because
+  Python works out `&` before `==`. With `and`, pandas refuses too (`ValueError`), because `and`
+  can only judge a single `True`/`False`, not a whole column.
+</Callout>
+
+When the condition is "this item or that one or that one", writing `|` over and over gets tiring
+fast. Use `.isin()` with a list of accepted values:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+noodles_soup = df[df["item"].isin(["Mie Ayam", "Soto Ayam"])]
+print(noodles_soup)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## One value with loc
+
+`df.loc[index, column]` takes a single cell: `df.loc[2, "item"]` is the item in the row with index
+2, which is `'Mie Ayam'`. `loc` uses index **labels**, so even after filtering,
+`big.loc[4, "portions"]` still points at the same sale (6 portions).
+
+## A peek: value_counts()
+
+Want to know how many times each item shows up? `df["item"].value_counts()` counts them, sorted
+from most to least. Grouping data more freely comes in a later module.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.loc[2, "item"])
+print()
+print(df["item"].value_counts())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Es Teh report"
+  steps={[
+    "Run the program first. Both lines print `Ellipsis`.",
+    "Below `read_csv`, make a filtered table: `es_teh = df[df[\"item\"] == \"Es Teh\"]`.",
+    "Replace the first `...` with `len(es_teh)`.",
+    "Replace the second `...` with the total of the portions column of `es_teh`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Es Teh sales:", ...)
+print("Es Teh portions:", ...)
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Es Teh sales: 3\nEs Teh portions: 15" },
+  ]}
+  hints={[
+    "Text is compared with `==`, and it must match exactly, capital letters and spaces included: `\"Es Teh\"`.",
+    "A filtered table is still a DataFrame, so `es_teh[\"portions\"].sum()` works as usual.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+es_teh = df[df["item"] == "Es Teh"]
+print("Es Teh sales:", len(es_teh))
+print("Es Teh portions:", es_teh["portions"].sum())`}
+  reflect="How would you change your program to count Nasi Goreng instead? How much needs to change?"
+>
+
+Bu Sari suspects Es Teh (iced tea) is too cheap to be worth the trouble. Before deciding, she
+wants to know how many times Es Teh sold and how many portions in total:
+
+```
+Es Teh sales: 3
+Es Teh portions: 15
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="A boarding student's expenses"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "expenses.csv": `date,category,amount
+2026-02-01,Food,25000
+2026-02-01,Transport,12000
+2026-02-02,Food,30000
+2026-02-03,Phone,50000
+2026-02-03,Food,22000
+2026-02-04,Transport,15000
+2026-02-05,Food,28000
+2026-02-06,Laundry,35000
+2026-02-07,Food,26000
+2026-02-07,Transport,10000` }}
+  solutionFiles={{ "expenses.csv": `date,category,amount
+2026-02-01,Food,25000
+2026-02-01,Transport,12000
+2026-02-02,Food,30000
+2026-02-03,Phone,50000
+2026-02-03,Food,22000
+2026-02-04,Transport,15000
+2026-02-05,Food,28000
+2026-02-06,Laundry,35000
+2026-02-07,Food,26000
+2026-02-07,Transport,10000` }}
+  tests={[
+    { output: "Food: 5 times, total 131000\nPhone and Laundry: 85000\nExpenses above 25000: 5" },
+  ]}
+  hints={[
+    "Filter the `Food` rows into their own variable first, then use `len()` and `.sum()` on the result.",
+    "For two categories at once, `.isin([\"Phone\", \"Laundry\"])` is shorter than `|`.",
+    "\"Above 25000\" means greater than 25000, so 25000 itself doesn't count.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("expenses.csv")
+food = df[df["category"] == "Food"]
+print(f"Food: {len(food)} times, total {food['amount'].sum()}")
+other = df[df["category"].isin(["Phone", "Laundry"])]
+print("Phone and Laundry:", other["amount"].sum())
+print("Expenses above 25000:", len(df[df["amount"] > 25000]))`}
+  reflect="You stored the Food filter in the variable `food` and used it twice. What happens if you write the filter out again on every line instead?"
+>
+
+Bayu logged a week of expenses at his boarding house in `expenses.csv`. Help him answer three
+questions: how many times he ate out and how much it cost in total, how much went on Phone and
+Laundry, and how many expenses were more than 25000:
+
+```
+Food: 5 times, total 131000
+Phone and Laundry: 85000
+Expenses above 25000: 5
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("sales.csv")
+large = df[df["portions"] >= 5]
+print(len(large))`,
+      question: "The portions column holds 3, 5, 2, 4, 6, 2, 3, 4, 5, 1. What gets printed?",
+      options: ["2", "3", "5", "10"],
+      answer: 1,
+      explanation: "Only portions 5, 6 and 5 meet >= 5, so 3 rows remain.",
+    },
+    {
+      question: "Which is the right way to select Es Teh with at least 5 portions?",
+      options: [
+        "df[df[\"item\"] == \"Es Teh\" and df[\"portions\"] >= 5]",
+        "df[(df[\"item\"] == \"Es Teh\") & (df[\"portions\"] >= 5)]",
+        "df[df[\"item\"] == \"Es Teh\" & df[\"portions\"] >= 5]",
+      ],
+      answer: 1,
+      explanation: "pandas uses & for \"and\", and every condition must be wrapped in parentheses.",
+    },
+    {
+      question: "What's the difference between df[\"item\"] and df[[\"item\"]]?",
+      options: ["There's no difference", "The first is a Series, the second is a DataFrame with one column", "The second raises an error"],
+      answer: 1,
+      explanation: "One column name gives a Series. A list of column names (even with just one) gives a DataFrame.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `df["column"]` takes one column (a Series); `df[["a", "b"]]` takes several columns (a DataFrame).
+- `df[df["portions"] >= 4]` filters rows; the condition gives `True`/`False` for every row.
+- Combine conditions with `&` (and) and `|` (or), each condition in parentheses. Not `and`/`or`.
+- `.isin([...])` for "any one of these values".
+- `len()` of a filtered table = the number of rows that passed. The original index stays.
+- `df.loc[index, "column"]` takes one value; `.value_counts()` counts how often each value appears.

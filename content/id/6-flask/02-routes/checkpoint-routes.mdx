@@ -1,0 +1,208 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-routes
+stage: 6
+module: Route dan View
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Route dan View.
+---
+
+# Uji Kemampuan: Route dan View
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Kalkulator fotokopi"
+  tests={[
+    { input: ["/fotokopi/warna?lembar=4"], output: `200
+warna x 4 = Rp6000` },
+    { input: ["/fotokopi/hitam-putih?lembar=25"], output: `200
+hitam-putih x 25 = Rp7500` },
+    { input: ["/fotokopi/hitam-putih"], output: `200
+hitam-putih x 1 = Rp300` },
+    { input: ["/fotokopi/emas?lembar=2"], output: `404` },
+  ]}
+  solution={`from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+harga = {"hitam-putih": 300, "warna": 1500}
+
+@app.get("/fotokopi/<jenis>")
+def fotokopi(jenis):
+    if jenis not in harga:
+        abort(404)
+    lembar = int(request.args.get("lembar", "1"))
+    return f"{jenis} x {lembar} = Rp{harga[jenis] * lembar}"
+
+client = app.test_client()
+path = input()
+response = client.get(path)
+print(response.status_code)
+if response.status_code == 200:
+    print(response.get_data(as_text=True))`}
+  reflect="Jenis fotokopi ada di path, sedangkan jumlah lembar ada di query string. Kenapa pembagian seperti itu masuk akal?"
+>
+
+Fotokopi Pak Darto di depan kampus ingin kalkulator harga online. Harga per lembar disimpan di
+dictionary `{"hitam-putih": 300, "warna": 1500}`.
+
+- `GET /fotokopi/<jenis>` membaca jumlah lembar dari query string `lembar` (kalau tidak ada,
+  anggap `1`), lalu membalas misalnya `warna x 4 = Rp6000`.
+- Jenis yang tidak ada di dictionary dijawab `404` dengan `abort`.
+
+Baca path dengan `input()`, kirim dengan test client, lalu cetak status code-nya. Kalau
+status-nya 200, cetak juga isi halamannya di baris berikutnya. Untuk input
+`/fotokopi/warna?lembar=4`, output-nya:
+
+```
+200
+warna x 4 = Rp6000
+```
+
+Untuk jenis yang tidak ada, output-nya hanya satu baris: `404`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Cari siswa"
+  tests={[
+    { input: ["Budi"], output: `302
+/siswa/102
+NIS 102: Budi` },
+    { input: ["rina"], output: `302
+/siswa/103
+NIS 103: Rina` },
+    { input: ["Andi"], output: `404` },
+    { input: [""], output: `404` },
+  ]}
+  solution={`from flask import Flask, request, abort, redirect, url_for
+
+app = Flask(__name__)
+
+siswa = {101: "Sari", 102: "Budi", 103: "Rina"}
+
+@app.get("/siswa/<int:nis>")
+def profil(nis):
+    if nis not in siswa:
+        abort(404)
+    return f"NIS {nis}: {siswa[nis]}"
+
+@app.get("/cari")
+def cari():
+    nama = request.args.get("nama", "")
+    for nis in siswa:
+        if siswa[nis].lower() == nama.lower():
+            return redirect(url_for("profil", nis=nis))
+    abort(404)
+
+client = app.test_client()
+nama = input("Nama: ")
+response = client.get(f"/cari?nama={nama}")
+print(response.status_code)
+if response.status_code == 302:
+    lokasi = response.headers["Location"]
+    print(lokasi)
+    print(client.get(lokasi).get_data(as_text=True))`}
+  reflect="Halaman /cari tidak menampilkan profil sendiri, tapi mengarahkan ke /siswa/<nis>. Apa untungnya setiap siswa punya satu alamat tetap?"
+>
+
+Website sekolah menyimpan data siswa di dictionary `{101: "Sari", 102: "Budi", 103: "Rina"}`
+(kunci = NIS). Tulis dua route:
+
+- `GET /siswa/<nis>` (NIS berupa angka) membalas misalnya `NIS 102: Budi`, atau `404` kalau
+  NIS-nya tidak ada.
+- `GET /cari` membaca nama dari query string `nama`. Kalau ada siswa dengan nama itu (huruf
+  besar-kecil tidak dihitung), arahkan ke halaman profilnya dengan `redirect` dan `url_for`.
+  Kalau tidak ada, balas `404`.
+
+Baca nama dengan `input("Nama: ")`, lalu kirim `GET /cari?nama=...` lewat test client dan cetak
+status code-nya. Kalau status-nya `302`, cetak juga header `Location`-nya, lalu buka alamat itu
+dengan test client dan cetak isi halamannya. Untuk nama `Budi`, output-nya:
+
+```
+302
+/siswa/102
+NIS 102: Budi
+```
+
+Kalau namanya tidak ditemukan, output-nya hanya `404`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Stok gorengan"
+  tests={[
+    { input: ["bakwan", "3"], output: `201 Terjual 3 bakwan
+200 Sisa 2 porsi` },
+    { input: ["bakwan", "6"], output: `400 Stok tidak cukup
+200 Sisa 5 porsi` },
+    { input: ["bakwan", "5"], output: `201 Terjual 5 bakwan
+200 Sisa 0 porsi` },
+    { input: ["risol", "1"], output: `400 Stok tidak cukup
+200 Sisa 0 porsi` },
+    { input: ["bakso", "1"], output: `404 Menu tidak ada
+404 Menu tidak ada` },
+  ]}
+  solution={`from flask import Flask
+
+app = Flask(__name__)
+
+stok = {"bakwan": 5, "risol": 0, "tahu isi": 8}
+
+@app.get("/stok/<nama>")
+def cek_stok(nama):
+    if nama not in stok:
+        return "Menu tidak ada", 404
+    return f"Sisa {stok[nama]} porsi"
+
+@app.post("/beli/<nama>/<int:jumlah>")
+def beli(nama, jumlah):
+    if nama not in stok:
+        return "Menu tidak ada", 404
+    if jumlah > stok[nama]:
+        return "Stok tidak cukup", 400
+    stok[nama] -= jumlah
+    return f"Terjual {jumlah} {nama}", 201
+
+client = app.test_client()
+nama = input("Menu: ")
+jumlah = input("Jumlah: ")
+r = client.post(f"/beli/{nama}/{jumlah}")
+print(r.status_code, r.get_data(as_text=True))
+r = client.get(f"/stok/{nama}")
+print(r.status_code, r.get_data(as_text=True))`}
+  reflect="Membeli dan melihat stok memakai method yang berbeda (POST dan GET). Apa yang bisa terjadi kalau pembelian juga bisa dilakukan lewat GET, misalnya saat browser membuka ulang link-nya?"
+>
+
+Warung gorengan mencatat stok di dictionary `{"bakwan": 5, "risol": 0, "tahu isi": 8}`. Tulis
+dua route:
+
+- `GET /stok/<nama>` membalas `Sisa <stok> porsi`.
+- `POST /beli/<nama>/<jumlah>` (jumlah berupa angka) mengurangi stok, lalu membalas
+  `Terjual <jumlah> <nama>` dengan status `201`. Kalau jumlahnya lebih dari stok, jangan ubah
+  apa pun dan balas `Stok tidak cukup` dengan status `400`.
+- Di kedua route, menu yang tidak ada dibalas `Menu tidak ada` dengan status `404`.
+
+Baca nama menu dengan `input("Menu: ")` dan jumlah dengan `input("Jumlah: ")`. Kirim `POST`
+untuk membeli, lalu `GET` untuk melihat stok menu yang sama. Untuk setiap response, cetak
+status code dan isinya di satu baris: `print(r.status_code, r.get_data(as_text=True))`. Untuk
+input `bakwan` dan `3`, output-nya:
+
+```
+201 Terjual 3 bakwan
+200 Sisa 2 porsi
+```
+
+</Exercise>

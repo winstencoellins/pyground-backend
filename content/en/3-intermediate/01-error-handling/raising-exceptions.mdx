@@ -58,6 +58,27 @@ try:
 except ValueError as e:
     print("Failed:", e)`} />
 
+<CodeTrace caption="Watch how raise stops the function halfway, and how except then catches the error." code={`def discounted_price(price, percent):
+    if percent < 0 or percent > 100:
+        raise ValueError("Discount must be between 0 and 100 percent")
+    return price - price * percent // 100
+
+print(discounted_price(20000, 10))
+try:
+    print(discounted_price(20000, 150))
+except ValueError as e:
+    print("Failed:", e)`} steps={[
+  { line: 6, say: "Python calls the function with a 10 percent discount." },
+  { line: 2, say: "10 is between 0 and 100, so the condition is false and raise is skipped.", vars: { price: "20000", percent: "10" } },
+  { line: 4, say: "The data makes sense, so the function computes and returns the new price." },
+  { line: 6, say: "The result 18000 comes back to the caller and gets printed.", out: "18000", vars: { "percent": null, "price": null } },
+  { line: 8, say: "This time the discount is 150 percent, and the call sits inside try." },
+  { line: 2, say: "150 is more than 100, so the condition is true.", vars: { percent: "150" } },
+  { line: 3, say: "raise throws a ValueError: the function stops here and never reaches return.", error: "ValueError" },
+  { line: 9, say: "The error matches except ValueError, and its message is stored in e.", vars: { "percent": null, e: "ValueError('Discount must be between 0 and 100 percent')" } },
+  { line: 10, say: "The program doesn't crash; it prints the message from raise.", out: "Failed: Discount must be between 0 and 100 percent", vars: { "e": null } },
+]} />
+
 If an error from `raise` is not caught, the program stops and shows your message:
 
 <Playground expectError initialCode={`def set_score(score):
@@ -164,6 +185,117 @@ charge Rp2500 per km. Catch the error at the bottom.
 for distance in [4, 0, -2]:
     # TODO: wrap this in try/except ValueError and print the message
     print("Fare:", book_ojek(distance))`} />
+
+<Exercise
+  type="guided"
+  title="A cash withdrawal that says no"
+  steps={[
+    "Click Run and type `30000`. The result is right. Now try `150000`: the balance goes negative, with no error at all.",
+    "At the start of `withdraw()`, add `if amount <= 0:` that runs `raise ValueError(\"Amount must be more than 0\")`.",
+    "Also add `if amount > balance:` with `raise ValueError(\"Not enough balance\")`.",
+    "At the bottom, wrap the function call in `try:` and `except ValueError as e:` that prints `print(\"Failed:\", e)`. Print the remaining balance in `else:`.",
+    "Run it with `30000`, `150000` and `0`, then click Check answer.",
+  ]}
+  starter={`def withdraw(balance, amount):
+    return balance - amount
+
+balance = 100000
+amount = int(input("Amount to withdraw: "))
+balance = withdraw(balance, amount)
+print(f"Balance left: Rp{balance:,}")
+`}
+  tests={[
+    { input: ["30000"], output: "Balance left: Rp70,000" },
+    { input: ["150000"], output: "Failed: Not enough balance" },
+    { input: ["0"], output: "Failed: Amount must be more than 0" },
+    { input: ["100000"], output: "Balance left: Rp0" },
+  ]}
+  hints={[
+    "`raise` stops the function right there, so the `return` below it doesn't run.",
+    "`e` holds the message you wrote in `raise`, so `print(\"Failed:\", e)` prints `Failed: Not enough balance`.",
+  ]}
+  solution={`def withdraw(balance, amount):
+    if amount <= 0:
+        raise ValueError("Amount must be more than 0")
+    if amount > balance:
+        raise ValueError("Not enough balance")
+    return balance - amount
+
+balance = 100000
+amount = int(input("Amount to withdraw: "))
+try:
+    balance = withdraw(balance, amount)
+except ValueError as e:
+    print("Failed:", e)
+else:
+    print(f"Balance left: Rp{balance:,}")`}
+  reflect="The function only refuses; the caller decides how to tell the user. If the same function is used in an ATM app and a phone app, why is this split useful?"
+>
+
+The savings balance is Rp100,000. The program asks how much to withdraw, then prints
+`Balance left: Rp70,000`. But `withdraw()` accepts anything, including more than the balance.
+
+Make the function refuse bad data with `raise ValueError`, then catch the error:
+
+- an amount of 0 or less: print `Failed: Amount must be more than 0`;
+- an amount more than the balance: print `Failed: Not enough balance`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Yellow rice stock"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3", "4", "5", "done"], output: "Sold 3, 7 left\nSold 4, 3 left\nRefused: only 3 left\nStock left: 3" },
+    { input: ["0", "two", "10", "done"], output: "Invalid amount\nInvalid amount\nSold 10, 0 left\nStock left: 0" },
+    { input: ["done"], output: "Stock left: 10" },
+  ]}
+  hints={[
+    "Create the error type with `class OutOfStock(Exception):` and `pass` on the next line.",
+    "In `sell()`: `raise ValueError(...)` for an amount of 0 or less, `raise OutOfStock(f\"only {stock} left\")` if the amount is more than the stock.",
+    "`int(\"two\")` also gives a `ValueError`, so one `except ValueError:` handles both. Catch `OutOfStock` in a separate `except`.",
+  ]}
+  solution={`class OutOfStock(Exception):
+    pass
+
+def sell(stock, amount):
+    if amount <= 0:
+        raise ValueError("amount must be more than 0")
+    if amount > stock:
+        raise OutOfStock(f"only {stock} left")
+    return stock - amount
+
+stock = 10
+text = input("Order amount (or done): ")
+while text != "done":
+    try:
+        amount = int(text)
+        stock = sell(stock, amount)
+    except ValueError:
+        print("Invalid amount")
+    except OutOfStock as e:
+        print("Refused:", e)
+    else:
+        print(f"Sold {amount}, {stock} left")
+    text = input("Order amount (or done): ")
+
+print(f"Stock left: {stock}")`}
+  reflect="Imagine you also caught the out-of-stock case with `except ValueError`. What would be missing from the message for the customer, and why is a named error type clearer?"
+>
+
+The canteen has **10 portions** of yellow rice. The program keeps asking for order amounts until the
+user types `done`. For each order:
+
+- if it succeeds, print `Sold 3, 7 left`;
+- if the amount isn't a number, or is 0 or less, print `Invalid amount`;
+- if the amount is more than the stock, print `Refused: only 3 left` and the stock doesn't change.
+
+Finally, print `Stock left: 3`. Write a function `sell(stock, amount)` that returns the new stock, and
+raises your own error type, `OutOfStock`, when there isn't enough stock.
+
+</Exercise>
 
 ## Quiz
 

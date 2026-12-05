@@ -1,0 +1,335 @@
+---
+title: Your First DataFrame
+slug: first-dataframe
+stage: 7
+module: Getting to Know Data
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Learn the parts of a DataFrame, peek inside it, and summarize a single column.
+---
+
+# Your First DataFrame
+
+In the previous lesson, `pd.read_csv()` turned Bu Sari's notes into a **DataFrame**. Before
+answering any question, an analyst always gets to know the data first: how many rows, which
+columns, and what numbers are inside. That's what you'll practice now.
+
+Bu Sari's log now holds 10 sales. Run the program, then open the `sales.csv` tab to compare.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## The parts of a DataFrame
+
+- **Columns**: each column has a name, taken from the first line of the CSV (`date`, `item`, `portions`, `price`).
+- **Rows**: each row is one sale.
+- **Index**: the numbers on the far left (`0` to `9`). These are row labels made by pandas,
+  starting at 0 like list indexes. The index isn't part of the CSV file.
+
+## Peeking at the data
+
+Real data can have thousands of rows. Printing all of them doesn't help, so pandas gives you ways
+to peek:
+
+| Code | Result |
+| --- | --- |
+| `df.head(3)` | the first 3 rows (no number: 5 rows) |
+| `df.tail(2)` | the last 2 rows (no number: 5 rows) |
+| `df.shape` | the size of the table: `(number of rows, number of columns)` |
+| `df.columns` | the column names |
+| `df.dtypes` | the data type of each column |
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.head(3))
+print()
+print(df.tail(2))
+print()
+print(df.shape)
+print(df.columns)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="warning">
+  `df.head()` has parentheses because it's a **method** (it does something). `df.shape` and
+  `df.columns` have none because they're **attributes** (information already stored). Writing
+  `df.shape()` raises an error.
+</Callout>
+
+`df.shape` is a regular tuple, so you can unpack it into two variables:
+`rows, cols = df.shape`.
+
+## The type of each column
+
+pandas guesses the type of every column while reading the CSV:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.dtypes)`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+- `int64`: whole numbers (like `int`).
+- `float64`: decimal numbers (like `float`).
+- `str`: text. The `date` column is still text too; turning it into real dates comes in a later module.
+
+<Callout type="tip">
+  Always check `df.dtypes` after reading data. If a column full of numbers shows up as `str`,
+  there's usually one dirty value, like `"5 portions"`. Cleaning that up is the next module's topic.
+</Callout>
+
+## One column: a Series
+
+`df["portions"]` takes one column. The result isn't a DataFrame but a **Series**: a single run of
+values, together with its index. A Series has methods to summarize what's inside:
+
+| Method | Meaning |
+| --- | --- |
+| `.sum()` | all values added up |
+| `.mean()` | the average |
+| `.min()` / `.max()` | the smallest / largest value |
+| `.count()` | how many values are filled in |
+
+<CodeTrace caption="One column is taken as a Series, then summarized without a loop." code={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.shape)
+portions = df["portions"]
+print("Total portions:", portions.sum())
+print("Average:", portions.mean())
+print("Most:", portions.max())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "The CSV is read into a DataFrame: 10 data rows, 4 columns.", vars: { "len(df)": "10", "list(df.columns)": "['date', 'item', 'portions', 'price']" } },
+  { line: 4, say: "df.shape is a tuple (rows, columns).", out: "(10, 4)" },
+  { line: 5, say: "The portions column is taken as a Series and stored in the variable portions.", vars: { "list(portions)": "[3, 5, 2, 4, 6, 2, 3, 4, 5, 1]" } },
+  { line: 6, say: ".sum() adds up all ten values at once.", out: "Total portions: 35" },
+  { line: 7, say: ".mean() computes the average: 35 divided by 10. An average is always a decimal.", out: "Average: 3.5" },
+  { line: 8, say: ".max() finds the largest value.", out: "Most: 6" },
+]} />
+
+Averages often come out with lots of digits after the decimal point. Use the `round()` you
+already know: `round(df["price"].mean())` for a whole number, or `round(x, 1)` for one decimal place.
+
+## A peek: describe()
+
+`df.describe()` summarizes every number column at once: the count, the average, the smallest and
+largest values, and a few more. The results are always decimals, so it's better for peeking than
+for reports.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.describe())`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+The `count`, `mean`, `min` and `max` rows match the methods you just used. The rest (`std`,
+`25%`, `50%`, `75%`) will come in handy later, when you read how data is spread out.
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Meet Bu Sari's sales log"
+  steps={[
+    "Run the program first. The first line prints `Ellipsis` because `...` hasn't been replaced yet.",
+    "Unpack the table size with `rows, cols = df.shape` below `read_csv`, then replace `...` with `f\"{rows} rows, {cols} columns\"`.",
+    "Print the total portions with `df[\"portions\"].sum()`.",
+    "Print the average portions and the fewest portions with `.mean()` and `.min()`.",
+    "Click Check answer.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Size:", ...)
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Size: 10 rows, 4 columns\nTotal portions: 35\nAverage portions: 3.5\nFewest portions: 1" },
+  ]}
+  hints={[
+    "`df.shape` has no parentheses. It holds the tuple `(10, 4)`, so you can unpack it into two variables.",
+    "Every summary follows the same pattern: take the column with `df[\"portions\"]`, then call the method.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+rows, cols = df.shape
+print("Size:", f"{rows} rows, {cols} columns")
+print("Total portions:", df["portions"].sum())
+print("Average portions:", df["portions"].mean())
+print("Fewest portions:", df["portions"].min())`}
+  reflect="If Bu Sari adds 50 more sales to her CSV file tomorrow, which lines of your program need to change?"
+>
+
+Before analyzing anything, Bu Sari wants a quick overview of her log. Print the size of the table
+and a summary of the `portions` column:
+
+```
+Size: 10 rows, 4 columns
+Total portions: 35
+Average portions: 3.5
+Fewest portions: 1
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Class score summary"
+  starter={`import pandas as pd
+
+# Write your program here
+`}
+  files={{ "scores.csv": `name,class,math,science
+Andi,7A,78,82
+Bunga,7A,92,88
+Citra,7B,65,70
+Dimas,7B,88,79
+Eka,7A,73,91
+Fajar,7B,95,84
+Gita,7A,81,77` }}
+  solutionFiles={{ "scores.csv": `name,class,math,science
+Andi,7A,78,82
+Bunga,7A,92,88
+Citra,7B,65,70
+Dimas,7B,88,79
+Eka,7A,73,91
+Fajar,7B,95,84
+Gita,7A,81,77` }}
+  tests={[
+    { output: "Students: 7\nAverage math: 81.7\nHighest science: 91\nLowest science: 70" },
+  ]}
+  hints={[
+    "The number of students is the number of rows: `len(df)` or `df.shape[0]`.",
+    "The math average has many digits after the decimal point. Round it with `round(..., 1)`.",
+    "For science, use `.max()` and `.min()` on the `science` column.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("scores.csv")
+print("Students:", len(df))
+print("Average math:", round(df["math"].mean(), 1))
+print("Highest science:", df["science"].max())
+print("Lowest science:", df["science"].min())`}
+  reflect="Try printing the math average without `round()`. Why should a report for other people be rounded?"
+>
+
+A homeroom teacher has a `scores.csv` file with math and science scores. Read it, then print the
+number of students, the math average (one decimal place), and the highest and lowest science scores:
+
+```
+Students: 7
+Average math: 81.7
+Highest science: 91
+Lowest science: 70
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print(df.shape)`,
+      question: "sales.csv has 1 header line and 10 data rows with 4 columns. What gets printed?",
+      options: ["(11, 4)", "(10, 4)", "(4, 10)", "40"],
+      answer: 1,
+      explanation: "df.shape is (number of rows, number of columns). The header line becomes the column names, not a data row.",
+    },
+    {
+      question: "What do you get from df[\"price\"]?",
+      options: ["A Series: one column together with its index", "A plain list", "The row whose index is price"],
+      answer: 0,
+      explanation: "One column of a DataFrame is a Series. That's why it has methods like .sum() and .mean().",
+    },
+    {
+      question: "df.dtypes shows the portions column as str, even though it holds numbers. What does that mean?",
+      options: ["That's normal, pandas always reads numbers as text", "There's probably a value in that column that isn't a number", "The CSV file is broken and can't be read"],
+      answer: 1,
+      explanation: "pandas recognizes number columns automatically. If one stays str, there's usually a dirty value, like \"5 portions\".",
+    },
+  ]}
+/>
+
+## Summary
+
+- A DataFrame has **columns** (with names), **rows**, and an **index** (row labels, starting at 0).
+- Peek at data with `df.head()`, `df.tail()`, `df.shape`, `df.columns`, and `df.dtypes`.
+- Methods take parentheses (`df.head()`), attributes don't (`df.shape`).
+- Column types: `int64`, `float64`, and `str` for text.
+- One column (`df["portions"]`) is a **Series**, with `.sum()`, `.mean()`, `.min()`, `.max()`, `.count()`.
+- Round averages with `round()`. `df.describe()` summarizes every number column at once.

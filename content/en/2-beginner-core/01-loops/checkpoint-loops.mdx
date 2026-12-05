@@ -1,0 +1,147 @@
+---
+title: Skill Check
+slug: checkpoint-loops
+stage: 2
+module: Loops
+order: 6
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about loops."
+---
+
+# Skill Check: Loops
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Saving up to a goal"
+  tests={[
+    { input: ["100000", "40000", "40000", "30000"], output: "Week 1: Rp40,000\nWeek 2: Rp80,000\nWeek 3: Rp110,000\nGoal reached! Weeks: 3" },
+    { input: ["50000", "0", "50000"], output: "Invalid deposit\nWeek 1: Rp50,000\nGoal reached! Weeks: 1" },
+    { input: ["30000", "10000", "-5000", "20000"], output: "Week 1: Rp10,000\nInvalid deposit\nWeek 2: Rp30,000\nGoal reached! Weeks: 2" },
+  ]}
+  solution={`goal = int(input("Savings goal: "))
+savings = 0
+week = 0
+
+while savings < goal:
+    deposit = int(input("This week's deposit: "))
+    if deposit <= 0:
+        print("Invalid deposit")
+        continue
+    savings += deposit
+    week += 1
+    print(f"Week {week}: Rp{savings:,}")
+
+print(f"Goal reached! Weeks: {week}")`}
+  reflect={"An invalid deposit doesn't count as a week. Where did you put `week += 1` to make that true?"}
+>
+
+You're saving up for a pair of shoes. The program asks for the **savings goal**, then keeps asking
+for weekly deposits until the savings reach the goal (exactly the goal is enough).
+
+- After each deposit, print the savings so far: `Week 1: Rp40,000`.
+- A deposit of `0` or less is a typo: print `Invalid deposit`, and that week doesn't count.
+- Once the goal is reached, print `Goal reached! Weeks: 3`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Exam score statistics"
+  tests={[
+    { input: ["78", "95", "120", "65", "84", "done"], output: "Ignored: 120\nScores: 4\nAverage: 80.5\nHighest: 95\nLowest: 65" },
+    { input: ["70", "done"], output: "Scores: 1\nAverage: 70.0\nHighest: 70\nLowest: 70" },
+    { input: ["done"], output: "No scores yet" },
+    { input: ["-5", "100", "0", "done"], output: "Ignored: -5\nScores: 2\nAverage: 50.0\nHighest: 100\nLowest: 0" },
+  ]}
+  solution={`count = 0
+total = 0
+highest = 0
+lowest = 100
+
+while True:
+    entry = input("Score: ")
+    if entry == "done":
+        break
+    score = int(entry)
+    if score < 0 or score > 100:
+        print("Ignored:", score)
+        continue
+    count += 1
+    total += score
+    if score > highest:
+        highest = score
+    if score < lowest:
+        lowest = score
+
+if count == 0:
+    print("No scores yet")
+else:
+    print("Scores:", count)
+    print(f"Average: {total / count:.1f}")
+    print("Highest:", highest)
+    print("Lowest:", lowest)`}
+  reflect={"What starting value did you pick for the lowest score? Why would `0` give the wrong answer?"}
+>
+
+A teacher types exam scores one at a time, then `done`. Valid scores are 0 to 100. Anything else is
+a typo: print e.g. `Ignored: 120` and move on to the next score.
+
+At the end, print a summary of the valid scores, with the average to one decimal place:
+
+```
+Scores: 4
+Average: 80.5
+Highest: 95
+Lowest: 65
+```
+
+If there isn't a single valid score, print only `No scores yet`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Exam seat numbers"
+  tests={[
+    { input: ["2", "3", "5"], output: "Row 1: 1 2 3\nRow 2: 4 X 6" },
+    { input: ["3", "2", "0"], output: "Row 1: 1 2\nRow 2: 3 4\nRow 3: 5 6" },
+    { input: ["1", "4", "4"], output: "Row 1: 1 2 3 X" },
+  ]}
+  solution={`rows = int(input("Number of rows: "))
+seats = int(input("Seats per row: "))
+broken = int(input("Broken seat number: "))
+
+number = 0
+for r in range(1, rows + 1):
+    text = f"Row {r}:"
+    for s in range(seats):
+        number += 1
+        if number == broken:
+            text = text + " X"
+        else:
+            text = text + f" {number}"
+    print(text)`}
+  reflect={"Seat numbers don't restart at 1 on each row. Which variable keeps them going, and why is it outside both loops?"}
+>
+
+The exam committee numbers the seats in a classroom. The program asks for the number of rows, the
+number of seats per row, and the number of one broken seat (`0` if none is broken).
+
+Seats are numbered in order from 1, row by row. Print the layout, with the broken seat shown as
+`X` (its number is still used up):
+
+```
+Row 1: 1 2 3
+Row 2: 4 X 6
+```
+
+</Exercise>

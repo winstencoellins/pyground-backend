@@ -1,0 +1,381 @@
+---
+title: Formulir HTML
+slug: html-forms
+stage: 4
+module: Struktur Halaman
+order: 3
+isFree: true
+estimatedMinutes: 25
+description: Buat formulir dengan label, input, select, dan tombol kirim, dan pahami atribut name yang nanti dibaca Flask.
+---
+
+# Formulir HTML
+
+Sejauh ini halamanmu hanya bisa **dibaca**. Formulir membuat pengunjung bisa **mengirim** sesuatu:
+pesanan, pendaftaran, kritik dan saran. Pengunjung mengisi, menekan tombol, lalu browser
+mengirim isiannya ke **server**.
+
+Pelajaran ini penting untuk tahap berikutnya. Di tahap Flask, aplikasi Python-mu yang menjadi
+server itu, dan ia akan menerima isian dari formulir yang kamu tulis sekarang.
+
+<WebPlayground html={`<form>
+  <label for="nama">Nama</label>
+  <input type="text" id="nama" name="nama">
+  <button type="submit">Kirim</button>
+</form>`} />
+
+<Callout type="warning">
+  Pratinjau di sini **tidak punya server**, jadi formulirnya tidak benar-benar terkirim ke mana
+  pun. Kamu bisa mengetik dan memilih untuk melihat tampilannya. Mengirim sungguhan baru bisa
+  di tahap Flask.
+</Callout>
+
+## Bagian-bagian formulir
+
+| Tag | Gunanya |
+| --- | --- |
+| `<form>` | Membungkus semua isian. `action` = alamat tujuan, `method` = cara mengirim |
+| `<label>` | Tulisan keterangan sebuah isian |
+| `<input>` | Kotak isian satu baris. Jenisnya diatur dengan `type` |
+| `<textarea>` | Kotak isian beberapa baris, untuk teks panjang |
+| `<select>` + `<option>` | Daftar pilihan (*dropdown*) |
+| `<button type="submit">` | Tombol yang mengirim formulir |
+
+`<input>` berdiri sendiri, tanpa tag penutup, seperti `<meta>`. `<textarea>`, `<select>`, dan
+`<button>` punya tag penutup.
+
+## Menyusun formulir pesanan
+
+Perhatikan bagaimana formulir pesanan Warung Bu Sari disusun:
+
+<PageTrace
+  caption="Formulir pesanan disusun isian demi isian. Setiap isian punya name, yaitu nama yang diterima server."
+  steps={[
+    {
+      say: "<form> membungkus formulir. action=\"/pesan\": isian dikirim ke alamat /pesan. method=\"post\": dikirim di dalam permintaan, bukan di alamat.",
+      html: `<form action="/pesan" method="post">
+</form>`,
+    },
+    {
+      say: "Isian nama: <label for=\"nama\"> terhubung ke <input id=\"nama\">. name=\"nama\" adalah nama isian ini saat dikirim.",
+      html: `<form action="/pesan" method="post">
+  <label for="nama">Nama</label>
+  <input type="text" id="nama" name="nama" required>
+</form>`,
+    },
+    {
+      say: "<select> berisi beberapa <option>. Yang dikirim adalah value dari pilihan yang dipilih.",
+      html: `<form action="/pesan" method="post">
+  <label for="nama">Nama</label>
+  <input type="text" id="nama" name="nama" required>
+
+  <label for="menu">Menu</label>
+  <select id="menu" name="menu">
+    <option value="nasi-goreng">Nasi goreng</option>
+    <option value="mie-goreng">Mie goreng</option>
+  </select>
+</form>`,
+    },
+    {
+      say: "type=\"number\" hanya menerima angka. <textarea> untuk catatan yang panjang.",
+      html: `<form action="/pesan" method="post">
+  <label for="nama">Nama</label>
+  <input type="text" id="nama" name="nama" required>
+
+  <label for="menu">Menu</label>
+  <select id="menu" name="menu">
+    <option value="nasi-goreng">Nasi goreng</option>
+    <option value="mie-goreng">Mie goreng</option>
+  </select>
+
+  <label for="jumlah">Jumlah</label>
+  <input type="number" id="jumlah" name="jumlah">
+
+  <label for="catatan">Catatan</label>
+  <textarea id="catatan" name="catatan"></textarea>
+</form>`,
+    },
+    {
+      say: "Tombol submit mengirim semuanya. Server menerima pasangan name dan isian, misalnya nama=Budi, menu=nasi-goreng, jumlah=2.",
+      html: `<form action="/pesan" method="post">
+  <label for="nama">Nama</label>
+  <input type="text" id="nama" name="nama" required>
+
+  <label for="menu">Menu</label>
+  <select id="menu" name="menu">
+    <option value="nasi-goreng">Nasi goreng</option>
+    <option value="mie-goreng">Mie goreng</option>
+  </select>
+
+  <label for="jumlah">Jumlah</label>
+  <input type="number" id="jumlah" name="jumlah">
+
+  <label for="catatan">Catatan</label>
+  <textarea id="catatan" name="catatan"></textarea>
+
+  <button type="submit">Pesan</button>
+</form>`,
+    },
+  ]}
+/>
+
+## Atribut `name`: yang diterima server
+
+Ini bagian terpenting pelajaran ini. Saat formulir dikirim, server **tidak melihat halamanmu**.
+Ia tidak tahu ada label `Nama` atau kotak di sebelah kiri. Yang ia terima hanya pasangan
+**name** dan **isian**:
+
+| Di HTML | Pengunjung mengisi | Yang diterima server |
+| --- | --- | --- |
+| `<input name="nama">` | Budi | `nama` = `Budi` |
+| `<select name="menu">` | memilih Nasi goreng | `menu` = `nasi-goreng` (dari `value`) |
+| `<input name="jumlah">` | 2 | `jumlah` = `2` |
+
+Di tahap Flask, kamu akan mengambil isian itu dengan **nama yang sama**, misalnya
+`request.form["nama"]` untuk nama pemesan dan `request.form["menu"]` untuk menunya. Jadi
+`name` di HTML dan nama di kode Python harus **persis sama**, termasuk huruf besar-kecilnya.
+Kalau di HTML tertulis `name="nama"` tapi Python mencari `"Nama"`, isiannya tidak ketemu.
+
+<Callout type="warning">
+  Isian **tanpa** `name` tidak dikirim sama sekali. Kotaknya tetap muncul dan bisa diisi, jadi
+  kesalahan ini tidak kelihatan di halaman. Baru ketahuan saat server tidak menerima apa-apa.
+</Callout>
+
+`id` dan `name` sering diisi sama, tapi tugasnya berbeda:
+
+- `id` dipakai **di halaman**: menghubungkan `<label for="...">` dengan isiannya.
+- `name` dipakai **saat dikirim**: menjadi nama isian yang diterima server.
+
+## Label yang terhubung
+
+`<label for="nama">` terhubung ke isian yang punya `id="nama"`. Coba klik tulisan `Nama` atau
+`Email` di bawah: kursor langsung pindah ke kotaknya. Pembaca layar juga jadi tahu kotak itu
+untuk apa. Kotak `Kota` labelnya tidak terhubung, jadi mengklik tulisannya tidak berpengaruh.
+
+<WebPlayground html={`<form>
+  <p>
+    <label for="nama">Nama</label>
+    <input type="text" id="nama" name="nama">
+  </p>
+  <p>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+  </p>
+  <p>
+    <label>Kota</label>
+    <input type="text" name="kota">
+  </p>
+  <p>
+    <label for="sandi">Kata sandi</label>
+    <input type="password" id="sandi" name="sandi">
+  </p>
+  <button type="submit">Daftar</button>
+</form>`} />
+
+## Jenis-jenis `input`
+
+| `type` | Gunanya |
+| --- | --- |
+| `text` | Teks biasa satu baris |
+| `email` | Alamat email; browser memeriksa ada `@`-nya |
+| `number` | Hanya angka; di HP muncul papan angka |
+| `password` | Isinya disembunyikan dengan titik |
+
+Atribut `required` membuat isian **wajib**. Browser menolak mengirim formulir kalau isian itu
+masih kosong, dan menampilkan pesan peringatan. Tidak perlu tag penutup atau nilai, cukup tulis
+`required` di dalam tag pembuka.
+
+<Callout type="info">
+  `method="post"` dipakai untuk formulir yang mengirim data seperti pesanan atau pendaftaran.
+  Tanpa `method`, browser memakai `get` dan isiannya muncul di alamat halaman, termasuk kata
+  sandi. Di tahap Flask kamu akan melihat kedua cara ini dari sisi server.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Formulir pesanan warung"
+  steps={[
+    "Lengkapi `<form>` dengan `action=\"/pesan\"` dan `method=\"post\"`.",
+    "Di bawah label `Nama`, tambahkan `<input type=\"text\" id=\"nama\" name=\"nama\" required>`.",
+    "Di bawah label `Menu`, tambahkan `<select id=\"menu\" name=\"menu\">` berisi tiga `<option>`: `Nasi goreng`, `Mie goreng`, `Es teh`. Beri setiap `<option>` sebuah `value`.",
+    "Di bawah label `Jumlah`, tambahkan `<input type=\"number\" id=\"jumlah\" name=\"jumlah\">`.",
+    "Tambahkan `<button type=\"submit\">Pesan</button>` di akhir formulir.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan Makanan</title>
+  </head>
+  <body>
+    <h1>Pesan di Warung Bu Sari</h1>
+    <form>
+      <label for="nama">Nama</label>
+
+      <label for="menu">Menu</label>
+
+      <label for="jumlah">Jumlah</label>
+
+    </form>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<form>` dikirim ke `/pesan` dengan `method=\"post\"`", selector: "form", count: 1, attr: { action: "/pesan", method: "post" } },
+    { name: "Isian teks dengan `name=\"nama\"` dan `id=\"nama\"`", selector: "form input[name=\"nama\"]", count: 1, attr: { type: "text", id: "nama" } },
+    { name: "Isian nama wajib diisi (`required`)", selector: "input[name=\"nama\"][required]", count: 1 },
+    { name: "`<select name=\"menu\">` dengan tiga `<option>`", selector: "form select[name=\"menu\"] option", count: 3 },
+    { name: "Setiap `<option>` punya `value`", selector: "select[name=\"menu\"] option[value]", count: 3 },
+    { name: "Isian angka dengan `name=\"jumlah\"`", selector: "form input[name=\"jumlah\"]", count: 1, attr: { type: "number" } },
+    { name: "Tombol `Pesan` dengan `type=\"submit\"`", selector: "form button", count: 1, attr: { type: "submit" }, text: "Pesan" },
+  ]}
+  hints={[
+    "Atribut ditulis di dalam tag pembuka: `<form action=\"/pesan\" method=\"post\">`.",
+    "Satu pilihan: `<option value=\"nasi-goreng\">Nasi goreng</option>`. Ketiganya ada di antara `<select ...>` dan `</select>`.",
+    "Semua isian dan tombol harus berada sebelum `</form>`, kalau tidak, isiannya tidak ikut terkirim.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesan Makanan</title>
+  </head>
+  <body>
+    <h1>Pesan di Warung Bu Sari</h1>
+    <form action="/pesan" method="post">
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" name="nama" required>
+
+      <label for="menu">Menu</label>
+      <select id="menu" name="menu">
+        <option value="nasi-goreng">Nasi goreng</option>
+        <option value="mie-goreng">Mie goreng</option>
+        <option value="es-teh">Es teh</option>
+      </select>
+
+      <label for="jumlah">Jumlah</label>
+      <input type="number" id="jumlah" name="jumlah">
+
+      <button type="submit">Pesan</button>
+    </form>
+  </body>
+</html>`}
+  reflect="Pelanggan bernama Budi memesan 2 porsi mie goreng. Tiga pasangan name dan isian apa yang diterima server?"
+>
+
+Bu Sari ingin pelanggan bisa memesan lewat halaman web. Label-labelnya sudah ada, tinggal
+isiannya. Perhatikan setiap `name`: nanti di tahap Flask, kode Python-mu akan mencari isian
+dengan nama-nama ini.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pendaftaran arisan"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Arisan</title>
+  </head>
+  <body>
+    <h1>Daftar Arisan RT 05</h1>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "`<form>` dikirim ke `/daftar` dengan `method=\"post\"`", selector: "form", count: 1, attr: { action: "/daftar", method: "post" } },
+    { name: "Isian teks `name=\"nama\"`, wajib diisi", selector: "form input[name=\"nama\"][required]", count: 1, attr: { type: "text" } },
+    { name: "Isian email `name=\"email\"`, wajib diisi", selector: "form input[name=\"email\"][required]", count: 1, attr: { type: "email" } },
+    { name: "`<textarea name=\"catatan\">` (boleh kosong)", selector: "form textarea[name=\"catatan\"]", count: 1 },
+    { name: "Ada tiga `<label>`", selector: "form label", count: 3 },
+    { name: "Ada `<label for=\"email\">`", selector: "form label[for=\"email\"]", count: 1 },
+    { name: "Isian email punya `id=\"email\"`, sama dengan `for` labelnya", selector: "form input#email", count: 1, attr: { name: "email" } },
+    { name: "Tombol `Daftar` dengan `type=\"submit\"`", selector: "form button", count: 1, attr: { type: "submit" }, text: "Daftar" },
+  ]}
+  hints={[
+    "Mulai dari `<form action=\"/daftar\" method=\"post\">` lalu isi satu per satu: label, lalu isiannya.",
+    "Pola setiap isian: `<label for=\"email\">Email</label>` lalu `<input type=\"email\" id=\"email\" name=\"email\" required>`.",
+    "`<textarea>` punya tag penutup: `<textarea id=\"catatan\" name=\"catatan\"></textarea>`. Jangan beri `required`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Daftar Arisan</title>
+  </head>
+  <body>
+    <h1>Daftar Arisan RT 05</h1>
+    <form action="/daftar" method="post">
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" name="nama" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="catatan">Catatan</label>
+      <textarea id="catatan" name="catatan"></textarea>
+
+      <button type="submit">Daftar</button>
+    </form>
+  </body>
+</html>`}
+  reflect="Kalau kamu lupa menulis `name` di isian email, apa yang terlihat berbeda di halaman? Apa yang berbeda bagi server?"
+>
+
+Bu RT mengumpulkan pendaftar arisan lewat web. Buat formulir yang dikirim ke `/daftar` dengan
+`method="post"`, berisi:
+
+- isian teks `nama` (wajib),
+- isian email `email` (wajib),
+- `<textarea>` `catatan` (tidak wajib),
+- tombol kirim bertuliskan `Daftar`.
+
+Setiap isian punya `<label>` yang terhubung dengannya. Pakai `name` persis seperti di atas: nanti
+server mencari isian dengan nama itu.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Pengunjung mengisi kotak <input type=\"text\" id=\"pembeli\" name=\"nama\"> dengan Budi. Apa yang diterima server?",
+      options: ["pembeli = Budi", "nama = Budi", "text = Budi"],
+      answer: 1,
+      explanation: "Server menerima isian dengan nama dari atribut name. id hanya dipakai di halaman, misalnya oleh <label>.",
+    },
+    {
+      question: "Di tahap Flask kamu akan menulis request.form[\"menu\"]. Isian HTML mana yang terbaca?",
+      options: ["<select id=\"menu\">", "<select name=\"menu\">", "<label for=\"menu\">"],
+      answer: 1,
+      explanation: "request.form mencari isian berdasarkan name, dan namanya harus persis sama.",
+    },
+    {
+      question: "Sebuah <input> tidak punya atribut name. Apa yang terjadi saat formulir dikirim?",
+      options: ["Browser menampilkan error", "Isiannya tidak ikut terkirim", "Server memakai id sebagai gantinya"],
+      answer: 1,
+      explanation: "Isian tanpa name tidak dikirim. Kotaknya tetap tampil, jadi kesalahan ini mudah terlewat.",
+    },
+    {
+      question: "Apa gunanya <label for=\"email\">?",
+      options: ["Menghubungkan label ke isian dengan id=\"email\"", "Memberi nama isian yang dikirim ke server", "Memeriksa bahwa isinya alamat email"],
+      answer: 0,
+      explanation: "for menunjuk id sebuah isian. Mengklik label memindahkan kursor ke isian itu, dan pembaca layar tahu kotak itu untuk apa.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `<form action="..." method="post">` membungkus isian; `action` alamat tujuan, `method` cara
+  mengirim.
+- Isian: `<input>` (`text`, `email`, `number`, `password`), `<textarea>`, `<select>` dengan
+  `<option value="...">`. Tombol `<button type="submit">` mengirim formulir.
+- `<label for="x">` terhubung ke isian dengan `id="x"`. `required` membuat isian wajib.
+- **`name` adalah yang diterima server.** Di Flask nanti, `request.form["nama"]` membaca isian
+  dengan `name="nama"`. Isian tanpa `name` tidak terkirim.
+- Pratinjau di sini tidak punya server, jadi formulir belum benar-benar terkirim.

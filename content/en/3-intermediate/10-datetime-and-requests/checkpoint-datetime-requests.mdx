@@ -1,0 +1,158 @@
+---
+title: Skill Check
+slug: checkpoint-datetime-requests
+stage: 3
+module: "datetime and requests"
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: "Solve 3 problems without help to test what you know about datetime and requests."
+---
+
+# Skill Check: datetime and requests
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Library fines"
+  tests={[
+    { input: ["01/09/2026", "20/09/2026"], output: "Due: Selasa, 15 September 2026\n5 days late, fine Rp5,000" },
+    { input: ["01/09/2026", "15/09/2026"], output: "Due: Selasa, 15 September 2026\nNo fine" },
+    { input: ["25/12/2026", "10/01/2027"], output: "Due: Jumat, 8 Januari 2027\n2 days late, fine Rp2,000" },
+    { input: ["1-9-2026", "20/09/2026"], output: "Wrong date format" },
+  ]}
+  solution={`from datetime import datetime, timedelta
+
+DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+          "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+try:
+    borrowed = datetime.strptime(input("Borrowed on: "), "%d/%m/%Y")
+    returned = datetime.strptime(input("Returned on: "), "%d/%m/%Y")
+except ValueError:
+    print("Wrong date format")
+else:
+    due = borrowed + timedelta(days=14)
+    print(f"Due: {DAYS[due.weekday()]}, {due.day} {MONTHS[due.month - 1]} {due.year}")
+    late = (returned - due).days
+    if late > 0:
+        print(f"{late} days late, fine Rp{late * 1000:,}")
+    else:
+        print("No fine")`}
+  reflect={"In the last test, the return date is never asked for, because the borrow date was already wrong. Is that what a user expects? What if you wanted to ask again until the format is right?"}
+>
+
+The school library lends books for 14 days. After that, the fine is `Rp1,000` per day.
+
+The program asks for the date borrowed and the date returned, in the format `day/month/year` like `01/09/2026`. Print:
+
+```
+Due: Selasa, 15 September 2026
+5 days late, fine Rp5,000
+```
+
+Day and month names are in Indonesian. If the book comes back on time or early, the second line becomes `No fine`. If either date doesn't match the format, print only `Wrong date format`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Currency calculator"
+  files={{ "rates.json": `{"updated": "2026-09-05T08:30:00", "rates": {"USD": 16000, "SGD": 12000, "MYR": 3500}}` }}
+  solutionFiles={{ "rates.json": `{"updated": "2026-09-05T08:30:00", "rates": {"USD": 16000, "SGD": 12000, "MYR": 3500}}` }}
+  tests={[
+    { input: ["usd", "50"], output: "Rates as of 05/09/2026 08:30\n50 USD = Rp800,000" },
+    { input: [" MYR ", "120"], output: "Rates as of 05/09/2026 08:30\n120 MYR = Rp420,000" },
+    { input: ["JPY", "1000"], output: "Rates as of 05/09/2026 08:30\nCurrency JPY not available" },
+  ]}
+  solution={`import json
+from datetime import datetime
+
+with open("rates.json") as f:
+    data = json.loads(f.read())
+
+updated = datetime.strptime(data["updated"], "%Y-%m-%dT%H:%M:%S")
+print("Rates as of", updated.strftime("%d/%m/%Y %H:%M"))
+
+code = input("Currency: ").strip().upper()
+amount = int(input("Amount: "))
+
+rates = data["rates"]
+if code in rates:
+    print(f"{amount} {code} = Rp{amount * rates[code]:,}")
+else:
+    print(f"Currency {code} not available")`}
+  reflect={"In a real app, the contents of `rates.json` come from `requests.get(...).json()`. Why does it matter to show when the rates were updated?"}
+>
+
+Let's pretend the body of an exchange rate API's response was saved in `rates.json` (see its tab). The `updated` time is written as `2026-09-05T08:30:00`.
+
+The program reads that file, then asks for a currency code (in any mix of upper and lower case, maybe with spaces) and an amount. Print:
+
+```
+Rates as of 05/09/2026 08:30
+50 USD = Rp800,000
+```
+
+If the code isn't in the rates, the second line becomes `Currency JPY not available`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Bill reminders"
+  tests={[
+    { input: ["15/11/2026", "200", '[{"name": "Kos", "due": "2026-11-20"}, {"name": "Electricity", "due": "2026-11-15"}, {"name": "Internet", "due": "2026-11-13"}]'], output: "Internet: 2 days late\nElectricity: today\nKos: in 5 days" },
+    { input: ["15/11/2026", "500", "Internal Server Error"], output: "Failed: status 500" },
+    { input: ["15/11/2026", "200", "<html>Maintenance</html>"], output: "Response isn't valid JSON" },
+    { input: ["28/12/2026", "200", '[{"name": "School fees", "due": "2027-01-10"}]'], output: "School fees: in 13 days" },
+  ]}
+  solution={`import json
+from datetime import datetime
+
+today = datetime.strptime(input("Today: "), "%d/%m/%Y")
+status_code = int(input("Status code: "))
+body = input("Body: ")
+
+if status_code != 200:
+    print("Failed: status", status_code)
+else:
+    try:
+        bills = json.loads(body)
+    except json.JSONDecodeError:
+        print("Response isn't valid JSON")
+    else:
+        found = []
+        for b in bills:
+            due = datetime.strptime(b["due"], "%Y-%m-%d")
+            found.append((due, b["name"]))
+        for due, name in sorted(found):
+            left = (due - today).days
+            if left > 0:
+                print(f"{name}: in {left} days")
+            elif left == 0:
+                print(f"{name}: today")
+            else:
+                print(f"{name}: {-left} days late")`}
+  reflect={"The JSON dates are written `year-month-day`. Why do so many APIs use that format instead of the `day/month/year` we usually write?"}
+>
+
+A reminder app fetches a list of bills from an API. Let's pretend we receive its response: the program asks for today's date (`day/month/year`), the status code, then the body (one line of JSON), for example:
+
+```json
+[{"name": "Kos", "due": "2026-11-20"}, {"name": "Electricity", "due": "2026-11-15"}]
+```
+
+Sort the bills from the earliest due date, then print one line per bill: `Kos: in 5 days`, `Electricity: today`, or `Internet: 2 days late`.
+
+If the status code isn't `200`, print `Failed: status 500` (with the status number). If the body isn't valid JSON, print `Response isn't valid JSON`.
+
+</Exercise>

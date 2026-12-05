@@ -1,0 +1,338 @@
+---
+title: DataFrame Pertamamu
+slug: first-dataframe
+stage: 7
+module: Mengenal Data
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Kenali bagian-bagian DataFrame, intip isinya, dan hitung ringkasan satu kolom.
+---
+
+# DataFrame Pertamamu
+
+Di pelajaran sebelumnya, `pd.read_csv()` mengubah catatan Bu Sari menjadi **DataFrame**. Sebelum
+menjawab pertanyaan apa pun, analis selalu berkenalan dulu dengan datanya: berapa barisnya, apa saja
+kolomnya, dan angka apa yang ada di dalamnya. Itu yang akan kamu latih sekarang.
+
+Catatan Bu Sari sekarang berisi 10 transaksi. Jalankan programnya, lalu buka tab `penjualan.csv`
+untuk membandingkan.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+## Bagian-bagian DataFrame
+
+- **Kolom**: setiap kolom punya nama, diambil dari baris pertama CSV (`tanggal`, `menu`, `porsi`, `harga`).
+- **Baris**: setiap baris adalah satu transaksi.
+- **Index**: angka di paling kiri (`0` sampai `9`). Ini label baris yang dibuat pandas, dimulai dari 0
+  seperti index list. Index bukan bagian dari file CSV.
+
+## Mengintip data
+
+Data sungguhan bisa berisi ribuan baris. Mencetak semuanya tidak membantu, jadi pandas punya cara
+untuk mengintip:
+
+| Kode | Hasilnya |
+| --- | --- |
+| `df.head(3)` | 3 baris pertama (tanpa angka: 5 baris) |
+| `df.tail(2)` | 2 baris terakhir (tanpa angka: 5 baris) |
+| `df.shape` | ukuran tabel: `(jumlah baris, jumlah kolom)` |
+| `df.columns` | nama-nama kolom |
+| `df.dtypes` | tipe data setiap kolom |
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.head(3))
+print()
+print(df.tail(2))
+print()
+print(df.shape)
+print(df.columns)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+<Callout type="warning">
+  `df.head()` pakai kurung karena ia **method** (melakukan sesuatu). `df.shape` dan `df.columns`
+  tanpa kurung karena keduanya **atribut** (keterangan yang sudah tersimpan). Menulis `df.shape()`
+  akan error.
+</Callout>
+
+`df.shape` adalah tuple biasa, jadi kamu bisa membongkarnya ke dua variabel:
+`baris, kolom = df.shape`.
+
+## Tipe data setiap kolom
+
+pandas menebak tipe setiap kolom saat membaca CSV:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.dtypes)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+- `int64`: bilangan bulat (seperti `int`).
+- `float64`: bilangan desimal (seperti `float`).
+- `str`: teks. Kolom `tanggal` juga masih teks; cara mengubahnya menjadi tanggal sungguhan ada di modul nanti.
+
+<Callout type="tip">
+  Selalu cek `df.dtypes` setelah membaca data. Kalau kolom yang isinya angka malah bertipe `str`,
+  biasanya ada satu nilai yang kotor, misalnya `"5 porsi"`. Membersihkannya adalah topik modul berikutnya.
+</Callout>
+
+## Satu kolom: Series
+
+`df["porsi"]` mengambil satu kolom. Hasilnya bukan DataFrame, melainkan **Series**: satu deretan
+nilai, lengkap dengan index-nya. Series punya method untuk meringkas isinya:
+
+| Method | Artinya |
+| --- | --- |
+| `.sum()` | jumlah semua nilai |
+| `.mean()` | rata-rata |
+| `.min()` / `.max()` | nilai terkecil / terbesar |
+| `.count()` | banyaknya nilai yang terisi |
+
+<CodeTrace caption="Satu kolom diambil sebagai Series, lalu diringkas tanpa loop." code={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.shape)
+porsi = df["porsi"]
+print("Total porsi:", porsi.sum())
+print("Rata-rata:", porsi.mean())
+print("Terbanyak:", porsi.max())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} steps={[
+  { line: 3, say: "CSV dibaca menjadi DataFrame: 10 baris data, 4 kolom.", vars: { "len(df)": "10", "list(df.columns)": "['tanggal', 'menu', 'porsi', 'harga']" } },
+  { line: 4, say: "df.shape adalah tuple (baris, kolom).", out: "(10, 4)" },
+  { line: 5, say: "Kolom porsi diambil sebagai Series dan disimpan di variabel porsi.", vars: { "list(porsi)": "[3, 5, 2, 4, 6, 2, 3, 4, 5, 1]" } },
+  { line: 6, say: ".sum() menjumlahkan kesepuluh nilai sekaligus.", out: "Total porsi: 35" },
+  { line: 7, say: ".mean() menghitung rata-rata: 35 dibagi 10. Hasil rata-rata selalu desimal.", out: "Rata-rata: 3.5" },
+  { line: 8, say: ".max() mencari nilai terbesar.", out: "Terbanyak: 6" },
+]} />
+
+Rata-rata sering menghasilkan angka dengan banyak digit di belakang koma. Pakai `round()` yang
+sudah kamu kenal: `round(df["harga"].mean())` untuk bilangan bulat, atau `round(x, 1)` untuk satu
+angka di belakang koma.
+
+## Sekilas: describe()
+
+`df.describe()` meringkas semua kolom angka sekaligus: banyaknya data, rata-rata, nilai terkecil,
+terbesar, dan beberapa lainnya. Hasilnya selalu desimal, jadi ia lebih cocok untuk mengintip
+daripada untuk laporan.
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.describe())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+Baris `count`, `mean`, `min`, dan `max` sama dengan method yang barusan kamu pakai. Sisanya
+(`std`, `25%`, `50%`, `75%`) akan berguna nanti saat kamu membaca sebaran data.
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Kenalan dengan catatan Bu Sari"
+  steps={[
+    "Jalankan programnya dulu. Baris pertama mencetak `Ellipsis` karena `...` belum diganti.",
+    "Bongkar ukuran tabel dengan `baris, kolom = df.shape` di bawah `read_csv`, lalu ganti `...` dengan `f\"{baris} baris, {kolom} kolom\"`.",
+    "Cetak total porsi dengan `df[\"porsi\"].sum()`.",
+    "Cetak rata-rata porsi dan porsi paling sedikit dengan `.mean()` dan `.min()`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Ukuran:", ...)
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Ukuran: 10 baris, 4 kolom\nTotal porsi: 35\nRata-rata porsi: 3.5\nPorsi paling sedikit: 1" },
+  ]}
+  hints={[
+    "`df.shape` tanpa kurung. Isinya tuple `(10, 4)`, jadi bisa dibongkar ke dua variabel.",
+    "Semua ringkasan memakai pola yang sama: ambil kolomnya dengan `df[\"porsi\"]`, lalu panggil method-nya.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+baris, kolom = df.shape
+print("Ukuran:", f"{baris} baris, {kolom} kolom")
+print("Total porsi:", df["porsi"].sum())
+print("Rata-rata porsi:", df["porsi"].mean())
+print("Porsi paling sedikit:", df["porsi"].min())`}
+  reflect="Kalau besok Bu Sari menambah 50 transaksi ke file CSV-nya, baris mana dari programmu yang perlu diubah?"
+>
+
+Sebelum menganalisis, Bu Sari ingin gambaran singkat catatannya. Cetak ukuran tabel dan ringkasan
+kolom `porsi`:
+
+```
+Ukuran: 10 baris, 4 kolom
+Total porsi: 35
+Rata-rata porsi: 3.5
+Porsi paling sedikit: 1
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Rekap nilai kelas"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "nilai.csv": `nama,kelas,matematika,ipa
+Andi,7A,78,82
+Bunga,7A,92,88
+Citra,7B,65,70
+Dimas,7B,88,79
+Eka,7A,73,91
+Fajar,7B,95,84
+Gita,7A,81,77` }}
+  solutionFiles={{ "nilai.csv": `nama,kelas,matematika,ipa
+Andi,7A,78,82
+Bunga,7A,92,88
+Citra,7B,65,70
+Dimas,7B,88,79
+Eka,7A,73,91
+Fajar,7B,95,84
+Gita,7A,81,77` }}
+  tests={[
+    { output: "Jumlah siswa: 7\nRata-rata matematika: 81.7\nIPA tertinggi: 91\nIPA terendah: 70" },
+  ]}
+  hints={[
+    "Jumlah siswa sama dengan jumlah baris: `len(df)` atau `df.shape[0]`.",
+    "Rata-rata matematika punya banyak angka di belakang koma. Bulatkan dengan `round(..., 1)`.",
+    "Untuk IPA, pakai `.max()` dan `.min()` pada kolom `ipa`.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("nilai.csv")
+print("Jumlah siswa:", len(df))
+print("Rata-rata matematika:", round(df["matematika"].mean(), 1))
+print("IPA tertinggi:", df["ipa"].max())
+print("IPA terendah:", df["ipa"].min())`}
+  reflect="Coba cetak rata-rata matematika tanpa `round()`. Kenapa laporan untuk orang lain sebaiknya dibulatkan?"
+>
+
+Wali kelas punya file `nilai.csv` berisi nilai matematika dan IPA. Baca file itu, lalu cetak
+jumlah siswa, rata-rata matematika (satu angka di belakang koma), serta nilai IPA tertinggi dan
+terendah:
+
+```
+Jumlah siswa: 7
+Rata-rata matematika: 81.7
+IPA tertinggi: 91
+IPA terendah: 70
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(df.shape)`,
+      question: "penjualan.csv berisi 1 baris judul dan 10 baris data dengan 4 kolom. Apa yang dicetak?",
+      options: ["(11, 4)", "(10, 4)", "(4, 10)", "40"],
+      answer: 1,
+      explanation: "df.shape adalah (jumlah baris, jumlah kolom). Baris judul menjadi nama kolom, bukan baris data.",
+    },
+    {
+      question: "Apa yang kamu dapat dari df[\"harga\"]?",
+      options: ["Sebuah Series: satu kolom beserta index-nya", "Sebuah list biasa", "Baris dengan index harga"],
+      answer: 0,
+      explanation: "Satu kolom DataFrame adalah Series. Karena itu ia punya method seperti .sum() dan .mean().",
+    },
+    {
+      question: "df.dtypes menampilkan kolom porsi bertipe str, padahal isinya angka. Apa artinya?",
+      options: ["Normal, pandas selalu membaca angka sebagai teks", "Kemungkinan ada nilai yang bukan angka di kolom itu", "File CSV-nya rusak dan tidak bisa dibaca"],
+      answer: 1,
+      explanation: "pandas mengenali kolom angka secara otomatis. Kalau tetap str, biasanya ada satu nilai kotor, misalnya \"5 porsi\".",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- DataFrame terdiri dari **kolom** (bernama), **baris**, dan **index** (label baris, mulai dari 0).
+- Intip data dengan `df.head()`, `df.tail()`, `df.shape`, `df.columns`, dan `df.dtypes`.
+- Method pakai kurung (`df.head()`), atribut tidak (`df.shape`).
+- Tipe kolom: `int64`, `float64`, dan `str` untuk teks.
+- Satu kolom (`df["porsi"]`) adalah **Series**, dengan `.sum()`, `.mean()`, `.min()`, `.max()`, `.count()`.
+- Bulatkan hasil rata-rata dengan `round()`. `df.describe()` meringkas semua kolom angka sekaligus.

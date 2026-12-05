@@ -59,6 +59,25 @@ rek.tarik(25000)
 rek.setor(10000)
 print("Saldo Citra:", rek.saldo)`} />
 
+<CodeTrace caption="Perhatikan self.saldo di dalam method dan rek.saldo di luar: keduanya atribut yang sama." code={`class RekeningBank:
+    def __init__(self, saldo=0):
+        self.saldo = saldo
+
+    def setor(self, jumlah):
+        self.saldo += jumlah
+
+rek = RekeningBank()
+rek.setor(100000)
+print("Saldo:", rek.saldo)`} steps={[
+  { line: 8, say: "RekeningBank() membuat object baru dan menjalankan __init__; saldo tidak dikirim, jadi dipakai default 0." },
+  { line: 3, say: "Saldo awal disimpan di object yang sedang dibuat.", vars: { "self.saldo": "0" } },
+  { line: 8, say: "Object yang sudah jadi disimpan di rek.", vars: { "self.saldo": null, "rek.saldo": "0" } },
+  { line: 9, say: "rek.setor(100000) sama dengan RekeningBank.setor(rek, 100000), jadi self berisi rek." },
+  { line: 6, say: "Method mengubah atribut milik object, bukan variabel sementara, jadi perubahannya bertahan.", vars: { "rek.saldo": "100000", jumlah: "100000", "self.saldo": "100000" } },
+  { line: 9, say: "Method selesai, tapi saldo baru tetap tersimpan di rek.", vars: { "self.saldo": null, "jumlah": null, "rek.saldo": "100000" } },
+  { line: 10, say: "print membaca saldo terbaru dari object.", out: "Saldo: 100000" },
+]} />
+
 ## Mengembalikan nilai
 
 Seperti fungsi biasa, method bisa memakai `return`. Ini berguna kalau kamu butuh hasil
@@ -187,6 +206,127 @@ kartu = KartuEMoney("Dodi")
 kartu.isi_ulang(20000)
 kartu.bayar(5000)
 print("Sisa saldo:", kartu.saldo)`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki celengan"
+  steps={[
+    "Klik Jalankan dan ketik `50000` lalu `20000`. Saldonya Rp30000, padahal celengan sudah berisi Rp10000 sejak awal. `setor()` mengganti saldo, bukan menambahnya. Tulis `self.saldo += jumlah`.",
+    "Jalankan lagi dengan `5000` lalu `25000`. Saldonya jadi minus! Di `ambil()`, lempar `ValueError(\"Saldo tidak cukup\")` kalau jumlahnya lebih besar dari saldo.",
+    "Coba juga `10000` lalu `20000`: mengambil seluruh saldo harus boleh. Lalu klik Cek jawaban.",
+  ]}
+  starter={`class Celengan:
+    def __init__(self, pemilik, saldo):
+        self.pemilik = pemilik
+        self.saldo = saldo
+
+    def setor(self, jumlah):
+        self.saldo = jumlah
+
+    def ambil(self, jumlah):
+        self.saldo -= jumlah
+
+celengan = Celengan("Ani", 10000)
+celengan.setor(int(input("Setor: ")))
+try:
+    celengan.ambil(int(input("Ambil: ")))
+except ValueError as e:
+    print("Gagal:", e)
+
+print(f"Saldo {celengan.pemilik}: Rp{celengan.saldo}")
+`}
+  tests={[
+    { input: ["50000", "20000"], output: "Saldo Ani: Rp40000" },
+    { input: ["5000", "25000"], output: "Gagal: Saldo tidak cukup\nSaldo Ani: Rp15000" },
+    { input: ["10000", "20000"], output: "Saldo Ani: Rp0" },
+  ]}
+  hints={[
+    "`self.saldo = jumlah` membuang saldo lama. Untuk menambah, pakai `+=`.",
+    "Di awal `ambil()`: `if jumlah > self.saldo:` lalu `raise ValueError(\"Saldo tidak cukup\")`.",
+  ]}
+  solution={`class Celengan:
+    def __init__(self, pemilik, saldo):
+        self.pemilik = pemilik
+        self.saldo = saldo
+
+    def setor(self, jumlah):
+        self.saldo += jumlah
+
+    def ambil(self, jumlah):
+        if jumlah > self.saldo:
+            raise ValueError("Saldo tidak cukup")
+        self.saldo -= jumlah
+
+celengan = Celengan("Ani", 10000)
+celengan.setor(int(input("Setor: ")))
+try:
+    celengan.ambil(int(input("Ambil: ")))
+except ValueError as e:
+    print("Gagal:", e)
+
+print(f"Saldo {celengan.pemilik}: Rp{celengan.saldo}")`}
+  reflect={"Kenapa pengecekan saldo diletakkan di dalam `ambil()`, bukan di bagian program yang memanggilnya?"}
+>
+
+Ani menabung uang sakunya di celengan digital yang sudah berisi Rp10000. Program di bawah menyetor
+sejumlah uang, lalu mencoba mengambil sebagian. Tapi saldonya salah, dan bisa jadi minus. Temukan dan
+perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Belanja dengan uang saku"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["50000", "15000 20000 30000"], output: "Beli Rp15000, sisa Rp35000\nBeli Rp20000, sisa Rp15000\nGagal beli Rp30000: uang tidak cukup\nSisa uang saku: Rp15000" },
+    { input: ["20000", "25000 5000 15000"], output: "Gagal beli Rp25000: uang tidak cukup\nBeli Rp5000, sisa Rp15000\nBeli Rp15000, sisa Rp0\nSisa uang saku: Rp0" },
+    { input: ["0", "1000"], output: "Gagal beli Rp1000: uang tidak cukup\nSisa uang saku: Rp0" },
+  ]}
+  hints={[
+    "Buat class `UangSaku` dengan atribut `saldo` dan method `belanja(self, harga)`.",
+    "`belanja()` melempar `ValueError` kalau harganya lebih besar dari saldo. Kalau cukup, kurangi saldo lalu `return self.saldo`.",
+    "Panggil `belanja()` di dalam `try` untuk setiap harga, supaya satu belanja yang gagal tidak menghentikan yang lain.",
+  ]}
+  solution={`class UangSaku:
+    def __init__(self, saldo):
+        self.saldo = saldo
+
+    def belanja(self, harga):
+        if harga > self.saldo:
+            raise ValueError("uang tidak cukup")
+        self.saldo -= harga
+        return self.saldo
+
+dompet = UangSaku(int(input("Uang saku: ")))
+
+for teks in input("Harga barang: ").split():
+    harga = int(teks)
+    try:
+        sisa = dompet.belanja(harga)
+        print(f"Beli Rp{harga}, sisa Rp{sisa}")
+    except ValueError as e:
+        print(f"Gagal beli Rp{harga}: {e}")
+
+print(f"Sisa uang saku: Rp{dompet.saldo}")`}
+  reflect={"`belanja()` mengembalikan sisa saldo, padahal kamu juga bisa membaca `dompet.saldo`. Kapan nilai `return` dari method lebih praktis?"}
+>
+
+Buat class `UangSaku` dengan method `belanja(harga)` yang mengurangi saldo dan mengembalikan
+sisanya. Kalau uangnya tidak cukup, method itu harus melempar `ValueError` dan saldo tidak berubah.
+
+Program meminta uang saku awal, lalu harga-harga barang dalam satu baris (dipisah spasi). Coba
+beli setiap barang berurutan, lalu cetak:
+
+```
+Beli Rp15000, sisa Rp35000
+Beli Rp20000, sisa Rp15000
+Gagal beli Rp30000: uang tidak cukup
+Sisa uang saku: Rp15000
+```
+
+</Exercise>
 
 ## Kuis
 

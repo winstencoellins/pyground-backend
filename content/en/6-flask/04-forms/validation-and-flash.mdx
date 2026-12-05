@@ -1,0 +1,457 @@
+---
+title: Validation, Redirects and Flash Messages
+slug: validation-and-flash
+stage: 6
+module: Forms
+order: 2
+isFree: false
+estimatedMinutes: 20
+description: Check form data in the view, use the Post/Redirect/Get pattern, and tell users what happened with flash messages.
+---
+
+# Validation, Redirects and Flash Messages
+
+The form from the previous lesson accepts anything: an empty name, an order quantity of
+`"two"`, even a request with no fields at all. A real app has to **check** data before using
+it. Once the data is right, there are two more things to think about: where to send the user
+next, and how to tell them their data was saved.
+
+## Validation inside the view
+
+Validation means checking every field against a rule. If something is wrong, collect the
+error messages and reply with status **400**, which says the problem is in the data that was
+sent.
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+def validate_order(form):
+    errors = []
+    name = form.get("name", "").strip()
+    qty = form.get("qty", "")
+    if not name:
+        errors.append("Name is required")
+    if not qty.isdigit() or int(qty) < 1:
+        errors.append("Quantity must be a number of 1 or more")
+    return errors
+
+@app.post("/order")
+def order():
+    errors = validate_order(request.form)
+    if errors:
+        return "; ".join(errors), 400
+    return "Order received"
+
+client = app.test_client()
+attempts = [
+    {"name": "Dodi", "qty": "2"},
+    {"name": "   ", "qty": "2"},
+    {"name": "Sari", "qty": "zero"},
+    {},
+]
+for data in attempts:
+    r = client.post("/order", data=data)
+    print(r.status_code, r.get_data(as_text=True))`} />
+
+A few good habits here:
+
+- `.strip()` removes spaces at the start and end, so a name of `"   "` counts as empty.
+- `.get(..., "")` lets you check fields that weren't sent, without an automatic 400.
+- The validation function is separate from the view, so it is easy to test and reuse.
+
+## Show the form again, with the errors
+
+In a browser, replying with just `"Name is required"` isn't very friendly. It's better to show
+the same form again, with the list of errors and **what the user already typed**, so they
+don't have to type everything again.
+
+<Playground initialCode={`from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    name = request.form.get("name", "").strip()
+    grade = request.form.get("grade", "")
+    errors = []
+    if request.method == "POST":
+        if not name:
+            errors.append("Name is required")
+        if grade not in ["10", "11", "12"]:
+            errors.append("Grade must be 10, 11 or 12")
+        if not errors:
+            return f"{name} signed up"
+    status = 400 if errors else 200
+    return render_template("signup.html", errors=errors, name=name, grade=grade), status
+
+client = app.test_client()
+r = client.post("/signup", data={"name": "Rina", "grade": "13"})
+print(r.status_code)
+print(r.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}SMA 3 Clubs{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/signup.html": `{% extends "base.html" %}
+
+{% block title %}Club Sign-up{% endblock %}
+
+{% block content %}
+  <h1>Robotics Club Sign-up</h1>
+  {% for e in errors %}
+    <p class="error">{{ e }}</p>
+  {% endfor %}
+  <form method="post">
+    <label>Name <input name="name" value="{{ name }}"></label>
+    <label>Grade <input name="grade" value="{{ grade }}"></label>
+    <button>Sign up</button>
+  </form>
+{% endblock %}` }} />
+
+Look at the `<main>` part of the output: the error appears above the form, and `value="Rina"`
+keeps the name the user already typed in its field, so they only have to fix the grade.
+
+## The refresh button problem
+
+Imagine a view that saves an order and replies `"Order received"` straight away. The user
+presses refresh, and the browser asks "Resubmit the form?". If they say yes, the same POST is
+sent again, and the order is saved **twice**.
+
+The fix is the **Post/Redirect/Get (PRG)** pattern:
+
+1. The browser sends a **POST** with the form.
+2. If the data is valid, the server saves it and replies with a **redirect** (302) to another
+   page.
+3. The browser automatically opens that page with **GET**.
+
+Now the last thing the browser opened is a GET, so refresh only reloads the list instead of
+resending the order. If the data is *not* valid, don't redirect: show the form with its errors
+as before.
+
+Follow both paths:
+
+<CodeTrace caption="Invalid data gets a 400; valid data gets a redirect." code={`from flask import Flask, request, redirect
+app = Flask(__name__)
+@app.post("/tasks")
+def add_task():
+    title = request.form.get("title", "").strip()
+    if not title:
+        return "Title is required", 400
+    return redirect("/")
+client = app.test_client()
+r = client.post("/tasks", data={"title": "   "})
+print(r.status_code, r.get_data(as_text=True))
+r = client.post("/tasks", data={"title": "Statistics quiz"})
+print(r.status_code, r.headers["Location"])`} steps={[
+  { line: 9, say: "The test client is ready to send requests." },
+  { line: 10, say: "Send a form whose title is only spaces." },
+  { line: 5, say: ".strip() removes all the spaces, so the title becomes an empty string.", vars: { "title": "''" } },
+  { line: 6, say: "An empty string is falsy, so not title is True." },
+  { line: 7, say: "Invalid data: reply with an error message and status 400, no redirect." },
+  { line: 11, say: "Back in the main program, the response is a 400.", vars: { "title": null }, out: "400 Title is required" },
+  { line: 12, say: "Send again, this time with a proper title." },
+  { line: 5, say: "The title isn't empty after stripping.", vars: { "title": "'Statistics quiz'" } },
+  { line: 8, say: "Valid data: reply with a redirect to the home page. This is where the data is usually saved first." },
+  { line: 13, say: "Status 302, and the Location header tells the browser where to go.", vars: { "title": null }, out: "302 /" },
+]} />
+
+Remember `follow_redirects=True` from the Routes module: the test client goes on to open the
+redirect's target, like a browser. What's new here is `r.request.path`, the path of the last page
+the test client opened.
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for
+
+app = Flask(__name__)
+tasks = []
+
+@app.get("/tasks")
+def list_tasks():
+    return "Tasks: " + ", ".join(tasks)
+
+@app.post("/tasks")
+def add_task():
+    title = request.form.get("title", "").strip()
+    if not title:
+        return "Title is required", 400
+    tasks.append(title)
+    return redirect(url_for("list_tasks"))
+
+client = app.test_client()
+r = client.post("/tasks", data={"title": "Statistics quiz"})
+print(r.status_code, r.headers["Location"])
+
+r = client.post("/tasks", data={"title": "History essay"}, follow_redirects=True)
+print(r.status_code, r.request.path)
+print(r.get_data(as_text=True))`} />
+
+<Callout type="info">
+  `tasks` here is just an ordinary list, so it is emptied every time the app restarts. In the
+  next module you store it in a database.
+</Callout>
+
+## Flash messages: shown once
+
+After a redirect, the page you land on doesn't know what just happened. How do you show
+"Task saved"? Flask has **flash messages**: messages that are stored briefly and shown **once**
+on the next request.
+
+- `flash("message")` in the view that handles the POST.
+- `get_flashed_messages()` in the template (or the view) of the page you land on. It is
+  available in every template automatically, so you don't pass it to `render_template`.
+  Once read, the messages are removed.
+
+Flash messages are stored in the **session**: the place where Flask keeps small pieces of data
+for one visitor between two requests. The data is kept in a browser cookie and **signed** with
+the `SECRET_KEY`, so the visitor can't quietly change it. That's why the app must have a
+`SECRET_KEY` (the session comes back in the Flask-Login module). The test client keeps cookies
+between requests, just like a browser.
+
+<Playground initialCode={`from flask import Flask, request, redirect, url_for, flash, render_template
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-me-to-a-secret"
+tasks = []
+
+@app.get("/tasks")
+def list_tasks():
+    return render_template("tasks.html", tasks=tasks)
+
+@app.post("/tasks")
+def add_task():
+    title = request.form.get("title", "").strip()
+    if not title:
+        return "Title is required", 400
+    tasks.append(title)
+    flash(f"Task {title} saved")
+    return redirect(url_for("list_tasks"))
+
+client = app.test_client()
+r = client.post("/tasks", data={"title": "Statistics quiz"}, follow_redirects=True)
+print(r.get_data(as_text=True))
+r = client.get("/tasks")
+print("Flash message still there?", 'class="flash"' in r.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Task List{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% for message in get_flashed_messages() %}
+    <p class="flash">{{ message }}</p>
+  {% endfor %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/tasks.html": `{% extends "base.html" %}
+
+{% block content %}
+  <h1>Task List</h1>
+  <p>Number of tasks: {{ tasks|length }}</p>
+{% endblock %}` }} />
+
+The flash messages are shown in `base.html`, above `<main>`. That way, whichever page a redirect
+lands on can show them. The first page printed contains
+`<p class="flash">Task Statistics quiz saved</p>`. The second visit doesn't show the message
+again, because the flash has been "used up".
+
+## Message categories
+
+Success messages and warnings usually get different colours. `flash()` takes a second
+argument, the category. Read both with `get_flashed_messages(with_categories=True)`, which
+returns `(category, message)` pairs.
+
+<Playground initialCode={`from flask import Flask, redirect, url_for, flash, render_template
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-me-to-a-secret"
+
+@app.get("/")
+def home():
+    return render_template("home.html")
+
+@app.post("/pay")
+def pay():
+    flash("Payment successful", "success")
+    flash("Only 2 iced teas left", "warning")
+    return redirect(url_for("home"))
+
+client = app.test_client()
+r = client.post("/pay", follow_redirects=True)
+print(r.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Bu Ani's Stall{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% for category, message in get_flashed_messages(with_categories=True) %}
+    <p class="{{ category }}">{{ message }}</p>
+  {% endfor %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/home.html": `{% extends "base.html" %}
+
+{% block content %}
+  <h1>Bu Ani's Stall</h1>
+{% endblock %}`, "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 2rem;
+}
+
+.success {
+  color: green;
+}
+
+.warning {
+  color: darkorange;
+}` }} />
+
+The category is used as a `class`, so `static/style.css` can give `.success` and `.warning`
+different colours.
+
+<Callout type="warning">
+  POST forms have a security hole called **CSRF** (Cross-Site Request Forgery): another site
+  can quietly make your user's browser submit a form to your app. In a real project, use the
+  **Flask-WTF** extension. It adds a secret token to every form (`form.hidden_tag()` or
+  `csrf_token()`) and rejects any POST that doesn't carry it. Flask-WTF also has a tidy way to
+  write validation rules. In this playground we write validation ourselves so you understand
+  what happens underneath.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="challenge"
+  title="Club sign-up"
+  tests={[
+    { input: ["Sari", "11"], output: `200
+Welcome, Sari!` },
+    { input: ["   ", "10"], output: `400
+Name is required` },
+    { input: ["Bima", "13"], output: `400
+Invalid grade` },
+    { input: ["  Rudi ", "12"], output: `200
+Welcome, Rudi!` },
+  ]}
+  hints={[
+    "The skeleton: imports, `app`, the `SECRET_KEY`, two views (`home` and `signup`), then the test client. `flash` needs `app.config[\"SECRET_KEY\"]`.",
+    "The home page is just `return \" | \".join(get_flashed_messages())`. Import `get_flashed_messages` from `flask`.",
+    "Remove the spaces around the name with `.strip()`. If the data is wrong, don't redirect: just `return \"Name is required\", 400`. Check the grade with `grade not in [\"10\", \"11\", \"12\"]`.",
+    "If everything is fine: `flash(f\"Welcome, {name}!\")` then `return redirect(url_for(\"home\"))`. At the bottom, send with `client.post(\"/signup\", data={...}, follow_redirects=True)`.",
+  ]}
+  solution={`from flask import Flask, request, redirect, url_for, flash, get_flashed_messages
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "club-secret"
+
+@app.get("/")
+def home():
+    return " | ".join(get_flashed_messages())
+
+@app.post("/signup")
+def signup():
+    name = request.form.get("name", "").strip()
+    grade = request.form.get("grade", "")
+    if not name:
+        return "Name is required", 400
+    if grade not in ["10", "11", "12"]:
+        return "Invalid grade", 400
+    flash(f"Welcome, {name}!")
+    return redirect(url_for("home"))
+
+client = app.test_client()
+name = input("Name: ")
+grade = input("Grade: ")
+r = client.post("/signup", data={"name": name, "grade": grade}, follow_redirects=True)
+print(r.status_code)
+print(r.get_data(as_text=True))`}
+  reflect="Why doesn't the response for bad data use a redirect and a flash message, when the response for good data does?"
+>
+
+The robotics club is open for sign-ups. Write, from scratch, a Flask app with a `SECRET_KEY` and
+two routes:
+
+- `GET /` (view `home`) replies with all waiting flash messages, joined with `" | "`.
+- `POST /signup` (view `signup`) reads the `name` and `grade` fields:
+  - The name is cleaned with `.strip()`. If it is empty, reply `Name is required` with status 400.
+  - If the name is filled in but the grade isn't `10`, `11` or `12`, reply `Invalid grade` with
+    status 400.
+  - If everything is fine, flash `Welcome, <name>!` and redirect to `home`.
+
+Your program then reads the name with `input("Name: ")` and the grade with `input("Grade: ")`,
+sends them to `/signup` through the test client with `follow_redirects=True`, and prints the
+response's status code, then the page content. For the name `Sari` and grade `11`, the output is:
+
+```
+200
+Welcome, Sari!
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Why should a successful POST reply with a redirect?",
+      options: ["So the page loads faster", "So refresh doesn't resubmit the form", "Because Flask can't answer a POST with text"],
+      answer: 1,
+      explanation: "With Post/Redirect/Get, the browser's last request is a GET, so refresh just reloads the page.",
+    },
+    {
+      question: "The form data is invalid. What is the right reply?",
+      options: ["Redirect to the home page with status 302", "Show the form again with the errors, status 400", "Status 200 with an empty page"],
+      answer: 1,
+      explanation: "Don't redirect when the data is wrong. Show the form again so the user can fix it.",
+    },
+    {
+      question: "What does the last line of this program print?",
+      code: `@app.get("/")
+def home():
+    return str(len(get_flashed_messages()))
+
+@app.post("/save")
+def save():
+    flash("Saved")
+    return redirect("/")
+
+client = app.test_client()
+client.post("/save", follow_redirects=True)
+print(client.get("/").get_data(as_text=True))`,
+      options: ["1", "0", "2"],
+      answer: 1,
+      explanation: "The flash message was already read when the redirect was followed. The second GET has no messages left, so the length is 0.",
+    },
+    {
+      question: "What must be set for flash() to work?",
+      options: ["app.config[\"SECRET_KEY\"]", "app.config[\"DEBUG\"]", "A templates/ folder"],
+      answer: 0,
+      explanation: "Flash messages are stored in the session, and the session needs a SECRET_KEY to sign its cookie.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Validate every field in the view: `.strip()`, check for empty, check numbers, check allowed
+  choices.
+- Invalid data: show the form again with the errors and the old input, status 400.
+- Valid data: save it, then **redirect** (Post/Redirect/Get) so refresh doesn't resubmit.
+- `follow_redirects=True` makes the test client follow redirects like a browser.
+- `flash("message", "category")` stores a message for the next request;
+  `get_flashed_messages()` reads it once. It needs a `SECRET_KEY`.
+- In a real project, protect forms against CSRF with Flask-WTF.

@@ -43,6 +43,21 @@ print(round(pi, 2))
 scores = [80, 90, 70]
 print(stat.mean(scores))`} />
 
+<CodeTrace caption="Watch how you call a module's contents differently depending on how you imported it." code={`import math
+from math import sqrt
+import statistics as stat
+
+print(math.ceil(4.2))
+print(sqrt(81))
+print(stat.mean([80, 90, 70]))`} steps={[
+  { line: 1, say: "import math loads the math module; you reach its contents through the name math and a dot." },
+  { line: 2, say: "from ... import takes just sqrt, so you can use sqrt directly without math. in front.", vars: { sqrt: "<built-in function sqrt>" } },
+  { line: 3, say: "as gives the statistics module the short name stat so it's quicker to type." },
+  { line: 5, say: "math.ceil rounds 4.2 up; the math. prefix shows where the function comes from.", out: "5" },
+  { line: 6, say: "sqrt was imported directly, so its name alone is enough.", out: "9.0" },
+  { line: 7, say: "stat is an alias, so stat.mean is the same as statistics.mean.", out: "80" },
+]} />
+
 <Callout type="warning">
   Avoid `from math import *`. Every name from the module comes in unseen, and it can
   overwrite your own variables without you noticing.
@@ -129,6 +144,99 @@ def main():
 
 # TODO: call main() only when the file is run directly
 main()`} />
+
+<Exercise
+  type="guided"
+  title="Use the menu prices module"
+  files={{ "menu_prices.py": `MENU = {"kopi": 5000, "es teh": 4000, "nasi goreng": 15000}
+
+def total(item, quantity):
+    return MENU[item] * quantity
+
+if __name__ == "__main__":
+    print("Test kopi x2:", total("kopi", 2))` }}
+  solutionFiles={{ "menu_prices.py": `MENU = {"kopi": 5000, "es teh": 4000, "nasi goreng": 15000}
+
+def total(item, quantity):
+    return MENU[item] * quantity
+
+if __name__ == "__main__":
+    print("Test kopi x2:", total("kopi", 2))` }}
+  steps={[
+    "Open the `menu_prices.py` tab. This module holds the `MENU` dict and the `total()` function. The line `Test kopi x2` won't print when the module is imported, thanks to `if __name__ == \"__main__\":`.",
+    "Go back to `main.py`, click Run, and type `kopi` then `3`. The result is `Rp5000`, but 3 coffees cost Rp15000. The program only takes the unit price from `menu_prices.MENU`. Use the module's `total()` function: `menu_prices.total(item, quantity)`.",
+    "Run it again with `bakso` and `1`. You get a `KeyError` because bakso isn't on the menu. Check first with `if item in menu_prices.MENU:`, and if it isn't there, print `Menu item bakso not found`.",
+    "Try both inputs again, then click Check answer.",
+  ]}
+  starter={`import menu_prices
+
+item = input("Menu item: ")
+quantity = int(input("Quantity: "))
+
+print(f"{item} x{quantity} = Rp{menu_prices.MENU[item]}")
+`}
+  tests={[
+    { input: ["kopi", "3"], output: "kopi x3 = Rp15000" },
+    { input: ["nasi goreng", "2"], output: "nasi goreng x2 = Rp30000" },
+    { input: ["bakso", "1"], output: "Menu item bakso not found" },
+  ]}
+  hints={[
+    "A module's contents are used with the module name in front: `menu_prices.total(...)`, `menu_prices.MENU`.",
+    "`if item in menu_prices.MENU:` with a `print(...)` using `menu_prices.total(item, quantity)` inside it, and `else: print(\"Menu item\", item, \"not found\")`.",
+  ]}
+  solution={`import menu_prices
+
+item = input("Menu item: ")
+quantity = int(input("Quantity: "))
+
+if item in menu_prices.MENU:
+    print(f"{item} x{quantity} = Rp{menu_prices.total(item, quantity)}")
+else:
+    print("Menu item", item, "not found")`}
+  reflect={"Try changing the import to `from menu_prices import MENU, total`. What would you have to change in `main.py`, and which version do you find easier to read?"}
+>
+
+The warung cashier uses a home-made module, `menu_prices.py` (see its tab). `main.py` asks for a
+menu item and a quantity, then prints the total. Use the module's function to work out the
+total, then handle items that aren't on the menu.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Drinking water for a school event"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["30"], output: "Boxes: 3, bottles left over: 12" },
+    { input: ["12"], output: "Boxes: 1, bottles left over: 0" },
+    { input: ["0"], output: "Boxes: 0, bottles left over: 0" },
+  ]}
+  hints={[
+    "Bottles = participants × 2. Boxes = bottles divided by 24, rounded up.",
+    "Get the round-up function with `from math import ceil`.",
+    "Bottles left over = boxes × 24 − bottles needed.",
+  ]}
+  solution={`from math import ceil
+
+participants = int(input("Participants: "))
+bottles = participants * 2
+boxes = ceil(bottles / 24)
+print(f"Boxes: {boxes}, bottles left over: {boxes * 24 - bottles}")`}
+  reflect={"You used `from math import ceil`. When is it better to write `import math` and then `math.ceil()`?"}
+>
+
+The school event committee buys mineral water by the box, **24 bottles** per box. Every
+participant gets **2 bottles**. Write a program that asks for the number of participants, then
+prints how many boxes to buy and how many bottles are left over, in the format:
+
+```
+Boxes: 3, bottles left over: 12
+```
+
+Use `from math import ...` to round up.
+
+</Exercise>
 
 ## Quiz
 

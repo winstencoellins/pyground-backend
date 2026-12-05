@@ -79,6 +79,36 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
 
+  release-commissions:
+    profiles: [app]
+    image: pyground-api:dev
+    init: true
+    command: ["bun", "run", "cron:release-commissions"]
+    env_file: .env
+    environment: *dev-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  marketer-statements:
+    profiles: [app]
+    image: pyground-api:dev
+    init: true
+    command: ["bun", "run", "cron:marketer-statements"]
+    env_file: .env
+    environment: *dev-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  marketer-tiers:
+    profiles: [app]
+    image: pyground-api:dev
+    init: true
+    command: ["bun", "run", "cron:marketer-tiers"]
+    env_file: .env
+    environment: *dev-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
   backup:
     profiles: [app]
     image: pyground-api:dev

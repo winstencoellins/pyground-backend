@@ -1,0 +1,395 @@
+---
+title: Colors and Typography
+slug: colors-and-typography
+stage: 5
+module: Tailwind Basics
+order: 3
+isFree: false
+estimatedMinutes: 25
+description: Use Tailwind's color palette for backgrounds, text and borders, then set text size, weight and spacing.
+---
+
+# Colors and Typography
+
+In Stage 4 you picked your own colors: `teal`, `#be185d`, `rgb(124, 58, 237)`. The results can
+look good, but finding colors that go together is hard. Tailwind gives you a **ready-made
+palette**: dozens of colors, each with a range of light-to-dark shades already worked out.
+
+## The palette: names and shades
+
+Every Tailwind color is written as **name-shade**, for example `teal-600`.
+
+- **Name**: `slate`, `gray`, `red`, `orange`, `amber`, `yellow`, `green`, `emerald`, `teal`,
+  `sky`, `blue`, `indigo`, `violet`, `purple`, `pink`, `rose`, and more. There are also `white`
+  and `black`, without shades.
+- **Shade**: `50`, `100`, `200`, up to `900` and `950`. Smaller is lighter, bigger is darker.
+  `teal-50` is almost white, `teal-950` almost black.
+
+A prefix says which part gets the color:
+
+| Class | CSS | Colors the |
+| --- | --- | --- |
+| `bg-teal-600` | `background-color` | Background |
+| `text-teal-600` | `color` | Text |
+| `border-teal-600` | `border-color` | Border |
+
+Add `/` and a number to make it see-through: `bg-teal-600/50` is teal at 50% strength, so the
+background behind it shows through.
+
+Play with the shades in this editor. Swap `teal` for `rose` or `indigo` and see that the
+light-to-dark pattern stays the same:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Palette</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-4 space-y-1">
+    <p class="bg-teal-50 text-teal-900 p-2">teal-50 with teal-900 text</p>
+    <p class="bg-teal-200 text-teal-900 p-2">teal-200 with teal-900 text</p>
+    <p class="bg-teal-400 text-teal-950 p-2">teal-400 with teal-950 text</p>
+    <p class="bg-teal-600 text-white p-2">teal-600 with white text</p>
+    <p class="bg-teal-800 text-white p-2">teal-800 with white text</p>
+    <p class="bg-teal-600/50 p-2">teal-600/50: half see-through</p>
+  </body>
+</html>`} />
+
+<Callout type="tip">
+  A rule of thumb for readable text: **white text on shade 600 and up**, and **dark text (800 to
+  950) on shades 50 to 200**. White text on `yellow-300` or light gray text on white may look soft,
+  but it's hard to read, especially on a phone in bright sunlight.
+</Callout>
+
+## Text size and weight
+
+| Class | Size | | Class | Weight |
+| --- | --- | --- | --- | --- |
+| `text-xs` | 0.75rem (12px) | | `font-normal` | 400 |
+| `text-sm` | 0.875rem (14px) | | `font-medium` | 500 |
+| `text-base` | 1rem (16px) | | `font-semibold` | 600 |
+| `text-lg` | 1.125rem (18px) | | `font-bold` | 700 |
+| `text-xl` | 1.25rem (20px) | | | |
+| `text-2xl` | 1.5rem (24px) | | | |
+| `text-3xl` | 1.875rem (30px) | | | |
+| `text-4xl` | 2.25rem (36px) | | | |
+
+The scale goes on up to `text-9xl` for giant headings. Tailwind's size classes also set a line
+height that suits each size, so you rarely need to set it yourself.
+
+Other text classes you'll use a lot:
+
+| Class | CSS |
+| --- | --- |
+| `leading-tight`, `leading-relaxed` | `line-height` 1.25 and 1.625 |
+| `tracking-wide`, `tracking-wider` | slightly looser `letter-spacing` |
+| `text-center`, `text-right` | `text-align` |
+| `uppercase` | `text-transform: uppercase` (all capitals) |
+
+Notice that the `text-` prefix is used for three things: size (`text-xl`), color
+(`text-teal-600`) and alignment (`text-center`). Tailwind tells them apart by the word after it.
+
+## Borders, corners and shadows
+
+| Class | CSS |
+| --- | --- |
+| `border` | `border-width: 1px` with a *solid* line |
+| `border-2`, `border-4` | 2px, 4px lines |
+| `rounded-md`, `rounded-lg`, `rounded-xl`, `rounded-full` | `border-radius` 0.375rem, 0.5rem, 0.75rem, fully round |
+| `shadow-sm`, `shadow-md`, `shadow-lg` | ever stronger `box-shadow` |
+
+Tailwind borders use the element's text color, so you usually add a color yourself:
+`border border-pink-200`.
+
+Watch all these classes work together on a cake shop card:
+
+<PageTrace
+  caption="Colors, text sizes, a border and a shadow turn a plain card into a cake shop promo card."
+  steps={[
+    {
+      say: "The cake shop card after preflight: all text the same size, black on white.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6">
+      <span>Arisan orders</span>
+      <h2>Toko Kue Mawar</h2>
+      <p>Homemade cakes and cookies, baked every morning without preservatives.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "A pink-50 background, a 1px pink-200 border and rounded-xl corners shape the card.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span>Arisan orders</span>
+      <h2>Toko Kue Mawar</h2>
+      <p>Homemade cakes and cookies, baked every morning without preservatives.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "The heading gets text-3xl, font-bold and a pink-700 color that matches the background.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span>Arisan orders</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p>Homemade cakes and cookies, baked every morning without preservatives.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "The paragraph uses a dark gray-700 and leading-relaxed so it reads more comfortably.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span>Arisan orders</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p class="text-gray-700 leading-relaxed">Homemade cakes and cookies, baked every morning without preservatives.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "A small label above the heading: text-xs, semibold, all caps and slightly spaced out. Labels like this are everywhere on modern sites.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl">
+      <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Arisan orders</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p class="text-gray-700 leading-relaxed">Homemade cakes and cookies, baked every morning without preservatives.</p>
+    </div>
+  </body>
+</html>`,
+    },
+    {
+      say: "shadow-md adds a soft shadow, as if the card were lifted slightly off the page.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-pink-50 border border-pink-200 rounded-xl shadow-md">
+      <span class="text-xs font-semibold uppercase tracking-wider text-pink-600">Arisan orders</span>
+      <h2 class="text-3xl font-bold text-pink-700">Toko Kue Mawar</h2>
+      <p class="text-gray-700 leading-relaxed">Homemade cakes and cookies, baked every morning without preservatives.</p>
+    </div>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Your turn. Change the colors, try `rounded-full` on the button, or change `shadow-md` to
+`shadow-lg`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 bg-gray-50">
+    <div class="max-w-sm p-6 bg-white border border-gray-200 rounded-xl shadow-md space-y-3">
+      <h2 class="text-2xl font-bold text-gray-900">Pandan Sponge Cake</h2>
+      <p class="text-gray-600 leading-relaxed">Soft, fragrant, and naturally green from pandan leaves.</p>
+      <p class="text-xl font-semibold text-emerald-700">Rp45,000</p>
+      <a href="#" class="bg-emerald-600 text-white font-medium px-4 py-2 rounded-lg">Order now</a>
+    </div>
+  </body>
+</html>`} />
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Warung Bu Sari menu card"
+  steps={[
+    "Give the `<div>` the classes `bg-amber-50 border-2 border-amber-600 rounded-xl`.",
+    "Give the `<h2>` the classes `text-3xl font-bold text-amber-900`.",
+    "Give the `<span>` the classes `text-sm font-semibold uppercase text-amber-700`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6">
+      <span>House special</span>
+      <h2>Village Fried Rice</h2>
+      <p>With a fried egg and crackers, Rp15,000.</p>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "The `<div>` has an `amber-50` background", selector: "div", style: { "background-color": "var(--color-amber-50)" } },
+    { name: "The `<div>` has a 2px `amber-600` border", selector: "div", style: { "border-top-width": "2px", "border-top-color": "var(--color-amber-600)" } },
+    { name: "The `<div>` has `rounded-xl` corners", selector: "div", style: { "border-top-left-radius": "var(--radius-xl)" } },
+    { name: "The `<h2>` is `text-3xl` and bold", selector: "h2", style: { "font-size": "var(--text-3xl)", "font-weight": "700" } },
+    { name: "The `<h2>` is `amber-900`", selector: "h2", style: { color: "var(--color-amber-900)" } },
+    { name: "The `<span>` is small (`text-sm`), semibold and all caps", selector: "span", style: { "font-size": "var(--text-sm)", "font-weight": "600", "text-transform": "uppercase" } },
+  ]}
+  hints={[
+    "`border-2` sets the line thickness, `border-amber-600` sets its color. You need both.",
+    "The two `text-` classes on the `<h2>` do different jobs: `text-3xl` is the size, `text-amber-900` the color. `font-bold` sets the weight.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <div class="p-6 bg-amber-50 border-2 border-amber-600 rounded-xl">
+      <span class="text-sm font-semibold uppercase text-amber-700">House special</span>
+      <h2 class="text-3xl font-bold text-amber-900">Village Fried Rice</h2>
+      <p>With a fried egg and crackers, Rp15,000.</p>
+    </div>
+  </body>
+</html>`}
+  reflect="You typed `House special` in normal letters, but it shows in all caps. What's the advantage of setting capitals with a class instead of typing them?"
+>
+
+Bu Sari wants her house special to look like a wooden sign: cream background, brown border, a
+big dark brown heading, and a small all-caps label.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Arisan invitation"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan Invitation</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1>Arisan RT 05</h1>
+    <p>Sunday, July 14, at 16.00 at Bu Sari's house. Don't forget your contribution!</p>
+    <a href="#" class="px-4 py-2">I'm coming</a>
+  </body>
+</html>`}
+  checks={[
+    { name: "The `<body>` background is `violet-50`", selector: "body", style: { "background-color": "var(--color-violet-50)" } },
+    { name: "The `<h1>` is `text-4xl`, bold and centered", selector: "h1", style: { "font-size": "var(--text-4xl)", "font-weight": "700", "text-align": "center" } },
+    { name: "The `<h1>` is `violet-700`", selector: "h1", style: { color: "var(--color-violet-700)" } },
+    { name: "The `<p>` is `gray-700` with `leading-relaxed`", selector: "p", style: { color: "var(--color-gray-700)", "line-height": "var(--leading-relaxed)" } },
+    { name: "The `<a>` button has a `violet-600` background and white text", selector: "a", style: { "background-color": "var(--color-violet-600)", color: "white" } },
+    { name: "The `<a>` button has `rounded-lg` corners and is semibold", selector: "a", style: { "border-top-left-radius": "var(--radius-lg)", "font-weight": "600" } },
+  ]}
+  hints={[
+    "The whole page's background goes on `<body>`, next to the classes already there.",
+    "The heading's size, color and alignment all use the `text-` prefix: `text-4xl`, `text-violet-700`, `text-center`.",
+    "A violet-600 button is dark enough for white text: `bg-violet-600 text-white`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan Invitation</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 space-y-4 bg-violet-50">
+    <h1 class="text-4xl font-bold text-center text-violet-700">Arisan RT 05</h1>
+    <p class="text-gray-700 leading-relaxed">Sunday, July 14, at 16.00 at Bu Sari's house. Don't forget your contribution!</p>
+    <a href="#" class="px-4 py-2 bg-violet-600 text-white rounded-lg font-semibold">I'm coming</a>
+  </body>
+</html>`}
+  reflect="Why does the button use `violet-600` with white text, and not `violet-200`?"
+>
+
+Make a cheerful arisan invitation in shades of violet:
+
+- The whole page background is `violet-50`.
+- The heading is `text-4xl`, bold, centered, and `violet-700`.
+- The paragraph is `gray-700` with `leading-relaxed` line height.
+- The `I'm coming` link looks like a button: `violet-600` background, white text, `rounded-lg`
+  corners, and semibold text.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which one is darker?",
+      options: ["teal-100", "teal-800", "They're the same"],
+      answer: 1,
+      explanation: "The bigger the number, the darker the shade. 50 is almost white, 950 almost black.",
+    },
+    {
+      question: "Your button has bg-blue-600. Which text color is easiest to read?",
+      options: ["text-blue-500", "text-white", "text-gray-400"],
+      answer: 1,
+      explanation: "Shades 600 and up are dark enough for white text. A medium blue or gray almost blends in.",
+    },
+    {
+      question: "What does bg-black/50 mean?",
+      options: ["A black background at 50% strength", "A black background 50% wide", "A gray background, shade 50"],
+      answer: 0,
+      explanation: "The number after / is the opacity. 50 means half see-through.",
+    },
+    {
+      question: "You wrote border-2 on a box. What else do you need for a teal border?",
+      options: ["border-teal-600", "text-teal-600", "bg-teal-600"],
+      answer: 0,
+      explanation: "border-2 only sets the thickness. The color comes from border-name-shade.",
+    },
+  ]}
+/>
+
+## Summary
+
+- Tailwind colors are written **name-shade**: shade 50 is the lightest, 950 the darkest.
+- `bg-` for backgrounds, `text-` for text color, `border-` for borders; `/50` makes it see-through.
+- White text on shades 600 and up, dark text on shades 50 to 200.
+- `text-xs` to `text-9xl` for size, `font-medium`/`font-semibold`/`font-bold` for weight.
+- `leading-`, `tracking-`, `text-center` and `uppercase` tidy up text.
+- `border`, `border-2`, `rounded-` and `shadow-` shape cards and buttons.

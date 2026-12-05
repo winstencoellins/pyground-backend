@@ -1,0 +1,166 @@
+---
+title: Skill Check
+slug: checkpoint-data-basics
+stage: 7
+module: Getting to Know Data
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about getting to know data."
+---
+
+# Skill Check: Getting to Know Data
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. The CSV file is already in the tab next to `main.py`. Read each problem carefully, peek at the data, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- The output must match the example exactly, text and spaces included.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real data analysts do it all the time.
+
+<Exercise
+  type="apply"
+  title="Arisan summary"
+  files={{ "contributions.csv": `name,month,amount
+Bu Ani,January,100000
+Bu Rina,January,100000
+Bu Sari,January,75000
+Bu Tuti,January,100000
+Bu Ani,February,100000
+Bu Rina,February,50000
+Bu Sari,February,100000
+Bu Tuti,February,100000` }}
+  solutionFiles={{ "contributions.csv": `name,month,amount
+Bu Ani,January,100000
+Bu Rina,January,100000
+Bu Sari,January,75000
+Bu Tuti,January,100000
+Bu Ani,February,100000
+Bu Rina,February,50000
+Bu Sari,February,100000
+Bu Tuti,February,100000` }}
+  tests={[
+    { output: "Total collected: 725000\nShort payments: 2\nAmount missing: 75000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("contributions.csv")
+short = df[df["amount"] < 100000]
+print("Total collected:", df["amount"].sum())
+print("Short payments:", len(short))
+print("Amount missing:", len(short) * 100000 - short["amount"].sum())`}
+  reflect={"The missing amount can be worked out as `len(short) * 100000 - the total of the short payments`. Which way did you use, and does it still work if someone pays 0?"}
+>
+
+In an arisan (a rotating savings group), every member must pay **100000** each month. The
+payments are in `contributions.csv`. Print the total money collected, how many payments were less
+than 100000, and the total amount missing:
+
+```
+Total collected: 725000
+Short payments: 2
+Amount missing: 75000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Best-selling main dishes"
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Sales: 4\nRevenue: 219000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("sales.csv")
+main = df["item"].isin(["Nasi Goreng", "Mie Ayam", "Soto Ayam"])
+popular = df[main & (df["portions"] >= 3)]
+print("Sales:", len(popular))
+print("Revenue:", (popular["portions"] * popular["price"]).sum())`}
+  reflect={"You could pick the items with `.isin()` or with `!= \"Es Teh\"`. Which one stays correct if Bu Sari adds Es Jeruk (iced orange) to the menu tomorrow?"}
+>
+
+Bu Sari wants to know how well her main dishes sell: **Nasi Goreng, Mie Ayam, and Soto Ayam**.
+From `sales.csv`, take the main-dish sales with **at least 3** portions. Print how many such sales
+there are and their revenue (portions times price, added up):
+
+```
+Sales: 4
+Revenue: 219000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Remedial list"
+  files={{ "report.csv": `name,class,math,science
+Hana,8A,84,79
+Irfan,8B,70,88
+Joko,8A,91,85
+Kirana,8B,77,72
+Lina,8A,68,74
+Made,8B,82,90
+Nadia,8A,79,83
+Oscar,8B,88,81` }}
+  solutionFiles={{ "report.csv": `name,class,math,science
+Hana,8A,84,79
+Irfan,8B,70,88
+Joko,8A,91,85
+Kirana,8B,77,72
+Lina,8A,68,74
+Made,8B,82,90
+Nadia,8A,79,83
+Oscar,8B,88,81` }}
+  tests={[
+    { output: "Remedial: 3 students\nIrfan\nKirana\nLina\nAverage math 8A: 80.5" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("report.csv")
+remedial = df[(df["math"] < 75) | (df["science"] < 75)]
+print("Remedial:", len(remedial), "students")
+for name in remedial["name"]:
+    print(name)
+
+class_8a = df[df["class"] == "8A"]
+print("Average math 8A:", round(class_8a["math"].mean(), 1))`}
+  reflect={"A student needs remedial classes if they fall short in **either** subject. What would change in your list if you used `&` instead of `|`?"}
+>
+
+The passing score at this school is **75**. Students whose math **or** science score is below 75
+must take remedial classes. From `report.csv`, print how many students need remedial classes,
+their names one per line (in file order), then the math average of class 8A with one decimal place:
+
+```
+Remedial: 3 students
+Irfan
+Kirana
+Lina
+Average math 8A: 80.5
+```
+
+</Exercise>

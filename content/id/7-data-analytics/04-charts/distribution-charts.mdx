@@ -1,0 +1,357 @@
+---
+title: Sebaran dan Hubungan
+slug: distribution-charts
+stage: 7
+module: Visualisasi Data
+order: 2
+isFree: false
+estimatedMinutes: 25
+description: Histogram untuk melihat sebaran nilai, dan scatter plot untuk melihat hubungan dua kolom.
+---
+
+# Sebaran dan Hubungan
+
+Grafik batang dan garis menjawab "berapa per kelompok" dan "bagaimana dari waktu ke waktu".
+Bu Sari punya dua pertanyaan lain:
+
+- *Pembeli biasanya belanja berapa sekali pesan?* Ini soal **sebaran**: nilai-nilainya
+  berkumpul di mana, dan seberapa jauh menyebar.
+- *Apakah es teh lebih laku kalau cuaca panas?* Ini soal **hubungan** antara dua kolom.
+
+Untuk sebaran, pakai **histogram**. Untuk hubungan, pakai **scatter plot**.
+
+## Histogram: menghitung per rentang
+
+Bu Sari mencatat total belanja setiap pesanan di `pesanan.csv`. Lima belas angka berderet sulit
+dibaca. Histogram membaginya ke beberapa **rentang** (disebut *bin*), lalu menghitung ada berapa
+pesanan di setiap rentang.
+
+Sebelum menggambar, lihat dulu apa yang sebenarnya dihitung histogram. Kamu bisa melakukannya
+sendiri dengan filter yang sudah kamu kenal:
+
+<CodeTrace caption="Histogram hanyalah hitungan baris per rentang. Setiap putaran loop adalah satu batang." code={`import pandas as pd
+
+df = pd.read_csv("pesanan.csv")
+for awal in range(0, 60000, 20000):
+    akhir = awal + 20000
+    jumlah = len(df[(df["total"] >= awal) & (df["total"] < akhir)])
+    print(f"{awal}-{akhir}: {jumlah} pesanan")`} files={{ "pesanan.csv": `jam,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }} steps={[
+  { line: 3, say: "Ada 15 pesanan.", vars: { "len(df)": "15" } },
+  { line: 4, say: "Rentang pertama dimulai dari 0.", vars: { awal: "0" } },
+  { line: 5, say: "Rentangnya 20000 lebar, jadi berakhir di 20000.", vars: { akhir: "20000" } },
+  { line: 6, say: "Pesanan dengan total minimal 0 dan kurang dari 20000: 19000, 15000, 17000, 19000, 15000.", vars: { jumlah: "5" } },
+  { line: 7, say: "Hitungan rentang pertama dicetak.", out: "0-20000: 5 pesanan" },
+  { line: 4, say: "Rentang kedua.", vars: { awal: "20000" } },
+  { line: 5, say: "Berakhir di 40000.", vars: { akhir: "40000" } },
+  { line: 6, say: "Tujuh pesanan jatuh di rentang ini.", vars: { jumlah: "7" } },
+  { line: 7, say: "Dicetak.", out: "20000-40000: 7 pesanan" },
+  { line: 4, say: "Rentang terakhir. range() berhenti sebelum 60000, jadi ini putaran ketiga.", vars: { awal: "40000" } },
+  { line: 5, say: "Berakhir di 60000.", vars: { akhir: "60000" } },
+  { line: 6, say: "Sisanya tiga pesanan besar: 45000, 52000, 41000.", vars: { jumlah: "3" } },
+  { line: 7, say: "Dicetak. 5 + 7 + 3 = 15, semua pesanan terhitung.", out: "40000-60000: 3 pesanan" },
+]} />
+
+Sekarang biarkan matplotlib yang menghitung dan menggambar. `bins` adalah daftar batas rentangnya:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("pesanan.csv")
+
+plt.figure(figsize=(6, 3.5))
+plt.hist(df["total"], bins=[0, 20000, 40000, 60000], edgecolor="white")
+plt.title("Total belanja per pesanan")
+plt.xlabel("Total belanja (Rp)")
+plt.ylabel("Jumlah pesanan")
+plt.tight_layout()
+plt.show()`} files={{ "pesanan.csv": `jam,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }} />
+
+Tinggi batangnya 5, 7, 3, sama dengan hasil loop tadi. `edgecolor="white"` memberi garis putih
+di antara batang supaya rentangnya terlihat jelas. Versi pandas-nya:
+`df["total"].plot(kind="hist", bins=[0, 20000, 40000, 60000])`.
+
+Sekarang ganti `bins` menjadi `range(10000, 70000, 10000)` (rentang 10000 lebar), lalu jalankan
+lagi. Bentuknya berubah: pesanan kecil paling banyak, dan makin besar totalnya makin jarang.
+Pilihan bin mengubah cerita yang terlihat, jadi coba beberapa sebelum menyimpulkan.
+
+<Callout type="tip">
+  Histogram terlihat mirip grafik batang, tapi beda. Di grafik batang, sumbu bawahnya kelompok
+  (menu). Di histogram, sumbu bawahnya **angka** yang dibagi per rentang, dan batangnya berdempetan
+  karena rentangnya bersambung.
+</Callout>
+
+## Scatter plot: dua kolom sekaligus
+
+Bu Sari curiga es teh lebih laku saat cuaca panas. Selama sepuluh hari ia mencatat suhu siang
+dan porsi es teh yang terjual di `harian.csv`. Scatter plot menaruh satu titik untuk setiap hari:
+posisi mendatarnya suhu, posisi tegaknya porsi es teh.
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("harian.csv")
+print("Korelasi:", round(df["suhu"].corr(df["es_teh"]), 2))
+
+plt.figure(figsize=(6, 3.5))
+plt.scatter(df["suhu"], df["es_teh"])
+plt.title("Suhu dan penjualan es teh")
+plt.xlabel("Suhu siang (°C)")
+plt.ylabel("Es teh terjual (porsi)")
+plt.tight_layout()
+plt.show()`} files={{ "harian.csv": `tanggal,suhu,es_teh
+2026-03-02,29,8
+2026-03-03,31,12
+2026-03-04,33,15
+2026-03-05,28,7
+2026-03-06,34,18
+2026-03-07,32,14
+2026-03-08,30,9
+2026-03-09,35,19
+2026-03-10,27,6
+2026-03-11,31,11` }} />
+
+Titik-titiknya membentuk garis yang naik ke kanan: makin panas, makin banyak es teh terjual.
+Versi pandas-nya: `df.plot(kind="scatter", x="suhu", y="es_teh")`.
+
+`.corr()` merangkum hubungan itu dalam satu angka antara -1 dan 1:
+
+- dekat **1**: keduanya naik bersama (seperti di sini, 0.99);
+- dekat **0**: tidak ada pola yang jelas;
+- dekat **-1**: yang satu naik, yang lain turun.
+
+Tetap lihat grafiknya. Satu angka bisa menyembunyikan pola yang langsung terlihat di gambar.
+
+<Callout type="warning">
+  Hubungan bukan berarti sebab. Di sini masuk akal bahwa panas membuat orang haus. Tapi kalau
+  penjualan es teh juga naik bersamaan dengan penjualan kipas angin, bukan es teh yang membuat
+  orang membeli kipas. Keduanya disebabkan cuaca panas.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Histogram dengan rentang 10000"
+  steps={[
+    "Jalankan programnya dulu. Setiap baris mencetak `Ellipsis` karena `jumlah` belum dihitung.",
+    "Ganti `...` dengan `len(df[(df[\"total\"] >= awal) & (df[\"total\"] < akhir)])`, seperti di CodeTrace.",
+    "Ganti `bins` di `plt.hist()` menjadi `range(10000, 70000, 10000)` supaya batangnya sama dengan angka yang kamu cetak.",
+    "Jalankan, cocokkan tinggi setiap batang dengan angkanya, lalu klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("pesanan.csv")
+for awal in range(10000, 60000, 10000):
+    akhir = awal + 10000
+    jumlah = ...
+    print(f"{awal}-{akhir}: {jumlah} pesanan")
+
+plt.hist(df["total"], bins=3, edgecolor="white")
+plt.xlabel("Total belanja (Rp)")
+plt.ylabel("Jumlah pesanan")
+plt.show()
+`}
+  files={{ "pesanan.csv": `jam,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }}
+  solutionFiles={{ "pesanan.csv": `jam,total
+11,19000
+11,30000
+12,15000
+12,45000
+12,28000
+12,17000
+13,34000
+13,26000
+13,52000
+14,19000
+14,23000
+17,38000
+18,29000
+18,15000
+19,41000` }}
+  tests={[
+    { output: "10000-20000: 5 pesanan\n20000-30000: 4 pesanan\n30000-40000: 3 pesanan\n40000-50000: 2 pesanan\n50000-60000: 1 pesanan" },
+  ]}
+  hints={[
+    "Dua syarat digabung dengan `&`, dan setiap syarat dibungkus kurung.",
+    "`bins=3` membiarkan matplotlib memilih tiga rentang sendiri. Daftar batas seperti `range(10000, 70000, 10000)` membuat rentangnya sama dengan loop-mu.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("pesanan.csv")
+for awal in range(10000, 60000, 10000):
+    akhir = awal + 10000
+    jumlah = len(df[(df["total"] >= awal) & (df["total"] < akhir)])
+    print(f"{awal}-{akhir}: {jumlah} pesanan")
+
+plt.hist(df["total"], bins=range(10000, 70000, 10000), edgecolor="white")
+plt.xlabel("Total belanja (Rp)")
+plt.ylabel("Jumlah pesanan")
+plt.show()`}
+  reflect="Dengan rentang 20000, rentang tengah paling tinggi. Dengan rentang 10000, rentang pertama paling tinggi. Mana yang lebih jujur menggambarkan kebiasaan pembeli Bu Sari?"
+>
+
+Gambar histogram total belanja dengan rentang 10000 lebar, mulai dari 10000. Cetak juga hitungan
+setiap rentangnya:
+
+```
+10000-20000: 5 pesanan
+20000-30000: 4 pesanan
+30000-40000: 3 pesanan
+40000-50000: 2 pesanan
+50000-60000: 1 pesanan
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Es teh di hari panas"
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+# Tulis programmu di sini
+`}
+  files={{ "harian.csv": `tanggal,suhu,es_teh
+2026-03-02,29,8
+2026-03-03,31,12
+2026-03-04,33,15
+2026-03-05,28,7
+2026-03-06,34,18
+2026-03-07,32,14
+2026-03-08,30,9
+2026-03-09,35,19
+2026-03-10,27,6
+2026-03-11,31,11` }}
+  solutionFiles={{ "harian.csv": `tanggal,suhu,es_teh
+2026-03-02,29,8
+2026-03-03,31,12
+2026-03-04,33,15
+2026-03-05,28,7
+2026-03-06,34,18
+2026-03-07,32,14
+2026-03-08,30,9
+2026-03-09,35,19
+2026-03-10,27,6
+2026-03-11,31,11` }}
+  tests={[
+    { output: "Korelasi: 0.99\nSuhu 32 ke atas: 16.5 porsi\nSuhu di bawah 32: 8.8 porsi" },
+  ]}
+  hints={[
+    "`df[\"suhu\"].corr(df[\"es_teh\"])` memberi angka korelasinya. Bulatkan dengan `round(..., 2)`.",
+    "Pisahkan hari panas dengan filter `df[\"suhu\"] >= 32`, lalu ambil `.mean()` dari kolom `es_teh`-nya.",
+    "Rata-rata dibulatkan satu angka di belakang koma: `round(..., 1)`.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("harian.csv")
+panas = df[df["suhu"] >= 32]
+sejuk = df[df["suhu"] < 32]
+print("Korelasi:", round(df["suhu"].corr(df["es_teh"]), 2))
+print("Suhu 32 ke atas:", round(panas["es_teh"].mean(), 1), "porsi")
+print("Suhu di bawah 32:", round(sejuk["es_teh"].mean(), 1), "porsi")
+
+plt.scatter(df["suhu"], df["es_teh"])
+plt.title("Suhu dan penjualan es teh")
+plt.xlabel("Suhu siang (°C)")
+plt.ylabel("Es teh terjual (porsi)")
+plt.show()`}
+  reflect="Kalau ramalan cuaca besok 34 derajat, berapa porsi es teh yang sebaiknya Bu Sari siapkan? Bagian mana dari grafik yang membantumu menjawab?"
+>
+
+Gambar scatter plot suhu (sumbu mendatar) dan porsi es teh (sumbu tegak) dari `harian.csv`.
+Cetak korelasinya (2 angka di belakang koma), lalu rata-rata porsi es teh pada hari bersuhu
+**32 ke atas** dan pada hari bersuhu **di bawah 32** (1 angka di belakang koma):
+
+```
+Korelasi: 0.99
+Suhu 32 ke atas: 16.5 porsi
+Suhu di bawah 32: 8.8 porsi
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Kamu punya nilai ujian 40 siswa dan ingin tahu kebanyakan siswa mendapat nilai berapa. Grafik apa yang cocok?",
+      options: ["Grafik garis", "Histogram", "Scatter plot"],
+      answer: 1,
+      explanation: "Histogram membagi nilai ke beberapa rentang dan menghitung siswa di setiap rentang, jadi terlihat di mana nilai-nilainya berkumpul.",
+    },
+    {
+      question: "Scatter plot jam belajar dan nilai ujian menunjukkan titik-titik yang naik ke kanan. Kira-kira berapa korelasinya?",
+      options: ["Dekat -1", "Dekat 0", "Dekat 1"],
+      answer: 2,
+      explanation: "Titik yang naik ke kanan berarti keduanya naik bersama, jadi korelasinya positif dan dekat 1.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.DataFrame({"total": [8000, 12000, 15000, 22000, 9000]})
+awal, akhir = 10000, 20000
+print(len(df[(df["total"] >= awal) & (df["total"] < akhir)]))`,
+      question: "Apa yang dicetak?",
+      options: ["1", "2", "3"],
+      answer: 1,
+      explanation: "Hanya 12000 dan 15000 yang minimal 10000 dan kurang dari 20000. Itulah tinggi batang rentang 10000-20000 di histogram.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **Histogram** menunjukkan sebaran satu kolom angka: berapa baris di setiap rentang (*bin*).
+- `plt.hist(df["kolom"], bins=[...])` atau `df["kolom"].plot(kind="hist", bins=...)`. Coba beberapa pilihan `bins`.
+- **Scatter plot** menunjukkan hubungan dua kolom angka: satu titik per baris.
+- `plt.scatter(x, y)` atau `df.plot(kind="scatter", x="a", y="b")`.
+- `.corr()` merangkum hubungan dalam angka -1 sampai 1. Hubungan bukan berarti sebab.

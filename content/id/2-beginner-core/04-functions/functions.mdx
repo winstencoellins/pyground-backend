@@ -52,6 +52,25 @@ print("Es teh       Rp5.000")`} />
 Membuat fungsi dengan `def` belum menjalankan isinya. Isinya baru jalan saat fungsi **dipanggil**,
 yaitu saat kamu menulis namanya diikuti tanda kurung: `cetak_kepala_struk()`.
 
+<CodeTrace caption="Perhatikan baris yang menyala melompat ke dalam fungsi saat dipanggil, lalu kembali lagi." code={`def cetak_kepala_struk():
+    print("================")
+    print("  Warung Bu Ani")
+
+cetak_kepala_struk()
+print("Nasi goreng  Rp15.000")
+cetak_kepala_struk()`} steps={[
+  { line: 1, say: "def hanya membuat fungsi dan memberinya nama, jadi isinya belum dijalankan." },
+  { line: 5, say: "Ada nama fungsi dengan tanda kurung, jadi Python melompat ke isi fungsi." },
+  { line: 2, say: "Sekarang isi fungsi berjalan, mulai dari baris pertamanya.", out: "================" },
+  { line: 3, say: "Baris berikutnya di dalam fungsi ikut dijalankan.", out: "  Warung Bu Ani" },
+  { line: 5, say: "Isi fungsi sudah habis, jadi Python kembali ke baris yang memanggilnya." },
+  { line: 6, say: "Python lanjut ke baris setelah pemanggilan.", out: "Nasi goreng  Rp15.000" },
+  { line: 7, say: "Fungsi yang sama dipanggil lagi, jadi Python melompat ke isinya sekali lagi." },
+  { line: 2, say: "Kode yang sama dipakai ulang tanpa kamu tulis dua kali.", out: "================" },
+  { line: 3, say: "Nama warung tercetak lagi dari baris yang sama.", out: "  Warung Bu Ani" },
+  { line: 7, say: "Fungsi selesai, Python kembali ke pemanggil, dan programnya pun habis." },
+]} />
+
 <Callout type="warning">
   Jangan lupa tanda kurungnya. Menulis `cetak_kepala_struk` tanpa `()` tidak menjalankan apa-apa.
   Selain itu, fungsi harus dibuat dulu sebelum dipanggil, karena Python membaca kode dari atas ke
@@ -122,6 +141,109 @@ Buat fungsi `cetak_jadwal_ojek()` yang menampilkan tiga baris jadwal antar-jempu
     pass
 
 # TODO: panggil cetak_jadwal_ojek() dua kali di sini`} />
+
+<Exercise
+  type="guided"
+  title="Perbaiki struk kantin"
+  steps={[
+    "Klik Jalankan. Perhatikan garisnya tidak muncul sama sekali, padahal `cetak_kepala()` menyebut `cetak_garis` dua kali.",
+    "Menulis nama fungsi tanpa tanda kurung tidak menjalankan apa-apa. Tambahkan `()` di kedua `cetak_garis` di dalam `cetak_kepala()`.",
+    "Struk juga perlu garis penutup. Panggil `cetak_garis()` sekali lagi di baris paling akhir.",
+    "Jalankan lagi, bandingkan dengan contoh hasil, lalu klik Cek jawaban.",
+  ]}
+  starter={`def cetak_garis():
+    print("==========")
+
+def cetak_kepala():
+    cetak_garis
+    print("Kantin Sekolah")
+    cetak_garis
+
+cetak_kepala()
+print("Bakso: Rp10.000")
+print("Es jeruk: Rp5.000")
+`}
+  tests={[
+    { output: "==========\nKantin Sekolah\n==========\nBakso: Rp10.000\nEs jeruk: Rp5.000\n==========" },
+  ]}
+  hints={[
+    "`cetak_garis` hanya menyebut nama fungsinya. `cetak_garis()` baru memanggilnya.",
+    "Baris terakhir program cukup `cetak_garis()`, tanpa menjorok.",
+  ]}
+  solution={`def cetak_garis():
+    print("==========")
+
+def cetak_kepala():
+    cetak_garis()
+    print("Kantin Sekolah")
+    cetak_garis()
+
+cetak_kepala()
+print("Bakso: Rp10.000")
+print("Es jeruk: Rp5.000")
+cetak_garis()`}
+  reflect="Kalau kantin ingin garisnya diganti menjadi tanda `-`, berapa baris yang perlu kamu ubah sekarang? Bandingkan dengan kalau setiap garis ditulis langsung dengan `print()`."
+>
+
+Program ini seharusnya mencetak struk kantin dengan garis di atas dan bawah nama kantin, serta
+satu garis penutup di akhir:
+
+```
+==========
+Kantin Sekolah
+==========
+Bakso: Rp10.000
+Es jeruk: Rp5.000
+==========
+```
+
+Tapi garisnya tidak muncul. Temukan dan perbaiki kesalahannya.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Menu untuk setiap meja"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["2"], output: "Meja 1\n--- Menu Kantin ---\nNasi kuning Rp12.000\nEs teh Rp4.000\nMeja 2\n--- Menu Kantin ---\nNasi kuning Rp12.000\nEs teh Rp4.000\nMenu dicetak untuk 2 meja" },
+    { input: ["1"], output: "Meja 1\n--- Menu Kantin ---\nNasi kuning Rp12.000\nEs teh Rp4.000\nMenu dicetak untuk 1 meja" },
+    { input: ["0"], output: "Menu dicetak untuk 0 meja" },
+  ]}
+  hints={[
+    "Buat dulu fungsi `cetak_menu()` tanpa parameter yang berisi tiga `print()`.",
+    "Pakai `for nomor in range(1, jumlah + 1):`, lalu di dalamnya cetak nomor meja dan panggil `cetak_menu()`.",
+    "Baris `Menu dicetak untuk ... meja` ditulis setelah loop, tidak menjorok.",
+  ]}
+  solution={`def cetak_menu():
+    print("--- Menu Kantin ---")
+    print("Nasi kuning Rp12.000")
+    print("Es teh Rp4.000")
+
+jumlah = int(input("Jumlah meja: "))
+
+for nomor in range(1, jumlah + 1):
+    print(f"Meja {nomor}")
+    cetak_menu()
+
+print(f"Menu dicetak untuk {jumlah} meja")`}
+  reflect="Kalau harga es teh naik, cukup satu baris di `cetak_menu()` yang diubah, berapa pun jumlah mejanya. Bagian lain dari program mana yang juga cocok dijadikan fungsi?"
+>
+
+Kantin sekolah ingin mencetak menu untuk setiap meja. Buat fungsi `cetak_menu()` yang mencetak
+tiga baris ini:
+
+```
+--- Menu Kantin ---
+Nasi kuning Rp12.000
+Es teh Rp4.000
+```
+
+Program meminta **jumlah meja**. Untuk setiap meja, cetak `Meja 1`, `Meja 2`, dan seterusnya, lalu
+panggil `cetak_menu()`. Terakhir, cetak `Menu dicetak untuk 2 meja` (sesuai jumlahnya).
+
+</Exercise>
 
 ## Kuis
 

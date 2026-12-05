@@ -1,0 +1,159 @@
+---
+title: Skill Check
+slug: checkpoint-html-basics
+stage: 4
+module: HTML Basics
+order: 4
+isFree: true
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about HTML basics."
+---
+
+# Skill Check: HTML Basics
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, then write the page yourself, from the `<!DOCTYPE html>` skeleton all the way to `</html>`.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden tests: every requirement is written in the problem and in the list of checks. The preview updates as you type, so use it to check your work.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Arisan invitation"
+  checks={[
+    { name: "There is one `<h1>` that says `Arisan RT 05`", selector: "body h1", count: 1, text: "Arisan RT 05" },
+    { name: "There is a `<p>` that says `This month's arisan is on Sunday, January 12.`", selector: "body p", text: "This month's arisan is on Sunday, January 12." },
+    { name: "`Sunday, January 12` is wrapped in `<strong>`", selector: "body p strong", text: "Sunday, January 12" },
+    { name: "There are two `<h2>`", selector: "body h2", count: 2 },
+    { name: "There is an `<h2>` that says `What to bring`", selector: "body h2", text: "What to bring" },
+    { name: "There is an `<h2>` that says `Schedule`", selector: "body h2", text: "Schedule" },
+    { name: "The things to bring are in a `<ul>` with three `<li>`", selector: "body ul > li", count: 3 },
+    { name: "The schedule is in an `<ol>` with three `<li>`", selector: "body ol > li", count: 3 },
+    { name: "The first item on the schedule is `Welcome`", selector: "body ol > li:first-child", text: "Welcome" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Arisan RT 05</title>
+  </head>
+  <body>
+    <h1>Arisan RT 05</h1>
+    <p>This month's arisan is on <strong>Sunday, January 12</strong>.</p>
+    <h2>What to bring</h2>
+    <ul>
+      <li>Arisan money</li>
+      <li>Plates</li>
+      <li>Glasses</li>
+    </ul>
+    <h2>Schedule</h2>
+    <ol>
+      <li>Welcome</li>
+      <li>Draw the arisan winner</li>
+      <li>Eat together</li>
+    </ol>
+  </body>
+</html>`}
+  reflect="The things to bring use `<ul>`, the schedule uses `<ol>`. What changes if you swap the order of the things to bring?"
+>
+
+Build an invitation page for the neighborhood arisan (a rotating savings group):
+
+- The main heading `Arisan RT 05`.
+- A paragraph `This month's arisan is on Sunday, January 12.` with `Sunday, January 12` in bold using `<strong>`.
+- A subheading `What to bring`, followed by a bulleted list: `Arisan money`, `Plates`, `Glasses`.
+- A subheading `Schedule`, followed by a numbered list: `Welcome`, `Draw the arisan winner`, `Eat together`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="School canteen menu"
+  checks={[
+    { name: "There is one `<h1>` that says `School Canteen`", selector: "body h1", count: 1, text: "School Canteen" },
+    { name: "The main list has two groups, each with a `<ul>` sublist inside its `<li>`", selector: "body ul > li > ul", count: 2 },
+    { name: "There are four items in the sublists", selector: "body ul > li > ul > li", count: 4 },
+    { name: "A sublist holds `Avocado juice`", selector: "body ul > li > ul > li", text: "Avocado juice" },
+    { name: "There is a `<p>` with the words `sell out` wrapped in `<em>`", selector: "body p em", text: "sell out" },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>School Canteen</title>
+  </head>
+  <body>
+    <h1>School Canteen</h1>
+    <ul>
+      <li>Food
+        <ul>
+          <li>Yellow rice</li>
+          <li>Meatball soup</li>
+        </ul>
+      </li>
+      <li>Drinks
+        <ul>
+          <li>Iced tea</li>
+          <li>Avocado juice</li>
+        </ul>
+      </li>
+    </ul>
+    <p>Come early, the fritters <em>sell out</em> fast.</p>
+  </body>
+</html>`}
+  reflect="If you put the sublist `<ul>` after `</li>`, it looks almost the same. Why is putting it inside the `<li>` still the right structure?"
+>
+
+Build the school canteen menu:
+
+- The main heading `School Canteen`.
+- One bulleted list with two items: `Food` and `Drinks`.
+- Inside `Food`, a bulleted sublist: `Yellow rice`, `Meatball soup`. Inside `Drinks`, a bulleted sublist: `Iced tea`, `Avocado juice`.
+- Below the list, a paragraph `Come early, the fritters sell out fast.` with the words `sell out` emphasized using `<em>`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Boarding room ad"
+  checks={[
+    { name: "There is one `<h1>` that says `Kos Melati`", selector: "body h1", count: 1, text: "Kos Melati" },
+    { name: "There is an `<img>` with `src=\"https://placehold.co/400x250\"` and the requested `alt`", selector: "body img", attr: { src: "https://placehold.co/400x250", alt: "A boarding room with a bed and a study desk" } },
+    { name: "The `<img>` has `width=\"400\"` and `height=\"250\"`", selector: "body img", attr: { width: "400", height: "250" } },
+    { name: "There is a link `Ask on WhatsApp` that opens in a new tab with `rel=\"noopener\"`", selector: "body a", text: "Ask on WhatsApp", attr: { href: "https://wa.me/6281234567890", target: "_blank", rel: "noopener" } },
+    { name: "There is a link `See the rules` to `#rules`", selector: "body a", text: "See the rules", attr: { href: "#rules" } },
+    { name: "There is an `<h2>` that says `Rules` with `id=\"rules\"`", selector: "body h2#rules", text: "Rules" },
+    { name: "The rules are in an `<ol>` with two `<li>`", selector: "body ol > li", count: 2 },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+  </head>
+  <body>
+    <h1>Kos Melati</h1>
+    <img src="https://placehold.co/400x250" alt="A boarding room with a bed and a study desk" width="400" height="250">
+    <p><a href="https://wa.me/6281234567890" target="_blank" rel="noopener">Ask on WhatsApp</a></p>
+    <p><a href="#rules">See the rules</a></p>
+    <h2 id="rules">Rules</h2>
+    <ol>
+      <li>Guests leave before 10 p.m.</li>
+      <li>Pay rent by the 5th of the month.</li>
+    </ol>
+  </body>
+</html>`}
+  reflect="Why is the room photo's `alt` that long, instead of just `room photo`?"
+>
+
+Pak Budi wants to advertise a room in his kos (boarding house). Build the page:
+
+- The main heading `Kos Melati`.
+- A room photo: `src="https://placehold.co/400x250"`, `alt="A boarding room with a bed and a study desk"`, width `400`, height `250`.
+- A link `Ask on WhatsApp` to `https://wa.me/6281234567890` that opens in a new tab, with `rel="noopener"`.
+- A link `See the rules` that jumps to the `Rules` subheading (give that subheading `id="rules"`).
+- Below the `Rules` subheading, a numbered list: `Guests leave before 10 p.m.` and `Pay rent by the 5th of the month.`
+
+</Exercise>

@@ -113,6 +113,23 @@ print(hitung_total.__annotations__)`} />
 Hasilnya `RpRpRp`, bukan error! Bug seperti ini bisa lolos tanpa disadari. Karena itulah kita
 butuh alat yang membaca hint dan memeriksanya **sebelum** program dijalankan.
 
+<CodeTrace caption="Perhatikan harga: hint-nya int, tapi Python tetap menerima string tanpa protes." code={`def hitung_total(harga: int, jumlah: int) -> int:
+    return harga * jumlah
+
+total = hitung_total(15000, 3)
+hasil = hitung_total("Rp", 3)
+print(total)
+print(hasil)`} steps={[
+  { line: 4, say: "Panggilan pertama mengirim int, sesuai hint." },
+  { line: 2, say: "harga dan jumlah sama-sama int, jadi perkaliannya biasa.", vars: { harga: "15000", jumlah: "3" } },
+  { line: 4, say: "Hasilnya 45000 disimpan ke total.", vars: { "jumlah": null, "harga": null, total: "45000" } },
+  { line: 5, say: "Panggilan kedua mengirim string, padahal hint-nya int. Python tidak memeriksa hint, jadi tetap jalan." },
+  { line: 2, say: "harga sekarang string, dan string dikali 3 artinya diulang tiga kali.", vars: { harga: "'Rp'", jumlah: "3" } },
+  { line: 5, say: "Tidak ada error: hasil berisi string, walaupun hint bilang -> int.", vars: { "jumlah": null, "harga": null, hasil: "'RpRpRp'" } },
+  { line: 6, say: "Hasil yang benar tercetak.", out: "45000" },
+  { line: 7, say: "Bug ini lolos diam-diam, karena itu butuh mypy untuk menangkapnya.", out: "RpRpRp" },
+]} />
+
 ## Kenapa editor dan mypy peduli
 
 Editor seperti VS Code membaca type hint untuk memberi saran otomatis (ketik `nama.` dan editor
@@ -143,23 +160,99 @@ mypy menemukan bug di baris 4 tanpa menjalankan programnya.
 
 ## Latihan
 
-Tambahkan type hint pada fungsi-fungsi di bawah: parameter dan nilai kembaliannya. Programnya
-sudah berjalan, jadi pastikan tetap berjalan setelah kamu menambahkan hint.
+<Exercise
+  type="guided"
+  title="Kasir yang salah hitung"
+  steps={[
+    "Klik Jalankan, ketik `15000` lalu `3`. Totalnya `Rp150001500015000`, bukan `Rp45000`.",
+    "Tambahkan type hint: `def hitung_total(harga: int, jumlah: int) -> int:` dan `def format_rupiah(angka: int) -> str:`.",
+    "Sekarang baca baris `harga = input(...)`. `input()` selalu memberi `str`, padahal `hitung_total` meminta `int`. Editor atau mypy akan menandai baris pemanggilannya. Perbaiki dengan `int(...)`.",
+    "Jalankan lagi. Baris terakhir sekarang menampilkan hint yang kamu tulis. Klik Cek jawaban.",
+  ]}
+  starter={`def hitung_total(harga, jumlah):
+    return harga * jumlah
 
-<Playground initialCode={`# TODO: tambahkan type hint pada setiap parameter dan nilai kembalian
+def format_rupiah(angka):
+    return "Rp" + str(angka)
 
-def harga_setelah_diskon(harga, persen):
-    return harga - harga * persen // 100
+harga = input("Harga: ")
+jumlah = int(input("Jumlah: "))
 
-def siswa_lulus(nilai, batas):
-    return [nama for nama, angka in nilai.items() if angka >= batas]
+total = hitung_total(harga, jumlah)
+print("Total:", format_rupiah(total))
+print(hitung_total.__annotations__)
+`}
+  tests={[
+    { input: ["15000", "3"], output: "Total: Rp45000\n{'harga': <class 'int'>, 'jumlah': <class 'int'>, 'return': <class 'int'>}" },
+    { input: ["2500", "4"], output: "Total: Rp10000\n{'harga': <class 'int'>, 'jumlah': <class 'int'>, 'return': <class 'int'>}" },
+  ]}
+  hints={[
+    "`\"15000\" * 3` tidak error di Python: string diulang tiga kali. Itulah sebabnya bug ini lolos tanpa pesan error.",
+    "Type hint sendiri tidak memperbaiki bug. Ia membuat bug-nya terlihat oleh editor dan mypy. Perbaikannya tetap `harga = int(input(\"Harga: \"))`.",
+  ]}
+  solution={`def hitung_total(harga: int, jumlah: int) -> int:
+    return harga * jumlah
 
-def cari_harga(menu, nama):
-    return menu.get(nama)
+def format_rupiah(angka: int) -> str:
+    return "Rp" + str(angka)
 
-print(harga_setelah_diskon(20000, 10))
-print(siswa_lulus({"Ani": 85, "Budi": 60, "Citra": 90}, 75))
-print(cari_harga({"bakso": 15000}, "soto"))`} />
+harga = int(input("Harga: "))
+jumlah = int(input("Jumlah: "))
+
+total = hitung_total(harga, jumlah)
+print("Total:", format_rupiah(total))
+print(hitung_total.__annotations__)`}
+  reflect={"Program ini tidak pernah error, hanya salah hitung. Kenapa bug seperti ini lebih berbahaya daripada bug yang langsung memberi pesan error?"}
+>
+
+Kasir warung ini salah menghitung total, tapi tidak pernah memberi pesan error. Tambahkan type
+hint pada kedua fungsinya, lalu pakai hint itu untuk menemukan dan memperbaiki bug-nya.
+
+Program mencetak `Total: Rp45000`, lalu isi `hitung_total.__annotations__`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Rata-rata yang boleh kosong"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["80 90 75"], output: "Rata-rata: 81.7\n{'nilai': list[int], 'return': float | None}" },
+    { input: ["100"], output: "Rata-rata: 100.0\n{'nilai': list[int], 'return': float | None}" },
+    { input: [""], output: "Belum ada nilai\n{'nilai': list[int], 'return': float | None}" },
+  ]}
+  hints={[
+    "Header fungsinya: `def rata_rata(nilai: list[int]) -> float | None:`.",
+    "Kalau list-nya kosong, `return None` sebelum membagi.",
+    "`\"\".split()` menghasilkan list kosong, jadi input kosong aman diubah jadi `[int(x) for x in teks.split()]`.",
+    "Cek hasilnya dengan `if hasil is None:` sebelum mencetak.",
+  ]}
+  solution={`def rata_rata(nilai: list[int]) -> float | None:
+    if not nilai:
+        return None
+    return sum(nilai) / len(nilai)
+
+teks = input("Nilai (pisah spasi): ")
+nilai = [int(x) for x in teks.split()]
+
+hasil = rata_rata(nilai)
+if hasil is None:
+    print("Belum ada nilai")
+else:
+    print(f"Rata-rata: {hasil:.1f}")
+print(rata_rata.__annotations__)`}
+  reflect={"Hint `float | None` memberi tahu pemanggil bahwa hasilnya bisa kosong. Apa yang terjadi di baris `f\"{hasil:.1f}\"` kalau kamu lupa mengecek `None`?"}
+>
+
+Buat fungsi `rata_rata` yang menerima satu parameter `nilai` bertipe `list[int]` dan
+mengembalikan `float`, atau `None` kalau list-nya kosong. Tulis type hint-nya lengkap.
+
+Program meminta nilai dalam satu baris, dipisah spasi (boleh kosong kalau belum ada nilai).
+Cetak `Rata-rata: 81.7` (satu angka di belakang koma) atau `Belum ada nilai`. Baris terakhir
+mencetak `rata_rata.__annotations__`.
+
+</Exercise>
 
 ## Kuis
 

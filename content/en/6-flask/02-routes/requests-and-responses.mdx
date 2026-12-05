@@ -1,0 +1,347 @@
+---
+title: Requests and Responses in Flask
+slug: requests-and-responses
+stage: 6
+module: Routes and Views
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Read data from the request (query string and method), then shape the response with status codes, abort and redirect.
+---
+
+# Requests and Responses in Flask
+
+So far our view functions only return text and always succeed (`200`). Real websites need
+more than that: reading a search keyword, telling "viewing" apart from "sending" data, saying
+when something doesn't exist, and moving visitors to another page. In this lesson we handle
+both directions: the **request** coming in and the **response** going out.
+
+## Reading the query string with `request.args`
+
+Remember the URL parts from the How the Web Works lesson: `?category=books` is called the
+**query string**. Flask keeps the request it is currently handling in the `request` object, and
+the query string lives in `request.args`, which works like a dictionary:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+menu = ["fried rice", "fried noodles", "iced tea", "pulled tea", "iced orange"]
+
+@app.route("/search")
+def search():
+    word = request.args.get("q", "")
+    results = [m for m in menu if word in m]
+    return f"Results for '{word}': {results}"
+
+client = app.test_client()
+print(client.get("/search?q=tea").get_data(as_text=True))
+print(client.get("/search?q=fried").get_data(as_text=True))
+print(client.get("/search").get_data(as_text=True))`} />
+
+Use `.get("q", "")` with a default, just like a dictionary. If a visitor opens `/search`
+without `?q=...`, your program doesn't crash and `word` becomes an empty string.
+
+<Callout type="info">
+  `request` isn't an ordinary global variable. Flask fills it with the request **currently**
+  being handled, so you can only use `request` inside a view function (or a function it
+  calls), while a request is running.
+</Callout>
+
+The difference from dynamic routes: the **path** (`/book/<int:book_id>`) points at one
+specific thing, while the **query string** (`?q=tea&sort=price`) holds optional extra choices,
+like searches and filters.
+
+<CodeTrace caption="The query string ?q=tea reaches the view function through request.args." code={`from flask import Flask, request
+app = Flask(__name__)
+menu = ["fried rice", "iced tea", "pulled tea"]
+@app.route("/search")
+def search():
+    word = request.args.get("q", "")
+    results = [m for m in menu if word in m]
+    return f"{len(results)} items match"
+client = app.test_client()
+response = client.get("/search?q=tea")
+print(response.get_data(as_text=True))`} steps={[
+  { line: 3, say: "The warung's menu." },
+  { line: 4, say: "The /search route is registered. Notice that the query string isn't part of the route." },
+  { line: 9, say: "Create the test client." },
+  { line: 10, say: "Request for /search?q=tea. Flask matches the path /search; the ?q=tea part is stored in request.args." },
+  { line: 6, say: "Inside the view, request.args.get(\"q\", \"\") reads the value of q.", vars: { "word": "'tea'" } },
+  { line: 7, say: "Keep the menu items that contain 'tea'.", vars: { "results": "['iced tea', 'pulled tea']" } },
+  { line: 8, say: "This string becomes the response body." },
+  { line: 11, say: "Back in the program: word and results are gone along with the function, but the response has been sent.", vars: { "word": null, "results": null }, out: "2 items match" },
+]} />
+
+## Methods: GET and POST
+
+By default, a route only accepts the `GET` method. To accept data being sent (from a form, for
+example), add `methods=["GET", "POST"]`, then check `request.method` inside the view:
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route("/order", methods=["GET", "POST"])
+def order():
+    if request.method == "POST":
+        return "We've received your order!"
+    return "Please fill in the order form."
+
+client = app.test_client()
+print(client.get("/order").get_data(as_text=True))
+print(client.post("/order").get_data(as_text=True))`} />
+
+The test client has a method for each HTTP method: `client.get(...)`, `client.post(...)`, and
+so on. How to send form contents with `POST` is covered in the Forms module.
+
+Flask 2.0 and later has neater shortcuts: `@app.get(...)` and `@app.post(...)`. With them, you
+can split "viewing" and "sending" into two functions:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/order")
+def order_form():
+    return "Please fill in the order form."
+
+@app.post("/order")
+def send_order():
+    return "We've received your order!"
+
+@app.get("/menu")
+def menu():
+    return "Fried rice, iced tea"
+
+client = app.test_client()
+print(client.get("/order").get_data(as_text=True))
+print(client.post("/order").get_data(as_text=True))
+print(client.post("/menu").status_code)`} />
+
+`/menu` only accepts `GET`, so a `POST` request to it gets `405 Method Not Allowed`.
+
+## Setting the status code
+
+A view function can return a **tuple** `(body, status_code)`. This is useful when the result
+isn't an ordinary success, such as `201 Created` after something was made, or `404` when the
+data doesn't exist:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+stock = {"fritters": 5, "samosas": 0}
+
+@app.get("/stock/<name>")
+def check_stock(name):
+    if name not in stock:
+        return "Not on the menu", 404
+    return f"{stock[name]} portions left"
+
+@app.post("/orders")
+def create_order():
+    return "Order created", 201
+
+client = app.test_client()
+response = client.get("/stock/fritters")
+print(response.status_code, response.get_data(as_text=True))
+response = client.get("/stock/meatballs")
+print(response.status_code, response.get_data(as_text=True))
+response = client.post("/orders")
+print(response.status_code, response.get_data(as_text=True))`} />
+
+## `abort`: stopping with an error
+
+Sometimes you want to stop in the middle of a view function and answer with an error right
+away. `abort(404)` does that: the code below it doesn't run, and Flask sends a `404` error
+page:
+
+<Playground initialCode={`from flask import Flask, abort
+
+app = Flask(__name__)
+
+orders = {1: "Fried rice", 2: "Chicken noodles"}
+
+@app.get("/orders/<int:no>")
+def view_order(no):
+    if no not in orders:
+        abort(404)
+    print("This line only runs if the order exists")
+    return orders[no]
+
+client = app.test_client()
+print(client.get("/orders/2").status_code)
+print(client.get("/orders/7").status_code)`} />
+
+You can use `abort` with other statuses too, such as `abort(403)` (forbidden) or `abort(400)`
+(bad request).
+
+## Redirects and `url_for`
+
+A **redirect** tells the browser to go to another address. Its response has status `302` and
+a `Location` header holding the target address. The browser opens that address automatically.
+
+Instead of typing the address yourself, Flask recommends `url_for("function_name")`: it
+**builds** the URL from the view function's name. If you change the path one day, every
+`url_for` stays correct without editing them one by one:
+
+<Playground initialCode={`from flask import Flask, redirect, url_for
+
+app = Flask(__name__)
+
+@app.get("/")
+def home():
+    return "Bu Ani's warung home page"
+
+@app.get("/orders/<int:no>")
+def view_order(no):
+    return f"Order number {no}"
+
+@app.get("/home")
+def old_home():
+    return redirect(url_for("home"))
+
+@app.get("/latest-order")
+def latest_order():
+    return redirect(url_for("view_order", no=12))
+
+client = app.test_client()
+response = client.get("/home")
+print(response.status_code, response.headers["Location"])
+response = client.get("/latest-order")
+print(response.status_code, response.headers["Location"])
+
+response = client.get("/latest-order", follow_redirects=True)
+print(response.status_code, response.get_data(as_text=True))`} />
+
+- `url_for("home")` gives `/`.
+- `url_for("view_order", no=12)` fills in the route variable and gives `/orders/12`.
+- With `follow_redirects=True`, the test client follows the redirect like a browser, and we
+  get the target page directly.
+
+<Callout type="tip">
+  `url_for` takes a **function name**, not a path. `url_for("view_order", no=12)` is right,
+  `url_for("/orders/12")` is wrong.
+</Callout>
+
+## Exercise
+
+<Exercise
+  type="guided"
+  title="Warung orders"
+  steps={[
+    "Import what you need and create `app`: `from flask import Flask, abort, redirect, url_for`, then `app = Flask(__name__)`.",
+    "Create the dictionary `orders = {1: \"Fried rice\", 2: \"Chicken noodles\", 3: \"Chicken soto\"}`.",
+    "Make a route `@app.get(\"/orders/<int:no>\")` with a view function `view_order(no)`. If `no` isn't in `orders`, call `abort(404)`. Otherwise, return the order's name.",
+    "Make a route `@app.get(\"/latest-order\")` with a view function `latest_order()` that returns `redirect(url_for(\"view_order\", no=3))`.",
+    "Create a test client, then print four lines: the status code of `/orders/1`, the status code of `/orders/9`, the status code of `/latest-order`, and the `Location` header of the `/latest-order` response.",
+  ]}
+  tests={[
+    { output: `200
+404
+302
+/orders/3` },
+  ]}
+  hints={[
+    "Inside `view_order`: `if no not in orders:` then `abort(404)`, and below that `return orders[no]`.",
+    "The function name for `url_for` is `view_order`, and the number is passed as `no=3`.",
+    "The end: `print(client.get(\"/orders/1\").status_code)`, and for the redirect first store `response = client.get(\"/latest-order\")`, then `print(response.status_code)` and `print(response.headers[\"Location\"])`.",
+  ]}
+  solution={`from flask import Flask, abort, redirect, url_for
+
+app = Flask(__name__)
+
+orders = {1: "Fried rice", 2: "Chicken noodles", 3: "Chicken soto"}
+
+@app.get("/orders/<int:no>")
+def view_order(no):
+    if no not in orders:
+        abort(404)
+    return orders[no]
+
+@app.get("/latest-order")
+def latest_order():
+    return redirect(url_for("view_order", no=3))
+
+client = app.test_client()
+print(client.get("/orders/1").status_code)
+print(client.get("/orders/9").status_code)
+response = client.get("/latest-order")
+print(response.status_code)
+print(response.headers["Location"])`}
+  reflect="If the route changes to /order/<int:no> one day, which lines would you need to change? What if you had written redirect('/orders/3') instead?"
+>
+
+Write, from scratch, an orders app for Bu Ani's warung. The orders are kept in the dictionary
+`{1: "Fried rice", 2: "Chicken noodles", 3: "Chicken soto"}`.
+
+- `/orders/<no>` shows the order's name, or `404` if the number doesn't exist (use `abort`).
+- `/latest-order` sends the visitor to order number 3 with `redirect` and `url_for`.
+
+Test it with the test client and print, each on its own line: the status code of `/orders/1`,
+the status code of `/orders/9`, the status code of `/latest-order`, and its `Location` header.
+The output must be exactly:
+
+```
+200
+404
+302
+/orders/3
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "How do you safely read the city value from the URL /search?city=Medan?",
+      options: ["request.city", "request.args.get(\"city\", \"\")", "request.args[\"Medan\"]"],
+      answer: 1,
+      explanation: "request.args holds the query string. .get with a default doesn't crash when city isn't sent.",
+    },
+    {
+      question: "What does this program print?",
+      code: `from flask import Flask
+app = Flask(__name__)
+
+@app.get("/register")
+def register():
+    return "Registration form"
+
+client = app.test_client()
+print(client.post("/register").status_code)`,
+      options: ["200", "404", "405"],
+      answer: 2,
+      explanation: "The /register route exists, but it only accepts GET. Other methods get 405 Method Not Allowed.",
+    },
+    {
+      question: "A view function returns redirect(url_for(\"home\")). What does the browser receive?",
+      options: [
+        "The home page content with status 200",
+        "Status 302 with a Location header holding the home page address",
+        "Status 404",
+      ],
+      answer: 1,
+      explanation: "redirect makes a 302 response. The browser reads the Location header and opens that address.",
+    },
+    {
+      question: "What happens to the lines after abort(404) inside a view function?",
+      options: ["They still run", "They don't run; Flask answers 404 right away", "They run after the response is sent"],
+      answer: 1,
+      explanation: "abort stops the view function (by raising an exception), and Flask turns it into an error response.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `from flask import request`, then `request.args.get("q", "")` to read the query string.
+- `methods=["GET", "POST"]` and `request.method` tell methods apart; `@app.get` and `@app.post`
+  are the shortcuts. A method that isn't allowed gets `405`.
+- Return `(body, status)` to set the status code, such as `201` or `404`.
+- `abort(404)` stops the view function and answers with an error.
+- `redirect(url_for("function_name", ...))` sends a `302` with a `Location` header. `url_for`
+  builds the URL from the function name, not from the path.

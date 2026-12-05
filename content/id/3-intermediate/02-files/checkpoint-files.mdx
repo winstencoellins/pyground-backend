@@ -1,0 +1,198 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-files
+stage: 3
+module: File
+order: 4
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang File."
+---
+
+# Uji Kemampuan: File
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Buku kas anak kos"
+  files={{ "kas.txt": `uang saku +500000
+bayar kos -350000` }}
+  solutionFiles={{ "kas.txt": `uang saku +500000
+bayar kos -350000` }}
+  tests={[
+    { input: ["makan siang -15000", "jual buku bekas +40000", "selesai"], output: "Transaksi: 4\nSaldo: Rp175000" },
+    { input: ["selesai"], output: "Transaksi: 2\nSaldo: Rp150000" },
+    { input: ["galon -20000", "pulsa -25000", "laundry -30000", "selesai"], output: "Transaksi: 5\nSaldo: Rp75000" },
+  ]}
+  solution={`catatan = []
+with open("kas.txt", encoding="utf-8") as f:
+    for baris in f:
+        catatan.append(baris.strip())
+
+while True:
+    teks = input("Transaksi: ")
+    if teks == "selesai":
+        break
+    catatan.append(teks)
+
+with open("kas.txt", "w", encoding="utf-8") as f:
+    for baris in catatan:
+        print(baris, file=f)
+
+saldo = 0
+with open("kas.txt", encoding="utf-8") as f:
+    for baris in f:
+        saldo += int(baris.split()[-1])
+
+print("Transaksi:", len(catatan))
+print(f"Saldo: Rp{saldo}")`}
+  reflect={"Programmu menulis ulang seluruh file dengan mode `\"w\"`. Kapan mode `\"a\"` lebih cocok, dan apa yang perlu dijaga supaya catatan baru tidak menempel di baris terakhir?"}
+>
+
+Budi mencatat uang masuk dan keluar di `kas.txt` (lihat tabnya). Setiap baris berisi keterangan,
+lalu jumlahnya dengan tanda `+` atau `-` di depan, misalnya `bayar kos -350000`.
+
+Baca dulu semua catatan lama. Lalu minta transaksi baru satu per satu, dengan format yang sama,
+sampai Budi mengetik `selesai`. Simpan semua catatan, yang lama lalu yang baru, kembali ke
+`kas.txt`, satu catatan per baris. Setelah itu, baca lagi file-nya dan cetak:
+
+```
+Transaksi: 4
+Saldo: Rp175000
+```
+
+Keterangan bisa lebih dari satu kata.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Siswa yang lulus ke JSON"
+  files={{ "nilai.csv": `nama,mapel,nilai
+Budi,matematika,80
+Ani,matematika,92
+Budi,fisika,70
+Ani,fisika,85
+Citra,matematika,75
+Citra,fisika,75` }}
+  solutionFiles={{ "nilai.csv": `nama,mapel,nilai
+Budi,matematika,80
+Ani,matematika,92
+Budi,fisika,70
+Ani,fisika,85
+Citra,matematika,75
+Citra,fisika,75` }}
+  tests={[
+    { input: ["80"], output: "{\n  \"Ani\": 88.5\n}" },
+    { input: ["75"], output: "{\n  \"Budi\": 75.0,\n  \"Ani\": 88.5,\n  \"Citra\": 75.0\n}" },
+    { input: ["95"], output: "{}" },
+  ]}
+  solution={`import csv
+import json
+
+kkm = int(input("KKM: "))
+
+nilai_siswa = {}
+with open("nilai.csv", encoding="utf-8") as f:
+    for baris in csv.DictReader(f):
+        nama = baris["nama"]
+        if nama not in nilai_siswa:
+            nilai_siswa[nama] = []
+        nilai_siswa[nama].append(int(baris["nilai"]))
+
+lulus = {}
+for nama, daftar in nilai_siswa.items():
+    rata = sum(daftar) / len(daftar)
+    if rata >= kkm:
+        lulus[nama] = rata
+
+with open("lulus.json", "w", encoding="utf-8") as f:
+    json.dump(lulus, f, indent=2)
+
+with open("lulus.json", encoding="utf-8") as f:
+    print(f.read())`}
+  reflect={"`nilai.csv` cocok untuk tabel yang datar, sedangkan `lulus.json` menyimpan dict. Kalau kamu juga ingin menyimpan daftar nilai setiap siswa, format mana yang lebih mudah, dan kenapa?"}
+>
+
+`nilai.csv` (lihat tabnya) berisi nilai setiap siswa untuk beberapa mata pelajaran. Minta KKM,
+lalu hitung rata-rata nilai setiap siswa. Siswa yang rata-ratanya **minimal** KKM disimpan ke
+`lulus.json` sebagai dict nama → rata-rata, dengan `indent=2`, sesuai urutan nama pertama kali
+muncul di CSV.
+
+Terakhir, baca `lulus.json` dan cetak isinya apa adanya. Untuk KKM `80`:
+
+```
+{
+  "Ani": 88.5
+}
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Stok warung dari JSON ke CSV"
+  files={{ "stok.json": `{"beras": 10, "telur": 30, "minyak": 5}` }}
+  solutionFiles={{ "stok.json": `{"beras": 10, "telur": 30, "minyak": 5}` }}
+  tests={[
+    { input: ["telur 12", "minyak 8", "kopi 1", "selesai"], output: "Stok minyak tidak cukup\nBarang kopi tidak ada\nbarang,stok\nberas,10\ntelur,18\nminyak,5" },
+    { input: ["selesai"], output: "barang,stok\nberas,10\ntelur,30\nminyak,5" },
+    { input: ["beras 10", "minyak 5", "telur 1", "selesai"], output: "barang,stok\nberas,0\ntelur,29\nminyak,0" },
+  ]}
+  solution={`import csv
+import json
+
+with open("stok.json", encoding="utf-8") as f:
+    stok = json.load(f)
+
+while True:
+    teks = input("Terjual: ")
+    if teks == "selesai":
+        break
+    barang, jumlah = teks.split()
+    jumlah = int(jumlah)
+    if barang not in stok:
+        print("Barang", barang, "tidak ada")
+    elif jumlah > stok[barang]:
+        print("Stok", barang, "tidak cukup")
+    else:
+        stok[barang] -= jumlah
+
+with open("stok.json", "w", encoding="utf-8") as f:
+    json.dump(stok, f, indent=2)
+
+with open("stok.csv", "w", newline="", encoding="utf-8") as f:
+    penulis = csv.writer(f)
+    penulis.writerow(["barang", "stok"])
+    for barang, jumlah in stok.items():
+        penulis.writerow([barang, jumlah])
+
+with open("stok.csv", encoding="utf-8") as f:
+    print(f.read())`}
+  reflect={"Program ini menyimpan stok ke JSON dan juga ke CSV. Siapa yang akan membaca masing-masing file, dan kenapa formatnya berbeda?"}
+>
+
+Stok warung disimpan di `stok.json` (lihat tabnya). Minta penjualan satu per satu dengan format
+`barang jumlah` (misalnya `telur 12`) sampai pengguna mengetik `selesai`, lalu kurangi stoknya.
+
+- Kalau barangnya tidak ada di stok, cetak `Barang kopi tidak ada`.
+- Kalau jumlahnya melebihi stok, cetak `Stok minyak tidak cukup` dan jangan ubah stoknya.
+
+Setelah selesai, simpan stok terbaru ke `stok.json`, lalu ekspor ke `stok.csv` dengan modul `csv`:
+baris judul `barang,stok`, lalu satu baris per barang. Terakhir, baca `stok.csv` dan cetak isinya:
+
+```
+barang,stok
+beras,10
+telur,18
+minyak,5
+```
+
+</Exercise>

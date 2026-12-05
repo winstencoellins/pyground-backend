@@ -55,6 +55,25 @@ class Mobil(Kendaraan):
 mobil_ani = Mobil("B 5678 CD", "Ani", 7)
 print(mobil_ani.plat, mobil_ani.pemilik, mobil_ani.jumlah_kursi)`} />
 
+<CodeTrace caption="Perhatikan super().__init__ mengisi plat di object yang sama sebelum Mobil menambah datanya." code={`class Kendaraan:
+    def __init__(self, plat):
+        self.plat = plat
+
+class Mobil(Kendaraan):
+    def __init__(self, plat, jumlah_kursi):
+        super().__init__(plat)
+        self.jumlah_kursi = jumlah_kursi
+mobil_ani = Mobil("B 5678 CD", 7)
+print(mobil_ani.plat, mobil_ani.jumlah_kursi)`} steps={[
+  { line: 9, say: "Mobil(...) membuat object baru dan menjalankan __init__ milik Mobil, karena Mobil punya versinya sendiri." },
+  { line: 7, say: "super().__init__(plat) meminta induk mengisi bagiannya, dengan self yang sama." },
+  { line: 3, say: "Di dalam __init__ Kendaraan, plat disimpan ke object yang sedang dibuat.", vars: { "self.plat": "'B 5678 CD'" } },
+  { line: 7, say: "Kembali ke __init__ Mobil: object sudah punya plat dari induknya.", vars: { "self.plat": "'B 5678 CD'" } },
+  { line: 8, say: "Lalu Mobil menambah data miliknya sendiri.", vars: { "self.jumlah_kursi": "7" } },
+  { line: 9, say: "Object yang sudah lengkap disimpan di mobil_ani.", vars: { "self.jumlah_kursi": null, "self.plat": null, "mobil_ani.plat": "'B 5678 CD'", "mobil_ani.jumlah_kursi": "7" } },
+  { line: 10, say: "Atribut dari induk dan dari turunan bisa dibaca dengan cara yang sama.", out: "B 5678 CD 7" },
+]} />
+
 <Callout type="warning">
   Kalau kamu lupa memanggil `super().__init__(...)`, `__init__` milik induk tidak dijalankan.
   Akibatnya atribut seperti `plat` tidak pernah dibuat, dan kamu akan mendapat `AttributeError`
@@ -175,11 +194,16 @@ print("Total pemasukan: Rp", total)`} />
 
 ## Latihan
 
-Buat class induk `Karyawan` dengan atribut `nama` dan `gaji_pokok`, serta method `gaji()` yang
-mengembalikan gaji pokok. Lalu buat `Manajer` yang menambah atribut `tunjangan` dan
-meng-override `gaji()` menjadi gaji pokok ditambah tunjangan.
-
-<Playground initialCode={`class Karyawan:
+<Exercise
+  type="guided"
+  title="Gaji manajer"
+  steps={[
+    "Klik Jalankan dan ketik `2000000`. Baris Budi sudah benar, tapi Ani belum dibuat.",
+    "Di class `Manajer`, tulis `__init__(self, nama, gaji_pokok, tunjangan)`. Panggil `super().__init__(nama, gaji_pokok)`, lalu simpan `self.tunjangan = tunjangan`.",
+    "Override `gaji()` di `Manajer` supaya mengembalikan `super().gaji() + self.tunjangan`.",
+    "Di bagian bawah, buat `ani = Manajer(\"Ani\", 8000000, tunjangan)` lalu cetak `ani.nama` dan `ani.gaji()` seperti baris Budi. Jalankan lagi, lalu klik Cek jawaban.",
+  ]}
+  starter={`class Karyawan:
     def __init__(self, nama, gaji_pokok):
         self.nama = nama
         self.gaji_pokok = gaji_pokok
@@ -192,8 +216,118 @@ class Manajer(Karyawan):
     # TODO: override gaji()
     pass
 
+tunjangan = int(input("Tunjangan Ani: "))
+
 budi = Karyawan("Budi", 5000000)
-print(budi.nama, budi.gaji())`} />
+print(budi.nama, budi.gaji())
+
+# TODO: buat Manajer Ani dengan gaji pokok 8000000, lalu cetak nama dan gajinya
+`}
+  tests={[
+    { input: ["2000000"], output: "Budi 5000000\nAni 10000000" },
+    { input: ["500000"], output: "Budi 5000000\nAni 8500000" },
+    { input: ["0"], output: "Budi 5000000\nAni 8000000" },
+  ]}
+  hints={[
+    "Tanpa `super().__init__(...)`, atribut `nama` dan `gaji_pokok` tidak pernah dibuat untuk Ani.",
+    "`super().gaji()` menjalankan `gaji()` milik `Karyawan`, jadi kamu tidak perlu menulis ulang `self.gaji_pokok`.",
+  ]}
+  solution={`class Karyawan:
+    def __init__(self, nama, gaji_pokok):
+        self.nama = nama
+        self.gaji_pokok = gaji_pokok
+
+    def gaji(self):
+        return self.gaji_pokok
+
+class Manajer(Karyawan):
+    def __init__(self, nama, gaji_pokok, tunjangan):
+        super().__init__(nama, gaji_pokok)
+        self.tunjangan = tunjangan
+
+    def gaji(self):
+        return super().gaji() + self.tunjangan
+
+tunjangan = int(input("Tunjangan Ani: "))
+
+budi = Karyawan("Budi", 5000000)
+print(budi.nama, budi.gaji())
+
+ani = Manajer("Ani", 8000000, tunjangan)
+print(ani.nama, ani.gaji())`}
+  reflect={"Kalau suatu hari cara menghitung gaji pokok di `Karyawan` berubah, apakah `Manajer` ikut berubah? Apa bedanya kalau kamu menulis `self.gaji_pokok + self.tunjangan` di `Manajer`?"}
+>
+
+Buat class induk `Karyawan` dengan atribut `nama` dan `gaji_pokok`, serta method `gaji()` yang
+mengembalikan gaji pokok. Lalu lengkapi `Manajer`, yang menambah atribut `tunjangan` dan
+meng-override `gaji()` menjadi gaji pokok ditambah tunjangan.
+
+Program meminta tunjangan Ani, lalu mencetak nama dan gaji Budi, kemudian nama dan gaji Ani
+(gaji pokok `8000000`), masing-masing di satu baris, misalnya `Ani 10000000`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pesanan antar"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["Nasi goreng", "15000", "2", "antar"], output: "Nasi goreng x2: Rp40,000 (termasuk ongkir)" },
+    { input: ["Es teh", "5000", "3", "makan di sini"], output: "Es teh x3: Rp15,000" },
+    { input: ["Soto", "12000", "1", "ANTAR"], output: "Soto x1: Rp22,000 (termasuk ongkir)" },
+  ]}
+  hints={[
+    "`Pesanan` butuh `menu`, `harga`, dan `jumlah`. `PesananAntar` tidak perlu `__init__` sendiri, karena datanya sama.",
+    "Di `PesananAntar`, override `total()` dengan `super().total() + 10000`, dan `info()` dengan `super().info() + \" (termasuk ongkir)\"`.",
+    "`info()` di `Pesanan` memanggil `self.total()`. Untuk object `PesananAntar`, Python memakai `total()` versi turunan.",
+    "Rapikan jawaban cara pesan dengan `.strip().lower()` sebelum dibandingkan dengan `\"antar\"`.",
+  ]}
+  solution={`class Pesanan:
+    def __init__(self, menu, harga, jumlah):
+        self.menu = menu
+        self.harga = harga
+        self.jumlah = jumlah
+
+    def total(self):
+        return self.harga * self.jumlah
+
+    def info(self):
+        return f"{self.menu} x{self.jumlah}: Rp{self.total():,}"
+
+class PesananAntar(Pesanan):
+    def total(self):
+        return super().total() + 10000
+
+    def info(self):
+        return super().info() + " (termasuk ongkir)"
+
+menu = input("Menu: ")
+harga = int(input("Harga: "))
+jumlah = int(input("Jumlah: "))
+cara = input("Antar atau makan di sini? ").strip().lower()
+
+if cara == "antar":
+    pesanan = PesananAntar(menu, harga, jumlah)
+else:
+    pesanan = Pesanan(menu, harga, jumlah)
+print(pesanan.info())`}
+  reflect={"`info()` di `Pesanan` memanggil `self.total()`, tapi untuk pesanan antar hasilnya sudah termasuk ongkir. Bagaimana Python tahu `total()` mana yang dipakai?"}
+>
+
+Warung Bu Ani menerima pesanan makan di tempat dan pesanan antar. Pesanan antar kena ongkir
+`Rp10,000`.
+
+- Buat class `Pesanan` dengan atribut `menu`, `harga`, `jumlah`, method `total()` (harga dikali
+  jumlah), dan method `info()` yang mengembalikan teks seperti `Es teh x3: Rp15,000`.
+- Buat class turunan `PesananAntar` yang meng-override `total()` (ditambah `10000`) dan `info()`
+  (ditambah ` (termasuk ongkir)` di belakang). Pakai `super()`, jangan tulis ulang rumusnya.
+
+Program meminta menu, harga, jumlah, dan cara pesan (`antar` atau `makan di sini`, huruf besar
+kecilnya bisa acak), lalu mencetak `info()` pesanannya, misalnya
+`Nasi goreng x2: Rp40,000 (termasuk ongkir)`.
+
+</Exercise>
 
 ## Kuis
 
@@ -227,3 +361,5 @@ print(budi.nama, budi.gaji())`} />
 - Override berarti menulis ulang method induk; `super().nama_method()` memanggil versi induk.
 - `isinstance(obj, Class)` juga bernilai `True` untuk class induk.
 - Pewarisan untuk hubungan "adalah", komposisi untuk hubungan "punya".
+
+Di pelajaran berikutnya kamu akan melihat bahwa override adalah bagian dari pilar OOP lain, **polimorfisme**: satu loop yang memanggil method yang sama pada object yang berbeda-beda.

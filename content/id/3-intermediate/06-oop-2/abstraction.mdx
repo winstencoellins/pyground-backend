@@ -1,0 +1,403 @@
+---
+title: Abstraksi
+slug: abstraction
+stage: 3
+module: OOP Bagian 2
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: Tentukan apa yang harus bisa dilakukan sebuah object dengan abstract base class, dan sembunyikan bagaimana caranya.
+---
+
+# Abstraksi
+
+Saat membayar di kasir, kamu cukup bilang "bayar". Kasir yang mengurus apakah itu uang
+tunai, transfer bank, atau e-wallet. Inilah pilar OOP yang keempat, **abstraksi**
+(*abstraction*): **tunjukkan apa yang bisa dilakukan sebuah object, sembunyikan bagaimana
+caranya**.
+
+Di Python, abstraksi biasanya ditulis dengan **abstract base class** (ABC): class induk yang
+hanya menentukan method apa yang **wajib** ada, tanpa mengisinya.
+
+## Abstract base class dengan `abc`
+
+Modul bawaan `abc` menyediakan `ABC` dan decorator `@abstractmethod`. Method yang diberi
+`@abstractmethod` wajib ditulis ulang oleh setiap class turunan.
+
+<Playground initialCode={`from abc import ABC, abstractmethod
+
+class Pembayaran(ABC):
+    @abstractmethod
+    def proses(self, jumlah):
+        pass
+
+class Tunai(Pembayaran):
+    def proses(self, jumlah):
+        return f"Terima uang tunai Rp{jumlah:,}"
+
+class Transfer(Pembayaran):
+    def __init__(self, bank):
+        self.bank = bank
+
+    def proses(self, jumlah):
+        return f"Transfer Rp{jumlah:,} lewat {self.bank}"
+
+for cara in [Tunai(), Transfer("Bank Sejahtera")]:
+    print(cara.proses(25000))`} />
+
+`Pembayaran` adalah janji: "setiap pembayaran pasti punya `proses(jumlah)`". Isi `proses`
+di `Pembayaran` cukup `pass`, karena yang menentukan caranya adalah setiap turunannya.
+
+## ABC tidak bisa dibuat object-nya
+
+Class abstrak memang tidak dimaksudkan untuk dipakai langsung. Python menolaknya dengan
+`TypeError`:
+
+<Playground expectError initialCode={`from abc import ABC, abstractmethod
+
+class Pembayaran(ABC):
+    @abstractmethod
+    def proses(self, jumlah):
+        pass
+
+bayar = Pembayaran()`} />
+
+Di Python 3.12 ke atas, pesan error-nya seperti ini. Versi yang lebih lama menulis `with abstract method proses`, artinya sama.
+
+```text
+TypeError: Can't instantiate abstract class Pembayaran without an implementation for abstract method 'proses'
+```
+
+## Turunan yang lupa menulis method-nya
+
+Ini manfaat utamanya. Kalau sebuah turunan lupa menulis method abstrak, kesalahannya langsung
+ketahuan saat object-nya **dibuat**, bukan nanti saat method itu dipanggil di tengah
+transaksi:
+
+<Playground expectError initialCode={`from abc import ABC, abstractmethod
+
+class Pembayaran(ABC):
+    @abstractmethod
+    def proses(self, jumlah):
+        pass
+
+class EWallet(Pembayaran):
+    def __init__(self, nomor):
+        self.nomor = nomor
+    # lupa menulis proses()
+
+dompet = EWallet("0812-1111")
+print("Baris ini tidak pernah dijalankan")`} />
+
+```text
+TypeError: Can't instantiate abstract class EWallet without an implementation for abstract method 'proses'
+```
+
+Bandingkan dengan duck typing di pelajaran sebelumnya: di sana, method yang hilang baru
+ketahuan sebagai `AttributeError` saat dipanggil.
+
+## Method biasa yang memanggil method abstrak
+
+ABC boleh punya method biasa yang sudah lengkap isinya. Method itu bisa memanggil method
+abstrak, yang isinya baru diisi oleh turunan. Langkah-langkah yang sama ditulis sekali, dan
+hanya bagian yang berbeda yang diserahkan ke turunan. Pola ini disebut *template method*.
+
+<Playground initialCode={`from abc import ABC, abstractmethod
+
+class Pembayaran(ABC):
+    def bayar(self, jumlah):
+        print(f"Total belanja: Rp{jumlah:,}")
+        hasil = self.proses(jumlah)
+        print(hasil)
+        print("Terima kasih!")
+        print()
+
+    @abstractmethod
+    def proses(self, jumlah):
+        pass
+
+class Tunai(Pembayaran):
+    def proses(self, jumlah):
+        return "Lunas dengan uang tunai"
+
+class EWallet(Pembayaran):
+    def __init__(self, nomor):
+        self.nomor = nomor
+
+    def proses(self, jumlah):
+        return f"Saldo {self.nomor} dipotong Rp{jumlah:,}"
+
+for cara in [Tunai(), EWallet("0812-1111")]:
+    cara.bayar(18000)`} />
+
+<CodeTrace caption="Perhatikan bayar() ditulis di Pembayaran, tapi proses() yang dipanggilnya milik Tunai." code={`from abc import ABC, abstractmethod
+
+class Pembayaran(ABC):
+    @abstractmethod
+    def proses(self, jumlah):
+        pass
+    def bayar(self, jumlah):
+        print(f"Bayar Rp{jumlah:,}")
+        return self.proses(jumlah)
+class Tunai(Pembayaran):
+    def proses(self, jumlah):
+        return "Lunas, uang tunai diterima"
+print(Tunai().bayar(15000))`} steps={[
+  { line: 13, say: "Tunai() membuat object, lalu bayar dipanggil. Tunai tidak menulis bayar, jadi yang dipakai milik Pembayaran." },
+  { line: 8, say: "Bagian yang sama untuk semua pembayaran berjalan dulu.", out: "Bayar Rp15,000" },
+  { line: 9, say: "self.proses(jumlah): self adalah object Tunai, jadi Python mencari proses di Tunai." },
+  { line: 12, say: "Versi Tunai yang berjalan dan mengembalikan teksnya." },
+  { line: 9, say: "Teks dari Tunai kembali ke bayar, lalu dikembalikan lagi." },
+  { line: 13, say: "print mencetak hasil akhirnya.", out: "Lunas, uang tunai diterima" },
+]} />
+
+## Kapan perlu ABC?
+
+ABC menambah aturan, dan aturan itu ada gunanya kalau banyak class harus mengikuti bentuk
+yang sama.
+
+| Situasi | Pilihan |
+| --- | --- |
+| Program kecil, dua atau tiga class yang kamu tulis sendiri | duck typing sudah cukup |
+| Banyak turunan, atau ditulis orang lain (misalnya plugin pembayaran) | ABC, supaya method yang lupa langsung ketahuan |
+| Ada langkah bersama yang memanggil bagian yang berbeda-beda | ABC dengan method biasa + method abstrak |
+
+<Callout type="tip">
+  Jangan langsung membuat ABC untuk setiap class. Mulailah dengan class biasa dan duck typing.
+  Kalau kamu mulai sering lupa menulis method yang sama di turunan baru, itulah saatnya
+  membuat ABC.
+</Callout>
+
+## Empat pilar OOP
+
+Sekarang kamu sudah mengenal keempat pilar OOP:
+
+| Pilar | Artinya | Dipelajari di |
+| --- | --- | --- |
+| Enkapsulasi | Data dan aturannya dibungkus di dalam object, dijaga lewat method dan property | *Enkapsulasi* (OOP Bagian 1) |
+| Pewarisan | Class turunan memakai ulang atribut dan method induknya | *Pewarisan* |
+| Polimorfisme | Panggilan method yang sama berperilaku berbeda tergantung object-nya | *Polimorfisme* |
+| Abstraksi | Tunjukkan apa yang bisa dilakukan object, sembunyikan caranya | *Abstraksi* (pelajaran ini) |
+
+<Playground initialCode={`from abc import ABC, abstractmethod
+
+class Pembayaran(ABC):                      # abstraksi
+    def __init__(self, jumlah):
+        self._jumlah = jumlah               # enkapsulasi: disimpan di dalam object
+
+    @abstractmethod
+    def proses(self):
+        pass
+
+class Tunai(Pembayaran):                    # pewarisan
+    def proses(self):
+        return f"Tunai Rp{self._jumlah:,}"
+
+class Transfer(Pembayaran):
+    def proses(self):
+        return f"Transfer Rp{self._jumlah:,}"
+
+for p in [Tunai(10000), Transfer(50000)]:   # polimorfisme
+    print(p.proses())`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Tiket tempat wisata"
+  steps={[
+    "Klik Jalankan dan ketik `20000`. Baru tiket dewasa yang tercetak.",
+    "Di class `TiketAnak`, tulis method `harga(self)` yang mengembalikan `self.harga_dasar // 2`.",
+    "Tambahkan `TiketAnak(harga_dasar)` ke list `tiket`, setelah tiket dewasa.",
+    "Coba sebentar: hapus method `harga` di `TiketAnak` lalu jalankan. Baca pesan `TypeError`-nya. Setelah itu kembalikan method-nya, jalankan lagi, dan klik Cek jawaban.",
+  ]}
+  starter={`from abc import ABC, abstractmethod
+
+class Tiket(ABC):
+    nama = "Tiket"
+
+    def __init__(self, harga_dasar):
+        self.harga_dasar = harga_dasar
+
+    @abstractmethod
+    def harga(self):
+        pass
+
+    def info(self):
+        return f"{self.nama}: Rp{self.harga():,}"
+
+class TiketDewasa(Tiket):
+    nama = "Dewasa"
+
+    def harga(self):
+        return self.harga_dasar
+
+class TiketAnak(Tiket):
+    nama = "Anak"
+    # TODO: tulis method harga(), setengah dari harga dasar
+
+harga_dasar = int(input("Harga dasar: "))
+tiket = [TiketDewasa(harga_dasar)]
+# TODO: tambahkan TiketAnak ke list tiket
+for t in tiket:
+    print(t.info())
+`}
+  tests={[
+    { input: ["20000"], output: "Dewasa: Rp20,000\nAnak: Rp10,000" },
+    { input: ["35000"], output: "Dewasa: Rp35,000\nAnak: Rp17,500" },
+  ]}
+  hints={[
+    "`info()` sudah ditulis di `Tiket` dan memanggil `self.harga()`. Kamu hanya perlu mengisi `harga()` di turunannya.",
+    "Pakai pembagian bulat `//`, supaya hasilnya `int` dan bisa diformat dengan `:,`.",
+  ]}
+  solution={`from abc import ABC, abstractmethod
+
+class Tiket(ABC):
+    nama = "Tiket"
+
+    def __init__(self, harga_dasar):
+        self.harga_dasar = harga_dasar
+
+    @abstractmethod
+    def harga(self):
+        pass
+
+    def info(self):
+        return f"{self.nama}: Rp{self.harga():,}"
+
+class TiketDewasa(Tiket):
+    nama = "Dewasa"
+
+    def harga(self):
+        return self.harga_dasar
+
+class TiketAnak(Tiket):
+    nama = "Anak"
+
+    def harga(self):
+        return self.harga_dasar // 2
+
+harga_dasar = int(input("Harga dasar: "))
+tiket = [TiketDewasa(harga_dasar), TiketAnak(harga_dasar)]
+for t in tiket:
+    print(t.info())`}
+  reflect={"Saat `harga` dihapus, error muncul di baris pembuatan `TiketAnak`, bukan di `info()`. Kenapa itu lebih baik untuk kasir tempat wisata yang sedang melayani antrean?"}
+>
+
+Tempat wisata menjual tiket dewasa dan anak. Class abstrak `Tiket` mewajibkan method `harga()`,
+dan method `info()` sudah memakainya. Lengkapi `TiketAnak` yang harganya setengah dari harga
+dasar.
+
+Program meminta harga dasar, lalu mencetak `Dewasa: Rp20,000` dan `Anak: Rp10,000`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Nilai pilihan ganda dan esai"
+  starter={`# Tulis programmu di sini
+`}
+  tests={[
+    { input: ["2", "pg,Ani,18,20", "esai,Budi,70 80 90"], output: "Ani: 90 (Lulus)\nBudi: 80 (Lulus)" },
+    { input: ["2", "pg,Citra,14,20", "esai,Dodi,74 75 75"], output: "Citra: 70 (Remedial)\nDodi: 74 (Remedial)" },
+    { input: ["1", "pg,Eka,15,20"], output: "Eka: 75 (Lulus)" },
+  ]}
+  hints={[
+    "Class abstrak `Penilaian` menyimpan `nama`, punya method abstrak `skor()`, dan method biasa `hasil()` yang memanggil `self.skor()`.",
+    "`PilihanGanda`: `self.benar * 100 // self.jumlah_soal`. `Esai`: `sum(self.nilai) // len(self.nilai)`.",
+    "`hasil()` mengembalikan `f\"{self.nama}: {s} (Lulus)\"` kalau skor 75 ke atas, selain itu `(Remedial)`.",
+  ]}
+  solution={`from abc import ABC, abstractmethod
+
+class Penilaian(ABC):
+    def __init__(self, nama):
+        self.nama = nama
+
+    @abstractmethod
+    def skor(self):
+        pass
+
+    def hasil(self):
+        s = self.skor()
+        if s >= 75:
+            return f"{self.nama}: {s} (Lulus)"
+        return f"{self.nama}: {s} (Remedial)"
+
+class PilihanGanda(Penilaian):
+    def __init__(self, nama, benar, jumlah_soal):
+        super().__init__(nama)
+        self.benar = benar
+        self.jumlah_soal = jumlah_soal
+
+    def skor(self):
+        return self.benar * 100 // self.jumlah_soal
+
+class Esai(Penilaian):
+    def __init__(self, nama, nilai):
+        super().__init__(nama)
+        self.nilai = nilai
+
+    def skor(self):
+        return sum(self.nilai) // len(self.nilai)
+
+n = int(input("Jumlah siswa: "))
+for _ in range(n):
+    bagian = input("Data: ").split(",")
+    if bagian[0] == "pg":
+        p = PilihanGanda(bagian[1], int(bagian[2]), int(bagian[3]))
+    else:
+        p = Esai(bagian[1], [int(x) for x in bagian[2].split()])
+    print(p.hasil())`}
+  reflect={"Kalau guru menambah jenis ujian praktik, apa saja yang harus ditulis? Apa yang terjadi kalau kamu lupa menulis `skor()` di class barunya?"}
+>
+
+Guru menilai ulangan dengan dua cara. Buat class abstrak `Penilaian` dengan method abstrak
+`skor()` dan method biasa `hasil()` yang mengembalikan `Ani: 90 (Lulus)`, atau `(Remedial)`
+kalau skornya di bawah 75. Lalu buat dua turunan:
+
+- `PilihanGanda`: skor = jumlah benar × 100 // jumlah soal,
+- `Esai`: skor = rata-rata nilai, dibulatkan ke bawah dengan `//`.
+
+Program meminta jumlah siswa, lalu setiap siswa dalam satu baris: `pg,nama,benar,jumlah_soal`
+atau `esai,nama,nilai nilai nilai` (nilai esai dipisah spasi). Cetak `hasil()` setiap siswa.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa arti abstraksi dalam OOP?",
+      options: ["Menunjukkan apa yang bisa dilakukan object dan menyembunyikan caranya", "Menyalin semua method induk ke turunan", "Membuat atribut yang tidak bisa diubah"],
+      answer: 0,
+      explanation: "Pemakai cukup tahu ada method bayar() atau proses(), tanpa perlu tahu cara kerjanya di setiap jenis pembayaran.",
+    },
+    {
+      question: "Pembayaran adalah ABC dengan method abstrak proses(). Apa yang terjadi saat menjalankan Pembayaran()?",
+      options: ["Object dibuat dengan proses() kosong", "TypeError: class abstrak tidak bisa dibuat object-nya", "AttributeError saat proses() dipanggil"],
+      answer: 1,
+      explanation: "Python menolak membuat object dari class yang masih punya method abstrak.",
+    },
+    {
+      question: "Class EWallet(Pembayaran) lupa menulis proses(). Kapan kesalahannya ketahuan?",
+      options: ["Saat EWallet(...) dibuat", "Saat proses() dipanggil", "Tidak pernah ketahuan"],
+      answer: 0,
+      explanation: "Turunan yang belum menulis semua method abstrak tetap dianggap abstrak, jadi error muncul saat object-nya dibuat.",
+    },
+    {
+      question: "Kapan duck typing biasa sudah cukup, tanpa ABC?",
+      options: ["Kalau classnya banyak dan ditulis banyak orang", "Kalau program kecil dengan beberapa class yang kamu tulis sendiri", "Tidak pernah, ABC selalu wajib"],
+      answer: 1,
+      explanation: "ABC berguna saat banyak class harus mengikuti bentuk yang sama. Untuk program kecil, duck typing lebih sederhana.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **Abstraksi**: tunjukkan apa yang bisa dilakukan object, sembunyikan bagaimana caranya.
+- `class Induk(ABC):` dengan `@abstractmethod` menentukan method yang wajib ditulis turunan.
+- Membuat object dari ABC, atau dari turunan yang lupa menulis method abstrak, memberi `TypeError`.
+- ABC boleh punya method biasa yang memanggil method abstrak, jadi langkah bersama cukup ditulis sekali.
+- Pakai ABC kalau banyak class harus mengikuti bentuk yang sama; untuk program kecil, duck typing sudah cukup.

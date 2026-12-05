@@ -68,6 +68,19 @@ Some errors you'll meet often:
 | `NameError` | You used a name that doesn't exist yet, or made a typo. |
 | `TypeError` | You combined data types that don't fit, like text and a number. |
 
+<CodeTrace caption="Watch which lines Python skips, and where the program stops." code={`# This program greets the user
+print("Hello!")  # comments can also go at the end of a line
+# print("This line will not appear")
+print("I am learning Python")
+print("This is fun!")
+pritn("Done")
+print("This line never runs")`} steps={[
+  { line: 2, say: "Line 1 is only a comment, so Python starts at line 2. The comment at the end of the line is ignored too.", out: "Hello!" },
+  { line: 4, say: "Line 3 starts with #, so Python skips it even though it looks like code.", out: "I am learning Python" },
+  { line: 5, say: "Normal lines run in order, from top to bottom.", out: "This is fun!" },
+  { line: 6, say: "Python doesn't know the name pritn because of the typo, so it raises a NameError and the program stops here.", error: "NameError" },
+]} />
+
 Now fix this code until it runs:
 
 <Playground expectError initialCode={`print("I am learning Python)

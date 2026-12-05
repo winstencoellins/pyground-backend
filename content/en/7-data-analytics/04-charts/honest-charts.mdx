@@ -1,0 +1,309 @@
+---
+title: Honest Charts
+slug: honest-charts
+stage: 7
+module: Data Visualization
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: A chart can mislead without a single wrong number. Learn four habits that keep your charts honest and easy to read.
+---
+
+# Honest Charts
+
+A chart can **mislead** even when every number in it is right. Sometimes on purpose (ads love
+this), but more often by accident, because whoever made it left the default settings alone.
+
+People read a chart by its **shape**, not its numbers: which bar is longer, which line goes up.
+Your job is to make sure that shape tells the same story as the numbers. Four habits help.
+
+## 1. Bar chart axes start at 0
+
+Bu Sari's warung had 480 customers in January and 510 in February. A small rise. Run this chart:
+
+<Playground initialCode={`import matplotlib.pyplot as plt
+
+months = ["January", "February"]
+customers = [480, 510]
+
+plt.figure(figsize=(6, 3.5))
+plt.bar(months, customers)
+plt.ylim(450, 520)
+plt.title("Customers per month")
+plt.ylabel("Customers (people)")
+plt.tight_layout()
+plt.show()`} />
+
+The February bar looks **twice** as tall. The cause is `plt.ylim(450, 520)`: the vertical axis
+starts at 450, so the bottom of both bars is cut off. Work out how much the picture exaggerates:
+
+<CodeTrace caption="The visible length of a bar is measured from the bottom of the axis, not from 0." code={`customers = {"January": 480, "February": 510}
+bottom = 450
+real = customers["February"] / customers["January"]
+shown = (customers["February"] - bottom) / (customers["January"] - bottom)
+print("Real difference:", round(real, 2), "times")
+print("Difference shown:", round(shown, 2), "times")`} steps={[
+  { line: 1, say: "The customer counts for two months.", vars: { customers: "{'January': 480, 'February': 510}" } },
+  { line: 2, say: "The vertical axis of that chart starts at 450.", vars: { bottom: "450" } },
+  { line: 3, say: "The real comparison: 510 divided by 480.", vars: { real: "1.0625" } },
+  { line: 4, say: "Only the part above 450 is visible: the February bar shows 60, the January bar 30.", vars: { shown: "2.0" } },
+  { line: 5, say: "In reality, February was only about 6% busier.", out: "Real difference: 1.06 times" },
+  { line: 6, say: "But the chart makes February look twice as busy.", out: "Difference shown: 2.0 times" },
+]} />
+
+Now delete the `plt.ylim(450, 520)` line in the Playground above and run it again. The two bars
+are almost the same height, which is exactly how things really were.
+
+People read a bar chart by the **length** of its bars, so the axis has to start at 0. matplotlib
+already does this for `plt.bar()`, as long as you don't change it with `ylim`.
+
+<Callout type="info">
+  A line chart doesn't have to start at 0. On a line chart, the eye reads the **ups and downs**,
+  not lengths. Zooming in on the interesting part (say, a body temperature from 36 to 39 degrees)
+  is fine, as long as the numbers on the axis are clear.
+</Callout>
+
+## 2. Write the units
+
+"Revenue: 180" is that 180 rupiah, 180 thousand, or 180 million? Put the unit in the axis label:
+`plt.ylabel("Revenue (thousand Rp)")`.
+
+Big numbers are hard to read too. When the numbers run into the hundreds of thousands, matplotlib
+sometimes writes `1e5` in the corner of the axis, and your reader has to guess what it means.
+Better to divide by 1000 first and write "thousand Rp" in the label.
+
+## 3. Sort the bars
+
+When the groups have no natural order (items, categories, cities), sort the bars from largest to
+smallest with `sort_values()`. The ranking reads at a glance, without comparing bars one by one.
+
+When the groups **do** have their own order (months, days, age ranges), don't sort them by value.
+January has to stay before February.
+
+## 4. One message, colour only where needed
+
+Every chart should answer **one** question. Write the answer in the title, and use colour only to
+point at what matters. When every bar is a different colour, the eye doesn't know where to look.
+
+This example uses all four habits at once:
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+per_item = (df.groupby("item")["revenue"].sum() // 1000).sort_values()
+print(per_item)
+
+colors = ["tab:orange" if i == "Nasi Goreng" else "lightgray" for i in per_item.index]
+
+plt.figure(figsize=(6, 3.5))
+plt.barh(list(per_item.index), per_item.tolist(), color=colors)
+plt.title("Nasi Goreng brings in over half the revenue")
+plt.xlabel("Revenue (thousand Rp)")
+plt.tight_layout()
+plt.show()`} files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }} />
+
+A few things to notice:
+
+- `// 1000` divides and rounds down, so the numbers stay whole, in thousands.
+- Horizontal bars (`barh`) are drawn from the bottom up, so **ascending** order (`sort_values()`)
+  puts the largest at the top.
+- `color=` takes one colour per bar. The list comprehension makes Nasi Goreng orange and the rest
+  grey.
+- The title isn't "Revenue per item", it's **the message**. Readers know right away what to look at.
+
+<Callout type="tip">
+  Before you share a chart, ask: Do the bars start at 0? Are the units there? Does the order help?
+  What's the one message I want to get across, and do the title and colours point to it?
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Fix the revenue chart"
+  steps={[
+    "Run the program. The Soto Ayam bar almost vanishes because of `ylim`, the numbers are hard to read, and the order is random.",
+    "Delete the `plt.ylim(40000, 190000)` line.",
+    "Change the `per_item` line to `per_item = (df.groupby(\"item\")[\"revenue\"].sum() // 1000).sort_values(ascending=False)`.",
+    "Change the f-string in the loop to `f\"{item}: {total} thousand Rp\"`.",
+    "Add `plt.ylabel(\"Revenue (thousand Rp)\")` before `plt.show()`, run it, then click Check answer.",
+  ]}
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+per_item = df.groupby("item")["revenue"].sum()
+
+for item, total in per_item.items():
+    print(f"{item}: {total}")
+
+per_item.plot(kind="bar", rot=0)
+plt.ylim(40000, 190000)
+plt.show()
+`}
+  files={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  solutionFiles={{ "sales.csv": `date,item,portions,price
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000
+2026-01-08,Mie Ayam,3,13000
+2026-01-08,Es Teh,4,4000
+2026-01-09,Nasi Goreng,5,15000
+2026-01-09,Soto Ayam,1,14000` }}
+  tests={[
+    { output: "Nasi Goreng: 180 thousand Rp\nMie Ayam: 65 thousand Rp\nEs Teh: 60 thousand Rp\nSoto Ayam: 42 thousand Rp" },
+  ]}
+  hints={[
+    "Wrap `df.groupby(...)[...].sum() // 1000` in parentheses first, then call `.sort_values(ascending=False)` on the result.",
+    "For upright bars, descending order (`ascending=False`) puts the largest on the left.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+df["revenue"] = df["portions"] * df["price"]
+per_item = (df.groupby("item")["revenue"].sum() // 1000).sort_values(ascending=False)
+
+for item, total in per_item.items():
+    print(f"{item}: {total} thousand Rp")
+
+per_item.plot(kind="bar", rot=0)
+plt.ylabel("Revenue (thousand Rp)")
+plt.show()`}
+  reflect="With that ylim, Soto Ayam looked close to zero, even though it brought in 42 thousand. What wrong decision might Bu Sari have made from the first chart?"
+>
+
+This revenue-per-item chart is misleading. Fix it: the axis starts at 0, the unit is thousand Rp,
+and the bars are sorted from the largest. The printed numbers follow that order too:
+
+```
+Nasi Goreng: 180 thousand Rp
+Mie Ayam: 65 thousand Rp
+Es Teh: 60 thousand Rp
+Soto Ayam: 42 thousand Rp
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="The busiest month"
+  starter={`import pandas as pd
+import matplotlib.pyplot as plt
+
+# Write your program here
+`}
+  files={{ "visits.csv": `month,customers
+January,480
+February,510
+March,495
+April,530` }}
+  solutionFiles={{ "visits.csv": `month,customers
+January,480
+February,510
+March,495
+April,530` }}
+  tests={[
+    { output: "Most: April (530)\nFewest: January (480)\nReal difference: 1.1 times\nIf the axis starts at 450: 2.67 times" },
+  ]}
+  hints={[
+    "`df[\"customers\"].idxmax()` gives the row's index. Get the month name with `df.loc[index, \"month\"]`.",
+    "Work out the difference shown as in the CodeTrace: subtract 450 from both numbers first, then divide. Round with `round(..., 2)`.",
+    "Months have their own order, so don't sort them by customers. Highlight April with a colour and make the rest grey.",
+  ]}
+  solution={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("visits.csv")
+i_max = df["customers"].idxmax()
+i_min = df["customers"].idxmin()
+most = df.loc[i_max, "customers"]
+fewest = df.loc[i_min, "customers"]
+print(f"Most: {df.loc[i_max, 'month']} ({most})")
+print(f"Fewest: {df.loc[i_min, 'month']} ({fewest})")
+print("Real difference:", round(most / fewest, 2), "times")
+print("If the axis starts at 450:", round((most - 450) / (fewest - 450), 2), "times")
+
+colors = ["tab:orange" if i == i_max else "lightgray" for i in df.index]
+plt.bar(df["month"], df["customers"], color=colors)
+plt.title("April was the busiest month")
+plt.ylabel("Customers (people)")
+plt.show()`}
+  reflect="The busiest month was only about 10% busier than the quietest. If you want readers to see that small difference clearly without cutting the axis, what could you do?"
+>
+
+Bu Sari wants a bar chart of customers per month from `visits.csv`, with the busiest month
+highlighted. Print the months with the most and fewest customers, the real ratio between them, and
+the ratio it **appears** to be when the vertical axis is cut to start at 450 (both to 2 decimal
+places):
+
+```
+Most: April (530)
+Fewest: January (480)
+Real difference: 1.1 times
+If the axis starts at 450: 2.67 times
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "An ad shows a bar chart: product A 92%, product B 88%. Bar A looks three times taller. What probably happened?",
+      options: ["The numbers are wrong", "The vertical axis doesn't start at 0", "The chart uses different colours"],
+      answer: 1,
+      explanation: "If the axis starts at, say, 86, all you see is 6 and 2. The numbers are right, but the bar lengths mislead.",
+    },
+    {
+      question: "You're drawing a bar chart of sales per month, January to June. How should the bars be ordered?",
+      options: ["From the highest sales to the lowest", "In month order", "Alphabetically by month name"],
+      answer: 1,
+      explanation: "Months have a natural order. Shuffling them for the sake of a ranking makes readers lose the flow of time.",
+    },
+    {
+      code: `customers = [80, 100]
+bottom = 60
+print((customers[1] - bottom) / (customers[0] - bottom))`,
+      question: "This program works out how many times taller the second bar looks when the axis starts at 60. What gets printed?",
+      options: ["1.25", "2.0", "40"],
+      answer: 1,
+      explanation: "What's visible is 100 - 60 = 40 and 80 - 60 = 20, so 40 / 20 = 2.0. The real difference is only 1.25 times.",
+    },
+  ]}
+/>
+
+## Summary
+
+- **Bar** charts always start at 0. Don't cut the axis with `plt.ylim()`.
+- Write the **units** in the axis label, and simplify big numbers (e.g. divide by 1000, "thousand Rp").
+- **Sort** bars with `sort_values()`, unless the groups have their own order (months, days).
+- **One message** per chart: put it in the title, and use colour only to highlight what matters
+  (`color=` with one colour per bar).

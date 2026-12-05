@@ -112,6 +112,23 @@ print(calculate_total.__annotations__)`} />
 The result is `RpRpRp`, not an error! Bugs like this can slip through unnoticed. That's why we
 need tools that read the hints and check them **before** the program runs.
 
+<CodeTrace caption="Watch price: its hint says int, yet Python accepts a string without complaint." code={`def calculate_total(price: int, quantity: int) -> int:
+    return price * quantity
+
+total = calculate_total(15000, 3)
+result = calculate_total("Rp", 3)
+print(total)
+print(result)`} steps={[
+  { line: 4, say: "The first call passes ints, matching the hints." },
+  { line: 2, say: "price and quantity are both ints, so this is ordinary multiplication.", vars: { price: "15000", quantity: "3" } },
+  { line: 4, say: "The result, 45000, is stored in total.", vars: { "quantity": null, "price": null, total: "45000" } },
+  { line: 5, say: "The second call passes a string although the hint says int. Python doesn't check hints, so it carries on." },
+  { line: 2, say: "price is now a string, and a string times 3 means repeat it three times.", vars: { price: "'Rp'", quantity: "3" } },
+  { line: 5, say: "No error: result holds a string, even though the hint says -> int.", vars: { "quantity": null, "price": null, result: "'RpRpRp'" } },
+  { line: 6, say: "The correct result is printed.", out: "45000" },
+  { line: 7, say: "This bug slips through silently, which is why you need mypy to catch it.", out: "RpRpRp" },
+]} />
+
 ## Why editors and mypy care
 
 Editors like VS Code read type hints to give autocomplete (type `name.` and the editor knows
@@ -142,23 +159,99 @@ mypy found the bug on line 4 without running the program.
 
 ## Exercise
 
-Add type hints to the functions below: their parameters and return values. The program already
-runs, so make sure it still runs after you add the hints.
+<Exercise
+  type="guided"
+  title="The cashier that adds up wrong"
+  steps={[
+    "Click Run, type `15000` and then `3`. The total is `Rp150001500015000`, not `Rp45000`.",
+    "Add type hints: `def calculate_total(price: int, quantity: int) -> int:` and `def format_rupiah(amount: int) -> str:`.",
+    "Now read the line `price = input(...)`. `input()` always gives a `str`, but `calculate_total` asks for an `int`. An editor or mypy would flag the call. Fix it with `int(...)`.",
+    "Run it again. The last line now shows the hints you wrote. Click Check answer.",
+  ]}
+  starter={`def calculate_total(price, quantity):
+    return price * quantity
 
-<Playground initialCode={`# TODO: add type hints to every parameter and return value
+def format_rupiah(amount):
+    return "Rp" + str(amount)
 
-def price_after_discount(price, percent):
-    return price - price * percent // 100
+price = input("Price: ")
+quantity = int(input("Quantity: "))
 
-def passing_students(scores, pass_mark):
-    return [name for name, score in scores.items() if score >= pass_mark]
+total = calculate_total(price, quantity)
+print("Total:", format_rupiah(total))
+print(calculate_total.__annotations__)
+`}
+  tests={[
+    { input: ["15000", "3"], output: "Total: Rp45000\n{'price': <class 'int'>, 'quantity': <class 'int'>, 'return': <class 'int'>}" },
+    { input: ["2500", "4"], output: "Total: Rp10000\n{'price': <class 'int'>, 'quantity': <class 'int'>, 'return': <class 'int'>}" },
+  ]}
+  hints={[
+    "`\"15000\" * 3` isn't an error in Python: the string is repeated three times. That's why this bug slips through with no error message.",
+    "Type hints alone don't fix the bug. They make it visible to editors and mypy. The fix is still `price = int(input(\"Price: \"))`.",
+  ]}
+  solution={`def calculate_total(price: int, quantity: int) -> int:
+    return price * quantity
 
-def find_price(menu, name):
-    return menu.get(name)
+def format_rupiah(amount: int) -> str:
+    return "Rp" + str(amount)
 
-print(price_after_discount(20000, 10))
-print(passing_students({"Ani": 85, "Budi": 60, "Citra": 90}, 75))
-print(find_price({"bakso": 15000}, "soto"))`} />
+price = int(input("Price: "))
+quantity = int(input("Quantity: "))
+
+total = calculate_total(price, quantity)
+print("Total:", format_rupiah(total))
+print(calculate_total.__annotations__)`}
+  reflect={"This program never crashes; it just adds up wrong. Why is a bug like this more dangerous than one that gives an error straight away?"}
+>
+
+This warung cashier adds up the total wrong, but never shows an error. Add type hints to both
+functions, then use the hints to find and fix the bug.
+
+The program prints `Total: Rp45000`, then `calculate_total.__annotations__`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="An average that may be empty"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["80 90 75"], output: "Average: 81.7\n{'scores': list[int], 'return': float | None}" },
+    { input: ["100"], output: "Average: 100.0\n{'scores': list[int], 'return': float | None}" },
+    { input: [""], output: "No scores yet\n{'scores': list[int], 'return': float | None}" },
+  ]}
+  hints={[
+    "The function header: `def average(scores: list[int]) -> float | None:`.",
+    "If the list is empty, `return None` before dividing.",
+    "`\"\".split()` gives an empty list, so empty input is safe to turn into `[int(x) for x in text.split()]`.",
+    "Check the result with `if result is None:` before printing.",
+  ]}
+  solution={`def average(scores: list[int]) -> float | None:
+    if not scores:
+        return None
+    return sum(scores) / len(scores)
+
+text = input("Scores (space-separated): ")
+scores = [int(x) for x in text.split()]
+
+result = average(scores)
+if result is None:
+    print("No scores yet")
+else:
+    print(f"Average: {result:.1f}")
+print(average.__annotations__)`}
+  reflect={"The hint `float | None` tells callers the result may be empty. What happens at `f\"{result:.1f}\"` if you forget to check for `None`?"}
+>
+
+Write a function `average` that takes one parameter `scores` of type `list[int]` and returns a
+`float`, or `None` if the list is empty. Write its type hints in full.
+
+The program asks for scores on one line, separated by spaces (it may be empty if there are no
+scores yet). Print `Average: 81.7` (one decimal place) or `No scores yet`. The last line prints
+`average.__annotations__`.
+
+</Exercise>
 
 ## Quiz
 

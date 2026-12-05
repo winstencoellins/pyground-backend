@@ -40,6 +40,22 @@ served = queue.pop(0)
 print("Now serving:", served)
 print("Still waiting:", queue)`} />
 
+<CodeTrace caption="Watch the queue grow and shrink each time a method is called." code={`queue = ["Ani", "Budi"]
+queue.append("Citra")
+queue.insert(0, "Dodi")
+queue.remove("Budi")
+served = queue.pop(0)
+print("Now serving:", served)
+print("Still waiting:", queue)`} steps={[
+  { line: 1, say: "The queue starts with two people.", vars: { queue: "['Ani', 'Budi']" } },
+  { line: 2, say: "append always puts the new item at the end, like someone who just arrived.", vars: { queue: "['Ani', 'Budi', 'Citra']" } },
+  { line: 3, say: "insert(0, ...) inserts at index 0, so Dodi moves to the very front.", vars: { queue: "['Dodi', 'Ani', 'Budi', 'Citra']" } },
+  { line: 4, say: "remove finds Budi by value, not by index, and deletes it.", vars: { queue: "['Dodi', 'Ani', 'Citra']" } },
+  { line: 5, say: "pop(0) takes out the front item and returns it, so we can keep it in served.", vars: { served: "'Dodi'", queue: "['Ani', 'Citra']" } },
+  { line: 6, say: "The item pop took out still lives in served.", out: "Now serving: Dodi" },
+  { line: 7, say: "Only two people are left waiting.", out: "Still waiting: ['Ani', 'Citra']" },
+]} />
+
 <Callout type="warning">
   `remove()` raises a `ValueError` if the item isn't in the list. Check with `in` first if
   you're not sure.
@@ -102,17 +118,97 @@ print("Passed:", passed)`} />
 
 ## Exercise
 
-Build a simple to-do list: add three tasks, mark one as done (remove it), then print the
-remaining tasks in alphabetical order.
+<Exercise
+  type="guided"
+  title="Assignment list"
+  steps={[
+    "Run it with the assignments `statistics`, `databases`, `calculus`, then type `databases` as the finished one. It still shows up, and the order isn't alphabetical.",
+    "Remove the finished assignment with `remove()`. To avoid a `ValueError` when the name is mistyped, wrap it in `if finished in tasks:`.",
+    "`sorted(tasks)` makes a new list that is thrown away straight away. Replace it with `tasks.sort()`, which sorts the list itself.",
+    "Run it again, then click Check answer.",
+  ]}
+  starter={`tasks = []
 
-<Playground initialCode={`tasks = []
+tasks.append(input("Assignment 1: "))
+tasks.append(input("Assignment 2: "))
+tasks.append(input("Assignment 3: "))
 
-# 1. Add three tasks with append()
+finished = input("Finished assignment: ")
+# Remove the finished assignment from the list
 
-# 2. Remove one task with remove()
+sorted(tasks)
+for t in tasks:
+    print("-", t)
+`}
+  tests={[
+    { input: ["statistics", "databases", "calculus", "databases"], output: "- calculus\n- statistics" },
+    { input: ["report", "essay", "presentation", "essay"], output: "- presentation\n- report" },
+    { input: ["chemistry", "physics", "biology", "sports"], output: "- biology\n- chemistry\n- physics" },
+  ]}
+  hints={[
+    "`if finished in tasks:` then `tasks.remove(finished)` inside it.",
+    "Don't write `tasks = tasks.sort()`, because `sort()` returns `None`.",
+  ]}
+  solution={`tasks = []
 
-# 3. Sort, then print them one by one
-print(tasks)`} />
+tasks.append(input("Assignment 1: "))
+tasks.append(input("Assignment 2: "))
+tasks.append(input("Assignment 3: "))
+
+finished = input("Finished assignment: ")
+if finished in tasks:
+    tasks.remove(finished)
+
+tasks.sort()
+for t in tasks:
+    print("-", t)`}
+  reflect="What if two assignments have the same name, say `essay` twice? How many does `remove()` delete?"
+>
+
+This program records three university assignments, removes the finished one and prints the rest
+in alphabetical order, one per line with a `-`. If the typed assignment isn't on the list,
+nothing is removed. The program isn't right yet. Fix it.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Shopping list without duplicates"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["rice", "eggs", "rice", "sugar", "done"], output: "rice is already on the list\nShopping list: ['eggs', 'rice', 'sugar']" },
+    { input: ["eggs", "eggs", "eggs", "done"], output: "eggs is already on the list\neggs is already on the list\nShopping list: ['eggs']" },
+    { input: ["done"], output: "Shopping list: []" },
+  ]}
+  hints={[
+    "Use `while True` and `break` from the Loops module.",
+    "Before `append()`, check with `if item in shopping:`.",
+    "Sort with `shopping.sort()` before printing.",
+  ]}
+  solution={`shopping = []
+
+while True:
+    item = input("Item: ")
+    if item == "done":
+        break
+    if item in shopping:
+        print(item, "is already on the list")
+    else:
+        shopping.append(item)
+
+shopping.sort()
+print("Shopping list:", shopping)`}
+  reflect="If someone types `Rice` and then `rice`, both end up on the list. Which string method could prevent that?"
+>
+
+Make a shopping list. The program keeps asking for items until `done` is typed. An item that's
+already on the list isn't added again; instead print e.g. `rice is already on the list`.
+
+At the end, print the list in alphabetical order, exactly as `print()` shows a list:
+`Shopping list: ['eggs', 'rice', 'sugar']`.
+
+</Exercise>
 
 ## Quiz
 

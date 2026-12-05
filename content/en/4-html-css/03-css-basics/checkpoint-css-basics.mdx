@@ -1,0 +1,175 @@
+---
+title: Skill Check
+slug: checkpoint-css-basics
+stage: 4
+module: CSS Basics
+order: 4
+isFree: true
+estimatedMinutes: 20
+description: "Solve 3 problems on your own to test what you learned in CSS Basics."
+---
+
+# Skill Check: CSS Basics
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, plan first, then write your own page.
+
+- Your page is checked automatically. Press **Check answer** as often as you like.
+- There are no hidden checks: every requirement is in the problem and in the checklist.
+- Write the full page in `index.html` and its styles in the `style.css` tab. Don't forget the `<link>` that connects them.
+- The sample answer unlocks once every check passes, so you can compare it with your approach.
+
+If you get stuck, go back to the earlier lessons. That's not cheating. Real programmers do it too.
+
+<Exercise
+  type="apply"
+  title="Boarding house page"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There is one `<h1>` reading `Kos Melati`", selector: "body h1", count: 1, text: "Kos Melati" },
+    { name: "The `body` background is `whitesmoke`", selector: "body", style: { "background-color": "whitesmoke" } },
+    { name: "`<h1>` is `#1e3a8a`", selector: "h1", style: { color: "#1e3a8a" } },
+    { name: "There are two `<p>` paragraphs", selector: "body p", count: 2 },
+    { name: "Paragraphs are `#374151`", selector: "p", style: { color: "#374151" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kos Melati</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kos Melati</h1>
+    <p>Clean rooms near campus, electricity and wifi included.</p>
+    <p>Contact Bu Ani to see a room.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  background-color: whitesmoke;
+}
+
+h1 {
+  color: #1e3a8a;
+}
+
+p {
+  color: #374151;
+}` }}
+  reflect="Try deleting the `<link>` line from your answer. Which checks fail, and which still pass?"
+>
+
+Make an ad page for a boarding house (*kos*). Write a full HTML page with the main heading
+`Kos Melati` and two paragraphs of your choice (facilities and how to get in touch, say).
+
+Then, in `style.css`:
+
+- The whole page's background is `whitesmoke`.
+- The heading is `#1e3a8a`.
+- Paragraphs are `#374151`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Canteen menu with prices"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There are three `<li>` inside a `<ul>`", selector: "ul li", count: 3 },
+    { name: "Three elements have `class=\"price\"`", selector: ".price", count: 3 },
+    { name: "`.price` is `green` and bold", selector: ".price", style: { color: "green", "font-weight": "bold" } },
+    { name: "One element has `id=\"sold-out\"`", selector: "#sold-out", count: 1 },
+    { name: "`#sold-out` is `gray`", selector: "#sold-out", style: { color: "gray" } },
+    { name: "The price inside `#sold-out` is `gray` too", selector: "#sold-out .price", style: { color: "gray" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Canteen Menu</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Canteen Menu</h1>
+    <ul>
+      <li>Chicken soto <span class="price">Rp12,000</span></li>
+      <li id="sold-out">Meatball soup <span class="price">Rp10,000</span></li>
+      <li>Iced orange <span class="price">Rp5,000</span></li>
+    </ul>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.price {
+  color: green;
+  font-weight: bold;
+}
+
+#sold-out,
+#sold-out .price {
+  color: gray;
+}` }}
+  reflect="The price inside `#sold-out` has two rules setting `color`. Why does `#sold-out .price` beat `.price`?"
+>
+
+Make a canteen menu: any heading, then a `<ul>` list with **three** dishes. Each dish has a
+price wrapped in an element with the class `price` (a `<span>`, for example).
+
+- All prices are `green` and bold.
+- One dish has sold out: give its `<li>` the `id="sold-out"`. That dish, **including its price**, is `gray`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Independence Day contest notice"
+  files={{ "style.css": "" }}
+  checks={[
+    { name: "There is one `<h1>` reading `17 August Contests`", selector: "body h1", count: 1, text: "17 August Contests" },
+    { name: "`<h1>` is `#dc2626` and centered", selector: "h1", style: { color: "#dc2626", "text-align": "center" } },
+    { name: "`<h1>` is `2.5rem` in size", selector: "h1", style: { "font-size": "2.5rem" } },
+    { name: "There is an `<h2>` at `20px`", selector: "h2", style: { "font-size": "20px" } },
+    { name: "There is an `.important` element with a `yellow` background", selector: ".important", style: { "background-color": "yellow" } },
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>17 August Contests</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>17 August Contests</h1>
+    <h2>For kids</h2>
+    <p>Sack race and cracker-eating contest.</p>
+    <h2>For adults</h2>
+    <p>Tug of war between neighborhoods.</p>
+    <p class="important">Registration closes on August 15.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  color: #dc2626;
+  font-size: 2.5rem;
+  text-align: center;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+.important {
+  background-color: yellow;
+}` }}
+  reflect="If the heading should turn blue one day, how many files do you need to change, and why?"
+>
+
+Make a notice for the Independence Day (17 August) contests. The page has the main heading
+`17 August Contests`, a few `<h2>` subheadings for the kinds of contests, and one important
+paragraph with the class `important`.
+
+- The heading is `#dc2626`, `2.5rem`, and centered.
+- The `<h2>` subheadings are `20px`.
+- The important paragraph has a `yellow` background.
+
+</Exercise>

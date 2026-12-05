@@ -89,6 +89,23 @@ else:
 discount = subtotal * discount_percent // 100
 print(f"Discount {discount_percent}%: Rp{discount:,}")`} />
 
+<CodeTrace caption="Watch which condition is True, and how discount_percent sets the size of the discount." code={`subtotal = 69000
+if subtotal >= 100000:
+    discount_percent = 10
+elif subtotal >= 50000:
+    discount_percent = 5
+else:
+    discount_percent = 0
+discount = subtotal * discount_percent // 100
+print(f"Discount {discount_percent}%: Rp{discount:,}")`} steps={[
+  { line: 1, say: "The purchase comes to Rp69,000.", vars: { subtotal: "69000" } },
+  { line: 2, say: "69,000 hasn't reached 100,000, so the condition is False and the 10% discount is skipped.", vars: { "subtotal >= 100000": "False" } },
+  { line: 4, say: "69,000 is more than 50,000, so this condition is True.", vars: { "subtotal >= 50000": "True" } },
+  { line: 5, say: "The customer gets 5% off. The else block doesn't run.", vars: { discount_percent: "5" } },
+  { line: 8, say: "69000 * 5 = 345000, then // 100 gives 3450. Whole-number division, because there are no cents.", vars: { discount: "3450" } },
+  { line: 9, say: "The f-string fills in the percent and the discount, and :, adds thousands separators.", out: "Discount 5%: Rp3,450" },
+]} />
+
 Why `// 100` and not `/ 100`? To keep the result a whole number. Rupiah has no cents.
 
 ## Step 4: member card

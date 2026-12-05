@@ -56,6 +56,23 @@ with open("note.txt", "r", encoding="utf-8") as f:
 
 From now on, always use `with` to open files.
 
+<CodeTrace caption="Watch f.closed: the file stays open while the with block runs, then closes by itself once the block ends." code={`with open("note.txt", "w", encoding="utf-8") as f:
+    f.write("Pay the kos rent for July")
+
+print("Closed already?", f.closed)
+
+with open("note.txt", "r", encoding="utf-8") as f:
+    content = f.read()
+
+print(content)`} steps={[
+  { line: 1, say: "open() in \"w\" mode creates an empty note.txt, and with gives it the name f.", vars: { "f.closed": "False" } },
+  { line: 2, say: "write() stores the text in the file while it is still open.", vars: { "f.closed": "False" } },
+  { line: 4, say: "The with block has ended, so Python closed the file for you without calling close().", vars: { "f.closed": "True" }, out: "Closed already? True" },
+  { line: 6, say: "Now the file is opened again in \"r\" mode to read it.", vars: { "f.closed": "False" } },
+  { line: 7, say: "read() grabs the whole file as one string.", vars: { content: "'Pay the kos rent for July'" } },
+  { line: 9, say: "The text written earlier comes back from the file.", vars: { "f.closed": "True" }, out: "Pay the kos rent for July" },
+]} />
+
 <Callout type="info">
   `encoding="utf-8"` makes sure letters like é, emoji, and other symbols are saved and read
   correctly on every computer. Without it, Windows may use a different encoding and your text
@@ -140,6 +157,107 @@ with open("kos_residents.txt", encoding="utf-8") as f:
         pass
 
 print("Number of residents:", count)`} />
+
+<Exercise
+  type="guided"
+  title="Fix the snack log"
+  steps={[
+    "Click Run and type `Wednesday 6000`. Only one entry is left: Monday and Tuesday are gone.",
+    "Look at the second `with` block. The `\"w\"` mode empties the file first. Replace it with the mode that adds to the end of the file.",
+    "Run it again. Now there are blank lines between the entries, because every line carries a newline character. Clean `line` with `strip()` before printing it.",
+    "Run it once more with the same input, then click Check answer.",
+  ]}
+  starter={`with open("snacks.txt", "w", encoding="utf-8") as f:
+    print("Monday 5000", file=f)
+    print("Tuesday 7000", file=f)
+
+new = input("New entry: ")
+with open("snacks.txt", "w", encoding="utf-8") as f:
+    print(new, file=f)
+
+with open("snacks.txt", encoding="utf-8") as f:
+    for number, line in enumerate(f, start=1):
+        print(f"{number}. {line}")
+`}
+  tests={[
+    { input: ["Wednesday 6000"], output: "1. Monday 5000\n2. Tuesday 7000\n3. Wednesday 6000" },
+    { input: ["Thursday 12000"], output: "1. Monday 5000\n2. Tuesday 7000\n3. Thursday 12000" },
+  ]}
+  hints={[
+    "There are three modes: `\"r\"` reads, `\"w\"` rewrites, and `\"a\"` adds to the end.",
+    "Write `open(\"snacks.txt\", \"a\", encoding=\"utf-8\")` in the second block, then `line.strip()` inside the f-string.",
+  ]}
+  solution={`with open("snacks.txt", "w", encoding="utf-8") as f:
+    print("Monday 5000", file=f)
+    print("Tuesday 7000", file=f)
+
+new = input("New entry: ")
+with open("snacks.txt", "a", encoding="utf-8") as f:
+    print(new, file=f)
+
+with open("snacks.txt", encoding="utf-8") as f:
+    for number, line in enumerate(f, start=1):
+        print(f"{number}. {line.strip()}")`}
+  reflect={"The first `with` block uses `\"w\"`, and that's right. Why? What would happen if you ran this program twice with every block using `\"a\"`?"}
+>
+
+The program below logs daily snack money in `snacks.txt`: two old entries are written first, then
+one new entry from the input is added, and everything is printed with numbers. But the old
+entries always disappear. Find the mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Shopping total from a file"
+  files={{ "shopping.txt": `rice 60000
+eggs 28000
+instant noodles 14000
+cooking oil 35000` }}
+  solutionFiles={{ "shopping.txt": `rice 60000
+eggs 28000
+instant noodles 14000
+cooking oil 35000` }}
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["shopping.txt"], output: "Number of items: 4\nTotal: Rp137000" },
+    { input: ["yesterday.txt"], output: "File yesterday.txt not found" },
+    { input: ["  shopping.txt "], output: "Number of items: 4\nTotal: Rp137000" },
+  ]}
+  hints={[
+    "The loop `for line in f:` reads one line per round. The price is always the last word on the line.",
+    "`line.split()[-1]` takes the last word. Convert it with `int()` before adding it up.",
+    "Wrap `with open(...)` in `try`, then catch `except FileNotFoundError:` to print the not-found message.",
+  ]}
+  solution={`file_name = input("File name: ").strip()
+
+try:
+    count = 0
+    total = 0
+    with open(file_name, encoding="utf-8") as f:
+        for line in f:
+            count += 1
+            total += int(line.split()[-1])
+    print("Number of items:", count)
+    print(f"Total: Rp{total}")
+except FileNotFoundError:
+    print(f"File {file_name} not found")`}
+  reflect={"Why is the price taken from the **last** word, not the second one? Look at the line `instant noodles 14000`."}
+>
+
+The kos owner keeps her shopping list in the file `shopping.txt` (see its tab). Each line has an
+item name followed by its price. Write a program that asks for a file name, then prints:
+
+```
+Number of items: 4
+Total: Rp137000
+```
+
+If the file doesn't exist, print `File yesterday.txt not found` (with the name that was typed).
+The file name might be typed with spaces at the start or end.
+
+</Exercise>
 
 ## Quiz
 

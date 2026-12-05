@@ -60,6 +60,20 @@ print("Umurku " + umur)`} />
 Hasilnya `TypeError`: Python tidak tahu apakah kamu ingin menjumlahkan atau menyambung. Di
 pelajaran berikutnya kamu akan belajar cara mengubah tipe data untuk mengatasinya.
 
+<CodeTrace caption="Perhatikan bedanya 17 dan '17': tipe menentukan apa yang dilakukan +." code={`umur = 17
+teks = "17"
+print(umur + 3)
+print(teks + "3")
+print(type(teks))
+print("Umurku " + umur)`} steps={[
+  { line: 1, say: "Tanpa tanda kutip, 17 disimpan sebagai angka (int).", vars: { umur: "17" } },
+  { line: 2, say: "Dengan tanda kutip, \"17\" disimpan sebagai teks (str), walaupun isinya angka.", vars: { teks: "'17'" } },
+  { line: 3, say: "Dua angka dijumlahkan: 17 + 3 = 20.", out: "20" },
+  { line: 4, say: "Dua teks tidak dijumlahkan, tapi disambung, jadi hasilnya 173.", out: "173" },
+  { line: 5, say: "type() membuktikan bahwa teks bertipe str.", out: "<class 'str'>" },
+  { line: 6, say: "Teks dan angka tidak bisa dicampur dengan +, jadi Python menolak dengan TypeError.", error: "TypeError" },
+]} />
+
 ## Boolean
 
 `bool` hanya punya dua nilai: `True` dan `False`. Huruf pertamanya **wajib kapital**.

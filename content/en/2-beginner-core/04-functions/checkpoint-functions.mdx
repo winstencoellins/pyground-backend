@@ -1,0 +1,160 @@
+---
+title: Skill Check
+slug: checkpoint-functions
+stage: 2
+module: Functions
+order: 5
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about functions."
+---
+
+# Skill Check: Functions
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Co-op member discount"
+  tests={[
+    { input: ["15000", "2", "no"], output: "Total to pay: Rp30,000" },
+    { input: ["15000", "2", "yes"], output: "Total to pay: Rp27,000" },
+    { input: ["7500", "3", "  YES "], output: "Total to pay: Rp20,250" },
+    { input: ["12000", "0", "yes"], output: "Total to pay: Rp0" },
+  ]}
+  solution={`def amount_to_pay(price, quantity, discount=0):
+    total = price * quantity
+    return total - total * discount // 100
+
+price = int(input("Unit price: "))
+quantity = int(input("Quantity: "))
+member = input("Member? (yes/no): ").strip().lower()
+
+if member == "yes":
+    to_pay = amount_to_pay(price, quantity, discount=10)
+else:
+    to_pay = amount_to_pay(price, quantity)
+
+print(f"Total to pay: Rp{to_pay:,}")`}
+  reflect={"The co-op wants gold members to get a 20 percent discount. Which part do you need to change, and does `amount_to_pay()` change too?"}
+>
+
+The school co-op gives members a **10 percent discount**. Write a function
+`amount_to_pay(price, quantity, discount=0)` that returns the total after the discount (the cut is
+rounded down with `//`). For members, call it with the keyword argument `discount=10`.
+
+The program asks for the unit price, the quantity and the member status (`yes` or `no`), then prints
+`Total to pay: Rp27,000`. The member status may be typed with capitals or extra spaces.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Class score summary"
+  tests={[
+    { input: ["80", "90", "75", "done"], output: "Average: 81.7\nHighest: 90\nLowest: 75\nResult: Passed" },
+    { input: ["70", "80", "done"], output: "Average: 75.0\nHighest: 80\nLowest: 70\nResult: Passed" },
+    { input: ["60", "done"], output: "Average: 60.0\nHighest: 60\nLowest: 60\nResult: Remedial" },
+    { input: ["done"], output: "No scores yet" },
+  ]}
+  solution={`def summarize(scores):
+    average = sum(scores) / len(scores)
+    return average, max(scores), min(scores)
+
+def result(average, pass_mark=75):
+    if average >= pass_mark:
+        return "Passed"
+    return "Remedial"
+
+scores = []
+text = input("Score (or done): ")
+while text != "done":
+    scores.append(int(text))
+    text = input("Score (or done): ")
+
+if len(scores) == 0:
+    print("No scores yet")
+else:
+    avg, highest, lowest = summarize(scores)
+    print(f"Average: {avg:.1f}")
+    print(f"Highest: {highest}")
+    print(f"Lowest: {lowest}")
+    print(f"Result: {result(avg)}")`}
+  reflect={"Why does the empty-list check fit better outside `summarize()`? What happens if an empty list is sent to that function anyway?"}
+>
+
+The homeroom teacher wants a summary of test scores. The program keeps asking for scores (whole
+numbers) until the user types `done`, then prints:
+
+```
+Average: 81.7
+Highest: 90
+Lowest: 75
+Result: Passed
+```
+
+The average is printed with one digit after the decimal point. The result is `Passed` if the average
+reaches the pass mark of 75, otherwise `Remedial`. If there are no scores at all, print
+`No scores yet`.
+
+Use two functions: `summarize(scores)`, which **returns** the average, the highest and the lowest
+score at once, and `result(average, pass_mark=75)`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Savings book"
+  tests={[
+    { input: ["50000", "deposit 20000", "withdraw 5000", "withdraw 100000", "done"], output: "Deposit Rp20,000. Balance Rp70,000\nWithdraw Rp5,000. Balance Rp65,000\nNot enough balance. Balance Rp65,000\nFinal balance: Rp65,000" },
+    { input: ["10000", "withdraw 10000", "done"], output: "Withdraw Rp10,000. Balance Rp0\nFinal balance: Rp0" },
+    { input: ["0", "done"], output: "Final balance: Rp0" },
+  ]}
+  solution={`def deposit(balance, amount):
+    return balance + amount
+
+def withdraw(balance, amount):
+    if amount > balance:
+        return balance, False
+    return balance - amount, True
+
+balance = int(input("Starting balance: "))
+text = input("Transaction: ")
+while text != "done":
+    parts = text.split()
+    amount = int(parts[1])
+    if parts[0] == "deposit":
+        balance = deposit(balance, amount)
+        print(f"Deposit Rp{amount:,}. Balance Rp{balance:,}")
+    else:
+        balance, ok = withdraw(balance, amount)
+        if ok:
+            print(f"Withdraw Rp{amount:,}. Balance Rp{balance:,}")
+        else:
+            print(f"Not enough balance. Balance Rp{balance:,}")
+    text = input("Transaction: ")
+
+print(f"Final balance: Rp{balance:,}")`}
+  reflect={"`deposit()` and `withdraw()` don't touch any global variable. How would you use them to manage the savings of two students in one program?"}
+>
+
+Build a student savings book. The program asks for the starting balance, then keeps asking for
+transactions until the user types `done`. A transaction looks like `deposit 20000` or
+`withdraw 5000`.
+
+- After a deposit, print `Deposit Rp20,000. Balance Rp70,000`.
+- After a withdrawal, print `Withdraw Rp5,000. Balance Rp65,000`.
+- If a withdrawal is more than the balance, the balance doesn't change; print
+  `Not enough balance. Balance Rp65,000`.
+
+Finally, print `Final balance: Rp65,000`. Write the functions `deposit(balance, amount)` and
+`withdraw(balance, amount)`, which return the new balance (`withdraw` also returns whether it
+worked). Don't use `global`.
+
+</Exercise>

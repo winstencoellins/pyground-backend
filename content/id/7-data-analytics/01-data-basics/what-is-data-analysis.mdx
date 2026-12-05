@@ -1,0 +1,269 @@
+---
+title: Apa Itu Analisis Data?
+slug: what-is-data-analysis
+stage: 7
+module: Mengenal Data
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Dari pertanyaan ke jawaban lewat data, dan kenapa pandas membuat pekerjaan itu jauh lebih ringan.
+---
+
+# Apa Itu Analisis Data?
+
+Bu Sari mencatat setiap penjualan di warungnya. Setelah beberapa bulan, catatannya menumpuk,
+dan ia punya pertanyaan: *menu apa yang paling menghasilkan? Hari apa paling ramai? Apakah es teh
+layak dijual terus?*
+
+**Analisis data** adalah pekerjaan menjawab pertanyaan seperti itu dengan data, bukan dengan
+tebakan. Alurnya hampir selalu sama:
+
+1. **Bertanya**: tentukan dulu apa yang ingin diketahui.
+2. **Mengumpulkan**: ambil datanya, misalnya dari file catatan penjualan.
+3. **Membersihkan**: perbaiki data yang kosong, salah ketik, atau dobel.
+4. **Mengolah**: hitung, kelompokkan, bandingkan.
+5. **Menyampaikan**: tunjukkan jawabannya, sering kali dengan grafik.
+
+Di tahap ini kamu akan melatih kelima langkah itu dengan **pandas**, library Python yang dipakai
+analis data di seluruh dunia, dan **matplotlib** untuk menggambar grafik.
+
+## Data berbentuk tabel
+
+Kebanyakan data yang akan kamu olah berbentuk **tabel**: setiap **baris** adalah satu kejadian
+(satu transaksi), setiap **kolom** adalah satu keterangan (tanggal, menu, porsi, harga).
+
+Tabel seperti ini sering disimpan sebagai file **CSV** (*comma-separated values*): teks biasa,
+satu baris per baris tabel, kolomnya dipisah koma. Buka tab `penjualan.csv` di bawah untuk
+melihat isinya.
+
+## Cara lama: modul csv
+
+Kamu sudah bisa membaca file sejak Tahap 3. Menghitung pendapatan dengan modul `csv` bawaan
+Python berjalan seperti ini:
+
+<CodeTrace caption="Setiap baris dibaca satu per satu, lalu porsi dikali harga dan ditambahkan ke total." code={`import csv
+
+total = 0
+with open("penjualan.csv") as f:
+    for baris in csv.DictReader(f):
+        total += int(baris["porsi"]) * int(baris["harga"])
+print("Pendapatan:", total)`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000` }} steps={[
+  { line: 3, say: "total dimulai dari 0.", vars: { total: "0" } },
+  { line: 4, say: "File penjualan.csv dibuka." },
+  { line: 5, say: "DictReader membaca baris pertama data. Setiap baris menjadi dictionary dengan nama kolom sebagai kunci.", vars: { 'baris["menu"]': "'Nasi Goreng'" } },
+  { line: 6, say: "Isi CSV selalu teks, jadi porsi dan harga harus diubah dengan int() dulu. 3 x 15000 = 45000.", vars: { total: "45000" } },
+  { line: 5, say: "Baris berikutnya: Es Teh.", vars: { 'baris["menu"]': "'Es Teh'" } },
+  { line: 6, say: "5 x 4000 = 20000 ditambahkan.", vars: { total: "65000" } },
+  { line: 5, say: "Baris terakhir: Mie Ayam.", vars: { 'baris["menu"]': "'Mie Ayam'" } },
+  { line: 6, say: "2 x 13000 = 26000 ditambahkan.", vars: { total: "91000" } },
+  { line: 7, say: "Tidak ada baris lagi, jadi loop selesai dan totalnya dicetak.", out: "Pendapatan: 91000" },
+]} />
+
+Berhasil, tapi lihat berapa banyak yang harus kamu urus sendiri: membuka file, loop, mengubah
+teks ke angka, menjumlah. Kalau pertanyaannya bertambah (per menu? per hari?), kodenya ikut
+membengkak.
+
+## Cara pandas
+
+Program yang sama dengan pandas:
+
+<Playground initialCode={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+print(df)
+print()
+print("Pendapatan:", df["pendapatan"].sum())`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }} />
+
+<Callout type="info">
+  Pertama kali kamu menekan Jalankan, browser perlu mengunduh pandas dan matplotlib. Ini bisa
+  memakan waktu sampai satu menit. Setelah itu, program berikutnya langsung jalan.
+</Callout>
+
+Beberapa hal yang langsung terasa:
+
+- `pd.read_csv()` membaca seluruh file menjadi satu tabel bernama **DataFrame**. Nama `df`
+  adalah kebiasaan para analis.
+- Angka di CSV langsung dikenali sebagai angka. Tidak perlu `int()` lagi.
+- `df["porsi"] * df["harga"]` mengalikan **seluruh kolom sekaligus**, tanpa loop. Hasilnya
+  disimpan sebagai kolom baru, `pendapatan`.
+- `print(df)` menampilkan tabelnya dengan rapi, lengkap dengan nomor baris di kiri.
+
+`import pandas as pd` memberi pandas nama pendek `pd`. Semua orang menulisnya begitu, jadi
+contoh kode di internet akan langsung terbaca olehmu.
+
+## Sekilas: grafik
+
+Jawaban sering lebih cepat dipahami lewat gambar. Tekan Jalankan, lalu ubah `"bar"` menjadi
+`"barh"` dan jalankan lagi.
+
+<Playground initialCode={`import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+per_menu = df.groupby("menu")["pendapatan"].sum()
+per_menu.plot(kind="bar", title="Pendapatan per menu")
+plt.show()`} files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }} />
+
+`groupby` dan grafik punya modul sendiri nanti. Untuk sekarang cukup lihat: delapan baris kode
+sudah menjawab "menu apa yang paling menghasilkan?"
+
+<Callout type="tip">
+  `plt.show()` yang memunculkan grafik. Di komputermu ia membuka jendela baru; di sini grafiknya
+  muncul di bawah kode. Tanpa `plt.show()`, grafik dibuat tapi tidak pernah ditampilkan.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Menghitung transaksi"
+  steps={[
+    "Jalankan programnya dulu. Baris kedua mencetak `Ellipsis` karena `...` belum diganti.",
+    "Ganti `...` di baris `Jumlah transaksi` dengan `len(df)`: jumlah baris DataFrame.",
+    "Tambahkan baris `print(\"Total porsi:\", df[\"porsi\"].sum())`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Jumlah transaksi:", ...)
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  tests={[
+    { output: "Jumlah transaksi: 6\nTotal porsi: 22" },
+  ]}
+  hints={[
+    "`len()` yang kamu pakai untuk list juga bekerja untuk DataFrame: hasilnya jumlah baris.",
+    "Satu kolom diambil dengan `df[\"porsi\"]`, lalu `.sum()` menjumlahkan isinya.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print("Jumlah transaksi:", len(df))
+print("Total porsi:", df["porsi"].sum())`}
+  reflect="Dengan modul `csv`, menghitung total porsi butuh loop dan `int()`. Kenapa di pandas cukup `.sum()`?"
+>
+
+Bu Sari ingin tahu ada berapa transaksi di catatannya, dan berapa porsi yang terjual
+seluruhnya. Hasil yang benar:
+
+```
+Jumlah transaksi: 6
+Total porsi: 22
+```
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Pendapatan dan porsi terbanyak"
+  starter={`import pandas as pd
+
+# Tulis programmu di sini
+`}
+  files={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  solutionFiles={{ "penjualan.csv": `tanggal,menu,porsi,harga
+2026-01-05,Nasi Goreng,3,15000
+2026-01-05,Es Teh,5,4000
+2026-01-06,Mie Ayam,2,13000
+2026-01-06,Nasi Goreng,4,15000
+2026-01-07,Es Teh,6,4000
+2026-01-07,Soto Ayam,2,14000` }}
+  tests={[
+    { output: "Pendapatan: 203000\nPorsi terbanyak dalam satu transaksi: 6" },
+  ]}
+  hints={[
+    "Buat kolom `pendapatan` seperti di contoh: porsi dikali harga.",
+    "Selain `.sum()`, kolom punya `.max()` untuk nilai terbesar.",
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+df["pendapatan"] = df["porsi"] * df["harga"]
+print("Pendapatan:", df["pendapatan"].sum())
+print("Porsi terbanyak dalam satu transaksi:", df["porsi"].max())`}
+  reflect="Kalau catatannya berisi 10.000 transaksi, apa yang harus diubah dari programmu?"
+>
+
+Baca `penjualan.csv`, lalu cetak total pendapatan (porsi kali harga untuk setiap transaksi,
+dijumlahkan) dan porsi terbanyak dalam satu transaksi, dengan format:
+
+```
+Pendapatan: 203000
+Porsi terbanyak dalam satu transaksi: 6
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa langkah pertama dalam analisis data?",
+      options: ["Menggambar grafik", "Menentukan pertanyaan yang ingin dijawab", "Membersihkan data"],
+      answer: 1,
+      explanation: "Tanpa pertanyaan yang jelas, kamu tidak tahu data apa yang dibutuhkan dan apa yang harus dihitung.",
+    },
+    {
+      question: "Apa yang dilakukan df[\"porsi\"] * df[\"harga\"]?",
+      options: ["Mengalikan baris pertama saja", "Mengalikan kedua kolom baris demi baris, sekaligus", "Error, karena butuh loop"],
+      answer: 1,
+      explanation: "Operasi pada kolom pandas berlaku untuk setiap baris sekaligus, tanpa loop.",
+    },
+    {
+      code: `import pandas as pd
+
+df = pd.read_csv("penjualan.csv")
+print(len(df))`,
+      question: "File penjualan.csv berisi 1 baris judul kolom dan 6 baris data. Apa yang dicetak?",
+      options: ["7", "6", "4"],
+      answer: 1,
+      explanation: "Baris pertama CSV dipakai sebagai nama kolom, jadi DataFrame-nya berisi 6 baris data.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Analisis data: **bertanya, mengumpulkan, membersihkan, mengolah, menyampaikan**.
+- Data tabel: baris = satu kejadian, kolom = satu keterangan. Sering disimpan sebagai **CSV**.
+- `pd.read_csv()` membaca CSV menjadi **DataFrame**; angka langsung dikenali.
+- Operasi pada kolom (`df["a"] * df["b"]`, `.sum()`, `.max()`) berlaku untuk semua baris tanpa loop.
+- `plt.show()` menampilkan grafik.

@@ -1,0 +1,441 @@
+---
+title: Theme Tokens
+slug: theme-tokens
+stage: 5
+module: Tailwind Components
+order: 3
+isFree: false
+estimatedMinutes: 30
+description: Register your brand colors and fonts with @theme to get classes like bg-brand-600, then use @apply sparingly.
+---
+
+# Theme Tokens
+
+So far Warung Bu Sari's buttons use `bg-teal-600`. Imagine the site has grown to 20 pages, and
+Bu Sari decides her shop's color is now brick orange. You'd have to hunt for `teal-600`,
+`teal-700` and `teal-50` in every file, one by one. Miss one, and that page shows the old color.
+
+The problem: `teal-600` is the name of a **color**, not the name of a **role**. It doesn't say
+"this is Bu Sari's brand color". Tailwind has a way to name that role: **theme tokens**.
+
+## The `<style type="text/tailwindcss">` block
+
+Besides the classes in your HTML, Tailwind also reads special CSS you write inside
+`<style type="text/tailwindcss">`. Put it in `<head>`, below the CDN line:
+
+```html
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-brand-50: #fff7ed;
+      --color-brand-600: #c2410c;
+      --color-brand-700: #9a3412;
+      --font-display: Georgia, "Times New Roman", serif;
+    }
+  </style>
+</head>
+```
+
+Inside `@theme`, every CSS variable becomes a **token** and immediately creates new classes. The
+start of its name decides which classes appear:
+
+| Token | Classes you get |
+| --- | --- |
+| `--color-brand-600` | `bg-brand-600`, `text-brand-600`, `border-brand-600`, `hover:bg-brand-600`, ... |
+| `--color-brand-50` | `bg-brand-50`, `text-brand-50`, ... |
+| `--font-display` | `font-display` (sets `font-family`) |
+
+So `--color-` is for colors and `--font-` for typefaces. The part after it (`brand-600`,
+`display`) is a name you choose. The built-in palette like `teal-600` is still there; your new
+tokens are added next to it.
+
+<Callout type="info">
+  Real sites often load fonts from Google Fonts. The preview here doesn't fetch anything from the
+  internet, so we use fonts already on the computer, like `Georgia`. The token is written exactly
+  the same way.
+</Callout>
+
+Watch the tokens change the page, then see what happens when the brand color changes:
+
+<PageTrace
+  caption="Brand and font-display tokens go into @theme, then one line changes the color of the whole page."
+  steps={[
+    {
+      say: "Bu Sari's page with built-in colors. Teal is written directly in three places.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-8 bg-teal-50 space-y-4">
+    <h1 class="text-4xl font-bold text-teal-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Home cooking since 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Order now</a>
+  </body>
+</html>`,
+    },
+    {
+      say: "A style type=text/tailwindcss block holds @theme with three brand colors and one font. Nothing changes yet, because no class uses them.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-teal-50 space-y-4">
+    <h1 class="text-4xl font-bold text-teal-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Home cooking since 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Order now</a>
+  </body>
+</html>`,
+    },
+    {
+      say: "The teal classes become brand classes: bg-brand-50, text-brand-700, bg-brand-600. The heading uses font-display.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-brand-50 space-y-4">
+    <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Home cooking since 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white">Order now</a>
+  </body>
+</html>`,
+    },
+    {
+      say: "Bu Sari changes her mind: leaf green. Just change three lines in @theme. The HTML isn't touched at all, yet the whole page follows.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #f0fdf4;
+        --color-brand-600: #16a34a;
+        --color-brand-700: #15803d;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-brand-50 space-y-4">
+    <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Home cooking since 1998.</p>
+    <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white">Order now</a>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+## Why tokens beat hard-coded colors
+
+- **One place to change.** The brand color is written once in `@theme`. Change it there, and
+  every `bg-brand-600` across the site follows.
+- **Meaningful names.** `bg-brand-600` says "brand color, main shade". Your teammates don't have
+  to guess why this button is `orange-700` and not `orange-600`.
+- **No stray colors.** Without tokens, people start writing `bg-[#c2410c]` in one place and
+  `bg-[#c3420d]` in another. Almost the same, but not quite. With tokens, everyone picks from the
+  same list.
+
+Follow Tailwind's shade pattern for your tokens: `50` for a very light background, `600` for the
+main color, `700` for hover. That way the contrast rules you learned still hold.
+
+Change the colors in this editor's `@theme` and watch everything follow. Also try adding
+`--color-brand-100` and using `bg-brand-100` on the badge:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, "Times New Roman", serif;
+      }
+    </style>
+  </head>
+  <body class="p-8 bg-brand-50 space-y-4">
+    <span class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-white text-brand-700">Open today</span>
+    <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+    <p class="text-gray-700">Home cooking since 1998.</p>
+    <div class="flex gap-3">
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white hover:bg-brand-700">Order now</a>
+      <a href="#" class="px-4 py-2 rounded-lg font-semibold border border-brand-600 text-brand-700 hover:bg-white">See menu</a>
+    </div>
+  </body>
+</html>`} />
+
+## `@apply`: making your own classes from Tailwind classes
+
+In the buttons lesson, `px-4 py-2 rounded-lg font-semibold` was repeated on every button.
+Tailwind has `@apply` to gather those classes into one class of your own, also inside
+`<style type="text/tailwindcss">`:
+
+```html
+<style type="text/tailwindcss">
+  .btn {
+    @apply px-4 py-2 rounded-lg font-semibold;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white hover:bg-brand-700;
+  }
+</style>
+```
+
+Now `<a class="btn btn-primary">` is the same as writing all those classes one by one. `@apply`
+can use state prefixes like `hover:` and your own tokens.
+
+Sounds handy, so why not use it everywhere? Because it has a cost:
+
+- **The styles leave the HTML.** Reading `class="btn btn-primary"`, you no longer see the padding
+  or the colors. You have to open the CSS to find them, exactly the problem Tailwind solved in
+  the first place.
+- **You have to name things again.** `.btn`, `.btn-primary`, `.btn-lg`, `.btn-primary-lg`... the
+  list of names grows, and the team has to memorize it.
+- **It's easy to overdo.** If every element gets its own `@apply` class (`.card-title`,
+  `.card-body`), you're back to writing plain CSS in a more complicated way.
+
+The rule of thumb: use `@apply` **sparingly**, for small pieces that repeat very often, like
+buttons, when you have no other way to avoid copy-pasting. In Flask later, a Jinja template is
+usually the better route: the button keeps its normal Tailwind classes, just written once, in one
+template.
+
+<Callout type="warning">
+  `@apply` only accepts classes that really exist. If you write `hover:bg-brand-700` but
+  `--color-brand-700` isn't registered in `@theme`, or make a typo like `rouned-lg`, Tailwind
+  stops with an error. In this preview, **the whole page loses its styles** at once. So if your
+  page suddenly looks plain, check every class inside `@apply` first.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Warung Bu Sari's brand colors"
+  steps={[
+    "Inside `@theme`, add `--color-brand-600: #c2410c;`, `--color-brand-700: #9a3412;` and `--font-display: Georgia, serif;`.",
+    "Replace `bg-teal-600` on `<header>` with `bg-brand-600`.",
+    "Give `<h1>` the class `font-display` and replace `text-teal-700` with `text-brand-700`.",
+    "Replace `bg-teal-600` on the `Order now` link with `bg-brand-600`.",
+    "Click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+      }
+    </style>
+  </head>
+  <body class="bg-brand-50">
+    <header class="bg-teal-600 px-6 py-4 text-white font-semibold">Open every day, 7 am to 9 pm</header>
+    <main class="p-8 space-y-4">
+      <h1 class="text-4xl font-bold text-teal-700">Warung Bu Sari</h1>
+      <p class="text-gray-700">Home cooking since 1998.</p>
+      <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-teal-600 text-white">Order now</a>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "`<header>` uses the class `bg-brand-600`", selector: "header[class~=\"bg-brand-600\"]" },
+    { name: "The `<header>` background is the brand color `#c2410c`", selector: "header", style: { "background-color": "#c2410c" } },
+    { name: "`<h1>` uses `font-display` (Georgia)", selector: "h1", style: { "font-family": "Georgia, serif" } },
+    { name: "`<h1>` is `brand-700` (`#9a3412`)", selector: "h1[class~=\"text-brand-700\"]", style: { color: "#9a3412" } },
+    { name: "The `Order now` link has a `brand-600` background (`#c2410c`)", selector: "a[class~=\"bg-brand-600\"]", text: "Order now", style: { "background-color": "#c2410c" } },
+    { name: "No `teal` classes are left on the page", selector: "[class*=\"teal\"]", count: 0 },
+  ]}
+  hints={[
+    "Each token is written like a CSS variable and ends with a semicolon: `--color-brand-600: #c2410c;`.",
+    "`bg-brand-600` only works once `--color-brand-600` is in `@theme`. If the color doesn't show, check the token's spelling.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-50: #fff7ed;
+        --color-brand-600: #c2410c;
+        --color-brand-700: #9a3412;
+        --font-display: Georgia, serif;
+      }
+    </style>
+  </head>
+  <body class="bg-brand-50">
+    <header class="bg-brand-600 px-6 py-4 text-white font-semibold">Open every day, 7 am to 9 pm</header>
+    <main class="p-8 space-y-4">
+      <h1 class="text-4xl font-bold font-display text-brand-700">Warung Bu Sari</h1>
+      <p class="text-gray-700">Home cooking since 1998.</p>
+      <a href="#" class="inline-block px-4 py-2 rounded-lg font-semibold bg-brand-600 text-white">Order now</a>
+    </main>
+  </body>
+</html>`}
+  reflect="Change `#c2410c` in `@theme` to `#1d4ed8`. How many lines did you change, and how many elements changed color?"
+>
+
+Bu Sari has her own brand colors: brick orange `#c2410c`, its darker version `#9a3412`, and a
+classic heading font. Register them as tokens, then replace every teal color on the page with
+brand classes.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Button classes with @apply"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Tani Makmur</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-600: #15803d;
+        --color-brand-700: #166534;
+      }
+    </style>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-3xl font-bold">Toko Tani Makmur</h1>
+    <p class="text-gray-700">Seeds, fertilizer and farm tools straight from farmers.</p>
+    <div class="flex gap-3">
+      <a href="#">Shop now</a>
+      <a href="#">Contact us</a>
+    </div>
+  </body>
+</html>`}
+  checks={[
+    { name: "Both links use the class `btn`", selector: "a.btn", count: 2 },
+    { name: "`.btn` has `px-4 py-2` padding", selector: ".btn", style: { "padding-left": "1rem", "padding-right": "1rem", "padding-top": "0.5rem", "padding-bottom": "0.5rem" } },
+    { name: "`.btn` has `rounded-lg` corners and is semibold", selector: ".btn", style: { "border-top-left-radius": "var(--radius-lg)", "font-weight": "600" } },
+    { name: "`Shop now` uses `.btn-primary`: `brand-600` background (`#15803d`), white text", selector: ".btn.btn-primary", text: "Shop now", style: { "background-color": "#15803d", color: "white" } },
+    { name: "`Contact us` uses `.btn-outline`: 1px border and text in `brand-600`", selector: ".btn.btn-outline", text: "Contact us", style: { "border-top-width": "1px", "border-top-color": "#15803d", color: "#15803d" } },
+    { name: "Padding comes from `@apply`, not the HTML (no `px-4` on the links)", selector: "a[class~=\"px-4\"]", count: 0 },
+  ]}
+  hints={[
+    "Write three classes inside `<style type=\"text/tailwindcss\">`, below `@theme`: `.btn`, `.btn-primary` and `.btn-outline`.",
+    "`.btn { @apply px-4 py-2 rounded-lg font-semibold; }` holds the part every button shares. The colors go into `.btn-primary` and `.btn-outline`.",
+    "Each link uses two classes: `class=\"btn btn-primary\"` and `class=\"btn btn-outline\"`. `<a>` also needs `inline-block` in `.btn`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Tani Makmur</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand-600: #15803d;
+        --color-brand-700: #166534;
+      }
+      .btn {
+        @apply inline-block px-4 py-2 rounded-lg font-semibold;
+      }
+      .btn-primary {
+        @apply bg-brand-600 text-white hover:bg-brand-700;
+      }
+      .btn-outline {
+        @apply border border-brand-600 text-brand-600 hover:bg-green-50;
+      }
+    </style>
+  </head>
+  <body class="p-8 space-y-4">
+    <h1 class="text-3xl font-bold">Toko Tani Makmur</h1>
+    <p class="text-gray-700">Seeds, fertilizer and farm tools straight from farmers.</p>
+    <div class="flex gap-3">
+      <a href="#" class="btn btn-primary">Shop now</a>
+      <a href="#" class="btn btn-outline">Contact us</a>
+    </div>
+  </body>
+</html>`}
+  reflect={"Compare `class=\"btn btn-primary\"` with writing every Tailwind class right on the link. Which is easier to read? Which is easier to change for just one button?"}
+>
+
+Toko Tani Makmur already has brand color tokens. Make two button classes with `@apply`, then use
+them on both links:
+
+- `.btn`: the part every button shares, which is `px-4 py-2` padding, `rounded-lg` corners and
+  semibold text.
+- `.btn-primary`: a `brand-600` background with white text (and `brand-700` on hover, if you
+  like).
+- `.btn-outline`: a 1px `brand-600` border with `brand-600` text.
+- `Shop now` uses `btn btn-primary`, `Contact us` uses `btn btn-outline`. Don't write padding
+  classes in the HTML.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "You write --color-kopi-600: #78350f; inside @theme. Which class can you use now?",
+      options: ["bg-kopi-600", "bg-color-kopi-600", "kopi-600-bg"],
+      answer: 0,
+      explanation: "The --color- prefix creates color classes: bg-kopi-600, text-kopi-600, border-kopi-600 and so on.",
+    },
+    {
+      question: "What's the main advantage of bg-brand-600 over bg-orange-700?",
+      options: ["The color is brighter", "The brand color lives in one place, so it's easy to change for the whole site", "It's smaller"],
+      answer: 1,
+      explanation: "A token names the color's role. Change its value in @theme and every class that uses it follows.",
+    },
+    {
+      question: "Your page suddenly loses all its styles after you add @apply bg-brand-800. What's the most likely cause?",
+      options: ["@apply can't be used in Tailwind v4", "--color-brand-800 isn't registered in @theme", "bg- isn't allowed in @apply"],
+      answer: 1,
+      explanation: "@apply only accepts classes that exist. Without a brand-800 token there's no bg-brand-800 class, and Tailwind stops with an error.",
+    },
+    {
+      question: "When does @apply make the most sense?",
+      options: ["On every element, to keep the HTML clean", "Sparingly, for small pieces that repeat very often, like buttons", "Never"],
+      answer: 1,
+      explanation: "@apply moves styles out of the HTML and adds new names. Use it for small, often-repeated pieces when there's no other way to avoid copy-pasting.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `<style type="text/tailwindcss">` in `<head>` holds CSS meant for Tailwind.
+- `@theme { --color-brand-600: ...; }` creates `bg-brand-600`, `text-brand-600` and friends.
+- `--font-display: ...;` creates the `font-display` class.
+- Tokens name a role, keep brand colors in one place, and prevent stray colors.
+- `@apply` combines Tailwind classes into a class of your own, such as `.btn`.
+- Use `@apply` sparingly: the styles leave the HTML and you have to name things again.
+- `@apply` with a class that doesn't exist makes Tailwind error out, and the page loses its styles.

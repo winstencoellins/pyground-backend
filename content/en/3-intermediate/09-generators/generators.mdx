@@ -34,6 +34,26 @@ print(next(gen))
 print(next(gen))
 print(next(gen))`} />
 
+<CodeTrace caption="Watch the jumps between the next() lines and the generator body: it pauses at yield and resumes from there." code={`def queue_numbers():
+    print("Start")
+    yield 1
+    print("Continue")
+    yield 2
+
+gen = queue_numbers()
+print(next(gen))
+print(next(gen))`} steps={[
+  { line: 7, say: "Calling a generator doesn't run its body at all yet; gen just waits for next()." },
+  { line: 8, say: "next(gen) asks for one value, so the generator body starts running from the top." },
+  { line: 2, say: "The first line inside runs only now, not when gen was created.", out: "Start" },
+  { line: 3, say: "yield hands out 1 and the generator pauses here, remembering its place." },
+  { line: 8, say: "The value 1 arrives at next(gen) and gets printed.", out: "1" },
+  { line: 9, say: "next(gen) is called again, so the generator wakes up." },
+  { line: 4, say: "It resumes right after yield 1, not from the beginning.", out: "Continue" },
+  { line: 5, say: "yield hands out 2 and the generator pauses again." },
+  { line: 9, say: "The value 2 comes back to this line and gets printed.", out: "2" },
+]} />
+
 Notice that calling `queue_numbers()` does not run its body at all yet. The code only runs
 when `next()` is called. A generator is an iterator, so it works directly in a `for` loop:
 
@@ -144,17 +164,101 @@ memory at a time.
 
 ## Exercise
 
-Write a generator `multiples(n)` that produces the multiples of `n` forever (n, 2n, 3n, ...).
-Then take the first 5 values with `itertools.islice` and print them.
-
-<Playground initialCode={`import itertools
+<Exercise
+  type="guided"
+  title="Endless multiples"
+  steps={[
+    "Inside `multiples(n)`, create a variable `value = n`.",
+    "Write `while True:` containing `yield value` and then `value += n`. Remove `pass`.",
+    "Take the first 5 values: `five = itertools.islice(multiples(n), 5)`, then print `list(five)`.",
+    "Run it with `7`, then click Check answer.",
+  ]}
+  starter={`import itertools
 
 def multiples(n):
     # TODO: use while True and yield
     pass
 
-# TODO: take the first 5 values of multiples(7) with itertools.islice
-print("Done")`} />
+n = int(input("Multiples of: "))
+# TODO: take the first 5 values of multiples(n) with itertools.islice
+print("Done")
+`}
+  tests={[
+    { input: ["7"], output: "[7, 14, 21, 28, 35]\nDone" },
+    { input: ["12"], output: "[12, 24, 36, 48, 60]\nDone" },
+  ]}
+  hints={[
+    "`while True` is safe here, because the generator pauses at every `yield` and only carries on when asked.",
+    "`print(list(itertools.islice(multiples(n), 5)))`",
+  ]}
+  solution={`import itertools
+
+def multiples(n):
+    value = n
+    while True:
+        yield value
+        value += n
+
+n = int(input("Multiples of: "))
+five = itertools.islice(multiples(n), 5)
+print(list(five))
+print("Done")`}
+  reflect={"Why would `list(multiples(7))` without `islice` never finish, even though calling `multiples(7)` on its own finishes at once?"}
+>
+
+Write a generator `multiples(n)` that produces the multiples of `n` forever (n, 2n, 3n, ...).
+The program asks for `n`, takes the first 5 values with `itertools.islice`, prints them as a
+list, and prints `Done`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Paying off a laptop for university"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["1000000", "300000"], output: "Month 1: Rp700,000 left\nMonth 2: Rp400,000 left\nMonth 3: Rp100,000 left\nMonth 4: Rp0 left" },
+    { input: ["600000", "300000"], output: "Month 1: Rp300,000 left\nMonth 2: Rp0 left" },
+    { input: ["250000", "500000"], output: "Month 1: Rp0 left" },
+  ]}
+  hints={[
+    "The generator loops `while left > 0:`, reduces `left`, then does `yield left`.",
+    "The last month can make the amount negative. If `left < 0`, set it to `0` before you `yield`.",
+    "Outside the generator, use `for` and a month counter that goes up by 1 each time round.",
+  ]}
+  solution={`def amount_left(total, per_month):
+    left = total
+    while left > 0:
+        left -= per_month
+        if left < 0:
+            left = 0
+        yield left
+
+total = int(input("Laptop price: "))
+per_month = int(input("Monthly payment: "))
+
+month = 1
+for left in amount_left(total, per_month):
+    print(f"Month {month}: Rp{left:,} left")
+    month += 1`}
+  reflect={"This generator doesn't know how many months the payments will take. How could you print just the number of months without changing the generator?"}
+>
+
+Dodi is paying off a laptop for university in instalments. Write a generator
+`amount_left(total, per_month)` that reduces the debt each month and `yield`s what's left,
+until it's paid off. The amount left can't go negative: in the last month it's `0`.
+
+The program asks for the laptop price and the monthly payment, then prints each month:
+
+```
+Month 1: Rp700,000 left
+Month 2: Rp400,000 left
+Month 3: Rp100,000 left
+Month 4: Rp0 left
+```
+
+</Exercise>
 
 ## Quiz
 

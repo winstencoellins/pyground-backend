@@ -1,0 +1,492 @@
+---
+title: Transitions and Animation
+slug: transitions-and-motion
+stage: 5
+module: Modern CSS
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: Make style changes smooth with transition and transform, build animations with @keyframes, and respect people who prefer less motion.
+---
+
+# Transitions and Animation
+
+Hover over a button on a polished site: its color doesn't switch abruptly, it fades over a
+fraction of a second. The button might lift a little. Small movements like that make a page
+feel alive and signal "you can click this".
+
+All of it can be done with CSS alone, no JavaScript.
+
+## `transition`: smooth changes
+
+Without a transition, a style change (on `:hover`, say) happens instantly. With a transition,
+the browser fills in the steps in between. A transition has three main parts:
+
+```css
+.btn {
+  transition: background-color 0.3s ease;
+}
+```
+
+| Part | Example | Means |
+| --- | --- | --- |
+| Property | `background-color`, `transform`, `all` | What gets smoothed |
+| Duration | `0.3s`, `200ms` | How long the change takes |
+| Easing | `ease`, `ease-in`, `ease-out`, `linear` | Its speed pattern |
+
+`ease-out` starts fast and slows down: it feels the most natural for button feedback.
+Durations of 150ms to 300ms usually feel right. Any longer and the page feels sluggish.
+
+Write the transition on the **normal** rule (`.btn`), not on `:hover`, so it works in both
+directions: when the mouse enters and when it leaves.
+
+## `transform`: move, scale, rotate
+
+`transform` changes how an element looks without pushing the elements around it:
+
+- `translateY(-4px)`: move 4px up (`translateX` for sideways),
+- `scale(1.05)`: grow by 5%,
+- `rotate(-6deg)`: turn 6 degrees counterclockwise.
+
+You can combine them with spaces: `transform: translateY(-4px) scale(1.05);`.
+
+Hover over the button and the card in this preview:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="card">
+      <span class="badge">New!</span>
+      <h2>Rendang fried rice</h2>
+      <button class="btn">Order</button>
+    </div>
+  </body>
+</html>`} css={`.card {
+  width: 220px;
+  padding: 16px;
+  background-color: #fffbeb;
+  transition: transform 0.3s ease-out;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+.badge {
+  display: inline-block;
+  background-color: #dc2626;
+  color: white;
+  padding: 2px 8px;
+  transform: rotate(-6deg);
+}
+
+.btn {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  transition: transform 0.2s ease-out, background-color 0.2s ease-out;
+}
+
+.btn:hover {
+  background-color: #115e59;
+  transform: scale(1.05);
+}`} />
+
+## Animate only `transform` and `opacity`
+
+You can transition `width`, `margin`, or `top`. But every time a property like that changes,
+the browser has to recalculate the position of everything around it, many times per second.
+On a cheap phone, the movement gets choppy.
+
+`transform` and `opacity` are different: the browser can move them without recalculating the
+layout. So the rule of thumb: **to move, use `translate`; to grow, use `scale`; to fade, use
+`opacity`.**
+
+## `@keyframes` and `animation`
+
+A transition needs a trigger (like hover). If you want movement that runs on its own, like
+pulsing loading dots, use an **animation**. Step by step:
+
+<PageTrace
+  caption="An animation has two parts: @keyframes defines the movement, and animation attaches it to an element."
+  steps={[
+    {
+      say: "Three loading dots, sitting still.",
+      html: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Loading</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="loading">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </body>
+</html>`,
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+}`,
+    },
+    {
+      say: "@keyframes pulse names a movement: normal, then smaller and faded in the middle, then back. Nothing moves yet, because it isn't attached.",
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}`,
+    },
+    {
+      say: "animation: pulse 1s ease-in-out infinite attaches it: the movement's name, how long one cycle takes, the easing, and repeat forever.",
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}`,
+    },
+    {
+      say: "animation-delay makes the second and third dots start a little later, so the pulse travels like a wave.",
+      css: `.loading {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #0f766e;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}`,
+    },
+  ]}
+/>
+
+The order inside `animation` is free, except for the two times: the first is the duration, the
+second is the delay.
+
+## Less motion: `prefers-reduced-motion`
+
+Some people feel dizzy or sick from movement on screen. They can turn on a "reduce motion"
+setting on their phone or laptop, and CSS can read it:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}
+```
+
+For decoration, just turn the movement off. For movement that means something, like a loading
+indicator, don't remove it entirely (people still need to know the page is loading): slow it
+down or simplify it instead, for example with `animation-duration: 3s`.
+
+<Callout type="warning">
+  Check answer looks at your page without a mouse, so there's no hover. That's why the checks
+  in these exercises look at the `transition` and `animation` rules on the element, not at the
+  hover result. Try the movement yourself with the mouse in the preview.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="A button that lifts"
+  steps={[
+    "In `.btn`, add `transition: transform 0.2s ease-out;`.",
+    "Add a `.btn:hover` rule with `transform: translateY(-4px) scale(1.05);`.",
+    "In `.badge`, add `transform: rotate(-6deg);` to tilt the badge.",
+    "Hover over the button in the preview, then click Check answer.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <span class="badge">Promo</span>
+    <h1>Free iced tea today</h1>
+    <button class="btn">Get the promo</button>
+  </body>
+</html>`}
+  files={{ "style.css": `.badge {
+  display: inline-block;
+  background-color: #dc2626;
+  color: white;
+  padding: 2px 8px;
+}
+
+.btn {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+}` }}
+  checks={[
+    { name: "`.btn` has a transition on `transform`", selector: ".btn", style: { "transition-property": "transform" } },
+    { name: "Its duration is `0.2s`", selector: ".btn", style: { "transition-duration": "0.2s" } },
+    { name: "Its easing is `ease-out`", selector: ".btn", style: { "transition-timing-function": "ease-out" } },
+    { name: "`.badge` is rotated `-6deg`", selector: ".badge", style: { transform: "rotate(-6deg)" } },
+  ]}
+  hints={[
+    "The transition goes on `.btn`, not `.btn:hover`, so it's smooth in both directions.",
+    "Combine transforms with spaces, not commas: `translateY(-4px) scale(1.05)`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bu Sari's Warung</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <span class="badge">Promo</span>
+    <h1>Free iced tea today</h1>
+    <button class="btn">Get the promo</button>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.badge {
+  display: inline-block;
+  background-color: #dc2626;
+  color: white;
+  padding: 2px 8px;
+  transform: rotate(-6deg);
+}
+
+.btn {
+  background-color: #0f766e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  transition: transform 0.2s ease-out;
+}
+
+.btn:hover {
+  transform: translateY(-4px) scale(1.05);
+}` }}
+  reflect="Move the `transition` from `.btn` to `.btn:hover`. What's different when the mouse leaves the button?"
+>
+
+Bu Sari wants her promo button to feel alive: when the mouse is over it, the button lifts and
+grows a little, smoothly. The "Promo" badge above it is tilted to catch the eye.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Loading dots"
+  starter={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Loading your order</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Your order is being processed</p>
+    <div class="loading">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </body>
+</html>`}
+  files={{ "style.css": `.loading {
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #be185d;
+}` }}
+  checks={[
+    { name: "Every `.dot` uses an animation named `pulse`", selector: ".dot", count: 3, style: { "animation-name": "pulse" } },
+    { name: "The animation repeats forever (`infinite`)", selector: ".dot", style: { "animation-iteration-count": "infinite" } },
+    { name: "Its easing is `ease-in-out`", selector: ".dot", style: { "animation-timing-function": "ease-in-out" } },
+    { name: "The second dot starts `0.2s` later", selector: ".dot:nth-child(2)", style: { "animation-delay": "0.2s" } },
+  ]}
+  hints={[
+    "First write `@keyframes pulse { }` with `0%, 100%` and `50%`. Animate `transform: scale(...)` and `opacity`, not `width`.",
+    "Attach it with `animation: pulse 1s ease-in-out infinite;` on `.dot`.",
+    "For the second dot: `.dot:nth-child(2) { animation-delay: 0.2s; }`. For less motion: `@media (prefers-reduced-motion: reduce) { .dot { animation-duration: 3s; } }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Loading your order</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p>Your order is being processed</p>
+    <div class="loading">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `.loading {
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #be185d;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation-duration: 3s;
+  }
+}` }}
+  reflect="For the loading indicator you slowed the animation down instead of turning it off. When is it better to turn an animation off completely?"
+>
+
+Bu Rina's Cake Shop needs a "loading" indicator. Create an animation named `pulse` that
+shrinks and fades a dot, then brings it back. Every `.dot` uses it with `ease-in-out` easing,
+repeating forever. The second dot starts `0.2s` later (and the third `0.4s`, if you like). For
+people who prefer less motion, slow the animation down.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Where should the transition go so it's smooth when the mouse enters and leaves?",
+      options: ["On .btn:hover", "On .btn", "In @keyframes"],
+      answer: 1,
+      explanation: "A transition on the normal rule applies to every change, so it's smooth both ways. On :hover, it disappears as soon as the mouse leaves.",
+    },
+    {
+      question: "You want a card to slide 10px up smoothly, even on a cheap phone. Which property do you animate?",
+      options: ["margin-top", "top", "transform: translateY(-10px)"],
+      answer: 2,
+      explanation: "transform doesn't make the browser recalculate the layout, so the movement stays smooth.",
+    },
+    {
+      question: "What is @media (prefers-reduced-motion: reduce) for?",
+      options: ["Speeding up animations on phones", "Reducing or turning off motion for people who ask for it", "Turning off all CSS"],
+      answer: 1,
+      explanation: "This media query applies when the user turns on the reduce motion setting on their device.",
+    },
+  ]}
+/>
+
+## Summary
+
+- `transition: property duration easing` makes style changes smooth; put it on the normal rule, not on `:hover`.
+- `transform` moves (`translate`), grows (`scale`), and turns (`rotate`) without disturbing other elements.
+- `@keyframes name { }` defines a movement, `animation: name 1s ease-in-out infinite` attaches it.
+- Animate only `transform` and `opacity` for smooth movement.
+- Respect `@media (prefers-reduced-motion: reduce)`: turn off decoration, slow down movement that matters.

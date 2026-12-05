@@ -1,0 +1,304 @@
+---
+title: Teks dan Daftar
+slug: text-and-lists
+stage: 4
+module: Dasar HTML
+order: 2
+isFree: true
+estimatedMinutes: 20
+description: Susun judul bertingkat, paragraf, teks tebal dan miring, serta daftar berpoin dan bernomor.
+---
+
+# Teks dan Daftar
+
+Halaman web jarang berisi satu paragraf saja. Ada judul besar, subjudul, paragraf, dan daftar:
+menu makanan, langkah resep, aturan kos. Di pelajaran ini kamu belajar tag untuk menyusun
+semua itu supaya halaman mudah dibaca.
+
+## Judul bertingkat: `<h1>` sampai `<h6>`
+
+HTML punya enam tingkat judul. `<h1>` paling penting, `<h6>` paling kecil. Pikirkan seperti
+daftar isi buku: `<h1>` judul buku, `<h2>` bab, `<h3>` subbab.
+
+<WebPlayground html={`<h1>Warung Bu Sari</h1>
+<h2>Menu</h2>
+<h3>Makanan</h3>
+<p>Nasi goreng, mie goreng, soto ayam.</p>
+<h3>Minuman</h3>
+<p>Es teh manis, es jeruk.</p>
+<h2>Alamat</h2>
+<p>Jl. Melati No. 5</p>`} />
+
+Dua aturan sederhana:
+
+- **Satu `<h1>` per halaman**, untuk judul utamanya.
+- **Jangan lompat tingkat**: sesudah `<h2>` turun ke `<h3>`, bukan langsung `<h5>`.
+
+<Callout type="warning">
+  Jangan memilih tingkat judul karena ukuran hurufnya. `<h4>` bukan "judul yang agak kecil",
+  tapi "subbagian dari `<h3>`". Pembaca layar (aplikasi yang membacakan halaman untuk tunanetra)
+  memakai tingkat judul untuk melompat antarbagian. Ukuran huruf nanti diatur dengan CSS.
+</Callout>
+
+## Paragraf, baris baru, tebal, dan miring
+
+Coba ketik beberapa baris di dalam satu `<p>` di editor ini. Browser menggabungkannya jadi satu
+baris, karena **baris baru dan spasi berlebih di HTML diabaikan**.
+
+<WebPlayground html={`<p>Warung Bu Sari
+buka     setiap hari.</p>
+<p>Jl. Melati No. 5<br>Bandung</p>
+<p>Pesan <strong>paling lambat jam 10</strong>, ya.</p>
+<p>Sambalnya <em>sangat</em> pedas.</p>`} />
+
+| Tag | Kegunaan |
+| --- | --- |
+| `<p>` | Satu paragraf. Antarparagraf ada jarak. |
+| `<br>` | Pindah baris di dalam paragraf (alamat, puisi). Berdiri sendiri, tanpa tag penutup. |
+| `<strong>` | Teks yang **penting**. Biasanya tampil tebal. |
+| `<em>` | Teks yang **ditekankan** saat dibaca. Biasanya tampil miring. |
+
+Mau paragraf baru? Pakai `<p>` baru, bukan `<br>` berkali-kali.
+
+## Daftar: `<ul>`, `<ol>`, dan `<li>`
+
+Ada dua jenis daftar. Isinya sama-sama ditulis dengan `<li>` (*list item*):
+
+- `<ul>` (*unordered list*): daftar berpoin, kalau urutannya tidak penting. Contoh: menu.
+- `<ol>` (*ordered list*): daftar bernomor, kalau urutannya penting. Contoh: langkah resep.
+
+Perhatikan bagaimana daftar menu disusun, lalu satu daftar dimasukkan ke dalam daftar lain:
+
+<PageTrace
+  caption="Daftar dibangun dari <ul> atau <ol> yang membungkus beberapa <li>. Daftar bisa bersarang di dalam <li>."
+  steps={[
+    {
+      say: "Judul utama halaman: satu <h1>.",
+      html: `<h1>Menu Warung Bu Sari</h1>`,
+    },
+    {
+      say: "<ul> membuka daftar berpoin. Setiap <li> jadi satu poin.",
+      html: `<h1>Menu Warung Bu Sari</h1>
+<ul>
+  <li>Nasi goreng</li>
+  <li>Soto ayam</li>
+</ul>`,
+    },
+    {
+      say: "Daftar bisa bersarang: <ul> baru di DALAM <li> membuat subdaftar yang menjorok.",
+      html: `<h1>Menu Warung Bu Sari</h1>
+<ul>
+  <li>Nasi goreng
+    <ul>
+      <li>Biasa</li>
+      <li>Spesial (pakai telur)</li>
+    </ul>
+  </li>
+  <li>Soto ayam</li>
+</ul>`,
+    },
+    {
+      say: "Urutan cara memesan itu penting, jadi pakai <ol>. Browser menomorinya sendiri.",
+      html: `<h1>Menu Warung Bu Sari</h1>
+<ul>
+  <li>Nasi goreng
+    <ul>
+      <li>Biasa</li>
+      <li>Spesial (pakai telur)</li>
+    </ul>
+  </li>
+  <li>Soto ayam</li>
+</ul>
+<h2>Cara memesan</h2>
+<ol>
+  <li>Pilih menu.</li>
+  <li>Bayar di kasir.</li>
+  <li>Tunggu namamu dipanggil.</li>
+</ol>`,
+    },
+  ]}
+/>
+
+<Callout type="tip">
+  Subdaftar ditaruh **di dalam** `<li>`, sebelum `</li>`. Kalau `<ul>` kedua diletakkan di luar
+  `<li>`, browser tetap menampilkannya, tapi susunannya tidak benar.
+</Callout>
+
+Coba ubah `<ol>` di bawah ini jadi `<ul>` (tag pembuka dan penutup), lalu lihat nomornya
+berubah jadi poin.
+
+<WebPlayground html={`<h2>Aturan kos</h2>
+<ol>
+  <li>Tamu pulang sebelum jam 10 malam.</li>
+  <li>Matikan lampu kalau keluar kamar.</li>
+  <li>Bayar kos paling lambat tanggal 5.</li>
+</ol>`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Menu warung"
+  steps={[
+    "Di bawah `<h1>`, tambahkan `<h2>` berisi `Makanan`.",
+    "Di bawahnya tambahkan `<ul>` dengan tiga `<li>`: `Nasi goreng`, `Mie goreng`, `Soto ayam`.",
+    "Tambahkan `<h2>` berisi `Minuman`, lalu `<ul>` dengan dua `<li>`: `Es teh manis`, `Es jeruk`.",
+    "Di paragraf terakhir, bungkus `Rp15.000` dengan `<strong>`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Menu Warung Bu Sari</h1>
+
+    <p>Semua makanan Rp15.000.</p>
+  </body>
+</html>`}
+  checks={[
+    { name: "Tetap hanya ada satu `<h1>`", selector: "body h1", count: 1 },
+    { name: "Ada dua `<h2>`", selector: "body h2", count: 2 },
+    { name: "Ada `<h2>` berisi `Makanan`", selector: "body h2", text: "Makanan" },
+    { name: "Ada `<h2>` berisi `Minuman`", selector: "body h2", text: "Minuman" },
+    { name: "Ada dua `<ul>`", selector: "body ul", count: 2 },
+    { name: "Ada lima `<li>` di dalam `<ul>`", selector: "body ul > li", count: 5 },
+    { name: "Ada `<li>` berisi `Soto ayam`", selector: "body ul > li", text: "Soto ayam" },
+    { name: "Ada `<li>` berisi `Es jeruk`", selector: "body ul > li", text: "Es jeruk" },
+    { name: "`Rp15.000` dibungkus `<strong>` di dalam `<p>`", selector: "body p strong", text: "Rp15.000" },
+  ]}
+  hints={[
+    "Satu daftar: `<ul>` lalu beberapa `<li>...</li>`, lalu `</ul>`.",
+    "Urutannya: `<h2>Makanan</h2>`, `<ul>` makanan, `<h2>Minuman</h2>`, `<ul>` minuman, lalu paragrafnya.",
+    "Paragraf terakhir jadi `<p>Semua makanan <strong>Rp15.000</strong>.</p>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Menu Warung Bu Sari</h1>
+    <h2>Makanan</h2>
+    <ul>
+      <li>Nasi goreng</li>
+      <li>Mie goreng</li>
+      <li>Soto ayam</li>
+    </ul>
+    <h2>Minuman</h2>
+    <ul>
+      <li>Es teh manis</li>
+      <li>Es jeruk</li>
+    </ul>
+    <p>Semua makanan <strong>Rp15.000</strong>.</p>
+  </body>
+</html>`}
+  reflect="Kenapa `Makanan` dan `Minuman` ditulis dengan `<h2>`, bukan `<h1>` kedua dan ketiga?"
+>
+
+Bu Sari ingin menu warungnya tampil rapi: dikelompokkan jadi makanan dan minuman, dan harganya
+menonjol.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Resep es teh manis"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Resep</title>
+  </head>
+  <body>
+
+  </body>
+</html>`}
+  checks={[
+    { name: "Ada satu `<h1>` berisi `Es Teh Manis`", selector: "body h1", count: 1, text: "Es Teh Manis" },
+    { name: "Langkah-langkahnya ada di `<ol>` dengan empat `<li>`", selector: "body ol > li", count: 4 },
+    { name: "Langkah pertama memuat `<ul>` berisi tiga bahan", selector: "body ol > li:first-child > ul > li", count: 3 },
+    { name: "Ada bahan `Es batu`", selector: "body ol > li:first-child > ul > li", text: "Es batu" },
+    { name: "Kata `panas` dibungkus `<em>`", selector: "body ol em", text: "panas" },
+    { name: "Langkah terakhir berbunyi `Tuang ke gelas berisi es batu.`", selector: "body ol > li:last-child", text: "Tuang ke gelas berisi es batu." },
+  ]}
+  hints={[
+    "Langkah resep punya urutan, jadi pakai `<ol>`. Bahan tidak perlu urutan, jadi pakai `<ul>`.",
+    "Subdaftar bahan ditulis di dalam `<li>` pertama, sebelum `</li>`: `<li>Siapkan bahan: <ul>...</ul></li>`.",
+    "Langkah kedua: `<li>Seduh teh dengan air <em>panas</em>.</li>`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Resep</title>
+  </head>
+  <body>
+    <h1>Es Teh Manis</h1>
+    <ol>
+      <li>Siapkan bahan:
+        <ul>
+          <li>Teh celup</li>
+          <li>Gula</li>
+          <li>Es batu</li>
+        </ul>
+      </li>
+      <li>Seduh teh dengan air <em>panas</em>.</li>
+      <li>Tambahkan gula, lalu aduk.</li>
+      <li>Tuang ke gelas berisi es batu.</li>
+    </ol>
+  </body>
+</html>`}
+  reflect="Bahan ditulis dengan `<ul>`, langkah dengan `<ol>`. Apa yang menentukan pilihanmu?"
+>
+
+Tulis resep es teh manis andalan Bu Sari. Judul utamanya `Es Teh Manis`, lalu satu daftar
+**bernomor** berisi empat langkah:
+
+1. `Siapkan bahan:` diikuti daftar **berpoin** di dalamnya: `Teh celup`, `Gula`, `Es batu`.
+2. `Seduh teh dengan air panas.` dengan kata `panas` ditekankan memakai `<em>`.
+3. `Tambahkan gula, lalu aduk.`
+4. `Tuang ke gelas berisi es batu.`
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Berapa <h1> yang sebaiknya ada di satu halaman?",
+      options: ["Satu", "Satu untuk setiap bagian", "Sebanyak yang kamu mau"],
+      answer: 0,
+      explanation: "<h1> adalah judul utama halaman. Bagian-bagian di bawahnya memakai <h2>, <h3>, dan seterusnya.",
+    },
+    {
+      question: "Kamu menulis daftar langkah memasang tabung gas. Tag mana yang paling tepat?",
+      options: ["<ul>", "<ol>", "<p> dengan <br> di setiap baris"],
+      answer: 1,
+      explanation: "Urutan langkahnya penting, jadi pakai daftar bernomor <ol>.",
+    },
+    {
+      question: "Di mana subdaftar ditulis?",
+      options: ["Sesudah </ul> daftar induknya", "Di dalam <li>, sebelum </li>", "Di dalam <h2>"],
+      answer: 1,
+      explanation: "Subdaftar adalah bagian dari satu poin, jadi <ul> atau <ol> barunya ada di dalam <li> itu.",
+    },
+    {
+      question: "Kamu menekan Enter tiga kali di tengah teks <p>. Apa yang tampil?",
+      options: ["Tiga baris kosong", "Teksnya tetap satu baris, Enter diabaikan", "Error"],
+      answer: 1,
+      explanation: "Baris baru dan spasi berlebih di HTML diabaikan. Pakai <br> atau <p> baru untuk pindah baris.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Judul punya enam tingkat, `<h1>` sampai `<h6>`. Satu `<h1>` per halaman, jangan lompat tingkat.
+- `<p>` untuk paragraf, `<br>` untuk pindah baris di dalam paragraf. Spasi dan Enter berlebih diabaikan.
+- `<strong>` untuk teks penting (tebal), `<em>` untuk penekanan (miring).
+- `<ul>` untuk daftar berpoin, `<ol>` untuk daftar bernomor, isinya `<li>`. Subdaftar ditulis di dalam `<li>`.

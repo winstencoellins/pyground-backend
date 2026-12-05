@@ -1,0 +1,361 @@
+---
+title: Warna dan Huruf
+slug: colors-and-fonts
+stage: 4
+module: Dasar CSS
+order: 3
+isFree: true
+estimatedMinutes: 20
+description: Atur warna teks dan latar, jenis huruf, ukuran, ketebalan, jarak baris, dan perataan teks.
+---
+
+# Warna dan Huruf
+
+Sebagian besar isi halaman web adalah teks. Warna yang enak dilihat dan huruf yang mudah dibaca
+sudah membuat halaman terasa rapi, bahkan sebelum ada tata letak apa pun. Di pelajaran ini kamu
+mengenal properti CSS yang paling sering dipakai untuk itu.
+
+## Menulis warna
+
+Ada dua properti warna utama: `color` (warna teks) dan `background-color` (warna latar). Nilai
+warnanya bisa ditulis dengan beberapa cara:
+
+| Cara | Contoh | Keterangan |
+| --- | --- | --- |
+| Nama | `teal`, `crimson` | Mudah dibaca, tapi pilihannya terbatas (sekitar 140 nama) |
+| Hex | `#0d9488` | `#` lalu 6 digit: 2 untuk merah, 2 hijau, 2 biru (0-9, a-f) |
+| rgb | `rgb(13, 148, 136)` | Merah, hijau, biru, masing-masing 0 sampai 255 |
+
+`#0d9488` dan `rgb(13, 148, 136)` adalah warna yang **sama**, hanya ditulis berbeda. Hex paling
+sering kamu temui, karena aplikasi desain dan *color picker* biasanya memberikan kode hex.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warna</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <p class="nama">Warna dengan nama</p>
+    <p class="hex">Warna dengan hex</p>
+    <p class="rgb">Warna dengan rgb</p>
+  </body>
+</html>`} css={`.nama {
+  color: white;
+  background-color: teal;
+}
+
+.hex {
+  color: #ffffff;
+  background-color: #0d9488;
+}
+
+.rgb {
+  color: rgb(255, 255, 255);
+  background-color: rgb(220, 38, 38);
+}`} />
+
+<Callout type="tip">
+  Pastikan warna teks dan latarnya cukup kontras. Teks abu-abu muda di atas putih memang terlihat
+  elegan, tapi sulit dibaca, apalagi di layar HP di bawah terik matahari.
+</Callout>
+
+## Mengatur huruf
+
+| Properti | Contoh | Mengatur |
+| --- | --- | --- |
+| `font-family` | `Arial, sans-serif` | Jenis huruf |
+| `font-size` | `18px`, `1.5rem` | Ukuran huruf |
+| `font-weight` | `bold`, `normal` | Ketebalan |
+| `line-height` | `1.6` | Jarak antarbaris |
+| `text-align` | `center`, `left`, `right` | Perataan teks |
+
+Beberapa hal yang perlu kamu tahu:
+
+- **`font-family` boleh berisi beberapa nama, dipisah koma.** Browser memakai yang pertama
+  tersedia di komputer pengunjung. Akhiri selalu dengan jenis umum seperti `sans-serif` (tanpa
+  kait) atau `serif` (berkait) sebagai cadangan terakhir. Nama huruf yang mengandung spasi
+  ditulis dalam tanda kutip: `"Times New Roman"`.
+- **`px` dan `rem`.** `px` adalah ukuran tetap. `rem` adalah kelipatan ukuran huruf dasar
+  halaman (biasanya 16px), jadi `2rem` = 32px. `rem` ikut membesar kalau pengunjung memperbesar
+  ukuran huruf di browsernya, jadi lebih ramah.
+- **`line-height` tanpa satuan** (misalnya `1.6`) berarti 1,6 kali ukuran huruf. Paragraf yang
+  panjang jauh lebih nyaman dibaca dengan nilai sekitar 1.5 sampai 1.7.
+
+Lihat bagaimana halaman berubah sedikit demi sedikit:
+
+<PageTrace
+  caption="Beberapa properti teks mengubah halaman polos menjadi rapi dan mudah dibaca."
+  steps={[
+    {
+      say: "Halaman toko kue dengan gaya bawaan browser: huruf berkait, rata kiri, rapat.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Toko Kue Mawar</h1>
+    <p>Kue basah dan kue kering buatan sendiri, dibuat setiap pagi tanpa pengawet. Pesan sehari sebelumnya untuk acara arisan atau ulang tahun.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "font-family pada body berlaku untuk semua teks di dalamnya: huruf tanpa kait, dengan sans-serif sebagai cadangan.",
+      css: `body {
+  font-family: Arial, sans-serif;
+}`,
+    },
+    {
+      say: "line-height: 1.6 memberi ruang antarbaris, paragrafnya jadi lebih lega.",
+      css: `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}`,
+    },
+    {
+      say: "Judul diberi warna hex, ukuran 2.5rem (40px), dan diratakan ke tengah.",
+      css: `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+h1 {
+  color: #be185d;
+  font-size: 2.5rem;
+  text-align: center;
+}`,
+    },
+    {
+      say: "Terakhir, latar halaman berwarna merah muda pucat supaya serasi dengan judulnya.",
+      css: `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  background-color: #fdf2f8;
+}
+
+h1 {
+  color: #be185d;
+  font-size: 2.5rem;
+  text-align: center;
+}`,
+    },
+  ]}
+/>
+
+<Callout type="info">
+  Perhatikan: `font-family` cukup ditulis sekali di `body`, lalu `<h1>` dan `<p>` ikut memakainya.
+  Banyak properti teks (`color`, `font-family`, `font-size`, `line-height`) **diwariskan** ke
+  elemen di dalamnya. Properti latar dan jarak tidak.
+</Callout>
+
+Sekarang giliranmu bereksperimen. Ganti angka, warna, dan perataannya:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Toko Kue Mawar</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Toko Kue Mawar</h1>
+    <p>Kue basah dan kue kering buatan sendiri.</p>
+    <p class="catatan">Harga belum termasuk ongkos kirim.</p>
+  </body>
+</html>`} css={`body {
+  font-family: Georgia, serif;
+  line-height: 1.6;
+}
+
+h1 {
+  color: #be185d;
+  font-size: 2rem;
+}
+
+.catatan {
+  font-size: 14px;
+  font-weight: bold;
+  text-align: right;
+}`} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Kartu nama warung"
+  steps={[
+    "Di `style.css`, tambahkan `background-color: #fef3c7;` pada aturan `body`.",
+    "Buat aturan `h1` dengan `color: #92400e;`, `font-size: 2rem;`, dan `text-align: center;`.",
+    "Buat aturan `.telepon` dengan `font-weight: bold;`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Nasi goreng, mi goreng, dan aneka minuman.</p>
+    <p class="telepon">WA: 0812-3456-7890</p>
+  </body>
+</html>`}
+  files={{ "style.css": `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+` }}
+  checks={[
+    { name: "Latar `body` berwarna `#fef3c7`", selector: "body", style: { "background-color": "#fef3c7" } },
+    { name: "`<h1>` berwarna `#92400e`", selector: "h1", style: { color: "#92400e" } },
+    { name: "`<h1>` berukuran `2rem`", selector: "h1", style: { "font-size": "2rem" } },
+    { name: "`<h1>` rata tengah", selector: "h1", style: { "text-align": "center" } },
+    { name: "`.telepon` tebal", selector: ".telepon", style: { "font-weight": "bold" } },
+  ]}
+  hints={[
+    "Deklarasi baru untuk `body` ditulis di dalam kurung kurawal yang sudah ada, di bawah `line-height`.",
+    "Satu aturan boleh punya banyak deklarasi: `h1 { color: #92400e; font-size: 2rem; text-align: center; }`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Nasi goreng, mi goreng, dan aneka minuman.</p>
+    <p class="telepon">WA: 0812-3456-7890</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+  background-color: #fef3c7;
+}
+
+h1 {
+  color: #92400e;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.telepon {
+  font-weight: bold;
+}` }}
+  reflect="Kamu tidak menulis `font-family` untuk `<h1>`, tapi judulnya tetap memakai Arial. Dari mana ia mendapatkannya?"
+>
+
+Bu Sari ingin halaman warungnya hangat seperti kartu nama: latar krem, judul cokelat di tengah,
+dan nomor WhatsApp yang menonjol.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Undangan arisan"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Undangan Arisan</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Arisan RT 05</h1>
+    <p class="waktu">Minggu, 14 Juli, pukul 16.00</p>
+    <p>Bertempat di rumah Bu Sari. Jangan lupa bawa iuran, ya!</p>
+  </body>
+</html>`}
+  files={{ "style.css": `` }}
+  checks={[
+    { name: "Semua teks rata tengah (`text-align` pada `body`)", selector: "body", style: { "text-align": "center" } },
+    { name: "`<h1>` berwarna `rgb(124, 58, 237)`", selector: "h1", style: { color: "rgb(124, 58, 237)" } },
+    { name: "`<h1>` berukuran `3rem`", selector: "h1", style: { "font-size": "3rem" } },
+    { name: "`.waktu` berukuran `20px` dan tebal", selector: ".waktu", style: { "font-size": "20px", "font-weight": "bold" } },
+    { name: "Paragraf biasa tetap tidak tebal", selector: "p:not(.waktu)", style: { "font-weight": "normal" } },
+  ]}
+  hints={[
+    "`text-align` diwariskan. Tulis sekali di `body`, semua teks di dalamnya ikut rata tengah.",
+    "Warna rgb ditulis persis seperti di soal: `color: rgb(124, 58, 237);`.",
+    "Pakai class `.waktu` supaya hanya paragraf waktu yang tebal.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Undangan Arisan</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Arisan RT 05</h1>
+    <p class="waktu">Minggu, 14 Juli, pukul 16.00</p>
+    <p>Bertempat di rumah Bu Sari. Jangan lupa bawa iuran, ya!</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  font-family: Verdana, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: rgb(124, 58, 237);
+  font-size: 3rem;
+}
+
+.waktu {
+  font-size: 20px;
+  font-weight: bold;
+}` }}
+  reflect="Kenapa `text-align` cukup ditulis di `body`, sedangkan `font-weight` harus ditulis di `.waktu`?"
+>
+
+Buat undangan arisan yang menarik. Tulis gayanya di `style.css`:
+
+- Semua teks rata tengah.
+- Judul berwarna `rgb(124, 58, 237)` (ungu) dengan ukuran `3rem`.
+- Paragraf waktu berukuran `20px` dan tebal. Paragraf lainnya tidak tebal.
+- Bebas pilih `font-family`, asal diakhiri jenis umum seperti `sans-serif`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Properti mana yang mengubah warna teks?",
+      options: ["background-color", "color", "font-color"],
+      answer: 1,
+      explanation: "color mengatur warna teks. background-color mengatur latar. font-color tidak ada di CSS.",
+    },
+    {
+      question: "Kalau ukuran huruf dasar halaman 16px, berapa besar font-size: 1.5rem?",
+      options: ["15px", "24px", "1.5px"],
+      answer: 1,
+      explanation: "rem adalah kelipatan ukuran dasar: 1.5 x 16px = 24px.",
+    },
+    {
+      question: "Kenapa font-family: \"Open Sans\", sans-serif; diakhiri sans-serif?",
+      options: ["Supaya hurufnya tebal", "Sebagai cadangan kalau Open Sans tidak tersedia", "Karena wajib ada dua nama"],
+      answer: 1,
+      explanation: "Browser memakai nama pertama yang tersedia. sans-serif selalu ada, jadi halaman tetap memakai huruf yang mirip.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `color` untuk teks, `background-color` untuk latar.
+- Warna bisa ditulis dengan nama (`teal`), hex (`#0d9488`), atau `rgb(13, 148, 136)`.
+- `font-family` berisi daftar cadangan, diakhiri jenis umum seperti `sans-serif`.
+- `font-size` dengan `px` (tetap) atau `rem` (kelipatan ukuran dasar); `font-weight: bold` menebalkan.
+- `line-height` mengatur jarak antarbaris, `text-align` mengatur perataan.
+- Banyak properti teks diwariskan ke elemen di dalamnya.

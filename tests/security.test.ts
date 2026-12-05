@@ -10,6 +10,7 @@ const good = {
   TRUSTED_PROXY_HOPS: "2",
   RESEND_API_KEY: "re_x",
   EMAIL_FROM: "Pyground <noreply@pyground.id>",
+  DATA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
 };
 
 describe("checkProductionConfig", () => {
@@ -35,6 +36,10 @@ describe("checkProductionConfig", () => {
     expect(errs({ WEB_URL: "http://pyground.id" })).toContain("https");
     expect(errs({ WEB_URL: "not a url" })).toContain("valid URL");
     expect(errs({ TRUSTED_PROXY_HOPS: "0" })).toContain("TRUSTED_PROXY_HOPS");
+    expect(errs({ DATA_ENCRYPTION_KEY: undefined })).toContain("DATA_ENCRYPTION_KEY is required");
+    expect(errs({ DATA_ENCRYPTION_KEY: "c2hvcnQ=" })).toContain("32 bytes");
+    expect(errs({ PAYOUT_TAX_PERCENT: "2.5" })).toContain("PAYOUT_TAX_PERCENT");
+    expect(errs({ COMMISSION_HOLD_DAYS: "3" })).toContain("COMMISSION_HOLD_DAYS");
   });
   it("only warns about missing email/payment keys (deployable before the domain exists)", () => {
     const { errors, warnings } = checkProductionConfig({

@@ -42,6 +42,21 @@ Notice: Python's `True` becomes `true` in JSON, and `None` becomes `null`. The r
 `dumps()` is just an ordinary string, so you can save it to a file or send it over the
 internet.
 
+<CodeTrace caption="Watch text: the dict turns into a single string, and True turns into true." code={`import json
+
+student = {"name": "Budi", "active": True}
+text = json.dumps(student)
+print(text)
+back = json.loads(text)
+print(back["name"])`} steps={[
+  { line: 1, say: "We import json to turn Python data into text and back." },
+  { line: 3, say: "This is a plain Python dict, with a capital True.", vars: { student: "{'name': 'Budi', 'active': True}" } },
+  { line: 4, say: "dumps() turns the dict into a JSON string: keys use double quotes and True becomes true.", vars: { text: "'{\"name\": \"Budi\", \"active\": true}'" } },
+  { line: 5, say: "What gets printed is just text, so it can be saved to a file or sent somewhere.", out: "{\"name\": \"Budi\", \"active\": true}" },
+  { line: 6, say: "loads() reads that text and builds a Python dict again, so true goes back to True.", vars: { back: "{'name': 'Budi', 'active': True}" } },
+  { line: 7, say: "Since it's a dict again, you can look things up by key.", out: "Budi" },
+]} />
+
 ## `indent` and `ensure_ascii=False`
 
 By default, JSON is written on one line, and non-ASCII letters (like é or emoji) are turned
@@ -143,6 +158,129 @@ add_contact("Ani", "0813-2222")
 
 with open("contacts.json", encoding="utf-8") as f:
     print(f.read())`} />
+
+<Exercise
+  type="guided"
+  title="Fix the coursework list"
+  steps={[
+    "Read `load_tasks()`. If `tasks.json` doesn't exist yet, `except FileNotFoundError:` gives an empty list, so the app still works the first time.",
+    "Click Run and type two tasks. Only the second task is printed. Inside the loop, `tasks = []` throws away every task already saved.",
+    "Replace `tasks = []` with `tasks = load_tasks()`, so the pattern becomes load, change, then save.",
+    "Run it once more, then click Check answer.",
+  ]}
+  starter={`import json
+
+def load_tasks():
+    try:
+        with open("tasks.json", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def save_tasks(tasks):
+    with open("tasks.json", "w", encoding="utf-8") as f:
+        json.dump(tasks, f, indent=2)
+
+for _ in range(2):
+    title = input("New task: ")
+    tasks = []
+    tasks.append(title)
+    save_tasks(tasks)
+
+for number, title in enumerate(load_tasks(), start=1):
+    print(f"{number}. {title}")
+`}
+  tests={[
+    { input: ["History paper", "Lab report"], output: "1. History paper\n2. Lab report" },
+    { input: ["Physics homework", "Group presentation"], output: "1. Physics homework\n2. Group presentation" },
+  ]}
+  hints={[
+    "The program saves a list holding just one task, so the old file contents are overwritten.",
+    "Load the file before adding to it: `tasks = load_tasks()`.",
+  ]}
+  solution={`import json
+
+def load_tasks():
+    try:
+        with open("tasks.json", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def save_tasks(tasks):
+    with open("tasks.json", "w", encoding="utf-8") as f:
+        json.dump(tasks, f, indent=2)
+
+for _ in range(2):
+    title = input("New task: ")
+    tasks = load_tasks()
+    tasks.append(title)
+    save_tasks(tasks)
+
+for number, title in enumerate(load_tasks(), start=1):
+    print(f"{number}. {title}")`}
+  reflect={"The second task is added after the file is loaded again from disk. What would be lost if `save_tasks()` were called with an empty list `[]`?"}
+>
+
+The program below keeps coursework tasks in `tasks.json`. Every new task is loaded, added, then
+saved again, and finally all tasks are printed with numbers. But only the last task gets
+saved. Find the mistakes and fix them.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Student savings summary"
+  files={{ "savings.json": `{
+  "Budi": [5000, 10000, 2000],
+  "Ani": [20000],
+  "Citra": []
+}` }}
+  solutionFiles={{ "savings.json": `{
+  "Budi": [5000, 10000, 2000],
+  "Ani": [20000],
+  "Citra": []
+}` }}
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["Budi"], output: "Budi - deposits: 3, total: Rp17000" },
+    { input: ["Ani"], output: "Ani - deposits: 1, total: Rp20000" },
+    { input: ["Citra"], output: "Citra has never saved" },
+    { input: ["Dodi"], output: "Dodi is not registered" },
+  ]}
+  hints={[
+    "`json.load(f)` gives a dict: the keys are student names, the values are lists of deposits.",
+    "Check `if name not in data:` first. After that, an empty list means they have never saved.",
+    "`len()` gives the number of deposits, `sum()` gives the total.",
+  ]}
+  solution={`import json
+
+with open("savings.json", encoding="utf-8") as f:
+    data = json.load(f)
+
+name = input("Name: ")
+if name not in data:
+    print(name, "is not registered")
+elif len(data[name]) == 0:
+    print(name, "has never saved")
+else:
+    deposits = data[name]
+    print(f"{name} - deposits: {len(deposits)}, total: Rp{sum(deposits)}")`}
+  reflect={"The order of your checks matters. What happens if you check `len(data[name]) == 0` before checking whether the name exists?"}
+>
+
+The class treasurer keeps every student's savings deposits in `savings.json` (see its tab). Write
+a program that asks for a student's name, then prints:
+
+```
+Budi - deposits: 3, total: Rp17000
+```
+
+If the student is registered but has no deposits, print `Citra has never saved`. If the name isn't
+in the file, print `Dodi is not registered`.
+
+</Exercise>
 
 ## Quiz
 

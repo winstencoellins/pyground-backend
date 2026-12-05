@@ -1,0 +1,146 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-args-kwargs
+stage: 3
+module: "Argumen Fleksibel"
+order: 3
+isFree: false
+estimatedMinutes: 20
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Argumen Fleksibel."
+---
+
+# Uji Kemampuan: Argumen Fleksibel
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. Baca soalnya baik-baik, rencanakan dulu, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hanya contoh pertama yang ditampilkan. Kalau ada tes tersembunyi, pikirkan kasus lain dan uji sendiri dengan **Jalankan**.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Programmer sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Struk dengan diskon dan catatan"
+  tests={[
+    { input: ["Budi", "5000 12000 3500", "10", "meja=4,bungkus=ya"], output: "Pembeli: Budi\nJumlah barang: 3\nTotal: Rp20,500\nSetelah diskon: Rp18,450\nmeja: 4\nbungkus: ya" },
+    { input: ["Ani", "15000", "0", ""], output: "Pembeli: Ani\nJumlah barang: 1\nTotal: Rp15,000\nSetelah diskon: Rp15,000" },
+    { input: ["Citra", "8000 8000", "50", "pedas=tidak"], output: "Pembeli: Citra\nJumlah barang: 2\nTotal: Rp16,000\nSetelah diskon: Rp8,000\npedas: tidak" },
+  ]}
+  solution={`def struk(pembeli, *harga, diskon=0, **catatan):
+    total = sum(harga)
+    print("Pembeli:", pembeli)
+    print("Jumlah barang:", len(harga))
+    print(f"Total: Rp{total:,}")
+    print(f"Setelah diskon: Rp{total - total * diskon // 100:,}")
+    for kunci, nilai in catatan.items():
+        print(f"{kunci}: {nilai}")
+
+pembeli = input("Pembeli: ")
+harga = [int(h) for h in input("Harga: ").split()]
+diskon = int(input("Diskon (%): "))
+baris_catatan = input("Catatan: ")
+
+catatan = {}
+if baris_catatan:
+    for pasangan in baris_catatan.split(","):
+        kunci, nilai = pasangan.split("=")
+        catatan[kunci] = nilai
+
+struk(pembeli, *harga, diskon=diskon, **catatan)`}
+  reflect={"Kenapa `diskon` harus ditulis dengan namanya saat memanggil `struk`? Apa yang terjadi kalau kamu menulis `struk(pembeli, *harga, diskon)`?"}
+>
+
+Buat fungsi `struk(pembeli, *harga, diskon=0, **catatan)` yang mencetak:
+
+```
+Pembeli: Budi
+Jumlah barang: 3
+Total: Rp20,500
+Setelah diskon: Rp18,450
+meja: 4
+bungkus: ya
+```
+
+`diskon` dalam persen, dihitung dengan `total - total * diskon // 100`. Setiap catatan dicetak di barisnya sendiri.
+
+Program meminta nama pembeli, harga-harga dalam satu baris (dipisah spasi), diskon, dan catatan dalam satu baris seperti `meja=4,bungkus=ya` (baris kosong kalau tidak ada catatan). Kirim semuanya ke `struk` dengan `*` dan `**`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Pesanan dengan pilihan sendiri"
+  tests={[
+    { input: ["Mie ayam", "pedas=ya", "ukuran=besar", "selesai"], output: "Mie ayam: ukuran besar, pedas ya, es ya" },
+    { input: ["Bakso", "selesai"], output: "Bakso: ukuran sedang, pedas tidak, es ya" },
+    { input: ["Soto", "sambal=banyak", "es=tidak", "selesai"], output: "Pilihan sambal tidak dikenal\nSoto: ukuran sedang, pedas tidak, es tidak" },
+  ]}
+  solution={`def pesan(menu, *, ukuran, pedas, es):
+    print(f"{menu}: ukuran {ukuran}, pedas {pedas}, es {es}")
+
+bawaan = {"ukuran": "sedang", "pedas": "tidak", "es": "ya"}
+
+menu = input("Menu: ")
+pilihan = {}
+while True:
+    baris = input("Pilihan: ")
+    if baris == "selesai":
+        break
+    kunci, nilai = baris.split("=")
+    if kunci in bawaan:
+        pilihan[kunci] = nilai
+    else:
+        print(f"Pilihan {kunci} tidak dikenal")
+
+pesan(menu, **{**bawaan, **pilihan})`}
+  reflect={"Apa yang terjadi kalau kamu tidak mengecek kunci yang tidak dikenal dan langsung mengirim `sambal=banyak` ke `pesan`? Kenapa lebih baik memeriksanya lebih dulu?"}
+>
+
+Aplikasi warung punya pengaturan bawaan `{"ukuran": "sedang", "pedas": "tidak", "es": "ya"}`. Pelanggan boleh mengganti sebagian.
+
+Buat fungsi `pesan(menu, *, ukuran, pedas, es)` yang mencetak `Mie ayam: ukuran besar, pedas ya, es ya`.
+
+Program meminta nama menu, lalu pilihan satu per satu dalam bentuk `kunci=nilai`, sampai pelanggan mengetik `selesai`. Kalau kuncinya bukan `ukuran`, `pedas`, atau `es`, langsung cetak `Pilihan sambal tidak dikenal` dan abaikan. Gabungkan bawaan dan pilihan pelanggan dengan `{**a, **b}`, lalu panggil `pesan` dengan `**`.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Juara lomba cerdas cermat"
+  tests={[
+    { input: ["Budi:78,Ani:88,Citra:95,Dodi:70"], output: "Juara 1: Citra (95)\nJuara 2: Ani (88)\nPeserta lain: Budi, Dodi" },
+    { input: ["Eka:60,Fajar:90"], output: "Juara 1: Fajar (90)\nJuara 2: Eka (60)\nPeserta lain: -" },
+    { input: ["Gita:81,Hadi:99,Indah:85"], output: "Juara 1: Hadi (99)\nJuara 2: Indah (85)\nPeserta lain: Gita" },
+  ]}
+  solution={`def umumkan(judul, *nama):
+    if nama:
+        print(f"{judul}: {', '.join(nama)}")
+    else:
+        print(f"{judul}: -")
+
+peserta = []
+for bagian in input("Peserta: ").split(","):
+    nama, nilai = bagian.split(":")
+    peserta.append((int(nilai), nama))
+
+urut = sorted(peserta, reverse=True)
+juara1, juara2, *lainnya = urut
+
+print(f"Juara 1: {juara1[1]} ({juara1[0]})")
+print(f"Juara 2: {juara2[1]} ({juara2[0]})")
+umumkan("Peserta lain", *[p[1] for p in lainnya])`}
+  reflect={"`juara1, juara2, *lainnya = urut` gagal kalau pesertanya cuma satu. Pesan error apa yang muncul, dan bagaimana kamu menanganinya?"}
+>
+
+Panitia lomba cerdas cermat di sekolah menulis semua nilai dalam satu baris, misalnya `Budi:78,Ani:88,Citra:95,Dodi:70` (pesertanya minimal dua, nilainya tidak ada yang sama). Urutkan dari nilai tertinggi, lalu ambil dua juara dengan `juara1, juara2, *lainnya = ...`.
+
+Buat juga fungsi `umumkan(judul, *nama)` yang mencetak `Peserta lain: Budi, Dodi`, atau `Peserta lain: -` kalau tidak ada nama. Cetak:
+
+```
+Juara 1: Citra (95)
+Juara 2: Ani (88)
+Peserta lain: Budi, Dodi
+```
+
+</Exercise>

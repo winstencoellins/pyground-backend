@@ -3,7 +3,8 @@ import type { Prisma } from "../../generated/prisma/client";
 import { receiptEmail } from "../../emails";
 import { sendEmail } from "../../emails/send";
 import { prisma } from "../../lib/prisma";
-import { accessPass, PAYMENT_WINDOW_HOURS } from "./products";
+import { creditCommission, voidCommission } from "../marketing/commissions";
+import { PASS_DAYS, PAYMENT_WINDOW_HOURS } from "./products";
 
 const HOUR = 3_600_000;
 
@@ -77,6 +78,7 @@ export async function applyStatus(orderId: string, status: MidtransStatus) {
       where: { id: order.id, status: "PENDING" },
       data: { status: "EXPIRED" },
     });
+    if (expired.count) await voidCommission(order.id, "expired");
     return { result: expired.count ? ("set-expired" as const) : ("unchanged" as const) };
   }
 
@@ -97,13 +99,21 @@ export async function applyStatus(orderId: string, status: MidtransStatus) {
   };
 
   if (outcome === "PAID") {
-    const days = accessPass().days;
+    const days = PASS_DAYS;
     return prisma.$transaction(async (tx) => {
       const flipped = await tx.order.updateMany({
         where: { id: order.id, status: { not: "PAID" } },
         data: { ...details, status: "PAID", paidAt: new Date() },
       });
       if (flipped.count === 0) return { result: "already-paid" as const };
+      // The marketer's commission (first payment or renewal), held through the refund window.
+      await creditCommission(tx, order);
+      // A first purchase with a code makes the buyer that marketer's student (renewals earn them commission too).
+      if (order.marketerId)
+        await tx.user.updateMany({
+          where: { id: order.userId, referredByMarketerId: null },
+          data: { referredByMarketerId: order.marketerId, referredAt: new Date() },
+        });
       // accessUntil = max(now, accessUntil) + 30 days, atomically in SQL (safe with concurrent orders).
       await tx.$executeRaw`
         UPDATE users
@@ -117,8 +127,13 @@ export async function applyStatus(orderId: string, status: MidtransStatus) {
   // REFUNDED may follow PAID; nothing else may overwrite a PAID order.
   const updated = await prisma.order.updateMany({
     where: { id: order.id, ...(outcome === "REFUNDED" ? {} : { status: { not: "PAID" } }) },
-    data: { ...details, status: outcome },
+    data: {
+      ...details,
+      status: outcome,
+      ...(outcome === "REFUNDED" && { refundedAt: new Date() }),
+    },
   });
+  if (updated.count) await voidCommission(order.id, outcome.toLowerCase());
   // shortcut: a refund doesn't shorten accessUntil; an admin revokes access manually (AccessGrant) if needed.
   return {
     result: updated.count ? (`set-${outcome.toLowerCase()}` as const) : ("unchanged" as const),

@@ -1,0 +1,130 @@
+---
+title: Skill Check
+slug: checkpoint-lists
+stage: 2
+module: Lists and Tuples
+order: 5
+isFree: false
+estimatedMinutes: 20
+description: "Solve 3 problems without help to test what you know about lists and tuples."
+---
+
+# Skill Check: Lists and Tuples
+
+Time to use everything you've learned in this module, **on your own**. No steps, no hints, and the editor starts empty. Read each problem carefully, make a plan, then write your program.
+
+- Your program is checked automatically. Press **Check answer** as often as you like.
+- Only the first example is shown. If there are hidden tests, think about other cases and try them yourself with **Run**.
+- The sample answer unlocks once every test passes, so you can compare it with your approach.
+
+Stuck? Go back to the earlier lessons. That isn't cheating; real programmers do it all the time.
+
+<Exercise
+  type="apply"
+  title="Photocopy queue"
+  tests={[
+    { input: ["Ani", "Budi", "serve", "Citra", "serve", "done"], output: "Serving Ani\nServing Budi\nStill waiting: ['Citra']" },
+    { input: ["serve", "Dodi", "done"], output: "Queue is empty\nStill waiting: ['Dodi']" },
+    { input: ["Eka", "serve", "serve", "done"], output: "Serving Eka\nQueue is empty\nStill waiting: []" },
+  ]}
+  solution={`queue = []
+
+while True:
+    command = input("Command: ")
+    if command == "done":
+        break
+    if command == "serve":
+        if len(queue) == 0:
+            print("Queue is empty")
+        else:
+            print("Serving", queue.pop(0))
+    else:
+        queue.append(command)
+
+print("Still waiting:", queue)`}
+  reflect={"Why does the queue use `pop(0)` and not `pop()`? Who would be served first with `pop()`?"}
+>
+
+The photocopy shop by the campus keeps a queue. The program keeps asking for commands:
+
+- a name: that person joins the **end** of the queue;
+- `serve`: the person at the front is served and leaves the queue. Print `Serving Ani`, or `Queue is empty` if nobody is waiting;
+- `done`: print the rest of the queue the way `print()` shows a list, `Still waiting: ['Citra']`, then stop.
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Above average"
+  tests={[
+    { input: ["4", "Ani", "88", "Budi", "75", "Citra", "92", "Dodi", "71"], output: "Class average: 81.5\nAbove average: ['Ani', 'Citra']" },
+    { input: ["1", "Eka", "80"], output: "Class average: 80.0\nAbove average: []" },
+    { input: ["3", "Fajar", "70", "Gita", "70", "Hana", "100"], output: "Class average: 80.0\nAbove average: ['Hana']" },
+  ]}
+  solution={`count = int(input("Number of students: "))
+data = []
+total = 0
+
+for i in range(count):
+    name = input("Name: ")
+    score = int(input("Score: "))
+    data.append((name, score))
+    total += score
+
+average = total / count
+print(f"Class average: {average:.1f}")
+
+above = []
+for name, score in data:
+    if score > average:
+        above.append(name)
+print("Above average:", above)`}
+  reflect={"You only know the average once every score is in. Why does that mean you have to keep each student's data in a list, and can't just add them up?"}
+>
+
+The program asks for the number of students (at least 1), then for each student: the name, then
+the score. Print the class average to one decimal place, then the names of the students who scored
+**more than** the average, in the order they were entered:
+
+```
+Class average: 81.5
+Above average: ['Ani', 'Citra']
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="A week of sales"
+  tests={[
+    { input: ["120000", "95000", "110000", "100000", "130000", "210000", "180000"], output: "Weekday total: Rp555,000\nWeekend total: Rp390,000\nBest day: Saturday" },
+    { input: ["50000", "80000", "80000", "40000", "60000", "30000", "20000"], output: "Weekday total: Rp310,000\nWeekend total: Rp50,000\nBest day: Tuesday" },
+    { input: ["0", "0", "0", "0", "0", "0", "0"], output: "Weekday total: Rp0\nWeekend total: Rp0\nBest day: Monday" },
+  ]}
+  solution={`days = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+sales = []
+
+for d in days:
+    sales.append(int(input(f"Sales on {d}: ")))
+
+print(f"Weekday total: Rp{sum(sales[:5]):,}")
+print(f"Weekend total: Rp{sum(sales[5:]):,}")
+
+best = sales.index(max(sales))
+print("Best day:", days[best])`}
+  reflect={"The day names are stored in a tuple, and the sales in a list. Why does that choice make sense?"}
+>
+
+A warung owner records each day's sales for a week, Monday to Sunday (seven inputs). Print the
+weekday total (Monday to Friday), the weekend total (Saturday and Sunday), and the day with the
+highest sales:
+
+```
+Weekday total: Rp555,000
+Weekend total: Rp390,000
+Best day: Saturday
+```
+
+If several days share the highest sales, pick the earliest one.
+
+</Exercise>

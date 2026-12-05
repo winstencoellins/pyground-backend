@@ -1,0 +1,200 @@
+---
+title: Uji Kemampuan
+slug: checkpoint-transforming-data
+stage: 7
+module: Mengolah Data
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: "Kerjakan 3 soal tanpa bantuan untuk menguji pemahamanmu tentang Mengolah Data."
+---
+
+# Uji Kemampuan: Mengolah Data
+
+Saatnya memakai semua yang sudah kamu pelajari di modul ini, **tanpa bantuan**. Tidak ada langkah, tidak ada petunjuk, dan editornya kosong. File CSV-nya sudah tersedia di tab sebelah `main.py`. Baca soalnya baik-baik, intip datanya, lalu tulis programmu sendiri.
+
+- Programmu dicek otomatis. Tekan **Cek jawaban** sesering yang kamu mau.
+- Hasilnya harus persis sama dengan contoh, termasuk teks dan spasinya.
+- Contoh jawaban baru terbuka setelah semua tes lulus, supaya kamu bisa membandingkannya dengan caramu.
+
+Kalau buntu, buka lagi pelajaran sebelumnya. Itu bukan curang. Analis data sungguhan juga begitu.
+
+<Exercise
+  type="apply"
+  title="Porsi pengeluaran"
+  files={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-03-01,Makan,24000
+2026-03-01,Transport,15000
+2026-03-02,Makan,27000
+2026-03-02,Hiburan,40000
+2026-03-03,Makan,23000
+2026-03-04,Transport,12000
+2026-03-04,Makan,30000
+2026-03-05,Pulsa,50000
+2026-03-06,Makan,26000
+2026-03-06,Hiburan,35000
+2026-03-07,Transport,18000` }}
+  solutionFiles={{ "pengeluaran.csv": `tanggal,kategori,jumlah
+2026-03-01,Makan,24000
+2026-03-01,Transport,15000
+2026-03-02,Makan,27000
+2026-03-02,Hiburan,40000
+2026-03-03,Makan,23000
+2026-03-04,Transport,12000
+2026-03-04,Makan,30000
+2026-03-05,Pulsa,50000
+2026-03-06,Makan,26000
+2026-03-06,Hiburan,35000
+2026-03-07,Transport,18000` }}
+  tests={[
+    { output: "Makan: 130000 (43%)\nHiburan: 75000 (25%)\nPulsa: 50000 (17%)\nTransport: 45000 (15%)\nTotal: 300000" },
+  ]}
+  solution={`import pandas as pd
+
+df = pd.read_csv("pengeluaran.csv")
+semua = df["jumlah"].sum()
+per_kategori = df.groupby("kategori")["jumlah"].sum().sort_values(ascending=False)
+for kategori, total in per_kategori.items():
+    persen = round(total / semua * 100)
+    print(f"{kategori}: {total} ({persen}%)")
+print("Total:", semua)`}
+  reflect={"Persentasenya dibulatkan, jadi jumlahnya bisa saja 99% atau 101%. Di soal ini kebetulan pas 100%. Bagaimana kamu menjelaskannya kalau suatu hari jumlahnya tidak pas?"}
+>
+
+Bayu ingin tahu berapa **persen** uangnya bulan ini habis untuk setiap kategori. Dari
+`pengeluaran.csv`, cetak total setiap kategori dari yang terbesar, beserta persentasenya terhadap
+seluruh pengeluaran (dibulatkan ke bilangan bulat). Terakhir, cetak total semuanya:
+
+```
+Makan: 130000 (43%)
+Hiburan: 75000 (25%)
+Pulsa: 50000 (17%)
+Transport: 45000 (15%)
+Total: 300000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Penulis terlaris"
+  files={{ "penjualan_buku.csv": `tanggal,judul,jumlah
+2026-04-01,Laskar Pelangi,3
+2026-04-01,Bumi Manusia,2
+2026-04-02,Ronggeng Dukuh Paruk,1
+2026-04-02,Laskar Pelangi,2
+2026-04-03,Sang Pemimpi,4
+2026-04-03,Anak Semua Bangsa,1
+2026-04-04,Bumi Manusia,3
+2026-04-04,Sang Pemimpi,1`, "katalog.csv": `judul,penulis,harga
+Laskar Pelangi,Andrea Hirata,85000
+Sang Pemimpi,Andrea Hirata,75000
+Bumi Manusia,Pramoedya,120000
+Anak Semua Bangsa,Pramoedya,110000
+Ronggeng Dukuh Paruk,Ahmad Tohari,95000` }}
+  solutionFiles={{ "penjualan_buku.csv": `tanggal,judul,jumlah
+2026-04-01,Laskar Pelangi,3
+2026-04-01,Bumi Manusia,2
+2026-04-02,Ronggeng Dukuh Paruk,1
+2026-04-02,Laskar Pelangi,2
+2026-04-03,Sang Pemimpi,4
+2026-04-03,Anak Semua Bangsa,1
+2026-04-04,Bumi Manusia,3
+2026-04-04,Sang Pemimpi,1`, "katalog.csv": `judul,penulis,harga
+Laskar Pelangi,Andrea Hirata,85000
+Sang Pemimpi,Andrea Hirata,75000
+Bumi Manusia,Pramoedya,120000
+Anak Semua Bangsa,Pramoedya,110000
+Ronggeng Dukuh Paruk,Ahmad Tohari,95000` }}
+  tests={[
+    { output: "Andrea Hirata: 10 buku, Rp800,000\nPramoedya: 6 buku, Rp710,000\nAhmad Tohari: 1 buku, Rp95,000" },
+  ]}
+  solution={`import pandas as pd
+
+jual = pd.read_csv("penjualan_buku.csv")
+katalog = pd.read_csv("katalog.csv")
+df = pd.merge(jual, katalog, on="judul")
+df["pendapatan"] = df["jumlah"] * df["harga"]
+rekap = df.groupby("penulis").agg(
+    buku=("jumlah", "sum"),
+    pendapatan=("pendapatan", "sum"),
+)
+rekap = rekap.sort_values("pendapatan", ascending=False)
+for penulis in rekap.index:
+    buku = rekap.loc[penulis, "buku"]
+    uang = rekap.loc[penulis, "pendapatan"]
+    print(f"{penulis}: {buku} buku, Rp{uang:,}")`}
+  reflect={"Kamu harus menggabungkan tabel dulu sebelum bisa mengelompokkan per penulis. Kenapa urutannya tidak bisa dibalik?"}
+>
+
+Pak Darto punya toko buku kecil. Penjualan minggu ini ada di `penjualan_buku.csv`, sedangkan penulis
+dan harga setiap judul ada di `katalog.csv`. Cetak banyaknya buku terjual dan pendapatan **per
+penulis**, dari pendapatan terbesar. Pendapatan memakai pemisah ribuan:
+
+```
+Andrea Hirata: 10 buku, Rp800,000
+Pramoedya: 6 buku, Rp710,000
+Ahmad Tohari: 1 buku, Rp95,000
+```
+
+</Exercise>
+
+<Exercise
+  type="apply"
+  title="Hari paling ramai"
+  files={{ "minggu1.csv": `tanggal,menu,porsi,harga
+2026-03-02,Nasi Goreng,4,15000
+2026-03-02,Es Teh,6,4000
+2026-03-03,Mie Ayam,3,13000
+2026-03-04,Nasi Goreng,2,15000
+2026-03-04,Soto Ayam,3,14000
+2026-03-05,Es Teh,5,4000`, "minggu2.csv": `tanggal,menu,porsi,harga
+2026-03-09,Nasi Goreng,6,15000
+2026-03-09,Es Teh,8,4000
+2026-03-10,Mie Ayam,2,13000
+2026-03-11,Soto Ayam,4,14000
+2026-03-11,Nasi Goreng,3,15000
+2026-03-12,Es Teh,3,4000` }}
+  solutionFiles={{ "minggu1.csv": `tanggal,menu,porsi,harga
+2026-03-02,Nasi Goreng,4,15000
+2026-03-02,Es Teh,6,4000
+2026-03-03,Mie Ayam,3,13000
+2026-03-04,Nasi Goreng,2,15000
+2026-03-04,Soto Ayam,3,14000
+2026-03-05,Es Teh,5,4000`, "minggu2.csv": `tanggal,menu,porsi,harga
+2026-03-09,Nasi Goreng,6,15000
+2026-03-09,Es Teh,8,4000
+2026-03-10,Mie Ayam,2,13000
+2026-03-11,Soto Ayam,4,14000
+2026-03-11,Nasi Goreng,3,15000
+2026-03-12,Es Teh,3,4000` }}
+  tests={[
+    { output: "Total 2 minggu: 476000\nHari terbaik:\n2026-03-09 122000\n2026-03-11 101000\n2026-03-02 84000" },
+  ]}
+  solution={`import pandas as pd
+
+m1 = pd.read_csv("minggu1.csv")
+m2 = pd.read_csv("minggu2.csv")
+df = pd.concat([m1, m2], ignore_index=True)
+df["pendapatan"] = df["porsi"] * df["harga"]
+print("Total 2 minggu:", df["pendapatan"].sum())
+print("Hari terbaik:")
+per_hari = df.groupby("tanggal")["pendapatan"].sum()
+for tanggal, total in per_hari.nlargest(3).items():
+    print(tanggal, total)`}
+  reflect={"Dua dari tiga hari terbaik jatuh di hari Senin (2 dan 9 Maret). Apakah dua minggu data cukup untuk menyimpulkan Senin selalu ramai? Data apa lagi yang ingin kamu lihat?"}
+>
+
+Bu Sari mencatat penjualan dua minggu di dua file: `minggu1.csv` dan `minggu2.csv`. Satukan
+keduanya. Cetak total pendapatan dua minggu itu, lalu **tiga tanggal** dengan pendapatan terbesar,
+dari yang tertinggi:
+
+```
+Total 2 minggu: 476000
+Hari terbaik:
+2026-03-09 122000
+2026-03-11 101000
+2026-03-02 84000
+```
+
+</Exercise>

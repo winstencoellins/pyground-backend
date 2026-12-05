@@ -1,0 +1,450 @@
+---
+title: ARIA dan Kontras Warna
+slug: aria-and-contrast
+stage: 5
+module: Aksesibilitas
+order: 4
+isFree: false
+estimatedMinutes: 25
+description: Pakai ARIA hanya saat HTML tidak cukup, beri nama tombol ikon, tandai halaman aktif dan menu yang terbuka, lalu pilih warna yang kontrasnya cukup.
+---
+
+# ARIA dan Kontras Warna
+
+Kamu sudah memakai dua atribut `aria-` di formulir. **ARIA** (*Accessible Rich Internet
+Applications*) adalah sekumpulan atribut yang memberi screen reader informasi tambahan: nama,
+keadaan, dan hubungan antarelemen. Kuat, tapi gampang disalahgunakan.
+
+## Aturan pertama ARIA
+
+Spesifikasi ARIA sendiri punya aturan pertama yang kira-kira berbunyi: **kalau ada elemen HTML
+asli yang sudah punya arti dan perilaku yang kamu butuhkan, pakai itu, jangan menambal elemen lain
+dengan ARIA.**
+
+```html
+<!-- Hindari: harus menambal role, tabindex, lalu JavaScript untuk Enter dan Spasi -->
+<div role="button" tabindex="0">Simpan</div>
+
+<!-- Pakai ini: semuanya sudah ada -->
+<button type="button">Simpan</button>
+```
+
+ARIA hanya mengubah apa yang **diumumkan** screen reader. Ia tidak membuat `<div>` bisa difokus atau
+bereaksi pada Enter. Para ahli aksesibilitas sering bilang: tanpa ARIA lebih baik daripada ARIA yang
+salah.
+
+Jadi kapan ARIA dibutuhkan? Saat HTML memang tidak punya caranya. Empat yang paling sering:
+
+| Atribut | Masalah yang diselesaikan | Contoh |
+| --- | --- | --- |
+| `aria-label` | Tombol hanya berisi ikon, tidak ada teks untuk dibacakan | `<button aria-label="Cari menu">` |
+| `aria-hidden="true"` | Ikon dekoratif yang tidak perlu dibacakan | `<span aria-hidden="true">🔍</span>` |
+| `aria-current="page"` | Tautan menuju halaman yang sedang dibuka | `<a href="menu.html" aria-current="page">` |
+| `aria-expanded` | Tombol yang membuka dan menutup sesuatu | `<button aria-expanded="false">` |
+
+## Tombol ikon: `aria-label` dan `aria-hidden`
+
+Tombol `🔍` terlihat jelas bagi mata. Screen reader membacakannya sebagai "kaca pembesar miring ke
+kiri, tombol", atau malah hanya "tombol". Beri tombolnya nama, dan sembunyikan ikonnya:
+
+```html
+<button type="button" aria-label="Cari menu">
+  <span aria-hidden="true">🔍</span>
+</button>
+```
+
+`aria-label` menjadi nama tombol. `aria-hidden="true"` membuat screen reader melewati ikonnya.
+Cara `sr-only` dari pelajaran sebelumnya juga benar. Pilih satu, jangan dua-duanya.
+
+Hati-hati: `aria-hidden="true"` jangan dipasang di elemen yang bisa difokus atau berisi informasi
+penting. Elemen itu menghilang total bagi screen reader.
+
+## Halaman aktif: `aria-current`
+
+Di navbar, tautan halaman yang sedang dibuka biasanya diberi warna berbeda. Screen reader tidak
+melihat warna itu. `aria-current="page"` membuatnya membacakan "Menu, tautan, halaman saat ini".
+
+## Menu buka-tutup: `aria-expanded`
+
+Tombol yang membuka daftar kategori perlu memberi tahu keadaannya: terbuka atau tertutup.
+
+```html
+<button type="button" aria-expanded="false" aria-controls="kategori">Kategori</button>
+<ul id="kategori" hidden>...</ul>
+```
+
+Saat menu dibuka, JavaScript mengubah `aria-expanded` menjadi `"true"` dan menghapus `hidden`.
+`aria-controls` menunjuk `id` daftar yang dikendalikan. Playground ini tidak menjalankan JavaScript,
+jadi di sini kamu cukup menulis keadaan awalnya.
+
+<Callout type="tip">
+  Ingat aturan pertama? Untuk buka-tutup sederhana, HTML sudah punya `<details>` dan `<summary>`.
+  Bisa dipakai dengan keyboard, keadaannya diumumkan screen reader, dan tidak butuh JavaScript sama
+  sekali.
+</Callout>
+
+## Kontras warna
+
+Bu Ani bisa membaca teks gelap di atas latar terang. Teks abu-abu muda di atas putih membuatnya
+menyerah. WCAG mengukur ini dengan **rasio kontras**, dari 1:1 (warna sama) sampai 21:1 (hitam di
+atas putih):
+
+| Yang diukur | Rasio minimum (WCAG level AA) |
+| --- | --- |
+| Teks biasa | **4.5:1** |
+| Teks besar: 24px ke atas, atau kira-kira 18.7px ke atas yang tebal | **3:1** |
+| Bagian antarmuka: garis tepi isian, ikon penting, cincin fokus | **3:1** terhadap warna di sebelahnya |
+
+Di Tailwind, teks besar kira-kira berarti `text-2xl` ke atas, atau `text-xl` ke atas yang
+`font-bold`. Beberapa contoh di atas latar putih (angkanya dibulatkan):
+
+| Warna teks | Rasio | Hasil untuk teks biasa |
+| --- | --- | --- |
+| `text-gray-400` | sekitar 2.6:1 | Gagal |
+| `text-gray-500` | sekitar 4.8:1 | Lulus, tipis |
+| `text-gray-700` | sekitar 10:1 | Lulus |
+| `text-teal-600` | sekitar 3.7:1 | Hanya lulus untuk teks besar |
+| `text-teal-700` | sekitar 5.4:1 | Lulus |
+
+Perhatikan baris `teal-600`: teks putih di atas `bg-teal-600` juga sekitar 3.7:1. Cukup untuk judul
+besar, kurang untuk teks tombol biasa. Karena itu tombol di modul ini memakai `bg-teal-700`. Aturan
+praktis "putih di atas tingkat 600 ke atas" adalah titik awal, bukan jaminan. Cek angkanya.
+
+Cara mengecek: buka DevTools browser, pilih elemennya, lalu klik kotak warna di panel Styles.
+Chrome dan Firefox menampilkan rasio kontrasnya di situ. Ada juga situs pengecek kontras seperti
+WebAIM Contrast Checker.
+
+## Jangan andalkan warna saja
+
+Tulisan "Pesanan #12" dengan titik hijau, dan "Pesanan #13" dengan titik kuning. Apa artinya? Orang
+yang buta warna, orang yang memakai screen reader, dan kamu di bawah terik matahari tidak bisa
+membedakannya. Selalu tambahkan **teks** atau ikon yang berbeda bentuknya: "Siap diambil", "Sedang
+dimasak". Begitu juga tautan di dalam paragraf: beri garis bawah, jangan hanya warna.
+
+Perhatikan halaman pesanan ini diperbaiki langkah demi langkah:
+
+<PageTrace
+  caption="Nama untuk tombol ikon, penanda halaman aktif, kontras yang cukup, dan status yang tidak hanya mengandalkan warna."
+  steps={[
+    {
+      say: "Tombol ikon tanpa nama, halaman aktif hanya ditandai warna, catatan abu-abu muda, dan status hanya berupa titik berwarna.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesanan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="pesanan.html" class="font-bold text-teal-700">Pesanan</a>
+      </nav>
+      <button type="button" class="bg-gray-100 px-3 py-2 rounded-lg">🔔</button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Pesanan #12</li>
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Pesanan #13</li>
+    </ul>
+    <p class="text-gray-400">Ambil pesananmu di kasir.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "aria-label memberi tombol nama 'Notifikasi', dan aria-hidden membuat ikonnya dilewati.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesanan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="pesanan.html" class="font-bold text-teal-700">Pesanan</a>
+      </nav>
+      <button type="button" aria-label="Notifikasi" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔔</span></button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Pesanan #12</li>
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Pesanan #13</li>
+    </ul>
+    <p class="text-gray-400">Ambil pesananmu di kasir.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "aria-current=\"page\" mengumumkan halaman aktif. Tampilannya tidak berubah, tapi kini screen reader juga tahu.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesanan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="pesanan.html" aria-current="page" class="font-bold text-teal-700">Pesanan</a>
+      </nav>
+      <button type="button" aria-label="Notifikasi" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔔</span></button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Pesanan #12</li>
+      <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Pesanan #13</li>
+    </ul>
+    <p class="text-gray-400">Ambil pesananmu di kasir.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Status ditulis dengan kata-kata, dan titiknya kini hanya hiasan (aria-hidden). Catatan memakai gray-700, sekitar 10:1.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesanan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="menu.html">Menu</a>
+        <a href="pesanan.html" aria-current="page" class="font-bold text-teal-700">Pesanan</a>
+      </nav>
+      <button type="button" aria-label="Notifikasi" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔔</span></button>
+    </header>
+    <ul class="space-y-2">
+      <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-green-600"></span> Pesanan #12: <strong>Siap diambil</strong></li>
+      <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-amber-500"></span> Pesanan #13: <strong>Sedang dimasak</strong></li>
+    </ul>
+    <p class="text-gray-700">Ambil pesananmu di kasir.</p>
+  </body>
+</html>`,
+    },
+  ]}
+/>
+
+Bandingkan sendiri. Baris mana yang masih nyaman dibaca? Coba juga ganti `bg-teal-700` di tombol
+dengan `bg-teal-500`, lalu dengan `bg-teal-800`:
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kontras</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-2">
+    <p class="text-gray-300">gray-300: sekitar 1.5:1, gagal</p>
+    <p class="text-gray-400">gray-400: sekitar 2.6:1, gagal</p>
+    <p class="text-gray-500">gray-500: sekitar 4.8:1, lulus</p>
+    <p class="text-gray-700">gray-700: sekitar 10:1, lulus</p>
+    <p class="text-2xl font-bold text-teal-600">Teks besar teal-600: sekitar 3.7:1, lulus</p>
+    <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Putih di atas teal-700</button>
+    <p>Pesanan #12: <span aria-hidden="true">✅</span> <strong>Siap diambil</strong></p>
+  </body>
+</html>`} />
+
+<Callout type="warning">
+  Pengecek jawaban tidak bisa mengukur kontras. Di latihan, warnanya ditentukan dalam soal. Di
+  proyekmu sendiri, cek setiap pasangan warna teks dan latar dengan DevTools.
+</Callout>
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Header warung dengan ARIA secukupnya"
+  steps={[
+    "Beri tombol 🔍 atribut `aria-label=\"Cari menu\"`, lalu bungkus ikonnya dengan `<span aria-hidden=\"true\">`.",
+    "Di `<nav>`, beri tautan `Menu` atribut `aria-current=\"page\"`, karena halaman inilah yang sedang dibuka.",
+    "Beri tombol `Kategori` atribut `aria-expanded=\"false\"` dan `aria-controls=\"kategori\"`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" class="underline">Beranda</a>
+        <a href="menu.html" class="underline font-bold text-teal-700">Menu</a>
+        <a href="kontak.html" class="underline">Kontak</a>
+      </nav>
+      <button type="button" class="bg-gray-100 px-3 py-2 rounded-lg">🔍</button>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Menu</h1>
+      <button type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Kategori</button>
+      <ul id="kategori" hidden>
+        <li>Makanan</li>
+        <li>Minuman</li>
+      </ul>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "Tombol cari punya `aria-label=\"Cari menu\"`", selector: "button[aria-label=\"Cari menu\"]", count: 1 },
+    { name: "Ikon di tombol cari dibungkus `<span aria-hidden=\"true\">`", selector: "button[aria-label=\"Cari menu\"] span[aria-hidden=\"true\"]", count: 1 },
+    { name: "Tautan `Menu` punya `aria-current=\"page\"`", selector: "nav a[aria-current=\"page\"]", count: 1, text: "Menu" },
+    { name: "Tombol `Kategori` punya `aria-expanded=\"false\"`", selector: "button[aria-expanded=\"false\"]", text: "Kategori" },
+    { name: "Tombol `Kategori` menunjuk daftarnya dengan `aria-controls=\"kategori\"`", selector: "button[aria-expanded]", attr: { "aria-controls": "kategori" } },
+  ]}
+  hints={[
+    "Hanya satu tautan yang boleh punya `aria-current=\"page\"`: tautan ke halaman yang sedang dibuka.",
+    "Nilai ARIA ditulis sebagai teks: `aria-expanded=\"false\"`, bukan `aria-expanded` saja.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Menu Warung Bu Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6 space-y-4">
+    <header class="flex items-center gap-6">
+      <nav class="flex gap-4">
+        <a href="index.html" class="underline">Beranda</a>
+        <a href="menu.html" aria-current="page" class="underline font-bold text-teal-700">Menu</a>
+        <a href="kontak.html" class="underline">Kontak</a>
+      </nav>
+      <button type="button" aria-label="Cari menu" class="bg-gray-100 px-3 py-2 rounded-lg"><span aria-hidden="true">🔍</span></button>
+    </header>
+    <main class="space-y-2">
+      <h1 class="text-3xl font-bold">Menu</h1>
+      <button type="button" aria-expanded="false" aria-controls="kategori" class="bg-teal-700 text-white px-4 py-2 rounded-lg">Kategori</button>
+      <ul id="kategori" hidden>
+        <li>Makanan</li>
+        <li>Minuman</li>
+      </ul>
+    </main>
+  </body>
+</html>`}
+  reflect="Kamu menambahkan empat atribut ARIA, tapi tidak satu pun `role`. Kenapa halaman ini tidak butuh `role` sama sekali?"
+>
+
+Header menu Bu Sari sudah memakai tag yang tepat. Yang kurang adalah informasi yang hanya terlihat
+oleh mata: nama tombol ikon, halaman yang sedang aktif, dan keadaan tombol `Kategori`.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Status pesanan yang jelas bagi semua"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesanan Kamu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <main class="space-y-4">
+      <h1 class="text-3xl font-bold">Pesanan Kamu</h1>
+      <ul class="space-y-2">
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-green-600"></span> Pesanan #12</li>
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-amber-500"></span> Pesanan #13</li>
+      </ul>
+      <p class="text-gray-400">Pesanan yang sudah siap bisa diambil di kasir.</p>
+      <div role="button" tabindex="0" class="inline-block bg-red-700 text-white px-4 py-2 rounded-lg">Batalkan pesanan #13</div>
+    </main>
+  </body>
+</html>`}
+  checks={[
+    { name: "Setiap pesanan punya status tertulis di dalam `<strong>`", selector: "li strong", count: 2 },
+    { name: "Pesanan #12 berstatus `Siap diambil`", selector: "li strong", text: "Siap diambil" },
+    { name: "Pesanan #13 berstatus `Sedang dimasak`", selector: "li strong", text: "Sedang dimasak" },
+    { name: "Kedua titik warna diberi `aria-hidden=\"true\"`", selector: "li span[aria-hidden=\"true\"]", count: 2 },
+    { name: "Catatan `<p>` berwarna `gray-700`", selector: "main > p", style: { color: "var(--color-gray-700)" } },
+    { name: "Tidak ada lagi `role=\"button\"`", selector: "[role=\"button\"]", count: 0 },
+    { name: "`Batalkan pesanan #13` adalah `<button>` asli", selector: "button", text: "Batalkan pesanan #13" },
+  ]}
+  hints={[
+    "Status ditulis setelah nomor pesanan, misalnya `Pesanan #12: <strong>Siap diambil</strong>`.",
+    "Setelah ada teks status, titik warna hanya hiasan. Hiasan disembunyikan dari screen reader dengan `aria-hidden=\"true\"`.",
+    "Aturan pertama ARIA: ganti `<div role=\"button\" tabindex=\"0\">` dengan `<button type=\"button\">`. `role` dan `tabindex` tidak dibutuhkan lagi.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Pesanan Kamu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="p-6">
+    <main class="space-y-4">
+      <h1 class="text-3xl font-bold">Pesanan Kamu</h1>
+      <ul class="space-y-2">
+        <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-green-600"></span> Pesanan #12: <strong>Siap diambil</strong></li>
+        <li class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-full bg-amber-500"></span> Pesanan #13: <strong>Sedang dimasak</strong></li>
+      </ul>
+      <p class="text-gray-700">Pesanan yang sudah siap bisa diambil di kasir.</p>
+      <button type="button" class="bg-red-700 text-white px-4 py-2 rounded-lg">Batalkan pesanan #13</button>
+    </main>
+  </body>
+</html>`}
+  reflect="Coba lihat jawabanmu seolah-olah semua warnanya abu-abu. Apakah kamu masih tahu pesanan mana yang siap diambil?"
+>
+
+Halaman status pesanan ini hanya bisa dipahami oleh orang yang bisa membedakan hijau dan kuning.
+Perbaiki:
+
+- Tulis status setiap pesanan di dalam `<strong>`: #12 `Siap diambil`, #13 `Sedang dimasak`. Titik
+  warnanya boleh tetap ada, tapi sembunyikan dari screen reader.
+- Teks catatan `gray-400` kontrasnya hanya sekitar 2.6:1. Ganti menjadi `gray-700`.
+- Tombol batal dibuat dari `<div>` yang ditambal ARIA. Ganti dengan elemen yang tepat.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa isi aturan pertama ARIA?",
+      options: ["Selalu tambahkan role di setiap elemen", "Kalau ada elemen HTML asli yang sudah punya arti dan perilakunya, pakai itu, bukan ARIA", "Pakai aria-label di semua tautan"],
+      answer: 1,
+      explanation: "ARIA hanya mengubah apa yang diumumkan, bukan perilakunya. <button> asli sudah bisa difokus dan ditekan, <div role=\"button\"> belum.",
+    },
+    {
+      question: "Teks biasa berukuran 16px di atas latar putih punya rasio kontras 3.2:1. Bagaimana menurut WCAG AA?",
+      options: ["Lulus, karena di atas 3:1", "Gagal, teks biasa butuh minimal 4.5:1", "Lulus, karena latarnya putih"],
+      answer: 1,
+      explanation: "3:1 hanya cukup untuk teks besar (24px, atau sekitar 18.7px tebal) dan bagian antarmuka. Teks biasa butuh 4.5:1.",
+    },
+    {
+      question: "Formulir menandai isian yang salah hanya dengan garis merah. Apa yang kurang?",
+      options: ["Garisnya kurang tebal", "Teks yang menjelaskan masalahnya, karena warna saja tidak terlihat oleh sebagian orang", "Warna merahnya kurang terang"],
+      answer: 1,
+      explanation: "Jangan mengandalkan warna saja. Tambahkan pesan tertulis, lalu hubungkan dengan aria-describedby seperti di pelajaran formulir.",
+    },
+    {
+      question: "Tombol keranjang hanya berisi ikon 🛒. Mana yang benar?",
+      options: ["<button aria-label=\"Keranjang\"><span aria-hidden=\"true\">🛒</span></button>", "<button aria-hidden=\"true\">🛒</button>", "<div aria-label=\"Keranjang\">🛒</div>"],
+      answer: 0,
+      explanation: "Tombol butuh nama, dan ikon dekoratifnya disembunyikan. aria-hidden di tombolnya sendiri membuat tombol itu hilang bagi screen reader.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- Aturan pertama ARIA: pakai elemen HTML asli kalau ada. ARIA hanya mengubah apa yang diumumkan,
+  bukan perilakunya.
+- `aria-label` memberi nama tombol ikon. `aria-hidden="true"` menyembunyikan ikon dekoratif (jangan
+  di elemen yang bisa difokus).
+- `aria-current="page"` menandai tautan halaman aktif. `aria-expanded` dan `aria-controls` dipasang
+  di tombol buka-tutup. Untuk yang sederhana, `<details>` sudah cukup.
+- Kontras minimum WCAG AA: 4.5:1 untuk teks biasa, 3:1 untuk teks besar dan bagian antarmuka. Cek
+  dengan DevTools.
+- Jangan andalkan warna saja: tambahkan teks atau ikon, dan beri garis bawah pada tautan di dalam
+  paragraf.

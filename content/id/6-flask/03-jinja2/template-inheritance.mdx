@@ -1,0 +1,401 @@
+---
+title: Pewarisan Template
+slug: template-inheritance
+stage: 6
+module: Template Jinja2
+order: 2
+isFree: false
+estimatedMinutes: 15
+description: Tulis kerangka halaman sekali di base.html, lalu wariskan ke halaman lain dengan extends dan block, plus file CSS di static/ lewat url_for.
+---
+
+# Pewarisan Template
+
+Website Toko Buku Pojok Baca punya halaman beranda, daftar buku, dan halaman tentang. Di lesson
+sebelumnya, setiap template menulis ulang kerangka yang sama: `<!DOCTYPE html>`, `<head>`,
+`<title>`, `<body>`. Kalau situsnya punya navigasi dan footer, bagian itu juga harus disalin ke
+setiap file, dan mengganti satu link berarti mengedit semua file.
+
+**Pewarisan template** (template inheritance) menyelesaikannya: tulis kerangka halaman sekali
+di satu template induk, lalu setiap halaman hanya mengisi bagian yang berbeda.
+
+## Template induk: `base.html` dengan `{% block %}`
+
+Template induk biasanya bernama `templates/base.html`. Isinya halaman HTML lengkap, dan bagian
+yang boleh diisi halaman lain ditandai dengan `{% block nama %}...{% endblock %}`. Isi di
+dalam block adalah isi default-nya.
+
+Halaman lain cukup menulis `{% extends "base.html" %}` di baris pertama, lalu mengisi block
+yang ingin diganti. Semua yang tidak diganti diambil dari induknya. Buka kedua tab template:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/buku")
+def daftar_buku():
+    return render_template("buku.html", buku=["Laskar Pelangi", "Bumi Manusia"])
+
+client = app.test_client()
+print(client.get("/buku").get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}Pojok Baca{% endblock %}</title>
+  </head>
+  <body>
+    <nav>Beranda | Buku | Tentang</nav>
+    <main>
+      {% block isi %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>`, "templates/buku.html": `{% extends "base.html" %}
+
+{% block judul %}Daftar Buku | Pojok Baca{% endblock %}
+
+{% block isi %}
+  <h1>Daftar Buku</h1>
+  {% for b in buku %}
+  <p>{{ b }}</p>
+  {% endfor %}
+{% endblock %}` }} />
+
+`buku.html` hanya mengisi dua block, tapi hasilnya halaman lengkap: kerangka, navigasi, dan
+footer dari `base.html`, ditambah judul dan isi dari `buku.html`. Hal-hal yang perlu diingat:
+
+- Nama di `extends` adalah nama file di dalam `templates/`, jadi cukup `"base.html"`.
+- Variabel yang dikirim ke `render_template` (di sini `buku`) bisa dipakai di template anak
+  **dan** induknya.
+- Baris kosong di output berasal dari baris `{% block %}` dan `{% for %}`, sama seperti di
+  lesson sebelumnya, dan isi block mengikuti indentasi di `buku.html`. Browser tidak peduli
+  soal keduanya.
+
+<Callout type="info">
+  Di template anak, teks di luar `{% block %}` diabaikan (makanya baris kosong di antara
+  block-block di `buku.html` tidak ikut muncul). Semua isi halaman harus berada di dalam salah
+  satu block yang ada di induknya.
+</Callout>
+
+<CodeTrace caption="render_template memuat templates/tentang.html, yang meminjam kerangka templates/base.html." code={`from flask import Flask, render_template
+app = Flask(__name__)
+@app.get("/tentang")
+def tentang():
+    return render_template("tentang.html", jam="09.00")
+client = app.test_client()
+response = client.get("/tentang")
+print(response.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Pojok Baca</title></head>
+<body>{% block isi %}{% endblock %}</body>
+</html>`, "templates/tentang.html": `{% extends "base.html" %}
+{% block isi %}<p>Buka {{ jam }}</p>{% endblock %}` }} steps={[
+  { line: 3, say: "Route /tentang didaftarkan." },
+  { line: 6, say: "Membuat test client." },
+  { line: 7, say: "Request ke /tentang. Flask memanggil view function tentang()." },
+  { line: 5, say: "render_template membuka templates/tentang.html. Karena isinya extends base.html, Jinja2 memakai kerangka base.html dan hanya mengganti block isi, lalu {{ jam }} diisi 09.00." },
+  { line: 8, say: "Hasilnya: kerangka halaman dari base.html, isi <body> dari tentang.html.", out: "<!DOCTYPE html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Pojok Baca</title></head>\n<body><p>Buka 09.00</p></body>\n</html>" },
+]} />
+
+## File CSS di `static/` dan `url_for('static', ...)`
+
+File CSS, gambar, dan JavaScript tidak dibuat oleh Python. File-file seperti ini disebut
+**file statis**. Flask menyajikannya dari folder `static/`, yang (seperti `templates/`) berada
+di sebelah `app.py`. File `static/style.css` bisa dibuka di alamat `/static/style.css`.
+
+Di template, alamat itu dibangun dengan `url_for('static', filename='style.css')`. Ini
+`url_for` yang sama dari lesson redirect: Flask punya route bawaan bernama `static`, dan
+`filename` menunjuk file di dalam folder `static/`. Karena link ke CSS ditaruh di `base.html`,
+semua halaman yang mewarisinya otomatis memakai gaya yang sama.
+
+Playground ini punya tab `static/style.css`. Navigasinya juga sekarang memakai `url_for` untuk
+setiap halaman:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/")
+def beranda():
+    return render_template("beranda.html")
+
+@app.get("/buku")
+def daftar_buku():
+    return render_template("buku.html", buku=["Laskar Pelangi", "Bumi Manusia"])
+
+client = app.test_client()
+print(client.get("/").get_data(as_text=True))
+
+css = client.get("/static/style.css")
+print(css.status_code, css.content_type)`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}Pojok Baca{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <nav>
+      <a href="{{ url_for('beranda') }}">Beranda</a>
+      <a href="{{ url_for('daftar_buku') }}">Buku</a>
+    </nav>
+    <main>
+      {% block isi %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>`, "templates/beranda.html": `{% extends "base.html" %}
+
+{% block isi %}
+  <h1>Selamat datang di Pojok Baca</h1>
+  <p class="promo">Diskon 10% untuk pelajar.</p>
+{% endblock %}`, "templates/buku.html": `{% extends "base.html" %}
+
+{% block judul %}Daftar Buku | Pojok Baca{% endblock %}
+
+{% block isi %}
+  <h1>Daftar Buku</h1>
+  {% for b in buku %}
+  <p>{{ b }}</p>
+  {% endfor %}
+{% endblock %}`, "static/style.css": `body {
+  font-family: sans-serif;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+nav a {
+  margin-right: 1rem;
+}
+
+.promo {
+  color: #b45309;
+  font-weight: bold;
+}` }} />
+
+Di output, `url_for('static', filename='style.css')` menjadi `/static/style.css`, dan
+`url_for('daftar_buku')` menjadi `/buku`. Baris terakhir menunjukkan Flask benar-benar
+menyajikan file CSS itu: status `200` dengan tipe `text/css; charset=utf-8`.
+
+<Callout type="tip">
+  Selalu pakai `url_for` untuk link di template, bukan alamat yang diketik langsung. Kalau
+  path sebuah route berubah, semua link di semua template ikut benar.
+</Callout>
+
+## Di komputermu
+
+Susunan proyek toko buku sekarang:
+
+<FileTree>
+{`pojok-baca/
+├── .venv/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    ├── beranda.html
+    └── buku.html`}
+</FileTree>
+
+Setiap tab di playground adalah satu file di susunan ini, dengan isi yang sama persis.
+`app.py` berisi kode dari tab `main.py` tanpa bagian test client. Jalankan
+`flask --app app run --debug`, buka `http://127.0.0.1:5000`, dan halaman tampil dengan gaya
+dari `style.css`. Klik link navigasi untuk pindah ke daftar buku.
+
+## Menambah isi block induk dengan `super()`
+
+Kadang kamu ingin **menambah** isi block, bukan menggantinya. `{{ super() }}` menampilkan isi
+block dari induknya. Lihat baris `<title>` di output:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/promo")
+def promo():
+    return render_template("promo.html")
+
+client = app.test_client()
+print(client.get("/promo").get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}Pojok Baca{% endblock %}</title>
+  </head>
+  <body>
+    {% block isi %}{% endblock %}
+  </body>
+</html>`, "templates/promo.html": `{% extends "base.html" %}
+
+{% block judul %}Promo | {{ super() }}{% endblock %}
+
+{% block isi %}
+  <h1>Promo bulan ini</h1>
+{% endblock %}` }} />
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Halaman tentang toko"
+  files={{ "templates/base.html": "", "templates/tentang.html": "" }}
+  htmlOutput={true}
+  steps={[
+    "Di tab `templates/base.html`, tulis template induk persis seperti di tugas di bawah: halaman lengkap dengan block `judul` dan block `isi`, plus link ke `style.css`.",
+    "Di tab `templates/tentang.html`, tulis `{% extends \"base.html\" %}` di baris pertama.",
+    "Masih di `tentang.html`, isi block `judul` dengan `Tentang Kami | Pojok Baca`, dan block `isi` dengan `<h1>Tentang Kami</h1>` serta `<p>Buka setiap hari jam {{ jam }}</p>`.",
+    "Di `main.py`, impor `Flask` dan `render_template`, lalu buat `app = Flask(__name__)`.",
+    "Buat route `@app.get(\"/tentang\")` yang me-return `render_template(\"tentang.html\", jam=\"09.00-21.00\")`.",
+    "Buat test client, kirim request ke `/tentang`, lalu cetak status code-nya dan isi halamannya.",
+  ]}
+  tests={[
+    { output: `200
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tentang Kami | Pojok Baca</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Tentang Kami</h1>
+<p>Buka setiap hari jam 09.00-21.00</p>
+</main>
+<footer>Pojok Baca, Yogyakarta</footer>
+</body>
+</html>` },
+  ]}
+  hints={[
+    "Template anak tidak menulis `<!DOCTYPE html>`, `<head>`, atau footer. Semuanya sudah ada di `base.html`.",
+    "Link CSS di `base.html`: `<link rel=\"stylesheet\" href=\"{{ url_for('static', filename='style.css') }}\">`. File CSS-nya sendiri tidak dibutuhkan untuk latihan ini; link-nya tetap dibuat.",
+    "Bagian akhir `main.py`: `response = client.get(\"/tentang\")`, lalu `print(response.status_code)` dan `print(response.get_data(as_text=True))`.",
+  ]}
+  solution={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/tentang")
+def tentang():
+    return render_template("tentang.html", jam="09.00-21.00")
+
+client = app.test_client()
+response = client.get("/tentang")
+print(response.status_code)
+print(response.get_data(as_text=True))`}
+  solutionFiles={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}Pojok Baca{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block isi %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>`, "templates/tentang.html": `{% extends "base.html" %}
+
+{% block judul %}Tentang Kami | Pojok Baca{% endblock %}
+
+{% block isi %}
+  <h1>Tentang Kami</h1>
+  <p>Buka setiap hari jam {{ jam }}</p>
+{% endblock %}` }}
+  reflect="Kalau toko pindah ke Solo, berapa file template yang perlu kamu ubah untuk mengganti footer di semua halaman?"
+>
+
+Tulis dari awal halaman `/tentang` untuk Toko Buku Pojok Baca, memakai pewarisan template. Ada
+tiga file.
+
+**`templates/base.html`** adalah template induk, persis seperti ini:
+
+```
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block judul %}Pojok Baca{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      {% block isi %}{% endblock %}
+    </main>
+    <footer>Pojok Baca, Yogyakarta</footer>
+  </body>
+</html>
+```
+
+**`templates/tentang.html`** mewarisi `base.html`. Block `judul` berisi
+`Tentang Kami | Pojok Baca`, dan block `isi` berisi `<h1>Tentang Kami</h1>` lalu
+`<p>Buka setiap hari jam ...</p>` dengan variabel `jam`.
+
+**`main.py`** punya route `/tentang` yang me-render `tentang.html` dan mengirim
+`jam="09.00-21.00"`, lalu test client yang mencetak status code dan isi halamannya.
+
+Indentasi dan baris kosong di HTML yang tercetak tidak dihitung saat pengecekan, tapi setiap
+elemen harus berada di barisnya sendiri seperti output ini:
+
+```
+200
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tentang Kami | Pojok Baca</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<h1>Tentang Kami</h1>
+<p>Buka setiap hari jam 09.00-21.00</p>
+</main>
+<footer>Pojok Baca, Yogyakarta</footer>
+</body>
+</html>
+```
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Apa yang ditulis di baris pertama template anak?",
+      options: ["{% block base.html %}", "{% extends \"base.html\" %}", "{% import base.html %}"],
+      answer: 1,
+      explanation: "extends memberi tahu Jinja2 bahwa template ini memakai kerangka dari base.html.",
+    },
+    {
+      question: "Di templates/base.html, <title> berisi {% block judul %}Pojok Baca{% endblock %}. templates/a.html hanya berisi {% extends \"base.html\" %}. Apa isi <title> saat a.html di-render?",
+      options: ["Kosong", "Pojok Baca", "Error, karena block judul tidak diisi"],
+      answer: 1,
+      explanation: "a.html tidak mengganti block judul, jadi isi default dari base.html yang dipakai.",
+    },
+    {
+      question: "File static/css/gaya.css paling tepat ditautkan di template dengan cara apa?",
+      options: [
+        "{{ url_for('static', filename='css/gaya.css') }}",
+        "{{ url_for('css/gaya.css') }}",
+        "{{ static/css/gaya.css }}",
+      ],
+      answer: 0,
+      explanation: "url_for('static', filename=...) membangun alamat /static/css/gaya.css untuk file di folder static/.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- `templates/base.html` berisi halaman HTML lengkap dengan `{% block judul %}` dan
+  `{% block isi %}`, plus link ke `style.css`.
+- Template halaman dimulai dengan `{% extends "base.html" %}` dan hanya mengisi block;
+  `{{ super() }}` menambahkan isi block induknya.
+- File CSS dan gambar ada di `static/`, di sebelah `templates/` dan `app.py`.
+  `url_for('static', filename='style.css')` membangun alamat `/static/style.css`.
+- Pakai `url_for('nama_fungsi')` untuk link antarhalaman di template.

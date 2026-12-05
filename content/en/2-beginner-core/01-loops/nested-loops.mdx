@@ -1,0 +1,243 @@
+---
+title: Nested Loops
+slug: nested-loops
+stage: 2
+module: Loops
+order: 4
+isFree: false
+estimatedMinutes: 15
+description: Put a loop inside a loop to build tables, seating plans and patterns, and see how break works in the inner loop.
+---
+
+# Nested Loops
+
+The body of a loop can contain another loop. That's called a **nested loop**. It's a good fit for
+anything with **rows and columns**, like a times table or a classroom seating plan.
+
+<Playground initialCode={`for row in range(1, 4):
+    for col in range(1, 4):
+        print(f"{row} x {col} = {row * col}")
+    print("---")`} />
+
+## The inner loop runs fully on every outer round
+
+The rule is simple: for **every** round of the outer loop, the inner loop runs **from start to
+finish**. Only then does the outer loop move on to its next round.
+
+<CodeTrace caption="Watch col go back to 1 every time row changes: the inner loop starts over." code={`for row in range(1, 3):
+    for col in range(1, 4):
+        print(row, col)
+    print("Row", row, "done")
+print("All done")`} steps={[
+  { line: 1, say: "First round of the outer loop: row is 1.", vars: { row: "1" } },
+  { line: 2, say: "The inner loop starts: col is 1.", vars: { col: "1" } },
+  { line: 3, say: "Print the current row and column.", out: "1 1" },
+  { line: 3, say: "The inner loop goes on: col 2, row is still 1.", vars: { col: "2" }, out: "1 2" },
+  { line: 3, say: "Col 3. This is the inner loop's last round.", vars: { col: "3" }, out: "1 3" },
+  { line: 4, say: "The inner loop is finished, so Python runs the next line, which is still inside the outer loop.", out: "Row 1 done" },
+  { line: 1, say: "The outer loop moves to its second round: row is 2.", vars: { row: "2" } },
+  { line: 2, say: "The inner loop starts again from the beginning, so col goes back to 1.", vars: { col: "1" } },
+  { line: 3, say: "Row 2, col 1.", out: "2 1" },
+  { line: 3, say: "Col 2.", vars: { col: "2" }, out: "2 2" },
+  { line: 3, say: "Col 3, the inner loop's last round.", vars: { col: "3" }, out: "2 3" },
+  { line: 4, say: "The inner loop is finished again.", out: "Row 2 done" },
+  { line: 5, say: "range(1, 3) has run out too, so the outer loop is done.", out: "All done" },
+]} />
+
+That's why the inner loop body runs **outer rounds × inner rounds** times in total. An outer loop
+of 3 and an inner loop of 4 means the inner body runs 3 × 4 = 12 times:
+
+<Playground initialCode={`count = 0
+for row in range(3):
+    for col in range(4):
+        count += 1
+print("The inner body ran", count, "times")`} />
+
+## Building tables and seating plans
+
+The most common pattern: the outer loop makes the **rows**, the inner loop fills in that row's
+**columns**. Start each row with empty text, add to it in the inner loop, then print it once the
+inner loop is done. Here's a classroom seating plan with 3 rows of 4 seats:
+
+<Playground initialCode={`for row in range(1, 4):
+    text = ""
+    for seat in range(1, 5):
+        text = text + f" {row}-{seat}"
+    print("Row", row, ":" + text)`} />
+
+<Callout type="warning">
+  Notice `text = ""` is written **inside** the outer loop. If you write it before the outer loop,
+  the text is never emptied, and every row carries along the seats of all the rows before it.
+</Callout>
+
+Nested loops work over text too. For example, making seat codes from a row letter and a seat
+number:
+
+<Playground initialCode={`for letter in "ABC":
+    for number in "123":
+        print(letter + number, end=" ")
+    print()`} />
+
+`end=" "` makes `print()` end with a space instead of a new line, so one line holds several codes.
+The empty `print()` at the end moves on to the next line.
+
+## Using the outer variable in the inner loop
+
+The inner loop can use the outer loop's variable, for example to decide **how many times** the
+inner loop runs. In this triangle, row 1 has 1 star, row 2 has 2 stars, and so on:
+
+<Playground initialCode={`height = 5
+for row in range(1, height + 1):
+    text = ""
+    for i in range(row):
+        text = text + "*"
+    print(text)`} />
+
+Change `range(row)` to `range(height - row + 1)` and watch the triangle flip upside down.
+
+## `break` in the inner loop
+
+`break` only stops the loop **it's in**. If it's in the inner loop, only the inner loop stops. The
+outer loop carries on with its next round:
+
+<Playground initialCode={`for row in range(1, 4):
+    for col in range(1, 6):
+        if col == 3:
+            break
+        print(row, col)
+    print("Row", row, "done")`} />
+
+Every row stops at column 3, but all three rows are still printed.
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Classroom seating plan"
+  steps={[
+    "Run it with `2` rows and `3` seats. Row 2 carries along the seats of row 1.",
+    "Look at where `text = ''` is written. The text is only emptied once, before the outer loop.",
+    "Move that line inside the outer loop, just before the inner loop, so every row starts with empty text.",
+    "Run it again, then click Check answer.",
+  ]}
+  starter={`rows = int(input("Number of rows: "))
+seats = int(input("Seats per row: "))
+
+text = ""
+for r in range(1, rows + 1):
+    for s in range(1, seats + 1):
+        text = text + f" {r}-{s}"
+    print(f"Row {r}:{text}")
+`}
+  tests={[
+    { input: ["2", "3"], output: "Row 1: 1-1 1-2 1-3\nRow 2: 2-1 2-2 2-3" },
+    { input: ["3", "1"], output: "Row 1: 1-1\nRow 2: 2-1\nRow 3: 3-1" },
+    { input: ["1", "4"], output: "Row 1: 1-1 1-2 1-3 1-4" },
+  ]}
+  hints={[
+    "With only one row the program is already right. The mistake shows up from the second row on.",
+    "The outer loop body starts with `text = ''`, then the inner loop, then `print`.",
+  ]}
+  solution={`rows = int(input("Number of rows: "))
+seats = int(input("Seats per row: "))
+
+for r in range(1, rows + 1):
+    text = ""
+    for s in range(1, seats + 1):
+        text = text + f" {r}-{s}"
+    print(f"Row {r}:{text}")`}
+  reflect="The third test has only one row, and the original program already passed it. Why do tests with more than one row matter for nested loops?"
+>
+
+A homeroom teacher wants to print the seating plan. The program asks for the number of rows and
+the seats per row, then prints each row with `row-seat` codes. For 2 rows of 3 seats:
+
+```
+Row 1: 1-1 1-2 1-3
+Row 2: 2-1 2-2 2-3
+```
+
+The program below goes wrong from the second row. Fix it.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Number triangle"
+  starter={`# Write your program here
+`}
+  tests={[
+    { input: ["3"], output: "1\n1 2\n1 2 3\nNumbers printed: 6" },
+    { input: ["4"], output: "1\n1 2\n1 2 3\n1 2 3 4\nNumbers printed: 10" },
+    { input: ["1"], output: "1\nNumbers printed: 1" },
+  ]}
+  hints={[
+    "The outer loop goes over rows 1 to the height. The inner loop runs from 1 to that row's number.",
+    "Build each row with `text = text + f'{number} '`, then print `text.strip()` to drop the space at the end.",
+    "For the total, set up a counter before the outer loop and add 1 in the inner loop.",
+  ]}
+  solution={`height = int(input("Height: "))
+total = 0
+
+for row in range(1, height + 1):
+    text = ""
+    for number in range(1, row + 1):
+        text = text + f"{number} "
+        total += 1
+    print(text.strip())
+
+print("Numbers printed:", total)`}
+  reflect="With a height of 100, how many numbers get printed? Can you work it out without running the program?"
+>
+
+Your little sibling is learning to count. Ask for the triangle's height, then print a number
+triangle: row 1 is `1`, row 2 is `1 2`, and so on (numbers separated by one space). Finally,
+print how many numbers were printed. For height `3`:
+
+```
+1
+1 2
+1 2 3
+Numbers printed: 6
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "The outer loop runs 4 times and the inner loop 5 times. How many times does the inner body run?",
+      options: ["9", "20", "5"],
+      answer: 1,
+      explanation: "The inner loop runs fully (5 times) on every outer round: 4 x 5 = 20.",
+    },
+    {
+      question: "In a nested loop, what happens to the inner loop variable when the outer loop moves to its next round?",
+      options: ["It carries on from its last value", "It starts again from the beginning", "It doesn't change"],
+      answer: 1,
+      explanation: "The inner loop is run again from the start on every outer round.",
+    },
+    {
+      question: "break is written inside the inner loop. What happens when it runs?",
+      options: ["Both loops stop", "Only the inner loop stops", "The program stops"],
+      answer: 1,
+      explanation: "break only leaves the loop it's in. The outer loop goes on to its next round.",
+    },
+    {
+      question: "for r in range(1, 4): for i in range(r): ... How many times does the inner body run?",
+      options: ["6", "9", "3"],
+      answer: 0,
+      explanation: "The inner loop runs 1, 2, then 3 times, because it depends on r: 1 + 2 + 3 = 6.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A nested loop is a loop inside a loop. The inner loop runs fully on every round of the outer loop.
+- Total inner rounds = outer rounds × inner rounds.
+- Table pattern: outer loop for rows, inner loop for columns, and empty the text at the start of each row.
+- The inner loop can use the outer loop's variable, for example for a triangle.
+- `break` in the inner loop only stops the inner loop.

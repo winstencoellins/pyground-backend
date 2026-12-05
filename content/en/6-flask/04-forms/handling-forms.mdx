@@ -1,0 +1,420 @@
+---
+title: Handling Form Data
+slug: handling-forms
+stage: 6
+module: Forms
+order: 1
+isFree: false
+estimatedMinutes: 20
+description: Build an HTML form that uses the POST method and read what it sends in Flask through request.form.
+---
+
+# Handling Form Data
+
+So far your app only *sends* pages to the browser. The furthest data from the user has
+travelled is the query string (`request.args`). But almost every web app needs to receive
+data: a food stall order form, a guest book, a club sign-up, or a list of assignments.
+
+In this lesson you build an HTML form and read what it sends in Flask.
+
+## A form and its route
+
+The food stall's order page uses a `base.html` layout as in the Jinja2 module, and the form lives
+in `order.html`. Show the page through a `GET` route:
+
+<Playground initialCode={`from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/order")
+def order_form():
+    return render_template("order.html")
+
+client = app.test_client()
+response = client.get("/order")
+print(response.status_code)
+print(response.get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Bu Ani's Stall{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/order.html": `{% extends "base.html" %}
+
+{% block title %}Order Food{% endblock %}
+
+{% block content %}
+  <h1>Order Food</h1>
+  <form method="post" action="/order">
+    <label>Name <input name="name"></label>
+    <label>Dish <input name="dish"></label>
+    <button>Order</button>
+  </form>
+{% endblock %}`, "static/style.css": `body {
+  font-family: sans-serif;
+  margin: 2rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}` }} />
+
+What matters about this form, from Flask's side:
+
+- `method="post"` and `action="/order"` must match the route that receives it. Here that route
+  will be `POST /order`. Leave `action` out and the data goes to the URL of the page itself.
+- With `method="post"`, the fields travel in the request **body**, not the query string, so
+  Flask puts them in `request.form`, not `request.args`.
+- The `name="..."` of each field becomes the key you use in Flask. Fields without a `name` are
+  not sent.
+
+When the button is pressed, the browser sends a `POST /order` request with a body like
+`name=Dodi&dish=Nasi+goreng`.
+
+## Reading fields with `request.form`
+
+On the Flask side, the form's contents are in `request.form`. It behaves much like a
+dictionary: the keys are the `name` of each field.
+
+There is no button to press in the playground. Instead, the test client can send a POST with
+`data={...}`. It sends the data exactly the way a browser submits a form.
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/order")
+def receive_order():
+    print("Form contents:", request.form.to_dict())
+    name = request.form["name"]
+    dish = request.form["dish"]
+    return f"Order received: {dish} for {name}"
+
+client = app.test_client()
+response = client.post("/order", data={"name": "Dodi", "dish": "Nasi goreng"})
+print(response.status_code)
+print(response.get_data(as_text=True))`} />
+
+`request.form.to_dict()` turns the form contents into an ordinary dictionary, so it is easy to
+print. The `print` inside the view shows up too, because a view function is still an ordinary Python
+function. On your computer, that output appears in the terminal where `flask run` is running.
+
+Follow one POST request from the test client until it comes back as a response:
+
+<CodeTrace caption="A field that isn't sent gets the default value from .get()." code={`from flask import Flask, request
+app = Flask(__name__)
+@app.post("/order")
+def order():
+    name = request.form.get("name", "Guest")
+    dish = request.form["dish"]
+    return f"{name} ordered {dish}"
+client = app.test_client()
+response = client.post("/order", data={"dish": "Soto ayam"})
+print(response.status_code)
+print(response.get_data(as_text=True))`} steps={[
+  { line: 3, say: "@app.post means the /order route only accepts the POST method." },
+  { line: 8, say: "The test client plays the browser." },
+  { line: 9, say: "Send a POST to /order with only one field: dish. The name field is not sent." },
+  { line: 5, say: "Flask calls the view. name is not in the form, so .get() returns the default 'Guest'.", vars: { "name": "'Guest'" } },
+  { line: 6, say: "dish is in the form, so request.form['dish'] is safe to use.", vars: { "dish": "'Soto ayam'" } },
+  { line: 7, say: "The string the view returns becomes the response body." },
+  { line: 10, say: "Back in the main program: the view's local variables are gone, and the response has status 200.", vars: { "name": null, "dish": null }, out: "200" },
+  { line: 11, say: "The response body holds the text from the view.", out: "Guest ordered Soto ayam" },
+]} />
+
+## Missing fields: `[]` or `.get()`?
+
+`request.form["dish"]` works like a dictionary: if the key is missing, there is an error. The
+difference is that your app doesn't stop. Flask replies **400 Bad Request** to the user. (When
+running with `--debug` on your computer, Flask deliberately shows a `BadRequestKeyError` error
+page naming the missing field, so the bug is easy to find.)
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/order")
+def receive_order():
+    dish = request.form["dish"]
+    return f"Dish: {dish}"
+
+client = app.test_client()
+response = client.post("/order", data={"name": "Dodi"})
+print(response.status_code)`} />
+
+If a field may be left out, use `.get(name, default)`. `.get()` also has a `type` parameter:
+the value is converted to that type, and if that fails, the default is used.
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/order")
+def receive_order():
+    name = request.form.get("name", "Guest")
+    dish = request.form.get("dish", "Iced tea")
+    qty = request.form.get("qty", 1, type=int)
+    return f"{name}: {qty} x {dish}"
+
+client = app.test_client()
+r1 = client.post("/order", data={"name": "Sari", "dish": "Mie ayam", "qty": "2"})
+print(r1.get_data(as_text=True))
+r2 = client.post("/order", data={"dish": "Bakso"})
+print(r2.get_data(as_text=True))
+r3 = client.post("/order", data={"qty": "two"})
+print(r3.get_data(as_text=True))`} />
+
+Notice: every form field arrives as a **string**, including `"2"`. Without `type=int`, you
+would have to convert it yourself with `int()`.
+
+<Callout type="info">
+  `request.args` and `request.form` look the same but come from different places.
+  `request.args` is read from the query string in the URL (a `method="get"` form, such as a
+  search box). `request.form` is read from the body of a POST request. Secret data or data
+  that changes something (passwords, orders) is always sent with POST.
+</Callout>
+
+## One route for GET and POST
+
+The pattern you will see most often: one URL shows the form (GET) and also receives it
+(POST). As in the Routes module, write `methods=["GET", "POST"]` and check `request.method` to
+tell them apart. The difference is that now you actually read the form's contents.
+
+<Playground initialCode={`from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/guests", methods=["GET", "POST"])
+def guest_book():
+    name = None
+    if request.method == "POST":
+        name = request.form.get("name", "")
+    return render_template("guests.html", name=name)
+
+client = app.test_client()
+get_page = client.get("/guests").get_data(as_text=True)
+print("Thank-you on GET?", "Thank you" in get_page)
+print(client.post("/guests", data={"name": "Budi"}).get_data(as_text=True))`} files={{ "templates/base.html": `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Bu Ani's Stall{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>`, "templates/guests.html": `{% extends "base.html" %}
+
+{% block title %}Guest Book{% endblock %}
+
+{% block content %}
+  <h1>Guest Book</h1>
+  {% if name %}
+    <p>Thank you, {{ name }}!</p>
+  {% endif %}
+  <form method="post">
+    <label>Name <input name="name"></label>
+    <button>Send</button>
+  </form>
+{% endblock %}` }} />
+
+On GET, `name` is `None`, so the `{% if %}` block shows nothing. The printed page is the POST
+result: notice `<p>Thank you, Budi!</p>` inside `<main>`. The blank lines in the output come
+from the `{% if %}` and `{% block %}` lines, as in the Jinja2 module. This form has no `action`,
+so the data is sent back to `/guests`.
+
+## Checkboxes: one name, many values
+
+Several checkboxes can share the same `name`, for example martabak toppings.
+`request.form.get()` only takes the first value. To get all of them, use `getlist()`:
+
+```html
+<input type="checkbox" name="topping" value="cheese">
+<input type="checkbox" name="topping" value="chocolate">
+<input type="checkbox" name="topping" value="peanuts">
+```
+
+<Playground initialCode={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/martabak")
+def order_martabak():
+    toppings = request.form.getlist("topping")
+    if not toppings:
+        return "Plain martabak"
+    return "Toppings: " + ", ".join(toppings)
+
+client = app.test_client()
+r1 = client.post("/martabak", data={"topping": ["cheese", "chocolate"]})
+print(r1.get_data(as_text=True))
+r2 = client.post("/martabak", data={})
+print(r2.get_data(as_text=True))`} />
+
+With the test client, several values for one name are written as a list.
+
+## On your computer
+
+On your computer, the layout is the same as the playground tabs: the HTML in the
+`templates/` folder, the CSS in `static/`, the Python code in `app.py`. In your Flask project folder (with the virtual
+environment active), create these files:
+
+<FileTree>
+{`food-stall/
+├── app.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    └── order.html`}
+</FileTree>
+
+The contents of `templates/base.html`, `templates/order.html` and `static/style.css` are exactly
+the same as the tabs in this lesson's first playground.
+
+Contents of `app.py` (the whole file):
+
+```python
+from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/order", methods=["GET", "POST"])
+def order():
+    if request.method == "POST":
+        name = request.form.get("name", "Guest")
+        dish = request.form.get("dish", "Iced tea")
+        return f"Order received: {dish} for {name}"
+    return render_template("order.html")
+```
+
+Then start the server:
+
+<TerminalBlock command="flask --app app run --debug" output={` * Running on http://127.0.0.1:5000`} />
+
+Open `http://127.0.0.1:5000/order`, fill in the form and press the button. In the DevTools
+**Network** tab you can see the POST request and the fields it sent.
+
+<Callout type="warning">
+  Never trust form data as it is. Users can leave fields empty, type letters into a number
+  field, or send a request without using your form at all. In the next lesson you learn to
+  validate this data.
+</Callout>
+
+## Practice
+
+<Exercise
+  type="guided"
+  title="Task list form"
+  steps={[
+    "Import `Flask` and `request` from `flask`, then create `app = Flask(__name__)`.",
+    "Make a `POST /tasks` route with `@app.post(\"/tasks\")` and a view function called `add_task`.",
+    "Inside the view, read the `title` field with `request.form.get(\"title\", \"\")` and the `priority` field with `request.form.get(\"priority\", \"normal\")`.",
+    "Still inside the view, return the f-string `Task added: {title} (priority {priority})`.",
+    "Below the view, create `client = app.test_client()` and read a title from the user: `title = input(\"Task title: \")`.",
+    "Send a first POST with only the title: `client.post(\"/tasks\", data={\"title\": title})`, then print the response body with `get_data(as_text=True)`.",
+    "Send a second POST with the same title and `\"priority\": \"high\"`, and print its body too. Run it, then click Check answer.",
+  ]}
+  tests={[
+    { input: ["Lab report"], output: `Task added: Lab report (priority normal)
+Task added: Lab report (priority high)` },
+    { input: ["Read chapter 3"], output: `Task added: Read chapter 3 (priority normal)
+Task added: Read chapter 3 (priority high)` },
+  ]}
+  hints={[
+    "A POST view looks like `@app.post(\"/tasks\")` above `def add_task():`.",
+    "Fields that may be missing are read with `request.form.get(name, default)`. The first request doesn't send `priority`, so its value falls back to `\"normal\"`.",
+    "Sending a form from the test client: `r1 = client.post(\"/tasks\", data={\"title\": title})`, then `print(r1.get_data(as_text=True))`.",
+  ]}
+  solution={`from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/tasks")
+def add_task():
+    title = request.form.get("title", "")
+    priority = request.form.get("priority", "normal")
+    return f"Task added: {title} (priority {priority})"
+
+client = app.test_client()
+title = input("Task title: ")
+r1 = client.post("/tasks", data={"title": title})
+print(r1.get_data(as_text=True))
+r2 = client.post("/tasks", data={"title": title, "priority": "high"})
+print(r2.get_data(as_text=True))`}
+  reflect="Why does priority suit .get() with a default, while title should really be required? What should happen if the title is empty?"
+>
+
+Build, from scratch, an app for your university assignments with one route: `POST /tasks`. It
+receives a `title` field and an optional `priority` field (if it isn't sent, use `normal`), and
+replies with the text `Task added: <title> (priority <priority>)`.
+
+Your program then reads one title with `input("Task title: ")` and sends two POSTs through the
+test client: the first with only the title, the second with the title and priority `high`.
+Print both response bodies. If the title is `Lab report`, the output is exactly:
+
+```
+Task added: Lab report (priority normal)
+Task added: Lab report (priority high)
+```
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which form fields are sent to the server?",
+      options: ["Every field inside the <form>", "Only fields that have a name attribute", "Only fields that have a placeholder"],
+      answer: 1,
+      explanation: "The browser only sends fields that have a name. That name becomes the key in request.form.",
+    },
+    {
+      question: "What happens if the view reads request.form[\"dish\"] but no dish field was sent?",
+      options: ["The value is None", "Flask replies 400 Bad Request", "The value is an empty string"],
+      answer: 1,
+      explanation: "A key missing from request.form makes Flask reply 400. Use .get() for optional fields.",
+    },
+    {
+      question: "What does this program print?",
+      code: `@app.post("/buy")
+def buy():
+    qty = request.form.get("qty", 1, type=int)
+    return str(qty * 2)
+
+r = app.test_client().post("/buy", data={"qty": "three"})
+print(r.get_data(as_text=True))`,
+      options: ["threethree", "2", "400"],
+      answer: 1,
+      explanation: "\"three\" can't be converted to int, so .get() uses the default 1. 1 * 2 = 2.",
+    },
+    {
+      question: "Several checkboxes use name=\"topping\". How do you read every checked value?",
+      options: ["request.form[\"topping\"]", "request.form.get(\"topping\")", "request.form.getlist(\"topping\")"],
+      answer: 2,
+      explanation: "getlist() returns a list of all the values. [] and .get() only give the first one.",
+    },
+  ]}
+/>
+
+## Summary
+
+- A `<form method="post">` sends its fields in the request body; every field needs a `name`.
+- In Flask, form data is read from `request.form`, and every value is a string.
+- `request.form["x"]` replies 400 if the field is missing; `request.form.get("x", default)` is
+  safer for optional fields, and `type=int` converts the type at the same time.
+- One route can handle GET (show the form) and POST (receive the data) with
+  `methods=["GET", "POST"]` and `request.method`.
+- `getlist()` gets every value for one name, for example checkboxes.
+- In the playground, `client.post(url, data={...})` stands in for a browser submitting a form.

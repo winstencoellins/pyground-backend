@@ -1,0 +1,319 @@
+---
+title: Apa Itu CSS?
+slug: what-is-css
+stage: 4
+module: Dasar CSS
+order: 1
+isFree: true
+estimatedMinutes: 15
+description: Kenali aturan CSS dan cara menyambungkan file style.css ke halaman HTML-mu.
+---
+
+# Apa Itu CSS?
+
+HTML menandai isi: ini judul, ini paragraf. Tapi HTML tidak mengatur **tampilan**: warna, ukuran
+huruf, jarak. Itu tugas **CSS** (*Cascading Style Sheets*). Kalau HTML adalah kerangka dan isi
+rumah, CSS adalah cat dan perabotnya.
+
+Di editor di bawah ada dua tab: `index.html` dan `style.css`. Buka tab `style.css`, ganti
+`teal` menjadi `crimson`, dan lihat judulnya berubah warna.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Nasi goreng paling enak se-kampung.</p>
+  </body>
+</html>`} css={`h1 {
+  color: teal;
+}`} />
+
+## Anatomi aturan CSS
+
+File CSS berisi **aturan** (*rule*). Setiap aturan punya dua bagian:
+
+```css
+h1 {
+  color: teal;
+  font-size: 40px;
+}
+```
+
+- **Selektor** (`h1`) memilih elemen mana yang diatur. Di sini: semua `<h1>`.
+- Di dalam kurung kurawal ada **deklarasi**, masing-masing `properti: nilai;`.
+- `color` dan `font-size` adalah **properti**, `teal` dan `40px` adalah **nilainya**.
+- Setiap deklarasi diakhiri **titik koma** `;`.
+
+| Bagian | Contoh | Artinya |
+| --- | --- | --- |
+| Selektor | `h1` | Elemen yang diatur |
+| Properti | `color` | Apa yang diubah |
+| Nilai | `teal` | Diubah menjadi apa |
+
+<Callout type="warning">
+  Lupa titik koma atau salah ketik nama properti? Sama seperti HTML, CSS tidak menampilkan
+  error. Browser diam-diam mengabaikan deklarasi yang tidak ia pahami. Kalau gayamu tidak
+  muncul, periksa ejaan dan titik komanya.
+</Callout>
+
+## Menyambungkan style.css ke halaman
+
+File `style.css` tidak otomatis dipakai. Halaman HTML harus **memanggilnya** lewat tag
+`<link>` di dalam `<head>`:
+
+```html
+<link rel="stylesheet" href="style.css">
+```
+
+- `rel="stylesheet"` artinya: file ini berisi gaya untuk halaman.
+- `href="style.css"` adalah nama filenya, sama seperti `href` pada tautan.
+
+Perhatikan halaman ini dibangun langkah demi langkah:
+
+<PageTrace
+  caption="index.html memanggil style.css lewat <link>, lalu setiap aturan di style.css mengubah tampilan halaman."
+  steps={[
+    {
+      say: "Halaman HTML biasa. Belum ada CSS, jadi browser memakai gaya bawaannya: hitam, putih, polos.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Buka setiap hari pukul 07.00.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Tambahkan <link rel=\"stylesheet\" href=\"style.css\"> di dalam <head>. Tampilannya belum berubah, karena style.css masih kosong.",
+      html: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Buka setiap hari pukul 07.00.</p>
+  </body>
+</html>`,
+    },
+    {
+      say: "Sekarang tulis aturan pertama di style.css: semua <h1> berwarna teal. Halaman yang memanggilnya langsung berubah.",
+      css: `h1 {
+  color: teal;
+}`,
+    },
+    {
+      say: "Aturan kedua untuk body memberi seluruh halaman warna latar krem.",
+      css: `h1 {
+  color: teal;
+}
+
+body {
+  background-color: cornsilk;
+}`,
+    },
+  ]}
+/>
+
+Coba hapus baris `<link>` di editor ini. Gayanya hilang semua, padahal `style.css` masih utuh.
+
+<WebPlayground html={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Buka setiap hari pukul 07.00.</p>
+  </body>
+</html>`} css={`/* Warna utama warung */
+h1 {
+  color: teal;
+}
+
+body {
+  background-color: cornsilk;
+}`} />
+
+## Kenapa file terpisah?
+
+Kamu sebenarnya bisa menulis gaya langsung di tag, misalnya `<h1 style="color: teal">`. Tapi
+bayangkan warung Bu Sari punya 10 halaman. Kalau warnanya mau diganti, kamu harus mengubah
+10 file. Dengan satu `style.css` yang dipanggil semua halaman, cukup ubah satu baris.
+
+Isi (HTML) dan tampilan (CSS) yang terpisah juga lebih mudah dibaca. Nanti di Flask, file
+`style.css` ditaruh di folder `static/` dan dipanggil dengan `<link>` yang sama.
+
+## Komentar
+
+Teks di antara `/*` dan `*/` adalah **komentar**: catatan untuk manusia, diabaikan browser.
+Fungsinya sama seperti `#` di Python.
+
+```css
+/* Warna utama warung */
+h1 {
+  color: teal;
+}
+```
+
+## Latihan
+
+<Exercise
+  type="guided"
+  title="Sambungkan gaya warung"
+  steps={[
+    "Di `index.html`, di dalam `<head>`, tambahkan `<link rel=\"stylesheet\" href=\"style.css\">`.",
+    "Buka tab `style.css`. Aturan untuk `h1` sudah ada. Tambahkan aturan baru untuk `p` dengan `color: gray;`.",
+    "Klik Cek jawaban.",
+  ]}
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Nasi goreng paling enak se-kampung.</p>
+  </body>
+</html>`}
+  files={{ "style.css": `h1 {
+  color: teal;
+}
+` }}
+  checks={[
+    { name: "`<h1>` berwarna `teal` (artinya `style.css` sudah tersambung)", selector: "h1", style: { color: "teal" } },
+    { name: "`<p>` berwarna `gray`", selector: "p", style: { color: "gray" } },
+  ]}
+  hints={[
+    "Tag `<link>` ditulis di dalam `<head>`, misalnya tepat di bawah `<title>`.",
+    "Aturan baru ditulis di bawah aturan `h1`: `p { color: gray; }`, lengkap dengan kurung kurawal dan titik koma.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Warung Bu Sari</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Warung Bu Sari</h1>
+    <p>Nasi goreng paling enak se-kampung.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `h1 {
+  color: teal;
+}
+
+p {
+  color: gray;
+}` }}
+  reflect="Sebelum kamu menambahkan `<link>`, aturan `h1` di `style.css` sudah ada. Kenapa judulnya belum berwarna?"
+>
+
+Bu Sari sudah punya halaman dan file `style.css`, tapi warnanya belum muncul. Sambungkan
+keduanya, lalu beri warna abu-abu pada paragraf.
+
+</Exercise>
+
+<Exercise
+  type="challenge"
+  title="Papan pengumuman kantin"
+  starter={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kantin Sekolah</title>
+  </head>
+  <body>
+    <h1>Kantin Sekolah</h1>
+    <p>Hari ini ada soto ayam.</p>
+  </body>
+</html>`}
+  files={{ "style.css": `` }}
+  checks={[
+    { name: "Latar `body` berwarna `lightyellow`", selector: "body", style: { "background-color": "lightyellow" } },
+    { name: "`<h1>` berwarna `darkgreen`", selector: "h1", style: { color: "darkgreen" } },
+    { name: "`<p>` berwarna `brown`", selector: "p", style: { color: "brown" } },
+  ]}
+  hints={[
+    "Jangan lupa: tanpa `<link rel=\"stylesheet\" href=\"style.css\">` di `<head>`, tidak ada aturan yang berlaku.",
+    "Kamu butuh tiga aturan: satu untuk `body`, satu untuk `h1`, satu untuk `p`.",
+    "Warna latar memakai properti `background-color`, warna teks memakai `color`.",
+  ]}
+  solution={`<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kantin Sekolah</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Kantin Sekolah</h1>
+    <p>Hari ini ada soto ayam.</p>
+  </body>
+</html>`}
+  solutionFiles={{ "style.css": `body {
+  background-color: lightyellow;
+}
+
+h1 {
+  color: darkgreen;
+}
+
+p {
+  color: brown;
+}` }}
+  reflect="Kamu menulis tiga aturan terpisah. Kalau besok kantin mau ganti warna judul, berapa baris yang perlu diubah?"
+>
+
+Buat papan pengumuman kantin lebih ceria. Tulis gayanya di `style.css` (yang masih kosong) dan
+sambungkan ke halaman: latar seluruh halaman `lightyellow`, judul `darkgreen`, paragraf `brown`.
+
+</Exercise>
+
+## Kuis
+
+<Quiz
+  questions={[
+    {
+      question: "Pada aturan h1 { color: teal; }, mana yang disebut properti?",
+      options: ["h1", "color", "teal"],
+      answer: 1,
+      explanation: "h1 adalah selektor, color adalah properti, teal adalah nilainya.",
+    },
+    {
+      question: "style.css sudah berisi aturan yang benar, tapi halamannya tidak berubah. Apa penyebab yang paling mungkin?",
+      options: ["Browser tidak mendukung CSS", "index.html belum punya <link rel=\"stylesheet\" href=\"style.css\">", "Aturan CSS harus ditulis di dalam <body>"],
+      answer: 1,
+      explanation: "File CSS hanya dipakai kalau halaman memanggilnya lewat <link> di dalam <head>.",
+    },
+    {
+      question: "Bagaimana menulis komentar di CSS?",
+      options: ["# catatan", "<!-- catatan -->", "/* catatan */"],
+      answer: 2,
+      explanation: "CSS memakai /* ... */. Tanda # dipakai Python, <!-- --> dipakai HTML.",
+    },
+  ]}
+/>
+
+## Ringkasan
+
+- **CSS** mengatur tampilan; HTML mengatur isi.
+- Aturan CSS: `selektor`, lalu kurung kurawal berisi deklarasi `properti: nilai;`.
+- `style.css` hanya berlaku kalau `<head>` berisi `<link rel="stylesheet" href="style.css">`.
+- Satu file CSS bisa dipakai banyak halaman, jadi gaya cukup diubah di satu tempat.
+- Komentar CSS ditulis di antara `/*` dan `*/`.

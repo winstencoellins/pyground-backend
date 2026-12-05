@@ -1,0 +1,266 @@
+---
+title: Dynamic Routes
+slug: dynamic-routes
+stage: 6
+module: Routes and Views
+order: 2
+isFree: false
+estimatedMinutes: 15
+description: Capture parts of the URL as variables with dynamic routes, and use converters such as int to check their type.
+---
+
+# Dynamic Routes
+
+The "Pojok Baca" bookshop has hundreds of books. If every book needed its own route
+(`/book/1`, `/book/2`, `/book/3`, ...), the code would be as long as the book list. Luckily,
+Flask can make **one route** that captures the part of the URL that changes.
+
+## Variables in the URL
+
+Write the changing part inside `< >`. Flask passes its value to the view function as an
+argument with the same name:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/hello/<name>")
+def hello(name):
+    return f"Hello, {name}! Welcome to Pojok Baca."
+
+client = app.test_client()
+print(client.get("/hello/Sari").get_data(as_text=True))
+print(client.get("/hello/Budi").get_data(as_text=True))`} />
+
+One route, `/hello/<name>`, serves `/hello/Sari`, `/hello/Budi`, and any other name. The name
+inside `< >` must be **exactly the same** as the function's parameter name.
+
+## Converters: choosing the type
+
+A URL variable is always a string. But a book number should be a number. Put a **converter**
+in front of the variable name, for example `<int:book_id>`:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+books = {
+    1: "Laskar Pelangi",
+    2: "Bumi Manusia",
+    3: "Ronggeng Dukuh Paruk",
+}
+
+@app.route("/book/<int:book_id>")
+def book_detail(book_id):
+    print("book_id =", book_id, type(book_id))
+    return books.get(book_id, "Book not found")
+
+client = app.test_client()
+print(client.get("/book/2").get_data(as_text=True))
+print(client.get("/book/9").get_data(as_text=True))`} />
+
+Because `book_id` is already an `int`, we can use it directly as a key in the `books`
+dictionary. Without `int:`, it would be the string `"2"`, and `books.get("2")` would find
+nothing.
+
+Common converters:
+
+| Converter | Accepts | Example |
+| --- | --- | --- |
+| `string` (default) | any text without `/` | `/hello/<name>` |
+| `int` | whole numbers from 0 up, no minus sign | `/book/<int:book_id>` |
+| `float` | decimal numbers | `/price/<float:price>` |
+| `path` | text that may contain `/` | `/file/<path:location>` |
+
+## Wrong type? Automatic 404
+
+A converter also works as a **guard**. If that part of the URL doesn't match the type, Flask
+treats the route as not matching, and the view function **doesn't run at all**:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/book/<int:book_id>")
+def book_detail(book_id):
+    print("View ran for book", book_id)
+    return "Book number " + str(book_id)
+
+client = app.test_client()
+for path in ["/book/3", "/book/three", "/book/-1", "/book/2.5"]:
+    response = client.get(path)
+    print(path, "->", response.status_code)`} />
+
+Only `/book/3` reaches the view function. The rest get `404` from Flask: `three` isn't a
+number, `int` doesn't accept a minus sign, and `2.5` isn't a whole number. So you don't need an
+`if` to check whether the id is a number.
+
+<CodeTrace caption="The int converter turns '2' into the number 2 before calling the view function; 'abc' is rejected with 404." code={`from flask import Flask
+app = Flask(__name__)
+books = {1: "Laskar Pelangi", 2: "Bumi Manusia"}
+@app.route("/book/<int:book_id>")
+def book_detail(book_id):
+    return books[book_id]
+client = app.test_client()
+response = client.get("/book/2")
+print(response.get_data(as_text=True))
+response = client.get("/book/abc")
+print(response.status_code)`} steps={[
+  { line: 3, say: "The books are stored in a dictionary with number keys." },
+  { line: 4, say: "A dynamic route: the part after /book/ is captured as book_id, and it must be an int." },
+  { line: 7, say: "Create the test client." },
+  { line: 8, say: "Request for /book/2. Flask sees that '2' matches int and turns it into the number 2." },
+  { line: 6, say: "book_detail is called with book_id = 2 (a number, not a string), so books[2] works.", vars: { "book_id": "2" } },
+  { line: 9, say: "The response body is the title of book number 2.", vars: { "book_id": null }, out: "Bumi Manusia" },
+  { line: 10, say: "Request for /book/abc. 'abc' isn't an int, so this route doesn't match. book_detail is never called." },
+  { line: 11, say: "Flask answers on its own with 404 Not Found.", vars: { "response.status_code": "404" }, out: "404" },
+]} />
+
+## More than one variable
+
+A route can have several variables. For example, a student page per class:
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/class/<class_name>/student/<int:number>")
+def student(class_name, number):
+    return f"Class {class_name.upper()}, student number {number}"
+
+client = app.test_client()
+print(client.get("/class/10a/student/7").get_data(as_text=True))
+print(client.get("/class/11sci/student/23").get_data(as_text=True))`} />
+
+<Callout type="tip">
+  Static and dynamic routes can live side by side. If you have `/book/latest` and
+  `/book/<int:book_id>`, a request for `/book/latest` goes to the static route, because Flask
+  prefers the more specific route.
+</Callout>
+
+<Playground initialCode={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/book/latest")
+def latest_book():
+    return "Latest book: Laut Bercerita"
+
+@app.route("/book/<int:book_id>")
+def book_detail(book_id):
+    return f"Details for book number {book_id}"
+
+client = app.test_client()
+print(client.get("/book/latest").get_data(as_text=True))
+print(client.get("/book/5").get_data(as_text=True))`} />
+
+## Exercise
+
+<Exercise
+  type="challenge"
+  title="Pass or not"
+  tests={[
+    { input: ["/score/Sari/85"], output: `200
+Sari: 85, passed` },
+    { input: ["/score/Budi/74"], output: `200
+Budi: 74, not passed yet` },
+    { input: ["/score/Budi/eighty"], output: `404` },
+  ]}
+  hints={[
+    "The skeleton: import Flask, `app = Flask(__name__)`, one route, then `client = app.test_client()`, `path = input()`, `response = client.get(path)`, and two `print`s.",
+    "The score has to be compared as a number, so use the `int` converter in the route: `<int:points>`.",
+    "The pass mark is 75: `if points >= 75:` means `passed`, otherwise `not passed yet`.",
+    "With the `int` converter, a path like `/score/Budi/eighty` automatically gets 404. You don't need any extra code.",
+  ]}
+  solution={`from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/score/<name>/<int:points>")
+def score(name, points):
+    if points >= 75:
+        return f"{name}: {points}, passed"
+    return f"{name}: {points}, not passed yet"
+
+client = app.test_client()
+path = input()
+response = client.get(path)
+print(response.status_code)
+if response.status_code == 200:
+    print(response.get_data(as_text=True))`}
+  reflect="If you used <points> without int and wrote int(points) inside the view function, what would happen when the score is 'eighty'? Why is a converter safer than converting the string with int() inside the view function?"
+>
+
+The teacher wants a Flask app with a `/score/<name>/<points>` page to check whether a student
+passed. The pass mark is **75**. Write the program from scratch:
+
+- create `app` and one dynamic route for `/score/...`;
+- read the path being opened with `input()` (think of it as the URL the student typed), then
+  send it with the test client;
+- print the status code, and if the status is 200, also print the page content on the next
+  line.
+
+Expected results:
+
+- `/score/Sari/85` shows `Sari: 85, passed`
+- `/score/Budi/74` shows `Budi: 74, not passed yet`
+- a score that isn't a whole number, such as `/score/Budi/eighty`, gets status `404`
+
+So for the input `/score/Sari/85`, the output is:
+
+```
+200
+Sari: 85, passed
+```
+
+For the input `/score/Budi/eighty`, the output is just one line: `404`.
+
+</Exercise>
+
+## Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "What does this program print?",
+      code: `from flask import Flask
+app = Flask(__name__)
+
+@app.route("/order/<int:no>")
+def order(no):
+    return f"Order {no + 1}"
+
+client = app.test_client()
+print(client.get("/order/4").get_data(as_text=True))`,
+      options: ["Order 41", "Order 5", "An error, because no is a string"],
+      answer: 1,
+      explanation: "The int converter turns '4' into the number 4, so no + 1 is 5.",
+    },
+    {
+      question: "The route /book/<int:book_id> receives a request for /book/abc. What happens?",
+      options: [
+        "The view function is called with book_id = 'abc'",
+        "The view function is called and then errors with 500",
+        "The view function isn't called; Flask answers 404",
+      ],
+      answer: 2,
+      explanation: "'abc' doesn't match the int converter, so the route doesn't match and Flask answers 404.",
+    },
+    {
+      question: "A route is written as @app.route(\"/city/<city_name>\"). What should the def line be?",
+      options: ["def city(name):", "def city(city_name):", "def city():"],
+      answer: 1,
+      explanation: "The variable name inside < > must match the view function's parameter name.",
+    },
+  ]}
+/>
+
+## Summary
+
+- The part of the URL inside `< >` is captured and passed to the view function as an argument
+  with the same name.
+- Converters such as `int`, `float` and `path` set the type: `<int:book_id>` gives you a
+  number, not a string.
+- If that part of the URL doesn't match its converter, the view function isn't called and
+  Flask answers `404`.
+- A route can have several variables, and a static route wins over a similar dynamic one.
