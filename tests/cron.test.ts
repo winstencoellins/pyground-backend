@@ -36,7 +36,7 @@ describe("sendReminders", () => {
   const [today] = jakartaDay(NOW, 0);
   const realFetch = globalThis.fetch;
   const sent: { to: string; subject: string }[] = [];
-  let resendDown = false;
+  let mailDown = false;
   const users: Record<string, string> = {};
   const make = async (name: string, data: Parameters<typeof createUser>[0]) => {
     const u = await createUser(data);
@@ -50,15 +50,19 @@ describe("sendReminders", () => {
   beforeAll(async () => {
     spyOn(console, "info").mockImplementation(() => {});
     spyOn(console, "error").mockImplementation(() => {});
-    process.env.RESEND_API_KEY = "re_test";
+    process.env.HOSTINGER_MAIL_API_TOKEN = "hm_test";
+    process.env.HOSTINGER_MAILBOX_ID = "AC1";
     globalThis.fetch = mock(async (input: string | URL | Request, init?: RequestInit) => {
       const req = input instanceof Request ? input : new Request(String(input), init);
-      if (!req.url.startsWith("https://api.resend.com")) return realFetch(input, init);
-      if (resendDown)
-        return Response.json({ name: "application_error", message: "down" }, { status: 500 });
-      const body = (await req.json()) as { to: string; subject: string };
-      sent.push({ to: String(body.to), subject: body.subject });
-      return Response.json({ id: "e" });
+      if (!req.url.startsWith("https://api.mail.hostinger.com")) return realFetch(input, init);
+      if (mailDown)
+        return Response.json(
+          { error: "Internal error.", code: "ERR_INTERNAL_SERVER_ERROR" },
+          { status: 500 },
+        );
+      const body = (await req.json()) as { to: string[]; subject: string };
+      sent.push({ to: String(body.to[0]), subject: body.subject });
+      return new Response(null, { status: 204 });
     }) as unknown as typeof fetch;
 
     await Promise.all([
@@ -81,7 +85,8 @@ describe("sendReminders", () => {
   afterEach(() => (sent.length = 0));
   afterAll(async () => {
     globalThis.fetch = realFetch;
-    delete process.env.RESEND_API_KEY;
+    delete process.env.HOSTINGER_MAIL_API_TOKEN;
+    delete process.env.HOSTINGER_MAILBOX_ID;
     await cleanupUsers();
   });
 
@@ -121,9 +126,9 @@ describe("sendReminders", () => {
 
   it("a failed delivery is retried by the next run", async () => {
     await make("flaky", { accessUntil: new Date(today.getTime() + 3 * DAY + 2 * HOUR) });
-    resendDown = true;
+    mailDown = true;
     expect((await sendReminders(NOW)).failed).toBe(1);
-    resendDown = false;
+    mailDown = false;
     expect((await sendReminders(NOW)).EXPIRES_IN_3_DAYS).toBe(1);
     expect(sentTo("flaky")).toHaveLength(1);
   });

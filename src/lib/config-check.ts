@@ -57,10 +57,10 @@ export function checkProductionConfig(env: Record<string, string | undefined> = 
     }
   }
 
-  if (!env.RESEND_API_KEY)
-    warnings.push("RESEND_API_KEY is not set: no emails are sent (users can't verify)");
-  if (!env.EMAIL_FROM)
-    warnings.push("EMAIL_FROM is not set: Resend only delivers to the account owner's address");
+  if (!env.HOSTINGER_MAIL_API_TOKEN || !env.HOSTINGER_MAILBOX_ID)
+    warnings.push(
+      "HOSTINGER_MAIL_API_TOKEN or HOSTINGER_MAILBOX_ID is not set: no emails are sent (users can't verify)",
+    );
 
   return { errors, warnings };
 }

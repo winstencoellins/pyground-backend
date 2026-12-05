@@ -29,7 +29,7 @@ The web translates `code`; never show `message` to users. Base codes: `VALIDATIO
 
 Better Auth (email + password, email verification required) is served at `/api/auth/*`.
 pyground-web proxies `/api/*` here, so `WEB_URL` is used as Better Auth's `baseURL` and trusted origin.
-Until Resend is wired, verification and reset links are printed to the console (never in production).
+Without the Hostinger Mail API token, verification and reset links are printed to the console (never in production).
 Protected routes use `{ auth: true }` (401 `UNAUTHORIZED`) or `{ admin: true }` (403 `FORBIDDEN`).
 
 ## API types package (`@winstencoellins/pyground-api-types`)
@@ -123,7 +123,7 @@ expiry, OTP `112233`; VA/QRIS/e-wallets via simulator.sandbox.midtrans.com) and 
   in a Jakarta month (`BONUS_MONTHLY_TARGET_IDR`) each create one `BONUS` commission row, held and paid out
   like any commission.
 
-## Emails (Resend + React Email)
+## Emails (Hostinger Mail API + React Email)
 
 Templates live in `src/emails/` (copy for both languages in `i18n.ts`, shared layout with the
 "Supported by Trixync" footer). Each email goes out in the recipient's `User.locale`:
@@ -134,15 +134,16 @@ Templates live in `src/emails/` (copy for both languages in `i18n.ts`, shared la
 | Password reset                                        | `POST /api/auth/request-password-reset`           |
 | Payment receipt ("Payments are processed by Trixync") | the webhook flips an order to PAID (exactly once) |
 
-Set `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified in Resend). Without a key,
+Set `HOSTINGER_MAIL_API_TOKEN` (Agentic Mail > API access), `HOSTINGER_MAILBOX_ID` (the sending mailbox's
+resource ID from `GET https://api.mail.hostinger.com/api/v1/me`) and `EMAIL_FROM_NAME`. Without them,
 development prints each email to the console; production logs only that it wasn't sent.
-Sending never throws, so auth and payments keep working if Resend is down.
+Sending never throws, so auth and payments keep working if the mail API is down.
 
 ## Security
 
 - **Startup check (production):** the API refuses to boot if `BETTER_AUTH_SECRET` is under 32 chars,
   `WEB_URL` isn't https (localhost allowed for DEV), Midtrans keys don't match `MIDTRANS_IS_PRODUCTION`,
-  or `TRUSTED_PROXY_HOPS` is outside 1–5. Missing Resend/Midtrans keys only warn.
+  or `TRUSTED_PROXY_HOPS` is outside 1–5. Missing mail/Midtrans keys only warn.
 - **Headers on every response:** `no-store`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
   `CSP: default-src 'none'` (JSON only; the page CSP for Pyodide/Snap belongs to pyground-web).
 - **Limits:** 1 MB request bodies; per-IP rate limits on auth, checkout, webhook, progress and quiz.
@@ -166,7 +167,7 @@ All run as separate Railway cron services from the same image (schedules are UTC
 
 **Reminders** email STUDENTs with a verified email whose pass ends in 3 days or today (Asia/Jakarta
 calendar), in their language. Each `(user, kind, accessUntil)` is recorded in `reminder_emails`, so
-re-runs never double-send and a renewal re-arms them. Undelivered emails (Resend down or no key) are
+re-runs never double-send and a renewal re-arms them. Undelivered emails (mail API down or no token) are
 released for the next run and make the job exit non-zero.
 
 **Expire orders** settles `PENDING` orders older than the payment window (24 h, sent to Snap as
@@ -196,7 +197,7 @@ deploys the same way on Railway.
 ### DEV (local, production image)
 
 ```bash
-cp .env.example .env                                  # Midtrans sandbox / Resend keys are read from here
+cp .env.example .env                                  # Midtrans sandbox / Hostinger mail keys are read from here
 docker compose --profile app up -d --build --wait    # migrate (pre-deploy) -> api on http://localhost:3002
 docker compose --profile app run --rm api bun run db:seed   # admin from SEED_ADMIN_* (no sample data: NODE_ENV=production)
 docker compose --profile app run --rm reminders      # cron: expiry reminders
@@ -227,7 +228,7 @@ One Railway project with environments `staging` and `production`. Each environme
 **Variables** (set per environment; see `.env.example` for all of them):
 
 - All backend services: `DATABASE_URL=${{Postgres.DATABASE_URL}}` (private network), `WEB_URL`,
-  `BETTER_AUTH_SECRET` (`openssl rand -base64 32`, different per environment), `RESEND_API_KEY`, `EMAIL_FROM`.
+  `BETTER_AUTH_SECRET` (`openssl rand -base64 32`, different per environment), `HOSTINGER_MAIL_API_TOKEN`, `HOSTINGER_MAILBOX_ID`, `EMAIL_FROM_NAME`.
 - `pyground-api`: `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION`, `ACCESS_PASS_PRICE_IDR`,
   `TRUSTED_PROXY_HOPS`, optional `COOKIE_DOMAIN`. Railway sets `PORT`; the API listens on `::`.
 - `pyground-cron-backup`: `BACKUP_S3_*`.

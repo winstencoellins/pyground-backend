@@ -468,7 +468,7 @@ describe("monthly statements", () => {
   it("emails marketers with activity; an undelivered one is released for the next run", async () => {
     spyOn(console, "warn").mockImplementation(() => {});
     const next = new Date(Date.now() + 31 * 86_400_000);
-    // No RESEND_API_KEY in tests: the send fails and the claim is released.
+    // No mail API token in tests: the send fails and the claim is released.
     const counts = await sendStatements(next, [marketerId]);
     expect(counts).toEqual({ sent: 0, skipped: 0, failed: 1 });
     expect(await prisma.marketerStatement.count({ where: { marketerId } })).toBe(0);

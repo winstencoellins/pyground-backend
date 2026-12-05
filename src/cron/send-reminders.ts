@@ -45,7 +45,7 @@ export async function sendReminders(now = new Date()) {
       if (sent) {
         counts[job.kind]++;
       } else {
-        // Not delivered (Resend down or no API key): release the claim so a re-run can retry.
+        // Not delivered (mail API down or no token): release the claim so a re-run can retry.
         await prisma.reminderEmail.deleteMany({
           where: { userId: user.id, kind: job.kind, accessUntil },
         });

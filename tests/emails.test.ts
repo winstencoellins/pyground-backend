@@ -6,8 +6,9 @@ import { sendEmail } from "../src/emails/send";
 const realFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = realFetch;
-  delete process.env.RESEND_API_KEY;
-  delete process.env.EMAIL_FROM;
+  delete process.env.HOSTINGER_MAIL_API_TOKEN;
+  delete process.env.HOSTINGER_MAILBOX_ID;
+  delete process.env.EMAIL_FROM_NAME;
 });
 
 const user = (locale: "ID" | "EN") => ({ email: "budi@example.com", name: "Budi", locale });
@@ -89,9 +90,10 @@ describe("sendEmail", () => {
   const mail = () =>
     authEmail("verification", user("EN"), "http://localhost:3000/verify?token=abc");
 
-  it("posts html + text to Resend with EMAIL_FROM", async () => {
-    process.env.RESEND_API_KEY = "re_test_123";
-    process.env.EMAIL_FROM = "Pyground <noreply@pyground.test>";
+  it("posts html + text to the Hostinger mailbox with EMAIL_FROM_NAME", async () => {
+    process.env.HOSTINGER_MAIL_API_TOKEN = "hm_test_123";
+    process.env.HOSTINGER_MAILBOX_ID = "AC1a2b3c";
+    process.env.EMAIL_FROM_NAME = "Pyground Test";
     const calls: { url: string; body: Record<string, unknown>; auth: string | null }[] = [];
     globalThis.fetch = mock(async (input: string | URL | Request, init?: RequestInit) => {
       const req = input instanceof Request ? input : new Request(String(input), init);
@@ -100,36 +102,40 @@ describe("sendEmail", () => {
         body: (await req.json()) as Record<string, unknown>,
         auth: req.headers.get("authorization"),
       });
-      return Response.json({ id: "email_1" });
+      return new Response(null, { status: 204 });
     }) as unknown as typeof fetch;
 
     expect(await sendEmail(mail())).toBe(true);
     // Ignore background emails from other test files that may hit the mock meanwhile.
-    const mine = calls.filter((c) => c.body.to === "budi@example.com");
+    const mine = calls.filter((c) => String(c.body.to) === "budi@example.com");
     expect(mine).toHaveLength(1);
-    expect(mine[0]!.url).toBe("https://api.resend.com/emails");
-    expect(mine[0]!.auth).toBe("Bearer re_test_123");
+    expect(mine[0]!.url).toBe("https://api.mail.hostinger.com/api/v1/mailboxes/AC1a2b3c/send");
+    expect(mine[0]!.auth).toBe("Bearer hm_test_123");
     expect(mine[0]!.body).toMatchObject({
-      from: "Pyground <noreply@pyground.test>",
-      to: "budi@example.com",
+      displayName: "Pyground Test",
+      to: ["budi@example.com"],
       subject: "Verify your Pyground email",
     });
     expect(String(mine[0]!.body.html)).toContain("<html");
     expect(String(mine[0]!.body.text)).toContain("verify?token=abc");
   });
 
-  it("a Resend failure returns false and never throws", async () => {
-    process.env.RESEND_API_KEY = "re_test_123";
+  it("a Hostinger failure returns false and never throws", async () => {
+    process.env.HOSTINGER_MAIL_API_TOKEN = "hm_test_123";
+    process.env.HOSTINGER_MAILBOX_ID = "AC1a2b3c";
     const err = spyOn(console, "error").mockImplementation(() => {});
     globalThis.fetch = mock(async () =>
-      Response.json({ name: "validation_error", message: "Invalid from" }, { status: 422 }),
+      Response.json(
+        { error: "Validation failed.", code: "ERR_VALIDATION_FAILED", params: {} },
+        { status: 422 },
+      ),
     ) as unknown as typeof fetch;
     expect(await sendEmail(mail())).toBe(false);
     globalThis.fetch = mock(async () => {
       throw new TypeError("fetch failed");
     }) as unknown as typeof fetch;
     expect(await sendEmail(mail())).toBe(false);
-    expect(String(err.mock.calls.at(-1))).not.toContain("re_test_123");
+    expect(String(err.mock.calls.at(-1))).not.toContain("hm_test_123");
     err.mockRestore();
   });
 

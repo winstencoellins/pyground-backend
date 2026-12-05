@@ -8,8 +8,8 @@ const good = {
   MIDTRANS_SERVER_KEY: "Mid-server-abc",
   MIDTRANS_IS_PRODUCTION: "true",
   TRUSTED_PROXY_HOPS: "2",
-  RESEND_API_KEY: "re_x",
-  EMAIL_FROM: "Pyground <noreply@pyground.id>",
+  HOSTINGER_MAIL_API_TOKEN: "hm_x",
+  HOSTINGER_MAILBOX_ID: "AC1",
   DATA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
 };
 
@@ -44,12 +44,12 @@ describe("checkProductionConfig", () => {
   it("only warns about missing email/payment keys (deployable before the domain exists)", () => {
     const { errors, warnings } = checkProductionConfig({
       ...good,
-      RESEND_API_KEY: "",
-      EMAIL_FROM: "",
+      HOSTINGER_MAIL_API_TOKEN: "",
+      HOSTINGER_MAILBOX_ID: "",
       MIDTRANS_SERVER_KEY: "",
     });
     expect(errors).toEqual([]);
-    expect(warnings).toHaveLength(3);
+    expect(warnings).toHaveLength(2);
   });
 });
 

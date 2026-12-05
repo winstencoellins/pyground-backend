@@ -10,7 +10,7 @@ const email = `test-invite-${crypto.randomUUID()}@example.com`;
 const printed: string[] = [];
 
 beforeAll(async () => {
-  // Without RESEND_API_KEY, development "sends" by printing the email: that's where the link is.
+  // Without a mail API token, development "sends" by printing the email: that's where the link is.
   spyOn(console, "info").mockImplementation(
     (...args: unknown[]) => void printed.push(args.join(" ")),
   );
