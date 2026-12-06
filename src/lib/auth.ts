@@ -1,6 +1,6 @@
 import { betterAuth, type User } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { authEmail } from "../emails";
 import { sendEmail } from "../emails/send";
 import { prisma } from "./prisma";
@@ -86,6 +86,20 @@ export const auth = betterAuth({
         }),
       },
     },
+  },
+  hooks: {
+    // With requireEmailVerification, Better Auth answers a taken email with a fake success (no email sent),
+    // leaving the visitor waiting for nothing. We say so instead; the web app shows "try signing in".
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      const email = String(ctx.body?.email ?? "").toLowerCase();
+      if (email && (await prisma.user.findUnique({ where: { email }, select: { id: true } }))) {
+        throw new APIError("UNPROCESSABLE_ENTITY", {
+          code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+          message: "User already exists. Use another email.",
+        });
+      }
+    }),
   },
   // Our own limiter (src/lib/rate-limit.ts) guards /api/auth/* with proxy-aware client IPs.
   rateLimit: { enabled: false },

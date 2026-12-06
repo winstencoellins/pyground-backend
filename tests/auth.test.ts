@@ -57,6 +57,18 @@ describe("email + password auth", () => {
     expect(links.length).toBe(1);
   });
 
+  it("sign-up with a taken email (any case) -> 422 USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL, no email sent", async () => {
+    const res = await call("/api/auth/sign-up/email", {
+      method: "POST",
+      json: { email: email.toUpperCase(), password, name: "Budi again" },
+    });
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as ErrorBody).error.code).toBe(
+      "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+    );
+    expect(links.length).toBe(1);
+  });
+
   it("rejects short passwords in our error format", async () => {
     const res = await call("/api/auth/sign-up/email", {
       method: "POST",
