@@ -1,12 +1,11 @@
 import {
   Body,
-  Column,
   Container,
   Head,
   Heading,
   Html,
+  Img,
   Preview,
-  Row,
   Section,
   Text,
 } from "@react-email/components";
@@ -51,7 +50,7 @@ export function Layout(props: {
         style={{ backgroundColor: colors.page, fontFamily: sans, margin: 0, padding: "24px 12px" }}
       >
         <Container style={{ maxWidth: 560, margin: "0 auto" }}>
-          {/* Ink header with the "py" mark, like the app's auth panel. Solid color first for Outlook. */}
+          {/* Ink header with the logo, like the app's auth panel. Solid color first for Outlook. */}
           <Section
             style={{
               backgroundColor: colors.ink,
@@ -60,31 +59,15 @@ export function Layout(props: {
               padding: "22px 24px",
             }}
           >
-            <Row>
-              <Column style={{ width: 36 }}>
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    lineHeight: "32px",
-                    borderRadius: 16,
-                    backgroundColor: "#ffffff",
-                    color: colors.ink,
-                    fontFamily: mono,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textAlign: "center",
-                  }}
-                >
-                  py
-                </div>
-              </Column>
-              <Column style={{ paddingLeft: 10 }}>
-                <Text style={{ color: "#ffffff", fontSize: 18, fontWeight: 700, margin: 0 }}>
-                  Pyground
-                </Text>
-              </Column>
-            </Row>
+            {/* PNG, not SVG: Gmail and Outlook don't show SVG. White letters for the ink header; served by
+                pyground-web (public/email/logo.png). The alt text is styled so blocked images still read as the brand. */}
+            <Img
+              src={`${process.env.WEB_URL}/email/logo.png`}
+              width={140}
+              height={32}
+              alt="Pyground"
+              style={{ color: "#ffffff", fontSize: 18, fontWeight: 700 }}
+            />
             <Text
               style={{
                 color: colors.inkMuted,
