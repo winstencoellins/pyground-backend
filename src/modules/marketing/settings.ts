@@ -27,7 +27,7 @@ export const commissionPercent = (env: Env = process.env) =>
   percent("MARKETING_COMMISSION_PERCENT", 30, LIMITS.commissionPercent.max, env);
 /** Env default for the 30-day pass, in Rupiah. */
 export function passPrice(env: Env = process.env): number {
-  const raw = env.ACCESS_PASS_PRICE_IDR ?? "60000";
+  const raw = env.ACCESS_PASS_PRICE_IDR ?? "79000";
   const price = Number(raw);
   if (!Number.isInteger(price) || price < LIMITS.passPrice.min || price > LIMITS.passPrice.max) {
     throw new Error(`ACCESS_PASS_PRICE_IDR must be an integer Rupiah amount >= 1000, got "${raw}"`);

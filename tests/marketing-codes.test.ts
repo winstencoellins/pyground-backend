@@ -122,7 +122,7 @@ describe("pricing", () => {
     delete process.env.MARKETING_DISCOUNT_PERCENT;
     delete process.env.MARKETING_COMMISSION_PERCENT;
     delete process.env.ACCESS_PASS_PRICE_IDR;
-    expect([passPrice(), discountPercent(), commissionPercent()]).toEqual([60000, 10, 30]);
+    expect([passPrice(), discountPercent(), commissionPercent()]).toEqual([79000, 10, 30]);
     const { errors } = checkProductionConfig({
       ...env,
       BETTER_AUTH_SECRET: "x".repeat(32),
