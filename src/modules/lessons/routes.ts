@@ -26,7 +26,7 @@ export const lessonRoutes = new Elysia({ prefix: "/api/lessons" })
   .get(
     "/",
     async ({ query, request }) => {
-      const user = await optionalUser(request.headers);
+      const user = await optionalUser(request);
       const locale = pickLocale(query, user);
       const unlocked = hasAccess(user);
       const catalog = getCatalog();
@@ -66,7 +66,7 @@ export const lessonRoutes = new Elysia({ prefix: "/api/lessons" })
   .get(
     "/:slug",
     async ({ params, query, request }) => {
-      const user = await optionalUser(request.headers);
+      const user = await optionalUser(request);
       const resolved = resolveLesson(getCatalog(), params.slug, pickLocale(query, user));
       if (!resolved) throw new ApiError(404, "LESSON_NOT_FOUND", `No lesson "${params.slug}"`);
       const { lesson, locale, fallbackLocale } = resolved;

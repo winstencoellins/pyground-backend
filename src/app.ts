@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 import { auth } from "./lib/auth";
 import { errorBody, errorHandler } from "./lib/errors";
+import { requestLog } from "./lib/log";
 import { prisma } from "./lib/prisma";
 import { limit } from "./lib/rate-limit";
 import { adminRoutes } from "./modules/admin/routes";
@@ -58,6 +59,7 @@ const SECURITY_HEADERS = {
 };
 
 export const app = new Elysia()
+  .use(requestLog)
   .use(errorHandler)
   // Every response is per-user (session, paid lessons, locked flags): no shared/CDN/browser caching.
   // A route may override this explicitly.
