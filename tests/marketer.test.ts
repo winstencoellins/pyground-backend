@@ -32,31 +32,37 @@ const errorCode = async (res: Response) => (await json<ErrorBody>(res)).error.co
 const post = (path: string, who: U, body?: unknown) =>
   call(path, { method: "POST", json: body, headers: { cookie: who.cookie } });
 const get = (path: string, who: U) => call(path, { headers: { cookie: who.cookie } });
-const settle = (orderId: string, gross: number, transaction_status = "settlement") =>
+const settle = (
+  orderId: string,
+  gross: number,
+  outcome: "PAID" | "EXPIRED" | "REFUNDED" = "PAID",
+) =>
   applyStatus(orderId, {
-    status_code: transaction_status === "settlement" ? "200" : "407",
-    transaction_status,
-    gross_amount: `${gross}.00`,
-    payment_type: "qris",
-    transaction_id: crypto.randomUUID(),
-  } as Parameters<typeof applyStatus>[1]);
+    outcome,
+    amount: gross,
+    paymentType: "QRIS",
+    transactionId: crypto.randomUUID(),
+    raw: {},
+  });
 
 beforeAll(async () => {
   spyOn(console, "info").mockImplementation(() => {});
   spyOn(console, "error").mockImplementation(() => {});
   Object.assign(process.env, {
-    MIDTRANS_SERVER_KEY: "SB-Mid-server-TEST",
-    MIDTRANS_IS_PRODUCTION: "false",
+    DOKU_CLIENT_ID: "BRN-TEST",
+    DOKU_SECRET_KEY: "SK-TEST",
     // Bonuses have their own test below; off here so the commission amounts stay exact.
     BONUS_FIRST_SALE_IDR: "0",
     BONUS_MONTHLY_TARGET_IDR: "0",
   });
-  // Snap always opens a page; Get Status always says "no transaction yet" (so nothing is resumed or settled).
+  // DOKU Checkout always opens a page; Check Status always says "no transaction yet" (nothing resumed or settled).
   globalThis.fetch = mock(async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
-    if (!url.includes("midtrans.com")) return realFetch(input, init);
-    if (url.endsWith("/status")) return Response.json({ status_code: "404" });
-    return Response.json({ token: "tok", redirect_url: "https://app.sandbox.midtrans.com/snap/x" });
+    if (!url.includes("doku.com")) return realFetch(input, init);
+    if (url.includes("/orders/v1/status/")) return new Response("not found", { status: 404 });
+    return Response.json({
+      response: { payment: { url: "https://sandbox.doku.com/checkout-link-v2/x" } },
+    });
   }) as unknown as typeof fetch;
   [admin, owner, buyer, repeat, student] = await Promise.all([
     createUser({ role: "ADMIN" }),
@@ -119,9 +125,9 @@ describe("POST /api/payments/code", () => {
 
   it("treats a deactivated marketer's code as invalid", async () => {
     await prisma.marketer.update({ where: { id: marketerId }, data: { active: false } });
-    expect(await errorCode(await post("/api/payments/code", buyer, { code: today() }))).toBe(
-      "CODE_INVALID",
-    );
+    expect(
+      await errorCode(await post("/api/payments/code", buyer, { code: today(), method: "QRIS" })),
+    ).toBe("CODE_INVALID");
     await prisma.marketer.update({ where: { id: marketerId }, data: { active: true } });
   });
 });
@@ -130,7 +136,7 @@ describe("checkout with a code, then payment", () => {
   let orderId: string;
 
   it("charges the discounted price and records the marketer (no commission until it's paid)", async () => {
-    const res = await post("/api/payments/checkout", buyer, { code: today() });
+    const res = await post("/api/payments/checkout", buyer, { code: today(), method: "QRIS" });
     expect(res.status).toBe(200);
     orderId = (await json<{ orderId: string }>(res)).orderId;
     const order = await prisma.order.findUniqueOrThrow({ where: { orderId } });
@@ -145,7 +151,10 @@ describe("checkout with a code, then payment", () => {
   });
 
   it("checkout refuses a bad code instead of charging full price", async () => {
-    const res = await post("/api/payments/checkout", student, { code: `${promo}-AAAAA` });
+    const res = await post("/api/payments/checkout", student, {
+      code: `${promo}-AAAAA`,
+      method: "QRIS",
+    });
     expect(res.status).toBe(400);
     expect(await prisma.order.count({ where: { userId: student.id } })).toBe(0);
   });
@@ -199,7 +208,7 @@ describe("checkout with a code, then payment", () => {
         )
       ).referrals[0]!.commissionKind,
     ).toBe("RENEWAL");
-    await settle(`PYG-RN1-${handle}`, 49000, "refund");
+    await settle(`PYG-RN1-${handle}`, 49000, "REFUNDED");
     expect((await prisma.commission.findUniqueOrThrow({ where: { id: c!.id } })).status).toBe(
       "VOID",
     );
@@ -247,7 +256,7 @@ describe("checkout with a code, then payment", () => {
   });
 
   it("a refund after the payout leaves the paid commission alone", async () => {
-    await settle(orderId, sale.amount, "refund");
+    await settle(orderId, sale.amount, "REFUNDED");
     const c = await prisma.commission.findFirstOrThrow({ where: { order: { orderId } } });
     expect(c.status).toBe("PAID");
   });
@@ -427,7 +436,7 @@ describe("referral links and sign-up attribution (Marketing 7)", () => {
       "CODE_ATTRIBUTED",
     );
     // Checkout credits the referring marketer even with a typed code.
-    const res = await post("/api/payments/checkout", who, { code: otherHandle });
+    const res = await post("/api/payments/checkout", who, { code: otherHandle, method: "QRIS" });
     const order = await prisma.order.findUniqueOrThrow({
       where: { orderId: (await json<{ orderId: string }>(res)).orderId },
     });

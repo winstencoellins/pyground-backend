@@ -132,13 +132,12 @@ model Order {
   id                    String      @id @default(cuid())
   userId                String      @map("user_id")
   user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orderId               String      @unique @map("order_id") // sent to Midtrans as order_id
+  orderId               String      @unique @map("order_id") // sent to DOKU as order.invoice_number
   amount                Int // Rupiah
   status                OrderStatus @default(PENDING)
-  paymentType           String?     @map("payment_type")
-  midtransTransactionId String?     @map("midtrans_transaction_id")
-  snapToken             String?     @map("snap_token") // to resume an unfinished payment
-  snapRedirectUrl       String?     @map("snap_redirect_url")
+  paymentType           String?     @map("payment_type") // the method chosen (DOKU channel id, e.g. QRIS)
+  providerTransactionId String?     @map("provider_transaction_id")
+  paymentUrl            String?     @map("payment_url") // DOKU's payment page, to resume an unfinished payment
   rawNotification       Json?       @map("raw_notification")
   createdAt             DateTime    @default(now()) @map("created_at")
   paidAt                DateTime?   @map("paid_at")

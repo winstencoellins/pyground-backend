@@ -4,11 +4,20 @@ import { prisma } from "../../lib/prisma";
 import { limit } from "../../lib/rate-limit";
 import { sessionPlugin } from "../../plugins/session";
 import { checkoutOffer, redeemCode } from "../marketing/redeem";
-import { applyStatus, sendReceipt, verifySignature } from "./fulfill";
-import { createSnapTransaction, getTransactionStatus, serverKey } from "./midtrans";
+import {
+  createCheckout,
+  getPaymentStatus,
+  PAYMENT_METHODS,
+  toPaymentStatus,
+  verifyNotification,
+} from "./doku";
+import type { DokuTransaction, PaymentMethod } from "./doku";
+import { applyStatus, sendReceipt } from "./fulfill";
 import { accessPass, PAYMENT_WINDOW_HOURS } from "./products";
 
 const HOUR = 3_600_000;
+/** The path DOKU posts notifications to (set as the Notification URL in the DOKU Back Office). */
+export const NOTIFICATION_PATH = "/api/payments/doku/notification";
 
 const orderView = (o: {
   orderId: string;
@@ -17,7 +26,7 @@ const orderView = (o: {
   paymentType: string | null;
   createdAt: Date;
   paidAt: Date | null;
-  snapRedirectUrl: string | null;
+  paymentUrl: string | null;
 }) => {
   const payUntil = new Date(o.createdAt.getTime() + PAYMENT_WINDOW_HOURS * HOUR);
   return {
@@ -27,39 +36,46 @@ const orderView = (o: {
     paymentType: o.paymentType,
     createdAt: o.createdAt,
     paidAt: o.paidAt,
-    /** When the Snap page stops accepting payment. */
+    /** When DOKU's payment page stops accepting payment. */
     payUntil,
-    /** Midtrans' Snap page, to finish paying; only while the order is PENDING and the window is open. */
-    paymentUrl: o.status === "PENDING" && payUntil > new Date() ? o.snapRedirectUrl : null,
+    /** DOKU's payment page, to finish paying; only while the order is PENDING and the window is open. */
+    paymentUrl: o.status === "PENDING" && payUntil > new Date() ? o.paymentUrl : null,
   };
 };
 
-// PYG-<base36 time>-<random>: unique, sortable, well under Midtrans' 50-char order_id limit.
+// PYG-<base36 time>-<random>: unique, sortable, 21 chars (DOKU allows 30 when cards are active).
 const newOrderId = () =>
   `PYG-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
 /**
- * The user's unfinished order, if its Snap page can still be paid, so Buy resumes it instead of making a
- * duplicate. Midtrans is asked first: an order that was meanwhile paid, expired or failed is updated and
- * not reused. Needs an hour left on the clock, the current price, and the same marketer code (or none).
+ * The user's unfinished order, if its DOKU page can still be paid, so Pay resumes it instead of making a
+ * duplicate. DOKU is asked first: an order that was meanwhile paid, expired or failed is updated and not
+ * reused. Needs an hour left on the clock, the current price, the same marketer code (or none) and the same
+ * payment method.
  */
-async function resumableOrder(userId: string, price: number, marketerId: string | null) {
+async function resumableOrder(
+  userId: string,
+  price: number,
+  marketerId: string | null,
+  method: string,
+) {
   const order = await prisma.order.findFirst({
     where: {
       userId,
       status: "PENDING",
       amount: price,
       marketerId,
-      snapRedirectUrl: { not: null },
+      paymentType: method,
+      paymentUrl: { not: null },
       createdAt: { gt: new Date(Date.now() - (PAYMENT_WINDOW_HOURS - 1) * HOUR) },
     },
     orderBy: { createdAt: "desc" },
   });
-  if (!order?.snapToken || !order.snapRedirectUrl) return null;
-  const status = await getTransactionStatus(order.orderId).catch(() => null);
+  if (!order?.paymentUrl) return null;
+  const status = await getPaymentStatus(order.orderId).catch(() => null);
   if (!status) return null; // can't confirm it is still open: start a fresh one
-  if (status.status_code === "404" || status.transaction_status === "pending") {
-    return { ...order, snapToken: order.snapToken, snapRedirectUrl: order.snapRedirectUrl };
+  if (status.outcome === "NOT_FOUND" || status.outcome === "PENDING") {
+    return { orderId: order.orderId, paymentUrl: order.paymentUrl };
   }
   const { result } = await applyStatus(order.orderId, status);
   if (result === "paid") void sendReceipt(order.orderId);
@@ -112,19 +128,15 @@ export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
       const product = await accessPass();
       const code = await checkoutOffer(user.id, body?.code);
       const price = code ? code.amount : product.price;
-      const open = await resumableOrder(user.id, price, code?.marketer.id ?? null);
-      if (open)
-        return {
-          snapToken: open.snapToken,
-          redirectUrl: open.snapRedirectUrl,
-          orderId: open.orderId,
-        };
+      const open = await resumableOrder(user.id, price, code?.marketer.id ?? null, body.method);
+      if (open) return { redirectUrl: open.paymentUrl, orderId: open.orderId };
       const order = await prisma.order.create({
         data: {
           userId: user.id,
           orderId: newOrderId(),
           amount: price,
           listPrice: product.price,
+          paymentType: body.method,
           // Commission is recorded once it's paid (creditCommission in applyStatus).
           ...(code && {
             discountAmount: code.discount,
@@ -134,18 +146,17 @@ export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
         },
       });
       try {
-        const snap = await createSnapTransaction({
+        const { paymentUrl } = await createCheckout({
           orderId: order.orderId,
           amount: order.amount,
+          method: body.method,
           item: product,
-          customer: { name: user.name, email: user.email },
-          finishUrl: `${process.env.WEB_URL}/payment/result?orderId=${order.orderId}`,
+          customer: { id: user.id, name: user.name, email: user.email },
+          returnUrl: `${process.env.WEB_URL}/payment/result?orderId=${order.orderId}`,
+          locale: (user as { locale?: string }).locale === "EN" ? "en" : "id",
         });
-        await prisma.order.update({
-          where: { id: order.id },
-          data: { snapToken: snap.token, snapRedirectUrl: snap.redirectUrl },
-        });
-        return { snapToken: snap.token, redirectUrl: snap.redirectUrl, orderId: order.orderId };
+        await prisma.order.update({ where: { id: order.id }, data: { paymentUrl } });
+        return { redirectUrl: paymentUrl, orderId: order.orderId };
       } catch (err) {
         await prisma.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
         throw err;
@@ -153,7 +164,12 @@ export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
     },
     {
       auth: true,
-      body: t.Optional(t.Object({ code: t.Optional(t.String({ maxLength: 40 })) })),
+      body: t.Object({
+        // A union of literals, not t.UnionEnum: that one fills in its first value when the field is missing.
+        // t.Unsafe keeps the union's schema (and validation) and gives it the PaymentMethod type.
+        method: t.Unsafe<PaymentMethod>(t.Union(PAYMENT_METHODS.map((m) => t.Literal(m)))),
+        code: t.Optional(t.String({ maxLength: 40 })),
+      }),
       beforeHandle: limit("checkout", 10, 60_000),
     },
   )
@@ -191,12 +207,12 @@ export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
       if (!order || order.userId !== user.id) {
         throw new ApiError(404, "ORDER_NOT_FOUND", "Order not found");
       }
-      // The result page asks Midtrans directly instead of waiting for the webhook (which can lag, and
-      // needs a tunnel locally). Same confirmed-status path as the webhook, so it stays idempotent.
+      // The result page asks DOKU directly instead of waiting for the notification (which can lag, and
+      // needs a public URL locally). Same confirmed-status path as the notification, so it stays idempotent.
       if (order.status !== "PAID" && order.status !== "REFUNDED") {
-        const status = await getTransactionStatus(order.orderId).catch((err) => {
-          console.warn(`[midtrans] sync ${order.orderId}: ${(err as Error).message}`);
-          return null; // Midtrans unreachable, or no transaction yet: report what we have
+        const status = await getPaymentStatus(order.orderId).catch((err) => {
+          console.warn(`[doku] sync ${order.orderId}: ${(err as Error).message}`);
+          return null; // DOKU unreachable: report what we have
         });
         if (status) {
           const { result } = await applyStatus(order.orderId, status);
@@ -212,28 +228,32 @@ export const paymentRoutes = new Elysia({ prefix: "/api/payments" })
     },
   )
   .post(
-    "/midtrans/notification",
-    async ({ body }) => {
-      if (!verifySignature(body, serverKey())) {
-        console.warn(`[midtrans] bad signature for notification ${body.order_id}`);
+    "/doku/notification",
+    async ({ body, headers }) => {
+      // Signed over the raw body and our own path, so the body is read as text and parsed only once verified.
+      if (!verifyNotification(headers, body, NOTIFICATION_PATH)) {
+        console.warn("[doku] notification with a bad signature");
         throw new ApiError(401, "INVALID_SIGNATURE", "Signature does not match");
       }
-      // The notification only tells us *that* something changed; Get Status is the source of truth.
-      // If Midtrans is unreachable this throws -> 500 -> Midtrans retries the notification.
-      const status = await getTransactionStatus(body.order_id);
-      const { result } = await applyStatus(body.order_id, status);
-      console.info(`[midtrans] ${body.order_id}: ${status.transaction_status} -> ${result}`);
-      // Only the call that flipped the order to PAID sends the receipt; not awaited so Midtrans gets 200 fast.
-      if (result === "paid") void sendReceipt(body.order_id);
+      let n: DokuTransaction;
+      try {
+        n = JSON.parse(body) as DokuTransaction;
+      } catch {
+        throw new ApiError(400, "INVALID_BODY", "Body is not JSON");
+      }
+      const orderId = n.order?.invoice_number;
+      if (!orderId) throw new ApiError(400, "INVALID_BODY", "order.invoice_number is missing");
+      // A verified notification is DOKU's own word (DOKU asks merchants to wait 60s before Check Status).
+      const status = toPaymentStatus(n);
+      const { result } = await applyStatus(orderId, status);
+      console.info(`[doku] ${orderId}: ${n.transaction?.status} -> ${result}`);
+      // Only the call that flipped the order to PAID sends the receipt; not awaited so DOKU gets 200 fast.
+      if (result === "paid") void sendReceipt(orderId);
       return { ok: true };
     },
     {
-      beforeHandle: limit("midtrans-webhook", 120, 60_000),
-      body: t.Object({
-        order_id: t.String({ maxLength: 50 }),
-        status_code: t.String({ maxLength: 3 }),
-        gross_amount: t.String({ maxLength: 20 }),
-        signature_key: t.String({ maxLength: 128 }),
-      }),
+      parse: "text",
+      body: t.String({ maxLength: 20_000 }),
+      beforeHandle: limit("doku-notification", 120, 60_000),
     },
   );

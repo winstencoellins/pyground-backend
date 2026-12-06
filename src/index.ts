@@ -16,7 +16,7 @@ app.listen({
   port,
   // "::" listens on IPv6 and IPv4; Railway's private network (web -> api) uses IPv6.
   hostname: process.env.HOST ?? "::",
-  // Largest legitimate body is a quiz attempt or Midtrans notification (a few KB).
+  // Largest legitimate body is a quiz attempt or DOKU notification (a few KB).
   maxRequestBodySize: 1024 * 1024,
 });
 console.log(`pyground-api listening on :${port}`);

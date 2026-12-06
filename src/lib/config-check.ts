@@ -26,13 +26,8 @@ export function checkProductionConfig(env: Record<string, string | undefined> = 
     errors.push("WEB_URL must use https (secure cookies depend on it)");
   }
 
-  const key = env.MIDTRANS_SERVER_KEY ?? "";
-  const production = env.MIDTRANS_IS_PRODUCTION === "true";
-  if (!key) warnings.push("MIDTRANS_SERVER_KEY is not set: checkout returns 503");
-  else if (production && key.startsWith("SB-"))
-    errors.push("MIDTRANS_IS_PRODUCTION=true but MIDTRANS_SERVER_KEY is a sandbox key");
-  else if (!production && !key.startsWith("SB-"))
-    errors.push("MIDTRANS_IS_PRODUCTION is not true but MIDTRANS_SERVER_KEY is a production key");
+  if (!env.DOKU_CLIENT_ID || !env.DOKU_SECRET_KEY)
+    warnings.push("DOKU_CLIENT_ID or DOKU_SECRET_KEY is not set: checkout returns 503");
 
   const hops = Number(env.TRUSTED_PROXY_HOPS ?? 1);
   if (!Number.isInteger(hops) || hops < 1 || hops > 5)

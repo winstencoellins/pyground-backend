@@ -5,8 +5,8 @@ import { call } from "./helpers";
 const good = {
   BETTER_AUTH_SECRET: "x".repeat(44),
   WEB_URL: "https://pyground.id",
-  MIDTRANS_SERVER_KEY: "Mid-server-abc",
-  MIDTRANS_IS_PRODUCTION: "true",
+  DOKU_CLIENT_ID: "BRN-0001",
+  DOKU_SECRET_KEY: "SK-abc",
   TRUSTED_PROXY_HOPS: "2",
   HOSTINGER_MAIL_API_TOKEN: "hm_x",
   HOSTINGER_MAILBOX_ID: "AC1",
@@ -17,20 +17,13 @@ describe("checkProductionConfig", () => {
   it("accepts a correct production config", () => {
     expect(checkProductionConfig(good)).toEqual({ errors: [], warnings: [] });
   });
-  it("accepts sandbox keys in sandbox mode and a localhost WEB_URL (DEV)", () => {
-    const dev = {
-      ...good,
-      WEB_URL: "http://localhost:3000",
-      MIDTRANS_SERVER_KEY: "SB-Mid-server-x",
-      MIDTRANS_IS_PRODUCTION: "false",
-    };
+  it("accepts a localhost WEB_URL (DEV)", () => {
+    const dev = { ...good, WEB_URL: "http://localhost:3000" };
     expect(checkProductionConfig(dev).errors).toEqual([]);
   });
   it("refuses dangerous mismatches", () => {
     const errs = (env: Record<string, string | undefined>) =>
       checkProductionConfig({ ...good, ...env }).errors.join("\n");
-    expect(errs({ MIDTRANS_SERVER_KEY: "SB-Mid-server-x" })).toContain("sandbox key");
-    expect(errs({ MIDTRANS_IS_PRODUCTION: "false" })).toContain("production key");
     expect(errs({ BETTER_AUTH_SECRET: "short" })).toContain("BETTER_AUTH_SECRET");
     expect(errs({ BETTER_AUTH_SECRET: undefined })).toContain("BETTER_AUTH_SECRET");
     expect(errs({ WEB_URL: "http://pyground.id" })).toContain("https");
@@ -46,7 +39,7 @@ describe("checkProductionConfig", () => {
       ...good,
       HOSTINGER_MAIL_API_TOKEN: "",
       HOSTINGER_MAILBOX_ID: "",
-      MIDTRANS_SERVER_KEY: "",
+      DOKU_SECRET_KEY: "",
     });
     expect(errors).toEqual([]);
     expect(warnings).toHaveLength(2);
@@ -100,7 +93,7 @@ describe("real server process", () => {
     const { port, proc } = start({});
     try {
       await waitUp(port);
-      const res = await fetch(`http://localhost:${port}/api/payments/midtrans/notification`, {
+      const res = await fetch(`http://localhost:${port}/api/payments/doku/notification`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: "a".repeat(2 * 1024 * 1024),
@@ -111,16 +104,16 @@ describe("real server process", () => {
     }
   }, 15_000); // boots a real server, which loads every lesson
 
-  it("refuses to boot in production with a sandbox key and MIDTRANS_IS_PRODUCTION=true", async () => {
+  it("refuses to boot in production with an unsafe config, without printing the secret", async () => {
     const { proc } = start({
       ...good,
       NODE_ENV: "production",
-      MIDTRANS_SERVER_KEY: "SB-Mid-server-x",
+      BETTER_AUTH_SECRET: "too-short-secret",
     });
     expect(await proc.exited).toBe(1);
     const stderr = await new Response(proc.stderr).text();
-    expect(stderr).toContain("sandbox key");
-    expect(stderr).not.toContain("SB-Mid-server-x");
+    expect(stderr).toContain("BETTER_AUTH_SECRET");
+    expect(stderr).not.toContain("too-short-secret");
   });
 
   it("shuts down cleanly on SIGTERM (exit 0, fast)", async () => {

@@ -28,7 +28,7 @@ export function whole(name: string, fallback: number, min: number, max: number, 
 }
 
 /** Days a commission waits before it can be paid out, so a refund in that time voids it first. */
-export const holdDays = (env: Env = process.env) => whole("COMMISSION_HOLD_DAYS", 14, 7, 90, env);
+export const holdDays = (env: Env = process.env) => whole("COMMISSION_HOLD_DAYS", 7, 7, 90, env);
 
 /** Percentage of each renewal a marketer earns, by tier. */
 export const renewalPercent = (tier: MarketerTier, env: Env = process.env) =>
@@ -56,6 +56,13 @@ export async function creditCommission(
 ) {
   let marketerId = order.marketerId;
   let kind: "FIRST" | "RENEWAL" = "FIRST";
+  if (marketerId) {
+    // Two discounted orders opened before either was paid: only the first one paid is the first payment.
+    const earlier = await tx.order.count({
+      where: { userId: order.userId, id: { not: order.id }, status: { in: ["PAID", "REFUNDED"] } },
+    });
+    if (earlier) marketerId = null;
+  }
   if (!marketerId) {
     const first = await tx.commission.findFirst({
       where: { kind: "FIRST", status: { not: "VOID" }, order: { userId: order.userId } },
@@ -87,6 +94,17 @@ export async function creditCommission(
 
 const WIB = 7 * 3_600_000;
 
+/** The Jakarta calendar month containing `d`: [start, end) as UTC instants, and its "YYYY-MM" key. */
+function jakartaMonth(d: Date) {
+  const j = new Date(d.getTime() + WIB);
+  const [y, m] = [j.getUTCFullYear(), j.getUTCMonth()];
+  return {
+    start: new Date(Date.UTC(y, m, 1) - WIB),
+    end: new Date(Date.UTC(y, m + 1, 1) - WIB),
+    key: j.toISOString().slice(0, 7),
+  };
+}
+
 /** Fixed bonuses in Rupiah (0 turns one off). */
 export const bonusAmounts = (env: Env = process.env) => ({
   firstSale: whole("BONUS_FIRST_SALE_IDR", 25_000, 0, 10_000_000, env),
@@ -97,23 +115,22 @@ export const bonusAmounts = (env: Env = process.env) => ({
 /**
  * After a first-payment commission: the marketer's first paid sale ever, and reaching the monthly sales target in
  * a Jakarta calendar month, each earn a BONUS row once (bonusKey is unique), held and paid out like commission.
- * shortcut: a bonus isn't voided if the sale behind it is refunded later; void it by hand if that ever matters.
+ * revokeBonuses takes them back if the sales behind them are voided before payout.
  */
 async function creditBonuses(tx: Tx, marketerId: string, now: Date) {
   const b = bonusAmounts();
   const sales = { marketerId, kind: "FIRST" as const, status: { not: "VOID" as const } };
-  const j = new Date(now.getTime() + WIB);
-  const monthStart = new Date(Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), 1) - WIB);
+  const m = jakartaMonth(now);
   const [total, month] = await Promise.all([
     tx.commission.count({ where: sales }),
-    tx.commission.count({ where: { ...sales, createdAt: { gte: monthStart } } }),
+    tx.commission.count({ where: { ...sales, createdAt: { gte: m.start, lt: m.end } } }),
   ]);
   const payableAt = new Date(now.getTime() + holdDays() * DAY);
   const rows = [];
   if (total === 1 && b.firstSale)
     rows.push({ key: "first-sale", amount: b.firstSale, note: "Bonus penjualan pertama" });
   if (month >= b.monthlySales && b.monthlyTarget) {
-    const key = `month-sales:${j.toISOString().slice(0, 7)}`;
+    const key = `month-sales:${m.key}`;
     rows.push({ key, amount: b.monthlyTarget, note: `Bonus ${b.monthlySales} penjualan sebulan` });
   }
   if (rows.length)
@@ -131,14 +148,54 @@ async function creditBonuses(tx: Tx, marketerId: string, now: Date) {
 }
 
 /**
- * A refunded (or failed) order earns nothing: its held or payable commission is voided.
+ * After a FIRST commission is voided: a bonus it helped earn is taken back once its condition no longer holds (no
+ * sale left for the first-sale bonus; under the target in that sale's month). Only held or owed bonuses: their
+ * bonusKey is freed so a later sale can earn the bonus again. A paid-out bonus stays paid.
+ */
+async function revokeBonuses(c: { marketerId: string; createdAt: Date }) {
+  const sales = {
+    marketerId: c.marketerId,
+    kind: "FIRST" as const,
+    status: { not: "VOID" as const },
+  };
+  const m = jakartaMonth(c.createdAt);
+  const [total, month] = await Promise.all([
+    prisma.commission.count({ where: sales }),
+    prisma.commission.count({ where: { ...sales, createdAt: { gte: m.start, lt: m.end } } }),
+  ]);
+  const keys = [];
+  if (total === 0) keys.push("first-sale");
+  if (month < bonusAmounts().monthlySales) keys.push(`month-sales:${m.key}`);
+  for (const key of keys) {
+    const bonus = await prisma.commission.findUnique({
+      where: { bonusKey: `${c.marketerId}:${key}` },
+    });
+    if (!bonus) continue;
+    await prisma.commission.updateMany({
+      where: { id: bonus.id, status: { in: ["PENDING", "PAYABLE"] } },
+      data: {
+        status: "VOID",
+        note: "Penjualan dibatalkan",
+        bonusKey: `${bonus.bonusKey}:void:${bonus.id}`,
+      },
+    });
+  }
+}
+
+/**
+ * Voids held or payable commission (a refunded, failed or expired order, or an admin's decision), and any bonus
+ * that no longer holds without it. Returns how many rows matched `where`.
  * shortcut: one already paid out stays PAID (no clawback); settle it with the marketer by hand if it ever happens.
  */
-export const voidCommission = (orderId: string, note: string) =>
-  prisma.commission.updateMany({
-    where: { orderId, status: { in: ["PENDING", "PAYABLE"] } },
+export async function voidCommission(where: { orderId: string } | { id: string }, note: string) {
+  const c = await prisma.commission.findUnique({ where });
+  const { count } = await prisma.commission.updateMany({
+    where: { ...where, status: { in: ["PENDING", "PAYABLE"] } },
     data: { status: "VOID", note },
   });
+  if (count && c?.kind === "FIRST") await revokeBonuses(c);
+  return count;
+}
 
 /** Commission whose hold has ended becomes PAYABLE. `scope` lets tests leave other rows alone. */
 export async function releaseCommissions(

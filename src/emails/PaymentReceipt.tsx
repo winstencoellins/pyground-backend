@@ -11,15 +11,24 @@ export type ReceiptProps = {
   paymentType: string | null;
   accessUntil: Date;
   lessonsUrl: string;
+  /** A purchase with a promo code or referral: the price before the discount, the discount, and the code. */
+  listPrice?: number | null;
+  discountAmount?: number;
+  marketerCode?: string | null;
 };
 
+// DOKU channel ids; an unknown one is shown as it is.
 const METHODS: Record<string, string> = {
-  qris: "QRIS",
-  gopay: "GoPay",
-  shopeepay: "ShopeePay",
-  bank_transfer: "Virtual Account",
-  echannel: "Mandiri Bill",
-  credit_card: "Credit card",
+  QRIS: "QRIS",
+  VIRTUAL_ACCOUNT_BCA: "BCA Virtual Account",
+  VIRTUAL_ACCOUNT_BANK_MANDIRI: "Mandiri Virtual Account",
+  VIRTUAL_ACCOUNT_BRI: "BRI Virtual Account",
+  VIRTUAL_ACCOUNT_BNI: "BNI Virtual Account",
+  VIRTUAL_ACCOUNT_BANK_PERMATA: "Permata Virtual Account",
+  EMONEY_SHOPEE_PAY: "ShopeePay",
+  EMONEY_OVO: "OVO",
+  EMONEY_DANA: "DANA",
+  CREDIT_CARD: "Credit card",
 };
 
 export function PaymentReceipt(p: ReceiptProps) {
@@ -27,6 +36,15 @@ export function PaymentReceipt(p: ReceiptProps) {
   const l = p.locale;
   const rows: [string, string][] = [
     [c.item[l], c.itemName[l]],
+    ...(p.listPrice && p.discountAmount
+      ? ([
+          [c.price[l], formatRupiah(p.listPrice)],
+          [
+            p.marketerCode ? `${c.discount[l]} (${p.marketerCode})` : c.discount[l],
+            `-${formatRupiah(p.discountAmount)}`,
+          ],
+        ] as [string, string][])
+      : []),
     [c.orderId[l], p.orderId],
     [c.paidAt[l], formatDate(p.paidAt, l)],
     [c.method[l], p.paymentType ? (METHODS[p.paymentType] ?? p.paymentType) : "-"],

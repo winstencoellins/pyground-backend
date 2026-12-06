@@ -137,7 +137,7 @@ export function Layout(props: {
               </Text>
             ) : null}
             <Text style={{ color: colors.muted, fontSize: 12, lineHeight: "18px", margin: 0 }}>
-              Pyground · {copy.layout.supportedBy[locale]}
+              Pyground
             </Text>
           </Section>
         </Container>

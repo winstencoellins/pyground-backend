@@ -16,14 +16,14 @@ const order = {
   orderId: "PYG-ABC-12345678",
   amount: 49000,
   paidAt: new Date("2026-11-23T03:00:00Z"), // 10:00 WIB
-  paymentType: "qris",
+  paymentType: "QRIS",
   accessUntil: new Date("2026-12-23T03:00:00Z"),
 };
 const text = (mail: { react: Parameters<typeof render>[0] }) =>
   render(mail.react, { plainText: true });
 
 describe("templates (both languages)", () => {
-  it("verification: subject, greeting, link, Trixync footer", async () => {
+  it("verification: subject, greeting, link, no third-party name", async () => {
     const id = authEmail(
       "verification",
       user("ID"),
@@ -39,9 +39,9 @@ describe("templates (both languages)", () => {
       "Verify your Pyground email",
     ]);
     expect(await text(id)).toContain("Halo Budi,");
-    expect(await text(id)).toContain("Didukung oleh Trixync");
+    expect(await text(id)).not.toContain("Trixync");
     expect(await text(en)).toContain("Hi Budi,");
-    expect(await text(en)).toContain("Supported by Trixync");
+    expect(await text(en)).not.toContain("Trixync");
     expect(await text(en)).toContain("verify-email?token=t1");
     expect(await render(en.react)).toContain('lang="en"');
   });
@@ -55,7 +55,7 @@ describe("templates (both languages)", () => {
     expect(await text(en)).toContain("signed out on all devices");
   });
 
-  it("receipt: order details in Rupiah and WIB, processed by Trixync", async () => {
+  it("receipt: order details in Rupiah and WIB, processed through DOKU", async () => {
     const id = await text(receiptEmail(user("ID"), order));
     expect(receiptEmail(user("ID"), order).subject).toBe(
       "Kwitansi pembayaran Pyground PYG-ABC-12345678",
@@ -63,13 +63,27 @@ describe("templates (both languages)", () => {
     expect(id).toMatch(/Rp\s?49\.000/);
     expect(id).toContain("10.00 WIB");
     expect(id).toContain("QRIS");
-    expect(id).toContain("Pembayaran diproses oleh Trixync.");
-    expect(id).toContain("Didukung oleh Trixync");
+    expect(id).toContain("Pembayaran diproses melalui DOKU.");
+    expect(id).not.toContain("Trixync");
+
+    expect(id).not.toContain("Diskon");
+    // Bought with a promo code: the price, the discount and the code are on the receipt.
+    const coded = {
+      ...order,
+      amount: 54000,
+      listPrice: 60000,
+      discountAmount: 6000,
+      marketerCode: "K7Q2MX",
+    };
+    const withCode = await text(receiptEmail(user("ID"), coded));
+    expect(withCode).toContain("Diskon (K7Q2MX)");
+    expect(withCode).toMatch(/-Rp\s?6\.000/);
+    expect(withCode).toMatch(/Rp\s?60\.000/);
 
     const en = await text(receiptEmail(user("EN"), order));
-    expect(en).toContain("Payments are processed by Trixync.");
+    expect(en).toContain("Payments are processed through DOKU.");
     expect(en).toContain("23 December 2026");
-    expect(en).toContain("Supported by Trixync");
+    expect(en).not.toContain("Trixync");
   });
 
   it("expiry: the renew button opens the billing page (there is no /pricing route)", async () => {
@@ -164,11 +178,11 @@ describe("production mode", () => {
       const mails = [
         authEmail("verification", u, "http://x/verify"),
         authEmail("passwordReset", u, "http://x/reset"),
-        receiptEmail(u, { orderId: "PYG-1", amount: 49000, paidAt: new Date(), paymentType: "qris", accessUntil: new Date() }),
+        receiptEmail(u, { orderId: "PYG-1", amount: 49000, paidAt: new Date(), paymentType: "QRIS", accessUntil: new Date() }),
         expiryEmail("expiresSoon", u, new Date()),
         expiryEmail("expiresToday", u, new Date()),
       ];
-      for (const m of mails) if (!(await render(m.react)).includes("Supported by Trixync")) throw new Error(m.subject);
+      for (const m of mails) if (!(await render(m.react)).includes("Pyground")) throw new Error(m.subject);
       console.log("rendered", mails.length);`;
       const proc = Bun.spawnSync([process.execPath, "-e", script], {
         env: { ...process.env, NODE_ENV: "production" },

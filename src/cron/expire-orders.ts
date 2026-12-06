@@ -1,11 +1,11 @@
 // Hourly cron (Railway: 15 * * * *): settles PENDING orders whose payment window has closed. Each one is
-// checked with Midtrans first, so a payment whose notification we missed is still credited (PAID + access)
-// and an order whose Snap page was abandoned without choosing a method becomes EXPIRED. Ones Midtrans
-// still calls pending are left for Midtrans' own expire notification. Safe to re-run.
+// checked with DOKU first, so a payment whose notification we missed is still credited (PAID + access) and
+// an order whose DOKU page was abandoned unused becomes EXPIRED. Ones DOKU still calls pending are checked
+// again on the next run. Safe to re-run.
 import type { Prisma } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
 import { applyStatus, sendReceipt } from "../modules/payments/fulfill";
-import { getTransactionStatus } from "../modules/payments/midtrans";
+import { getPaymentStatus } from "../modules/payments/doku";
 import { PAYMENT_WINDOW_HOURS } from "../modules/payments/products";
 
 const HOUR = 3_600_000;
@@ -23,7 +23,7 @@ export async function expireOrders(now = new Date(), scope: Prisma.OrderWhereInp
   });
   const counts: Record<string, number> = {};
   for (const order of orders) {
-    const status = await getTransactionStatus(order.orderId).catch((err) => {
+    const status = await getPaymentStatus(order.orderId).catch((err) => {
       console.warn(`[expire-orders] ${order.orderId}: ${(err as Error).message}`);
       return null;
     });
@@ -38,5 +38,5 @@ if (import.meta.main) {
   const counts = await expireOrders();
   console.log(`[expire-orders] ${JSON.stringify(counts)}`);
   await prisma.$disconnect();
-  process.exit(counts.unreachable ? 1 : 0); // Midtrans down: show the run as failed; the next run retries
+  process.exit(counts.unreachable ? 1 : 0); // DOKU down: show the run as failed; the next run retries
 }

@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import type { Prisma } from "../../generated/prisma/client";
 import { receiptEmail } from "../../emails";
 import { sendEmail } from "../../emails/send";
@@ -8,69 +7,33 @@ import { PASS_DAYS, PAYMENT_WINDOW_HOURS } from "./products";
 
 const HOUR = 3_600_000;
 
-/** signature_key = SHA512(order_id + status_code + gross_amount + server_key), hex. */
-export function verifySignature(
-  n: { order_id: string; status_code: string; gross_amount: string; signature_key: string },
-  serverKey: string,
-): boolean {
-  const expected = createHash("sha512")
-    .update(n.order_id + n.status_code + n.gross_amount + serverKey)
-    .digest();
-  const given = Buffer.from(n.signature_key, "hex");
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
-export type MidtransStatus = {
-  status_code?: string;
-  order_id?: string;
-  transaction_status?: string;
-  fraud_status?: string;
-  gross_amount?: string;
-  payment_type?: string;
-  transaction_id?: string;
-};
-
-type Outcome = "PAID" | "PENDING" | "FAILED" | "EXPIRED" | "REFUNDED" | "IGNORE";
-
-/** Maps Midtrans' confirmed status to what we do with the order. */
-export function outcomeOf(s: MidtransStatus): Outcome {
-  switch (s.transaction_status) {
-    case "settlement":
-      return "PAID";
-    case "capture": // card: only an accepted fraud check counts; "challenge" waits for a later notification
-      return s.fraud_status === "accept"
-        ? "PAID"
-        : s.fraud_status === "deny"
-          ? "FAILED"
-          : "PENDING";
-    case "pending":
-      return "PENDING";
-    case "deny":
-    case "cancel":
-    case "failure":
-      return "FAILED";
-    case "expire":
-      return "EXPIRED";
-    case "refund":
-    case "partial_refund":
-      return "REFUNDED";
-    default:
-      return "IGNORE";
-  }
-}
+export type Outcome = "PAID" | "PENDING" | "FAILED" | "EXPIRED" | "REFUNDED" | "IGNORE";
 
 /**
- * Applies a confirmed Midtrans status to our order. Idempotent: marking PAID and extending access
+ * A payment provider's confirmed status, already mapped (doku.ts toPaymentStatus). NOT_FOUND: the payment page
+ * was opened but never used, so the provider has no transaction for the order.
+ */
+export type PaymentStatus = {
+  outcome: Outcome | "NOT_FOUND";
+  /** What the provider says was charged, in Rupiah. */
+  amount: number;
+  paymentType: string | null;
+  transactionId: string | null;
+  raw: unknown;
+};
+
+/**
+ * Applies a provider's confirmed status to our order. Idempotent: marking PAID and extending access
  * happen in one transaction that only proceeds if this call is the one that flipped the order to PAID.
  * Returns what changed, for logging/tests.
  */
-export async function applyStatus(orderId: string, status: MidtransStatus) {
+export async function applyStatus(orderId: string, status: PaymentStatus) {
   const order = await prisma.order.findUnique({ where: { orderId } });
   if (!order) return { result: "unknown-order" as const };
 
-  // Snap was opened but no payment method chosen, so Midtrans never created a transaction. Once the
-  // payment window (plus an hour of slack for clock skew) has closed it never will.
-  if (status.status_code === "404") {
+  // The payment page was opened but never used, so there is no transaction. Once the payment window (plus an
+  // hour of slack for clock skew) has closed there never will be.
+  if (status.outcome === "NOT_FOUND") {
     if (Date.now() - order.createdAt.getTime() < (PAYMENT_WINDOW_HOURS + 1) * HOUR) {
       return { result: "ignored" as const };
     }
@@ -78,24 +41,22 @@ export async function applyStatus(orderId: string, status: MidtransStatus) {
       where: { id: order.id, status: "PENDING" },
       data: { status: "EXPIRED" },
     });
-    if (expired.count) await voidCommission(order.id, "expired");
+    if (expired.count) await voidCommission({ orderId: order.id }, "expired");
     return { result: expired.count ? ("set-expired" as const) : ("unchanged" as const) };
   }
 
-  const outcome = outcomeOf(status);
+  const { outcome } = status;
   if (outcome === "IGNORE") return { result: "ignored" as const };
   // Never trust an amount we didn't charge.
-  if (Number(status.gross_amount) !== order.amount) {
-    console.error(
-      `[midtrans] amount mismatch for ${orderId}: ${status.gross_amount} vs ${order.amount}`,
-    );
+  if (status.amount !== order.amount) {
+    console.error(`[payments] amount mismatch for ${orderId}: ${status.amount} vs ${order.amount}`);
     return { result: "amount-mismatch" as const };
   }
 
   const details = {
-    paymentType: status.payment_type ?? null,
-    midtransTransactionId: status.transaction_id ?? null,
-    rawNotification: status as Prisma.InputJsonValue,
+    paymentType: status.paymentType,
+    providerTransactionId: status.transactionId,
+    rawNotification: status.raw as Prisma.InputJsonValue,
   };
 
   if (outcome === "PAID") {
@@ -133,7 +94,7 @@ export async function applyStatus(orderId: string, status: MidtransStatus) {
       ...(outcome === "REFUNDED" && { refundedAt: new Date() }),
     },
   });
-  if (updated.count) await voidCommission(order.id, outcome.toLowerCase());
+  if (updated.count) await voidCommission({ orderId: order.id }, outcome.toLowerCase());
   // shortcut: a refund doesn't shorten accessUntil; an admin revokes access manually (AccessGrant) if needed.
   return {
     result: updated.count ? (`set-${outcome.toLowerCase()}` as const) : ("unchanged" as const),
@@ -155,6 +116,9 @@ export async function sendReceipt(orderId: string): Promise<boolean> {
         paidAt: order.paidAt,
         paymentType: order.paymentType,
         accessUntil: order.user.accessUntil,
+        listPrice: order.listPrice,
+        discountAmount: order.discountAmount,
+        marketerCode: order.marketerCode,
       }),
     );
   } catch (err) {

@@ -6,7 +6,7 @@ import { DAY, jakartaDate, jakartaDayNumber, jakartaDayStart } from "../../lib/j
 import { hasAccess } from "../lessons/access";
 import { getCatalog } from "../lessons/content";
 import { newCodeSecret, newPromoCode, todaysCode } from "../marketing/codes";
-import { commissionOf, earningsOf } from "../marketing/commissions";
+import { commissionOf, earningsOf, voidCommission } from "../marketing/commissions";
 import { funnelOf } from "../marketing/funnel";
 import { fraudFlags, leaderboard, programTotals, retention } from "../marketing/health";
 import { recalculateTiers, tierProgress } from "../marketing/tiers";
@@ -14,6 +14,19 @@ import { maskedDetails, payoutDetails, payoutQuote } from "../marketing/payouts"
 import { getPricing, LIMITS, savePricing } from "../marketing/settings";
 import { hasPassword, newHandle, sendMarketerInvite } from "../marketing/invite";
 import { MAX_NAME } from "../../lib/auth";
+
+/**
+ * RFC 4180 CSV. Text cells are quoted, and one that a spreadsheet would run as a formula (=, +, -, @ first) gets a
+ * leading apostrophe; a long digit string (an account number) gets a tab so it isn't turned into 1.9E+15.
+ */
+export function toCsv(rows: (string | number)[][]): string {
+  const cell = (v: string | number) => {
+    if (typeof v === "number") return String(v);
+    const safe = /^[=+\-@]/.test(v) ? `'${v}` : /^\d{9,}$/.test(v) ? `\t${v}` : v;
+    return `"${safe.replaceAll('"', '""')}"`;
+  };
+  return rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
+}
 
 const page = {
   page: t.Optional(t.Integer({ minimum: 1, default: 1 })),
@@ -237,7 +250,7 @@ export const adminRoutes = new Elysia({ prefix: "/api/admin" })
           amount: o.amount,
           status: o.status as (typeof ORDER_STATUSES)[number],
           paymentType: o.paymentType,
-          midtransTransactionId: o.midtransTransactionId,
+          providerTransactionId: o.providerTransactionId,
           createdAt: o.createdAt,
           paidAt: o.paidAt,
           user: o.user,
@@ -456,6 +469,54 @@ export const adminRoutes = new Elysia({ prefix: "/api/admin" })
     },
     { admin: true },
   )
+  // The payout run as a spreadsheet: every marketer whose payable balance has reached the minimum, with the bank
+  // account to transfer to. Admins already see these details one marketer at a time.
+  .get(
+    "/marketers/payouts.csv",
+    async () => {
+      const marketers = await prisma.marketer.findMany({
+        include: { user: { select: { name: true, email: true } } },
+        orderBy: { handle: "asc" },
+      });
+      const earnings = await earningsOf(marketers.map((m) => m.id));
+      const rows = marketers.flatMap((m) => {
+        const quote = payoutQuote(earnings.get(m.id)!.payable);
+        if (!quote.due) return [];
+        const bank = payoutDetails(m);
+        return [
+          [
+            m.handle,
+            m.user.name,
+            m.user.email,
+            bank?.bankName ?? "",
+            bank?.accountNumber ?? "",
+            bank?.accountName ?? "",
+            quote.gross,
+            quote.tax,
+            quote.net,
+          ],
+        ];
+      });
+      const header = [
+        "handle",
+        "name",
+        "email",
+        "bank",
+        "account_number",
+        "account_name",
+        "gross",
+        "tax",
+        "net",
+      ];
+      return new Response(toCsv([header, ...rows]), {
+        headers: {
+          "content-type": "text/csv; charset=utf-8",
+          "content-disposition": `attachment; filename="pyground-payouts-${jakartaDate(jakartaDayNumber(new Date()))}.csv"`,
+        },
+      });
+    },
+    { admin: true },
+  )
   .get(
     "/marketers",
     async ({ query }) => {
@@ -560,10 +621,10 @@ export const adminRoutes = new Elysia({ prefix: "/api/admin" })
     "/commissions/:id/void",
     async ({ params, body }) => {
       // Held or owed commission only: once paid out it's settled outside the app.
-      const { count } = await prisma.commission.updateMany({
-        where: { id: params.id, status: { in: ["PENDING", "PAYABLE"] } },
-        data: { status: "VOID", note: `Dibatalkan admin: ${body.reason.trim()}` },
-      });
+      const count = await voidCommission(
+        { id: params.id },
+        `Dibatalkan admin: ${body.reason.trim()}`,
+      );
       if (count === 0)
         throw new ApiError(409, "NOT_VOIDABLE", "Only held or owed commission can be voided");
       return { id: params.id, status: "VOID" as const };
