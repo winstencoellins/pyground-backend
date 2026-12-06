@@ -126,7 +126,9 @@ describe("POST /api/payments/code", () => {
   it("treats a deactivated marketer's code as invalid", async () => {
     await prisma.marketer.update({ where: { id: marketerId }, data: { active: false } });
     expect(
-      await errorCode(await post("/api/payments/code", buyer, { code: today(), method: "QRIS" })),
+      await errorCode(
+        await post("/api/payments/code", buyer, { code: today(), method: "VIRTUAL_ACCOUNT_BCA" }),
+      ),
     ).toBe("CODE_INVALID");
     await prisma.marketer.update({ where: { id: marketerId }, data: { active: true } });
   });
@@ -136,7 +138,10 @@ describe("checkout with a code, then payment", () => {
   let orderId: string;
 
   it("charges the discounted price and records the marketer (no commission until it's paid)", async () => {
-    const res = await post("/api/payments/checkout", buyer, { code: today(), method: "QRIS" });
+    const res = await post("/api/payments/checkout", buyer, {
+      code: today(),
+      method: "VIRTUAL_ACCOUNT_BCA",
+    });
     expect(res.status).toBe(200);
     orderId = (await json<{ orderId: string }>(res)).orderId;
     const order = await prisma.order.findUniqueOrThrow({ where: { orderId } });
@@ -153,7 +158,7 @@ describe("checkout with a code, then payment", () => {
   it("checkout refuses a bad code instead of charging full price", async () => {
     const res = await post("/api/payments/checkout", student, {
       code: `${promo}-AAAAA`,
-      method: "QRIS",
+      method: "VIRTUAL_ACCOUNT_BCA",
     });
     expect(res.status).toBe(400);
     expect(await prisma.order.count({ where: { userId: student.id } })).toBe(0);
@@ -436,7 +441,10 @@ describe("referral links and sign-up attribution (Marketing 7)", () => {
       "CODE_ATTRIBUTED",
     );
     // Checkout credits the referring marketer even with a typed code.
-    const res = await post("/api/payments/checkout", who, { code: otherHandle, method: "QRIS" });
+    const res = await post("/api/payments/checkout", who, {
+      code: otherHandle,
+      method: "VIRTUAL_ACCOUNT_BCA",
+    });
     const order = await prisma.order.findUniqueOrThrow({
       where: { orderId: (await json<{ orderId: string }>(res)).orderId },
     });

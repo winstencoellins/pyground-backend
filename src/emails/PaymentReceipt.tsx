@@ -25,6 +25,7 @@ const METHODS: Record<string, string> = {
   VIRTUAL_ACCOUNT_BRI: "BRI Virtual Account",
   VIRTUAL_ACCOUNT_BNI: "BNI Virtual Account",
   VIRTUAL_ACCOUNT_BANK_PERMATA: "Permata Virtual Account",
+  VIRTUAL_ACCOUNT_DOKU: "DOKU Virtual Account",
   EMONEY_SHOPEE_PAY: "ShopeePay",
   EMONEY_OVO: "OVO",
   EMONEY_DANA: "DANA",

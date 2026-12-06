@@ -64,7 +64,7 @@ describe("GET /api/payments/pass", () => {
   });
 });
 
-const checkout = (cookie?: string, body: unknown = { method: "QRIS" }) =>
+const checkout = (cookie?: string, body: unknown = { method: "VIRTUAL_ACCOUNT_BANK_MANDIRI" }) =>
   call("/api/payments/checkout", {
     method: "POST",
     headers: cookie ? { cookie } : {},
@@ -130,10 +130,16 @@ describe("POST /api/payments/checkout", () => {
     process.env.DOKU_IS_PRODUCTION = "false";
   });
 
-  it("a missing or unknown method is refused before any order or DOKU call", async () => {
+  it("a missing, unknown or switched-off method (QRIS, e-wallets, cards for now) is refused before any order or DOKU call", async () => {
     fakeDoku(200, page());
     const before = await prisma.order.count({ where: { userId: bob.id } });
-    for (const body of [{}, { method: "BITCOIN" }]) {
+    for (const body of [
+      {},
+      { method: "BITCOIN" },
+      { method: "QRIS" },
+      { method: "EMONEY_OVO" },
+      { method: "CREDIT_CARD" },
+    ]) {
       const res = await checkout(bob.cookie, body);
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.status).toBeLessThan(500);

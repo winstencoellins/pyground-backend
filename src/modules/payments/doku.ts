@@ -9,16 +9,13 @@ import { PAYMENT_WINDOW_HOURS } from "./products";
  * Back Office, or DOKU rejects the payment.
  */
 export const PAYMENT_METHODS = [
-  "QRIS",
   "VIRTUAL_ACCOUNT_BCA",
   "VIRTUAL_ACCOUNT_BANK_MANDIRI",
   "VIRTUAL_ACCOUNT_BRI",
   "VIRTUAL_ACCOUNT_BNI",
   "VIRTUAL_ACCOUNT_BANK_PERMATA",
-  "EMONEY_SHOPEE_PAY",
-  "EMONEY_OVO",
-  "EMONEY_DANA",
-  "CREDIT_CARD",
+  // Any bank: the buyer transfers to it from a bank that has no VA of its own here.
+  "VIRTUAL_ACCOUNT_DOKU",
 ] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
